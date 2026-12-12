@@ -360,7 +360,7 @@ def test_subagent_stop_flags_missing_artifact_on_disk(tmp_path):
     proj = tmp_path / "my-idea"
     proj.mkdir()
     (proj / "_state.yaml").write_text(
-        "current_stage: 4\nstages_completed: [3]\n", encoding="utf-8"
+        "schema: 2\ncurrent_stage: 4\nstages_completed: [3]\n", encoding="utf-8"
     )
     (proj / "artifacts").mkdir()
 
@@ -369,7 +369,7 @@ def test_subagent_stop_flags_missing_artifact_on_disk(tmp_path):
         {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
     )
 
-    assert "03_claim.md" in hook_context(out)
+    assert "03_candidates.md" in hook_context(out)
     assert "not found" in hook_context(out)
 
 
@@ -377,9 +377,9 @@ def test_subagent_stop_confirms_artifact_present_on_disk(tmp_path):
     proj = tmp_path / "my-idea"
     (proj / "artifacts").mkdir(parents=True)
     (proj / "_state.yaml").write_text(
-        "current_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
+        "schema: 2\ncurrent_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
     )
-    (proj / "artifacts" / "03_claim.md").write_text("claim\n", encoding="utf-8")
+    (proj / "artifacts" / "03_candidates.md").write_text("candidates\n", encoding="utf-8")
 
     out = run_hook(
         "subagent_stop.py",
@@ -395,10 +395,10 @@ def test_subagent_stop_does_not_flag_in_progress_stage(tmp_path):
     proj = tmp_path / "my-idea"
     proj.mkdir()
     (proj / "_state.yaml").write_text(
-        "current_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
+        "schema: 2\ncurrent_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
     )
     (proj / "artifacts").mkdir()
-    for name in ("01_spark.md", "02_landscape.md", "03_claim.md"):
+    for name in ("01_primitives.md", "02_map.md", "03_candidates.md"):
         (proj / "artifacts" / name).write_text("x\n", encoding="utf-8")
 
     out = run_hook(
@@ -406,7 +406,43 @@ def test_subagent_stop_does_not_flag_in_progress_stage(tmp_path):
         {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
     )
 
-    assert "04_theory.md" not in hook_context(out)
+    assert "04_landscape.md" not in hook_context(out)
+    assert "verified present" in hook_context(out)
+
+
+def test_subagent_stop_checks_only_the_highest_completed_stage(tmp_path):
+    """A skipped or reordered stage must not trip the check: only the
+    artifact of max(stages_completed) is verified."""
+    proj = tmp_path / "my-idea"
+    (proj / "artifacts").mkdir(parents=True)
+    (proj / "_state.yaml").write_text(
+        "schema: 2\ncurrent_stage: 9\nstages_completed: [1, 2, 3, 8]\n", encoding="utf-8"
+    )
+    (proj / "artifacts" / "08_evidence.md").write_text("e\n", encoding="utf-8")
+
+    out = run_hook(
+        "subagent_stop.py",
+        {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
+    )
+
+    assert "verified present" in hook_context(out)
+
+
+def test_subagent_stop_verifies_legacy_workspace_against_old_names(tmp_path):
+    """A workspace created before schema 2 (eight stages, old filenames) is
+    verified against the old artifact map, not false-flagged."""
+    proj = tmp_path / "old-idea"
+    (proj / "artifacts").mkdir(parents=True)
+    (proj / "_state.yaml").write_text(
+        "current_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
+    )
+    (proj / "artifacts" / "03_claim.md").write_text("claim\n", encoding="utf-8")
+
+    out = run_hook(
+        "subagent_stop.py",
+        {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
+    )
+
     assert "verified present" in hook_context(out)
 
 
@@ -434,7 +470,7 @@ def test_subagent_stop_finds_default_workspace_layout(tmp_path):
     proj = tmp_path / "research-spark" / "my-idea"
     proj.mkdir(parents=True)
     (proj / "_state.yaml").write_text(
-        "current_stage: 4\nstages_completed: [3]\n", encoding="utf-8"
+        "schema: 2\ncurrent_stage: 4\nstages_completed: [3]\n", encoding="utf-8"
     )
     (proj / "artifacts").mkdir()
 
@@ -443,8 +479,83 @@ def test_subagent_stop_finds_default_workspace_layout(tmp_path):
         {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
     )
 
-    assert "03_claim.md" in hook_context(out)
+    assert "03_candidates.md" in hook_context(out)
     assert "not found" in hook_context(out)
+
+
+def _stop_fixture(tmp_path, state: str):
+    proj = tmp_path / "my-idea"
+    (proj / "artifacts").mkdir(parents=True, exist_ok=True)
+    (proj / "_state.yaml").write_text(state, encoding="utf-8")
+    return proj
+
+
+def test_subagent_stop_accepts_plugin_scoped_agent_type(tmp_path):
+    """Claude Code reports `<plugin>:<agent>`; the documented SubagentStop payload."""
+    _stop_fixture(tmp_path, "schema: 2\ncurrent_stage: 9\nstages_completed: [9]\n")
+    for name in ("research-suite:research-spark-orchestrator", "other-plugin:research-spark-orchestrator"):
+        out = run_hook(
+            "subagent_stop.py",
+            {"hook_event_name": "SubagentStop", "agent_type": name, "cwd": str(tmp_path)},
+        )
+        assert "09_review.md" in hook_context(out)
+    out = run_hook(
+        "subagent_stop.py",
+        {"hook_event_name": "SubagentStop", "agent_type": "research-suite:research-expert", "cwd": str(tmp_path)},
+    )
+    assert out == {}
+    out = run_hook(
+        "subagent_stop.py",
+        {"agent_type": "not-research-spark-orchestrator", "cwd": str(tmp_path)},
+    )
+    assert out == {}
+
+
+def test_subagent_stop_reads_block_sequence(tmp_path):
+    _stop_fixture(tmp_path, "schema: 2\ncurrent_stage: 9\nstages_completed:\n  - 3\n  - 9\n  - 4\n")
+    out = run_hook(
+        "subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)}
+    )
+    assert "09_review.md" in hook_context(out)
+    assert "not found" in hook_context(out)
+
+
+def test_subagent_stop_flags_invalid_stages_completed(tmp_path):
+    for bad in ("[3, nine]", "[0]", "[10]", "3", "[3, 9", "\n  - 2\n  - x"):
+        _stop_fixture(tmp_path, f"schema: 2\ncurrent_stage: 4\nstages_completed: {bad}\n")
+        out = run_hook(
+            "subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)}
+        )
+        assert "stages_completed is invalid" in hook_context(out), bad
+
+
+def test_subagent_stop_rejects_quoted_and_malformed_flow_lists(tmp_path):
+    for bad in ('["9"]', "[3,,9]", "[,]", "[3] extra", "['9', 3]"):
+        _stop_fixture(tmp_path, f"schema: 2\ncurrent_stage: 4\nstages_completed: {bad}\n")
+        out = run_hook(
+            "subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)}
+        )
+        assert "stages_completed is invalid" in hook_context(out), bad
+    _stop_fixture(tmp_path, 'schema: 2\ncurrent_stage: 4\nstages_completed:\n  - "9"\n')
+    out = run_hook("subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)})
+    assert "stages_completed is invalid" in hook_context(out)
+
+
+def test_subagent_stop_accepts_multiline_flow_with_comments_and_trailing_comma(tmp_path):
+    _stop_fixture(
+        tmp_path,
+        "schema: 2\ncurrent_stage: 9\nstages_completed: [\n  3,  # done\n\n  # the review\n  9,\n]\n",
+    )
+    out = run_hook("subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)})
+    assert "09_review.md" in hook_context(out) and "not found" in hook_context(out)
+
+
+def test_subagent_stop_legacy_schema_rejects_stage_nine(tmp_path):
+    _stop_fixture(tmp_path, "current_stage: 4\nstages_completed: [9]\n")
+    out = run_hook(
+        "subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)}
+    )
+    assert "stages_completed is invalid" in hook_context(out)
 
 
 def test_subagent_stop_silent_for_other_agents():
