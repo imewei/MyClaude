@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-ReadTheDocs-brightgreen.svg)](https://myclaude.readthedocs.io/en/latest/)
 
-Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **21 registered commands**, and **42 hub skills** routing to **169 sub-skills**. Built for the Claude 5.5 generation (Opus 5.5, Sonnet 5.5, Haiku 5.5, with Fable 5.1 as advisor) with role-tuned model tiers and effort, 16 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
+Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **21 registered commands**, and **42 hub skills** routing to **169 sub-skills**. Built for the Claude 5.5 generation (Opus 5.5, Sonnet 5.5, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 16 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
 
 ## The 3-Suite Hub Architecture
 
@@ -40,7 +40,7 @@ Two further models sit outside the alias set:
 
 | Model | When to pin it |
 |-------|----------------|
-| `fable` (Fable 5.1) | Advisor role only (a stronger second opinion on the hardest problems); no agent is pinned to it. About 2.5× Opus 5.5 per token ($10/$50 per MTok), requires 30-day data retention (not available under zero data retention), and rejects forced `tool_choice: any\|tool` with a 400. |
+| `fable` (Fable 5.2) | Advisor role only (a stronger second opinion on the hardest problems); no agent is pinned to it. About 2× Opus 5.5 per token ($8/$40 per MTok), requires 30-day data retention (not available under zero data retention), and rejects forced `tool_choice: any\|tool` with a 400. |
 | Opus 4.8 / Sonnet 4.6 | Previous generation, still served. Pin one to reproduce an older run, or as a refusal fallback for `opus` work. Sonnet 4.6 costs *more* than Sonnet 5.5 ($3/$15 vs $2/$10 per MTok), so pin it for reproducibility, never to save money. |
 
 | Agent | Suite | Model | Specialization |

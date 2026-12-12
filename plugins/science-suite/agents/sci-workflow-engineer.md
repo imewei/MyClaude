@@ -35,7 +35,7 @@ config:
   solver: {name: Tsit5, rtol: 1.0e-8, atol: 1.0e-8}
   model:  {arch: FNO, modes: 16, width: 64}
 llm:
-  model: claude-sonnet-5            # pin the model, not an alias
+  model: claude-sonnet-5-5          # pin the model, not an alias
   prompt_version: codegen-jax@v4    # pin the prompt alongside it
 expected_outputs:
   - {path: metrics.json, keys: [l2_rel_error, wall_time_s]}

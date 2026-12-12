@@ -3,11 +3,12 @@
 Context Budget Checker for Skills (v2.2.1+)
 
 Claude Code v2.1.32+ allocates 2% of the context window for skill content.
-With Opus 4.6's 200K context, that's ~4,000 tokens (~3,000 words).
-With Opus 4.7's 1M context, that's ~20,000 tokens (~15,000 words).
+With a 200K context window, that's ~4,000 tokens (~3,000 words).
+With a 1M context window (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2), that's
+~20,000 tokens (~15,000 words).
 
 The checker reports both budgets so MyClaude stays compatible with users on
-older Opus tiers. The 4K (200K) budget remains the conservative floor;
+200K-window models. The 4K (200K) budget remains the conservative floor;
 the 20K (1M) budget is informational headroom.
 
 This tool checks if SKILL.md files fit within the context budget and
