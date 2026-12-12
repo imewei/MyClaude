@@ -75,6 +75,8 @@ research-practice) stays skill-driven — no command needed.
 
 ### research-spark stack (pipeline)
 
+`research-spark` is the only registered entry point. The skills below it are sub-skills it loads on demand, so users never pick a stage: ask in plain words ("has this been done?", "poke holes in this plan", "what are my specific aims?") and the hub jumps to the stage that fits, creating or resuming the project state as needed.
+
 | Skill | Role |
 |-------|------|
 | `research-spark` | Orchestrator for the refinement pipeline (9-stage pipeline + optional theory and prototype tracks) |

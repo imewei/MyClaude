@@ -725,3 +725,46 @@ def test_julia_prototype_skeleton_self_test_runs():
     assert final_value >= 0, (
         f"mean-square displacement must be non-negative, got {final_value}"
     )
+
+
+# --- research-spark is the only registered entry for the pipeline ---
+
+SPARK_STAGE_SKILLS = [
+    "spark-articulator",
+    "landscape-scanner",
+    "falsifiable-claim",
+    "experiment-designer",
+    "premortem-critique",
+    "theory-scaffold",
+    "numerical-prototype",
+]
+
+
+def _frontmatter(path: Path) -> str:
+    return path.read_text(encoding="utf-8").split("---")[1]
+
+
+def test_only_three_research_hubs_are_registered():
+    skills = json.loads((SUITE / ".claude-plugin" / "plugin.json").read_text())["skills"]
+    assert skills == [
+        "./skills/research-hub",
+        "./skills/research-spark",
+        "./skills/scientific-review",
+    ]
+
+
+@pytest.mark.parametrize("name", SPARK_STAGE_SKILLS)
+def test_spark_stage_skill_is_a_hidden_sub_skill(name: str):
+    skill = SUITE / "skills" / name / "SKILL.md"
+    assert re.search(r"(?m)^disable-model-invocation: true$", _frontmatter(skill))
+    hub = (SUITE / "skills" / "research-spark" / "SKILL.md").read_text(encoding="utf-8")
+    assert f"../{name}/SKILL.md" in hub, f"research-spark must link {name} so it stays reachable"
+
+
+def test_spark_hub_routes_every_stage_and_track_from_a_request():
+    hub = (SUITE / "skills" / "research-spark" / "SKILL.md").read_text(encoding="utf-8")
+    section = hub.split("## Jumping in from a request", 1)[1].split("\n## ", 1)[0]
+    for stage in range(1, 10):
+        assert re.search(rf"\| Stage {stage}\b", section), f"no request row routes to Stage {stage}"
+    for target in ("assemble", "theory track", "prototype track", "resume"):
+        assert target in section, f"no request row routes to {target}"

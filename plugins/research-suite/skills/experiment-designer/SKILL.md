@@ -1,5 +1,6 @@
 ---
 name: experiment-designer
+disable-model-invocation: true
 description: Stage 8 of the research-spark pipeline, Minimum Viable Evidence (MVE). Use when the user asks what evidence would convince a skeptic, how to support a claim, "claim-to-evidence", "design the minimum study", which controls and baselines are needed, what alternative explanations to rule out, what pilot to run first, "plan the experiment", "power analysis", "check instrument capability", "pre-register the metrics", or after Stage 7 (07_architecture.md) completes. Builds the evidence around the claim to be supported, not around the experiment the researcher wants to run. It builds a claim-to-evidence matrix (claim type, evidence required, supporting and refuting evidence, alternative explanations, minimum meaningful outcome), a design table where every control names the alternative it rules out, the smallest pilot that cuts the top uncertainty, and a falsifiability check for hypothesis claims. Optional Detailed plan mode adds an instrument capability map (3x margin rule), pre-registered metrics, power analysis, DoE matrix and risk register when the user wants to proceed toward execution.
 ---
 

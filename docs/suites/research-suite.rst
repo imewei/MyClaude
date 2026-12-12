@@ -3,7 +3,7 @@ Research Suite
 
 Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), and ``research-practice`` (general methodology hub).
 
-**Version:** 4.0.6 | **2 Agents** | **3 Registered Commands** | **10 Hubs → 7 Sub-skills** | **4 Hook Events**
+**Version:** 4.0.6 | **2 Agents** | **3 Registered Commands** | **3 Hubs → 14 Sub-skills** | **4 Hook Events**
 
 Created in v3.4.0 by extracting ``research-expert`` plus 5 methodology skills from ``science-suite`` and adding the research-spark pipeline (new orchestrator + 7 stage-specialist skills + ``_research-commons`` resource hub).
 
@@ -59,7 +59,7 @@ Pipeline orchestrator plus seven specialist skills covering nine stages. Each st
 Hub: research-spark
 ^^^^^^^^^^^^^^^^^^^
 
-Orchestrator for the idea pipeline. Detects current stage from ``_state.yaml`` + user cue, loads the right stage specialist, enforces canonical paths, preserves prior-stage artifacts when a completed stage is re-entered, tracks the top uncertainty, and logs override of time boxes and gates.
+Only registered entry point for the idea pipeline; the specialists below are sub-skills it loads on demand. A plain-language request (a novelty check, a ranking, the aims, a premortem) jumps straight to the stage that fits. Detects current stage from ``_state.yaml`` + user cue, loads the right stage specialist, enforces canonical paths, preserves prior-stage artifacts when a completed stage is re-entered, tracks the top uncertainty, and logs override of time boxes and gates.
 
 - ``spark-articulator`` — **Stages 1-3.** Raw notes decomposed into eight knowledge-primitive categories with epistemic status, a typed relationship map, and 5-10 competing candidate idea cards from ten intellectual operations. No literature search; no premature convergence. Writes ``01_primitives.md``, ``02_map.md``, ``03_candidates.md``.
 - ``landscape-scanner`` — **Stages 4-5.** Two-pass literature investigation (orientation, then adversarial novelty search with gap types and a why-consequential line), honest ``UNVERIFIED: search unavailable`` rather than citing from memory, then weighted ranking with hard-rejection criteria. Writes ``04_landscape.md``, ``05_selection.md``.

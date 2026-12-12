@@ -1,5 +1,6 @@
 ---
 name: premortem-critique
+disable-model-invocation: true
 description: Stage 9 of the research-spark pipeline, adversarial review and refinement. Attacks the whole core (01-08, plus T1/T2/T3 if they exist) from eight reviewer perspectives (domain expert, novelty skeptic, theorist, methodologist, statistician, feasibility, funding, impact), grades every objection fatal, major or minor, and forces fatal flaws to be fixed in the earlier artifact (research question, literature search, design) before the concept note is built. Also writes the premortem, the $100k kill switch and the bottleneck route per aim. Use whenever the user says "poke holes in this", "reviewer objections", "what would kill this", "do a premortem", "stress-test the proposal", "is this fundable", "play devil's advocate", "find the fatal flaw", "red-team my idea", or after Stage 8 completes. Success is that an earlier artifact changed, not that the review reads well.
 ---
 

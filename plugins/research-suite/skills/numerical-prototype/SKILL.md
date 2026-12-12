@@ -1,5 +1,6 @@
 ---
 name: numerical-prototype
+disable-model-invocation: true
 description: Optional track of the research-spark pipeline, called from Stage 8 (minimum viable evidence) as the pilot or simulation that 08_evidence.md `## Pilot` names. It is not a numbered stage and never appears in `stages_completed`. Converts the theory track's T2_formalism.tex into a running numerical prototype (JAX or Julia, chosen per physical system) and produces a concrete predicted observable matching a metric row in 08_evidence.md, after passing three required validation passes (analytic-limit recovery, synthetic benchmark, convergence study). Triggers when the user has a formalized theory and wants to turn it into code, or on phrases like "prototype the model", "build a JAX or Julia simulation of the theory", "produce the predicted observable", "validate the solver against analytic limits", "do the convergence study", "implement the formalism", or when Stage 8 names a simulation as the pilot. Catches pathologies the analytics hide (stiffness, IC sensitivity, narrow validity) by running the math instead of just staring at it. Produces artifacts/T3_prototype.md plus code/.
 ---
 

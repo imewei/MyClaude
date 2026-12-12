@@ -1,5 +1,6 @@
 ---
 name: spark-articulator
+disable-model-invocation: true
 description: Stages 1-3 of the research-spark pipeline. Turns sparse, disconnected or fragmentary notes into a portfolio of 5-10 competing candidate research ideas by decomposing them into knowledge primitives with epistemic tags, mapping the relationships between them, and applying ten intellectual operations, without searching any literature and without converging on one problem statement. Use whenever the user shares scattered notes, "I have a pile of observations", a rough idea, odd results, half-formed questions, or asks to brainstorm research directions, "what could this become", "what could I do with this", "help me find a good research question", "I had this thought about...", "rough idea:", "what if we could...", "I've been wondering whether...", or "I'm stuck on where to start". Also the entry point when the orchestrator advances to Stage 1, 2 or 3. Anything the notes do not contain is reported as an empty category, which is a finding.
 ---
 

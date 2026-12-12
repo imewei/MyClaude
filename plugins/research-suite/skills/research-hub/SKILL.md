@@ -25,7 +25,7 @@ Meta-router. Identifies the user's research task and delegates to the correct sp
 ## Hub Skills
 
 - [**scientific-review**](../scientific-review/SKILL.md) — Formal peer review of *other people's* manuscripts; produces a .docx referee report with Confidential Comments to Editor.
-- [**research-spark**](../research-spark/SKILL.md) — Eight-stage artifact-gated pipeline (spark → landscape → claim → theory → prototype → plan → premortem) for refining *your own* research idea into a fundable plan.
+- [**research-spark**](../research-spark/SKILL.md) — Nine-stage artifact-gated pipeline (decompose → map → candidates → literature → ranking → argument → architecture → evidence → adversarial review) that turns *your own* sparse notes into a research concept note. Single entry for the whole pipeline or any one stage.
 - [**research-practice**](../research-practice/SKILL.md) — Methodology hub: study design, paper reproduction, quality assessment, scientific writing, evidence synthesis.
 
 ## Routing Decision Tree
@@ -58,7 +58,7 @@ Whose manuscript / whose idea?
 | Trigger | Skill |
 |---|---|
 | Peer review, referee report, review someone's paper, critique manuscript, novelty assessment, statistical claims, data integrity check, journal submission, assess preprint | `research-suite:scientific-review` |
-| Refine my idea, fundable plan, research spark pipeline, continue project, resume stage, back to X work, redo stage N, premortem the plan | `research-suite:research-spark` |
+| Refine my idea, fundable plan, research spark pipeline, continue project, resume stage, back to X work, redo stage N, premortem the plan, novelty or literature check on my idea, rank my ideas, specific aims, minimum viable evidence | `research-suite:research-spark` |
 | Study design, reproduce paper, write manuscript, evidence synthesis, "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis, literature review | `research-suite:research-practice` |
 
 ## Checklist

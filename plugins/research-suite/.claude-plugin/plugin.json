@@ -53,14 +53,7 @@
   ],
   "skills": [
     "./skills/research-hub",
-    "./skills/experiment-designer",
-    "./skills/falsifiable-claim",
-    "./skills/landscape-scanner",
-    "./skills/numerical-prototype",
-    "./skills/premortem-critique",
     "./skills/research-spark",
-    "./skills/scientific-review",
-    "./skills/spark-articulator",
-    "./skills/theory-scaffold"
+    "./skills/scientific-review"
   ]
 }

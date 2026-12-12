@@ -1,5 +1,6 @@
 ---
 name: landscape-scanner
+disable-model-invocation: true
 description: Stages 4 and 5 of the research-spark pipeline. Stage 4 grounds the candidate ideas in the literature with two passes, an orientation pass and an adversarial novelty search on the 3 to 5 strongest candidates. Stage 5 ranks them with hard rejection criteria and a weighted matrix and picks one primary idea plus one or two backups. Use after 03_candidates.md exists, or on phrases like "literature check", "novelty check", "has this been done", "is this already solved", "am I about to be scooped", "check for prior art", "what do people call this", "gap analysis", "find the gap", "which idea should I pursue", "rank my ideas", "pick the best research direction", "compare these candidates". Also use when a user has several research ideas and cannot choose.
 ---
 

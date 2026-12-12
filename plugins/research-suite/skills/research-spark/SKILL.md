@@ -1,6 +1,6 @@
 ---
 name: research-spark
-description: Orchestrator for a research idea discovery, development and validation pipeline. Turns sparse, fragmentary, even disconnected notes into a literature-informed 2-3 page research concept note through nine stages that expand the idea space before narrowing it (decompose, relationship map, competing candidate ideas, two-pass literature, ranking, scientific argument, research architecture, minimum viable evidence, adversarial review). Optional theory and prototype tracks plug in for formalizable systems. Triggers on phrases like "work on my idea about X", "here are my notes, what could this become", "I have a pile of observations and no direction", "turn this into a research question", "refine this research spark", "which of my ideas is worth pursuing", "walk this idea through research-spark", "continue the project on Y", or "back to the X work". Also triggers when the user names a stage. It dispatches the specialist for the current stage, enforces the artifact contract and keeps state; it does not do stage work itself.
+description: Orchestrator for a research idea discovery, development and validation pipeline. Turns sparse, fragmentary, even disconnected notes into a literature-informed 2-3 page research concept note through nine stages that expand the idea space before narrowing it (decompose, relationship map, competing candidate ideas, two-pass literature, ranking, scientific argument, research architecture, minimum viable evidence, adversarial review). Optional theory and prototype tracks plug in for formalizable systems. Triggers on phrases like "work on my idea about X", "here are my notes, what could this become", "I have a pile of observations and no direction", "turn this into a research question", "refine this research spark", "which of my ideas is worth pursuing", "walk this idea through research-spark", "continue the project on Y", or "back to the X work". Also the single entry point for any one piece of the pipeline on its own, for example "has this been done / novelty check / literature gap", "rank my ideas / which should I pursue", "what is my research question / specific aims / central insight", "what evidence would convince a skeptic / design the pilot", "poke holes / premortem / is this fundable", "derive the equations", "prototype the model". It works out from the request which stage is needed, jumps straight there, enforces the artifact contract and keeps state; the specialist stage skills are not listed separately.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -12,7 +12,9 @@ description: Orchestrator for a research idea discovery, development and validat
 
 # research-spark
 
-The dispatcher for the research idea pipeline. It detects the stage, loads the specialist, enforces the artifact contract and keeps state.
+The only registered entry point for the research idea pipeline. The seven specialist skills (spark-articulator, landscape-scanner, falsifiable-claim, experiment-designer, premortem-critique, and the optional theory-scaffold and numerical-prototype) are sub-skills: they are not offered to the model or listed in the plugin, and are loaded here by Read. This skill reads the request, detects or jumps to the stage, loads the specialist, enforces the artifact contract and keeps state.
+
+**Speak in plain terms.** Users need not know the stage numbers. Say what is being done ("checking novelty against the literature", "attacking the plan as a reviewer would"), and use a stage number or artifact name only when the user asks or when naming a file.
 
 The principle: expand the idea space before narrowing it, and narrow it before investing heavily. Converging on one problem statement too early yields a feasible but uninteresting proposal, so the first three stages diverge on purpose and the choice of idea waits for literature evidence.
 
@@ -58,13 +60,41 @@ What triggered the invocation?
 
 **Loop-backs are real work.** When Stage 9 names a fatal flaw, the earlier artifact changes (the research question in 07, the search in 04, the design in 08), and the change is logged as a `done:` record under `## Loop-backs` in `09_review.md` (`pending:` until the file has changed, and `--gate` fails while any is pending). Defensive prose in the note does not count. Every loop-back, and every Stage 4 reversal or backup promotion, sets `core_complete: false`, lists the re-entered stage and each downstream artifact under `stale:` in `_state.yaml` (the old file is kept as `NN_name.v1.md`) and re-runs those stages in order, with their checkers, before Stage 9 and reassembly. On resume, if `stale:` is non-empty, go to its earliest stage, re-run it, and remove its entry only after its checker passes; repeat until the list is empty. `core_complete` stays false, and a completed workspace's earlier `core_complete: true` is history, not state, until Stage 9 and assembly pass again. A stale artifact cannot be accepted as is: re-run it, or drop the aim or claim that depends on it.
 
+## Jumping in from a request
+
+Match the request to a row, then follow the jump rules below. Stage numbers here are internal.
+
+| The user asks for | Go to | Needs |
+|---|---|---|
+| Scattered notes, observations, a rough idea, "what could this become" | Stage 1, then 2 and 3 | nothing |
+| "How do these connect", contradictions, hidden links | Stage 2 | 01 |
+| "Brainstorm directions", "give me candidate ideas" | Stage 3 | 01, 02 |
+| "Has this been done", novelty or prior-art check, literature gap, "am I about to be scooped" | Stage 4 | 03 |
+| "Which idea should I pursue", rank, compare, pick a backup | Stage 5 | 03, 04 |
+| Research question, hypothesis, central insight, pitch, "is this falsifiable" | Stage 6 | 01, 03, 04, 05 |
+| Specific aims, structure the project, feasibility, aim dependencies | Stage 7 | 04, 06 |
+| What evidence would convince a skeptic, controls, baselines, pilot, power, pre-registration | Stage 8 | 04, 06, 07 |
+| Poke holes, premortem, reviewer objections, red-team, "is this fundable" | Stage 9 | 01 to 08 |
+| "Write it up", concept note, proposal draft | assemble | `workspace_check.py` exits 0 |
+| Derive the equations, formalize, dimensionless groups (formalizable system) | theory track | 07 with the track marked needed |
+| Prototype or simulate the model, predicted observable | prototype track | `T2_formalism.tex` |
+| "Where was I", "continue", "back to the X work" | resume | `_state.yaml` |
+
+**Jump rules.**
+1. Find the workspace (the project the user names, else `./research-spark/<slug>/`) and read `_state.yaml`. No workspace and the request starts at Stage 1: create one. No workspace and the request starts later: ask for the project, or create one and treat the user's material as below.
+2. Needs met: log the jump, load the specialist with Read, run only that stage and update state. Jumping to a finished stage is a re-entry (see Loop-backs), not an overwrite.
+3. Needs missing but the user's own message or files cover the missing step (a pasted candidate list, "my claim is ..."): run the owning stage on that material to write the missing artifact, labelled as the user's statement (inference or speculation, never established fact), instead of redoing earlier stages from scratch. Add no literature the user did not give.
+4. Needs missing and nothing covers them: name the step in plain words and offer to run it first.
+5. A request that spans several stages ("take this idea all the way") starts at the earliest missing stage. A request that fits no row goes to research-spark-orchestrator or a clarifying question.
+6. After a jump, say what changed, what is now stale and the next cheapest useful step; do not walk through the remaining stages unless asked.
+
 ## Reduce the biggest uncertainty first
 
 Every artifact from Stage 4 on ends with a `## Weakest assumption` block (checked by `../_research-commons/scripts/uncertainty.py`): the assumption, whether the idea collapses if it is wrong, the cheapest test, and whether resolving it changes direction. After each stage copy the current top item into `top_uncertainty` in `_state.yaml`. When the cheapest test is cheap and could change direction, run it before moving on; that beats polishing the next stage.
 
 ## Roles keep the stages honest
 
-Each stage has a role in the table. In one conversation, start every stage by re-reading its inputs and taking its role fresh: the literature investigator tries to break the candidate, the strategist ranks without defending the creative scientist. The three adversarial stages get a reader who has not seen your reasoning (see Fresh reviewers).
+Start every stage by re-reading its inputs and taking its table role fresh: the literature investigator tries to break the candidate, the strategist ranks without defending it. The three adversarial stages get a reader who has not seen your reasoning (see Fresh reviewers).
 
 ## The living canvas
 
@@ -97,9 +127,7 @@ overrides:
 
 **The core is a valid endpoint.** A ranked, argued, evidenced and attacked concept note is a finished result.
 **Overrides are legitimate but logged.** Time boxes, the source depth and the review are defaults that exist because skipping them usually costs later. Record each skip in `_state.yaml` and `project_log.md` with a one-line reason.
-**Canonical paths.** A specialist that writes elsewhere is confused or wrong: move the file, log the correction, create no parallel folders.
 **Evidence status travels.** Facts, observations, inferences and speculation keep their labels from Stage 1 to the note; `unverified` literature claims are never upgraded.
-**Re-entry invalidates downstream.** Later artifacts go stale and are re-run before reassembly.
 
 ## Default workspace
 

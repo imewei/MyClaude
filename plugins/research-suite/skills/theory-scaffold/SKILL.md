@@ -1,5 +1,6 @@
 ---
 name: theory-scaffold
+disable-model-invocation: true
 description: Optional track of the research-spark pipeline, called from Stage 7 (research architecture) when an aim is "explain the mechanism or develop a model" and 07_architecture.md records a Theory track decision of Needed = yes. It is not a numbered stage and never appears in `stages_completed`. Derives a theoretical framework from first principles, formalizes it in LaTeX, checks known limits, and identifies governing dimensionless groups. Triggers on phrases like "derive the equations", "write down the theory for this claim", "formalize the model", "check the limits", "identify the dimensionless groups", "build the Fokker-Planck / Langevin / GLE / variational structure for this", "work out the math for the claim", or when Stage 7 marks the theory track as needed. Also triggers on SciML gray-box specifications where the user needs to draw the boundary between physics-prescribed and learned components. Enforces a stepwise derivation protocol that blocks multi-step mathematical leaps, because that is where symbolic errors concentrate. Produces artifacts/T1_theory.md plus a compilable artifacts/T2_formalism.tex.
 ---
 

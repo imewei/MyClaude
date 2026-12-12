@@ -1,5 +1,6 @@
 ---
 name: falsifiable-claim
+disable-model-invocation: true
 description: Stages 6 and 7 of the research-spark pipeline. Stage 6 turns the selected primary idea into a seven-component scientific argument (context, limitation, consequence, knowledge gap, central insight, evidence, contribution) and a one-paragraph pitch. Stage 7 builds the research architecture (overarching objective, central research question, central claim typed hypothesis, proposition or evaluation-criteria, a three-aim table, dependency check, Fermi feasibility screen, theory-track decision). Use after 05_selection.md exists, or on phrases like "what is my research question", "write the hypothesis", "specific aims", "structure the aims", "what is my central insight", "write the pitch", "explain why this matters", "is this falsifiable", "what would prove me wrong", "is this even measurable", "order-of-magnitude check", or "turn this into something testable". Use it even when the idea is theoretical, qualitative or design-oriented and a hypothesis does not fit, and it states how the project can fail without forcing a hypothesis.
 ---
 
