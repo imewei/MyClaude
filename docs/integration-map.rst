@@ -15,9 +15,9 @@ Suite Dependencies
    * - **dev-suite**
      - Internal: the 6 original agents cross-delegate freely; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run only as that command's parallel passes, not standalone, and defer to ``quality-specialist`` for general-purpose review. MCP: GitHub.
    * - **research-suite**
-     - science-suite (Stage 6 JAX/Julia/MD delegation from research-spark-orchestrator, optional extension only). 10 registered skills (research-spark orchestrator + 7 stage specialists + ``research-hub`` + standalone ``scientific-review``) route to 7 sub-skills (``research-practice`` + 5 methodology specialists + the ``_research-commons`` resource hub). MCP: Context7 for journal guideline lookups.
+     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 3 registered hub skills (``research-spark``, ``research-hub``, ``scientific-review``) route to 14 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, and the ``_research-commons`` resource hub). MCP: Context7 for journal guideline lookups.
    * - **science-suite**
-     - dev-suite (packaging), research-suite (invoked for Stage 6 implementation). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 23 hub skills route to 114 sub-skills. MCP: Context7.
+     - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 23 hub skills route to 126 sub-skills. MCP: Context7.
 
 MCP Server Roles
 ----------------
@@ -47,8 +47,8 @@ Intra-Suite Delegation Patterns
 **research-suite** (2 agents): Pipeline-gated with optional cross-suite fan-out.
 
 - research-spark-orchestrator → research-expert: Off-pipeline methodology questions
-- research-spark-orchestrator → jax-pro / julia-pro / simulation-expert (science-suite): Stage 6 numerical prototype implementation
-- research-spark-orchestrator → nonlinear-dynamics-expert / statistical-physicist (science-suite): Stages 4-5 theory work
+- research-spark-orchestrator → jax-pro / julia-pro / simulation-expert (science-suite): optional prototype track (numerical prototype) implementation
+- research-spark-orchestrator → nonlinear-dynamics-expert / statistical-physicist (science-suite): optional theory track
 - research-expert: No intra-suite delegation (one-off methodology specialist)
 
 **science-suite** (13 agents): Hub-and-spoke with domain boundaries.
