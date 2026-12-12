@@ -2,17 +2,17 @@
 """
 concept_extractor.py
 
-Extract candidate key concepts from a Stage 1 spark articulation to seed Stage
-2 literature queries. Heuristic: pull capitalized multi-word phrases, technical
+Extract candidate key concepts from a Stage 1 or Stage 3 artifact (01_primitives.md,
+03_candidates.md) to seed Stage 4 literature queries. Heuristic: pull capitalized multi-word phrases, technical
 noun phrases, and named-entity-like tokens. The user reviews and edits the
-list before Stage 2 runs its searches.
+list before Stage 4 runs its searches.
 
 This is not a production NLP pipeline. It is a useful starting list so the user
 is not staring at a blank search box.
 
 Usage:
-    python concept_extractor.py 01_spark.md
-    python concept_extractor.py 01_spark.md --top 20
+    python concept_extractor.py 03_candidates.md
+    python concept_extractor.py 03_candidates.md --top 20
 """
 
 from __future__ import annotations
@@ -122,10 +122,10 @@ def main() -> int:
     for concept, freq in counter.most_common(args.top):
         print(f"  [{freq:2d}] {concept}")
     print()
-    print("Suggested next steps for Stage 2:")
-    print("  - pick 3-5 concepts most central to the spark")
-    print("  - build Layer 2 (recent) queries from those")
-    print("  - ask the user for Layer 1 (foundational) references directly")
+    print("Suggested next steps for Stage 4:")
+    print("  - pick 3-5 concepts most central to the candidate ideas")
+    print("  - run Pass A (orientation) queries from those, foundational and recent")
+    print("  - ask the user for seminal references directly")
     return 0
 
 

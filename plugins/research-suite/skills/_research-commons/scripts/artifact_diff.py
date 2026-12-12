@@ -2,16 +2,16 @@
 """
 artifact_diff.py
 
-Compare two versions of an artifact (e.g., 03_claim.md vs 03_claim.v1.md) and
-produce a readable summary of what changed. Useful when Stage 8 sends the
-pipeline back to Stage 3 and you want to see exactly what revised.
+Compare two versions of an artifact (e.g., 07_architecture.md vs 07_architecture.v1.md) and
+produce a readable summary of what changed. Useful when Stage 9 sends the
+pipeline back to Stage 7 and you want to see exactly what revised.
 
 Uses Python's difflib to produce a unified diff, then summarizes by section
 (markdown heading).
 
 Usage:
-    python artifact_diff.py 03_claim.v1.md 03_claim.md
-    python artifact_diff.py 03_claim.v1.md 03_claim.md --summary-only
+    python artifact_diff.py 07_architecture.v1.md 07_architecture.md
+    python artifact_diff.py 07_architecture.v1.md 07_architecture.md --summary-only
 """
 
 from __future__ import annotations

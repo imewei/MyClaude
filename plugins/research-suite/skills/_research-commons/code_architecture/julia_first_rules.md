@@ -1,15 +1,15 @@
 # Julia-first code architecture rules
 
-Load this file instead of the JAX quartet (`jax_first_rules.md`, `env_conventions.md`, `testing_conventions.md`, `repo_layout.md`) when Stage 6's language-choice step picked Julia. Do not load both.
+Load this file instead of the JAX quartet (`jax_first_rules.md`, `env_conventions.md`, `testing_conventions.md`, `repo_layout.md`) when the numerical-prototype track's language-choice step picked Julia. Do not load both.
 
 ## Which environment
 
 - `@sciml` (default): DifferentialEquations.jl, Lux-based UDEs, SINDy equation discovery, DynamicalSystems.jl (bifurcation, chaos, pattern formation), Catalyst, NetworkDynamics.
 - `@bayes`: Turing + Pigeons DEV override, for NUTS / Consensus MC / NRPT uncertainty quantification, Bayesian UDEs, GP work.
 - `@pinn`: NeuralPDE, for physics-informed neural nets on PDE-posed theories.
-- `@gnn`: only if the theory itself is graph-structured (rare for a Stage 6 prototype).
+- `@gnn`: only if the theory itself is graph-structured (rare for a prototype-track run).
 
-Activate with `julia --project=@sciml` (or `@bayes` / `@pinn` / `@gnn`) before writing any code. Document the chosen environment in `06_prototype.md`.
+Activate with `julia --project=@sciml` (or `@bayes` / `@pinn` / `@gnn`) before writing any code. Document the chosen environment in `T3_prototype.md`.
 
 ## Core rules
 
@@ -35,8 +35,8 @@ Standard Julia package structure, not the JAX quartet's `pyproject.toml` layout:
 ├── examples/
 │   └── run_minimal.jl
 └── docs/
-    ├── derivation.md           # symlink to 04_theory.md, same convention as the JAX layout
-    └── predicted_observable.md # symlink to the Stage 6 artifact
+    ├── derivation.md           # symlink to T1_theory.md, same convention as the JAX layout
+    └── predicted_observable.md # symlink to the T3_prototype.md artifact
 ```
 
 ## Testing
@@ -85,8 +85,8 @@ No changes to the validation scripts are needed. `observable_extractor.py`'s arr
 
 ## Reconciling code against the formalism
 
-`../scripts/formalism_code_reconcile.py` parses Python via `ast` and does not read Julia. Reconcile a Julia prototype manually: read the labeled equations in `05_formalism.tex`, check each symbol appears in the Julia source (function arguments, struct fields, or named constants), and record any mismatches in `06_prototype.md`'s reconciliation section.
+`../scripts/formalism_code_reconcile.py` parses Python via `ast` and does not read Julia. Reconcile a Julia prototype manually: read the labeled equations in `T2_formalism.tex`, check each symbol appears in the Julia source (function arguments, struct fields, or named constants), and record any mismatches in `T3_prototype.md`'s reconciliation section.
 
 ## Why these rules
 
-Type stability and allocation discipline are Julia's analog of JAX's jit/vmap discipline: both exist because the alternative (dynamic dispatch, Python loops) silently kills performance in ways that are easy to miss by inspection. The `@sciml`/`@bayes`/`@pinn`/`@gnn` split matches the 5-environment layout used across the rest of the Julia work this pipeline feeds into; picking the matching environment here keeps Stage 6 prototypes consistent with everything else in the ecosystem.
+Type stability and allocation discipline are Julia's analog of JAX's jit/vmap discipline: both exist because the alternative (dynamic dispatch, Python loops) silently kills performance in ways that are easy to miss by inspection. The `@sciml`/`@bayes`/`@pinn`/`@gnn` split matches the 5-environment layout used across the rest of the Julia work this pipeline feeds into; picking the matching environment here keeps prototype-track code consistent with everything else in the ecosystem.
