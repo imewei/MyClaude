@@ -1,5 +1,17 @@
 # Changelog
 
+## v4.1.0 (2026-12-12)
+
+### research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub
+- Nine artifact-gated stages replace the old core-plus-extension layout: primitives, relationship map, candidate ideas, two-pass literature, weighted ranking, seven-component argument, three-aim architecture, minimum viable evidence, eight-perspective adversarial review. Theory (`theory-scaffold`) and prototype (`numerical-prototype`) are optional tracks, and the old stage 4-8 numbers and artifact names are gone.
+- `research-spark` is the only registered pipeline skill. The seven stage skills are hidden sub-skills (`disable-model-invocation: true`) that the hub loads by path. The hub jumps to the stage a request needs ("has this been done", "which idea should I pursue", "poke holes in my plan", "derive the equations"). Registered research skills go from 10 to 3 hubs (14 sub-skills); marketplace totals go from 42 hubs and 169 sub-skills to 35 hubs and 176.
+- Mechanical checkers per stage, plus `workspace_check.py`, which must exit 0 before `proposal_draft.md` is assembled. `_state.yaml` schema 2; shared `live_text`, `state_io` and `uncertainty` helpers; the SubagentStop hook reads the same `stages_completed` grammar.
+- Jump rules cover finished stages whose checker fails, skipped stages (logged under `overrides`, never counted complete), re-entry notices, track entry conditions, and hand-off of someone else's manuscript to `scientific-review`. Tested with 14 simulated first-turn prompts against fixture workspaces.
+
+### Fixes
+- Ruff SIM102 in `science-suite/.../nlsq-core-mastery/scripts/diagnose_optimization.py`, which had kept the CI lint job red.
+- `docs/integration-map.rst` and the scientific-workflows guide described the old research-spark layout and stale sub-skill counts; the `pyproject.toml` description counts are corrected.
+
 ## v4.0.6 (2026-10-13)
 
 - `make validate` is warning-free: `category` moved from `plugin.json` to the marketplace entries (the loader and `make plugin-count` read it there; `metadata_validator.py` treats it as optional), five ignored `marketplace.json` metadata fields removed, `review-pr` gained a usage example, and three bare code fences in `code-review` and `code-reviewer` got a language.

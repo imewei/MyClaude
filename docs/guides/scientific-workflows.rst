@@ -78,21 +78,23 @@ Producing a rigorous, journal-ready peer review is a distinct workflow from repr
 Research-Spark: Idea to Fundable Plan
 --------------------------------------
 
-Refining a rough research idea into a scoped, testable, fundable program. Eight-stage artifact-gated pipeline in ``research-suite``:
-
-1. Stage 1 — ``spark-articulator``: rough idea → 3-to-5-sentence articulation.
-2. Stage 2 — ``landscape-scanner``: three-layer literature scan + Reviewer 2 pass.
-3. Stage 3 — ``falsifiable-claim``: claim + Heilmeier catechism + kill criterion.
-4. Stages 4-5 — ``theory-scaffold``: stepwise derivation → LaTeX formalism (delegates to ``nonlinear-dynamics-expert`` or ``statistical-physicist`` in science-suite when applicable).
-5. Stage 6 — ``numerical-prototype``: JAX solver + three validation passes (delegates to ``jax-pro`` / ``julia-pro`` / ``simulation-expert`` in science-suite).
-6. Stage 7 — ``experiment-designer``: DoE + instrument capability map (3x margin rule).
-7. Stage 8 — ``premortem-critique``: failure narratives + simulated reviewers.
-
+Refining a rough research idea into a scoped, testable, fundable program. Users start with the single ``research-spark`` hub skill; it reads the request, jumps to the stage it needs (for example "has this been done" to the literature check, "poke holes in my plan" to the review), and loads the stage skills below by path. Nine artifact-gated stages in ``research-suite``:
+1. Stage 1 — ``spark-articulator``: decompose raw notes into epistemically tagged knowledge primitives.
+2. Stage 2 — ``spark-articulator``: relationship map across the fragments.
+3. Stage 3 — ``spark-articulator``: 5-10 candidate idea cards.
+4. Stage 4 — ``landscape-scanner``: two-pass literature (orientation, adversarial novelty search).
+5. Stage 5 — ``landscape-scanner``: weighted ranking with hard rejections; primary idea plus backups.
+6. Stage 6 — ``falsifiable-claim``: seven-component argument with a central insight.
+7. Stage 7 — ``falsifiable-claim``: three-aim research architecture.
+8. Stage 8 — ``experiment-designer``: claim-to-evidence matrix and minimum viable evidence.
+9. Stage 9 — ``premortem-critique``: eight-perspective adversarial review with loop-back.
+Optional tracks, entered on request: ``theory-scaffold`` (stepwise derivation to a LaTeX formalism; delegates to ``nonlinear-dynamics-expert`` or ``statistical-physicist`` in science-suite when applicable) and ``numerical-prototype`` (JAX or Julia solver with three validation passes; delegates to ``jax-pro`` / ``julia-pro`` / ``simulation-expert``). The prototype needs the theory track's ``T2_formalism.tex``.
+A ``proposal_draft.md`` concept note is assembled only after ``workspace_check.py`` exits 0.
 The ``research-spark-orchestrator`` agent drives the pipeline, owns ``_state.yaml``, and fans out to parallel sub-agents at natural stage boundaries.
 
 Related
 -------
 
 - :doc:`/suites/research-suite` — Full research-suite reference (2 agents, 3 workflow tracks)
-- :doc:`/suites/science-suite` — Full science-suite reference (23 hubs → 114 sub-skills)
+- :doc:`/suites/science-suite` — Full science-suite reference (23 hubs → 126 sub-skills)
 - :doc:`/glossary` — Hub Skill, Sub-Skill, and Routing Decision Tree definitions

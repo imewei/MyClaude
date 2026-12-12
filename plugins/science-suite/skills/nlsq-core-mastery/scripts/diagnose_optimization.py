@@ -89,9 +89,8 @@ def _analyze_cost_function(result, diagnostics, verbose):
         )
         if verbose:
             print("   ⚠️  WARNING: Poor cost reduction (<10%)")
-    elif cost_reduction > 99:
-        if verbose:
-            print("   ✓ Excellent cost reduction")
+    elif cost_reduction > 99 and verbose:
+        print("   ✓ Excellent cost reduction")
 
 
 def _analyze_gradient(result, diagnostics, verbose):
