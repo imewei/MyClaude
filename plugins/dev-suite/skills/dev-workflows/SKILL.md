@@ -35,7 +35,7 @@ Airflow DAG design, task dependencies, sensor patterns, and data pipeline orches
 Systematic debugging methodology, profiler-guided diagnosis, and root cause analysis frameworks.
 
 ### [Three-Brain](../three-brain/SKILL.md)
-Multi-model routing between Claude, Codex, and Agy, in two modes. Route mode (default, one-shot): second-opinion code review, high-risk path scrutiny, repeated-failure rescue, multimodal analysis (video/audio/PDF/images), and long-context repository scans. Team mode (persistent): a Claude developer/author plus a Codex reviewer and Agy reviewer stay alive across an ongoing multi-round project, where creation + dual-perspective review repeats across tasks.
+Three-agent work in Herdr TUI: Claude implements and arbitrates, Codex and OMP audit read-only. Covers code review, implementation verification, root-cause debugging and cross-analysis.
 
 ### [Config GC](../config-gc/SKILL.md)
 Human-in-the-loop garbage collection for `~/.claude` itself — stale skills, memory, hooks, permissions, MCP servers, and caches. Periodic maintenance of the Claude Code setup, not the project.
@@ -57,7 +57,7 @@ What is the workflow concern?
 +-- Bug diagnosis / profiler / root cause?
 |   --> dev-suite:debugging-toolkit
 |
-+-- Second opinion / Codex review / Agy scan (one-shot) / dev-team / content-team / multi-round team review?
++-- Second opinion / ask codex / ask omp / three-agent review or debug (Herdr TUI)?
 |   --> dev-suite:three-brain
 |
 +-- Clean up / audit ~/.claude itself (skills, hooks, permissions, caches)?
@@ -76,7 +76,7 @@ What is the workflow concern?
 | README, ADR, docstring, Sphinx, MkDocs                | dev-suite:documentation-standards         |
 | Airflow, DAG, task, XCom, sensor                      | dev-suite:airflow-scientific-workflows    |
 | Debugger, pdb, breakpoint, root cause                 | dev-suite:debugging-toolkit               |
-| Codex, Agy, second opinion, sanity check, all three (one-shot); /ai-pair, dev-team, content-team, team-stop, multi-round review (persistent) | dev-suite:three-brain |
+| Codex, OMP, second opinion, cross-check, all three, three-agent review or debug (Herdr TUI) | dev-suite:three-brain |
 
 ## Checklist
 
@@ -86,5 +86,4 @@ What is the workflow concern?
 - [ ] Check Airflow DAGs have idempotent tasks before scheduling in production
 - [ ] Validate debugging sessions start with hypothesis formation, not random changes
 - [ ] Ensure debugging findings are documented to prevent regression
-- [ ] For high-risk paths (auth, billing, migrations, infra) or repeated failures, route via dev-suite:three-brain (Route mode)
-- [ ] For sustained multi-task projects needing iterative creation + dual review, use dev-suite:three-brain (Team mode)
+- [ ] Inside Herdr TUI, route high-risk paths (auth, billing, migrations, infra) or repeated failures via dev-suite:three-brain

@@ -1,139 +1,103 @@
-# Herdr transport — operational detail
+# Herdr TUI transport
 
-Loaded by `three-brain` when it actually needs to drive the transport: discovering panes,
-starting a missing agent, prompting one, reading the reply, or degrading when a kind is
-unavailable. Kept out of SKILL.md because routing decisions do not need it.
+Commands for driving the Codex and OMP panes. Source: https://herdr.dev/tui/docs/cli-reference/ (0.9.5). The installed version may differ: if a command is rejected, check `herdr --help`. Never run bare `herdr` (it launches the TUI) and never `herdr server stop`.
 
-### 1. Preflight and discovery
+Only the lead session runs `herdr` commands. Do not delegate them to subagents, because `--current` resolves against the calling pane.
 
-```bash
-test "${HERDR_ENV:-}" = 1
-```
-
-If this fails, say you are not running inside Herdr and stop. Do not fall back to shelling out to `codex` or `agy` directly — this skill has no non-Herdr path.
-
-**Normally Claude, Codex, and Agy are already running in the session.** Discovery is the main path; starting an agent is the exception. Find what is live and hand it work:
+## Preflight on a cluster
 
 ```bash
-herdr agent list
+command -v codex; command -v omp
+test -f "${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}/extensions/herdr-omp-agent-state.ts" && echo "omp integration ok"
 ```
 
-Each entry is an `AgentInfo`. Four fields decide everything:
+- A missing CLI is often a `module load` or PATH setup that a new pane also needs. Say so and stop for that agent.
+- Herdr reads OMP's status from its integration. If the file is missing, ask the user to run `herdr integration install omp` once on the cluster. Do not install it yourself.
+- The Herdr server lives on one node. If expected panes are gone after reconnecting, compare `hostname` (round-robin logins) before starting new ones.
+- Agents need network access to their model APIs, which compute nodes often lack. Keep agent panes on the node where they can reach it, and send only test jobs to the scheduler.
 
-| Field | Use |
-|---|---|
-| `agent` | The **kind** — `codex`, `agy`, `claude`. Match on this, never on the name |
-| `name` | The assigned name, **or `null`** for an agent the user started themselves |
-| `pane_id` | Always present. The fallback target, and the only target for an unnamed agent |
-| `agent_status` | `idle` / `working` / `blocked` / `done` / `unknown` |
-
-Resolve one handle per kind with the bundled script — it encodes the three
-selection rules that are easy to get wrong from memory, and it is checked by
-`scripts/test-find-agents.sh` (runs without Herdr, off fixture JSON):
+## Discover
 
 ```bash
-scripts/find-agents.sh              # -> one TSV line per kind: kind, count, handle
+herdr agent list | bash <skill-dir>/scripts/find-agents.sh      # kind, count, handle
 ```
 
-| Rule it enforces | Why it matters |
-|---|---|
-| Match on `agent` (the kind), take `.name // .pane_id` | A user-started agent often has `name: null`; agent commands accept either |
-| Compare `cwd` by **equality**, not prefix | `startswith` adopts `/repo-old` when `$PWD` is `/repo` |
-| Exclude `$HERDR_PANE_ID` | The list includes the pane running this skill; prompting yourself with `--wait` deadlocks |
-
-Act on the count, never on the first line:
+`<skill-dir>` is this skill's base directory. The script matches the agent kind, requires the pane's cwd to equal the repository root, and excludes the calling pane.
 
 | Count | Do |
 |---|---|
-| 1 | Use that handle |
-| 0 | No agent of that kind here — start one (step 2) |
-| 2+ | **Ask the user which.** The extras are other people's or other tasks' agents |
+| 1 | Use that handle if its status allows (below) |
+| 0 | Start one |
+| 2+ | Ask the user which |
 
-Match `agent_status` before sending:
+A non-zero exit means discovery failed, which is not the same as "no agent". Do not start one on an error.
 
-| Status | Do |
+| `agent_status` | Do |
 |---|---|
-| `idle` / `done` | Ready. Prompt it |
-| `working` | Busy on someone else's turn. Wait (`herdr agent wait <target> --timeout …`) or pick another; do not queue a prompt on top |
-| `blocked` | An approval dialog is open. Read it, show the user, ask. Never auto-answer |
-| `unknown` | Herdr can't classify it. This is **not** proof it is free — `agent read` before assuming |
+| `idle`, `done` | Ready |
+| `working` | Busy with someone else's turn: `herdr agent wait <target> --timeout 600000`, or ask |
+| `blocked` | An approval dialog is open. Read it, show the user, never answer it yourself |
+| `unknown` | Not proof it is free. Read the pane first |
 
-### 2. Start an agent only when its kind is missing
+An adopted pane may be in the middle of unrelated work. Read its last lines before prompting it.
 
-If no agent of the needed kind is live in this working directory, create one — and record that you created it, because team-stop closes only those.
+## Start a missing agent with restricted tools
 
-**One split and one `agent start` per kind.** A pane hosts exactly one agent; reusing a pane ID for a second `agent start` replaces or fails against the first.
+One new pane per agent. Take each pane id from `.result.pane.pane_id`; never guess ids.
 
 ```bash
-# repeat this pair per missing kind — never reuse a pane id across two starts
 herdr pane split --current --direction right --cwd "$PWD" --no-focus
-#   -> read PANE from .result.pane.pane_id
-herdr agent start cdx-<slug> --kind codex --pane "$PANE"
+herdr agent start codex-<slug> --kind codex --pane <pane1> -- --sandbox read-only --ask-for-approval never --no-alt-screen
 
 herdr pane split --current --direction down --cwd "$PWD" --no-focus
-#   -> read a NEW PANE id from .result.pane.pane_id
-herdr agent start agy-<slug> --kind agy --pane "$PANE"
+herdr agent start omp-<slug> --kind omp --pane <pane2> -- --tools=read,grep,glob
 ```
 
-Split a wide pane `right` and a narrow or tall pane `down`; check with `herdr pane layout --pane "$HERDR_PANE_ID"`. Always `--no-focus` — the user's focus stays where it was.
+- Names must match `[a-z][a-z0-9_-]{0,31}` and be unique on the server.
+- Right after each split, and before `agent start`, record the pane so that a failed start does not leak it. The record lives in the git directory, so it survives between rounds without touching the worktree:
 
-**Name scoping applies only to agents you start.** Names are unique among live agents on the server, so a bare `codex-reviewer` collides the moment a second team starts. Suffix a short project slug and stay inside `[a-z][a-z0-9_-]{0,31}`: `cdx-payments`, `agy-payments`, `dev-payments`.
+  ```bash
+  echo "<pane> <kind> <name>" >> "$(git rev-parse --git-dir)/three-brain-panes"
+  ```
+- `--no-alt-screen` keeps Codex's scrollback readable. `--tools` limits OMP's built-in tools to reading, so it has no shell to run `git` and the diff is prepared as a file. MCP or extension tools configured for OMP may still load (not verified), so for OMP the tree snapshot is the real check. Do not add `--no-tools`: it also drops the extension Herdr reads OMP's state through.
+- An adopted pane has whatever permissions the user gave it. For it, read-only is only an instruction, and the tree snapshot is the check.
+- If Codex's sandbox fails to start (possible on older cluster kernels), do not switch to `danger-full-access`. Tell the user and ask.
+- `agent_not_ready` usually means a startup dialog (login, directory trust). Read the pane and show the user.
 
-`agent start` requires a pane already sitting at an interactive shell prompt, and never creates layout itself. It returns `agent_not_ready` if the agent is blocked during startup — the name still works for `agent read` and `agent send-keys`, so inspect before re-issuing.
+## Dispatch
 
-### 3. Prompt and wait
+Prompts are files, so there is no shell quoting and the run is reproducible. `--wait` blocks until that agent settles, so start both and wait for both. Run this as one background Bash call:
 
 ```bash
-herdr agent prompt $CODEX "<prompt text>" --wait --timeout 600000
+herdr agent prompt <codex> "Read $RUN/codex.md and follow it." --wait --timeout 900000 > "$RUN/codex.status.json" 2>&1 &
+herdr agent prompt <omp>   "Read $RUN/omp.md and follow it."   --wait --timeout 900000 > "$RUN/omp.status.json" 2>&1 &
+wait
 ```
 
-`--wait` blocks until the first settled `idle`, `done`, or `blocked`. Do not add `--until` for ordinary work; it is only for waiting on a state-specific condition such as an already-running agent asking for input.
-
-Prompt text goes straight through — no temp file, no stdin pipe, no shell quoting of a diff into an argv. To review a diff, tell the agent where to look (`Review the uncommitted changes in this repo`); these are agentic CLIs sitting in the working directory and they read files themselves.
-
-Distinguish the failure returns, because they mean different things:
-
-| Return | Meaning | Do |
+| Error | Meaning | Do |
 |---|---|---|
-| `agent_blocked` | An approval/question dialog was already open; **nothing was sent** | `agent read` the dialog, show it to the user, ask. Never auto-answer |
-| `agent_prompt_stalled` | Submitted, but no `working`/`blocked` activity within 5 s | Inspect with `agent get` before deciding; do not blind-resubmit |
-| `timeout` | Your timeout expired (submission time counts toward it) | Same — the prompt may well have landed |
+| `agent_blocked` | A dialog was already open; nothing was sent | Show it to the user |
+| `agent_prompt_stalled` | Submitted, no activity seen | `herdr agent get <target>` and read before deciding |
+| `timeout` | The prompt may still have arrived | Inspect; do not resubmit blindly |
 
-A timeout or stall is not proof the prompt was never delivered. Re-sending a review prompt twice gets you two turns of work and a confused pane.
+Always pass `--timeout`; `agent wait` otherwise waits forever. A settled state is not success: read the reply.
 
-### 4. Read the result — expect two rounds
-
-```bash
-herdr agent read $CODEX --source recent-unwrapped --lines 200
-```
-
-`recent-unwrapped` joins soft wraps and is the right source for transcripts.
-
-**Codex and Agy render on the terminal's alternate screen, so this often returns a truncated response, and raising `--lines` cannot recover it** — rows that leave the alternate screen never enter Herdr's host scrollback. That is a property of the TUI, not a misconfiguration, so budget for the second round rather than treating it as an error:
+## Read
 
 ```bash
-# only after a first read came back truncated
-herdr agent prompt $CODEX "Write your complete response as Markdown to a file under /tmp and reply with only the file path." --wait --timeout 300000
-herdr agent read $CODEX --source recent-unwrapped --lines 20   # capture just the path
+herdr agent read <target> --source recent-unwrapped --lines 400
 ```
 
-Then Read that file directly. Do **not** ask for file output in the initial prompt — first try the direct read, since a short answer comes back whole and one round is cheaper than two.
+A complete reply ends with the line `END <run-id>`. If it is missing, the reply is unfinished or truncated. Once the agent is idle, ask for the findings again in pages ("repeat findings 1-5 only, then END <run-id>"). Do not ask a read-only agent to write its reply to a file. Save what you read to `$RUN/<agent>.reply.md`.
 
-### 5. Degradation
+Retry a weak answer by narrowing the question, not by restarting the pane. After two failed retries, report that auditor as failed.
 
-**There is no effort ladder.** Reasoning effort is fixed when the agent process starts — for an adopted pane it was set by whoever launched it, and you cannot change it by re-prompting. Do not append "use xhigh reasoning" hints and do not label a retry with an effort level: the label would be fiction, and a reader comparing an `[effort: low]` retry against an `[effort: xhigh]` first pass would be comparing two identical configurations.
+## Clean up
 
-Retry by **narrowing the request**, in the same pane, keeping its context: simplify the prompt → reduce the number of dimensions asked for → ask about one file instead of the whole diff.
+Read `$(git rev-parse --git-dir)/three-brain-panes`. A pane listed there is one this skill started, in this round or an earlier one, so reuse it as its own rather than as a user pane. Before closing, `herdr pane get <pane>` and `herdr agent list` must show that it still holds the recorded agent name, or no agent at all. Then:
 
-After two narrowing attempts fail, stop and label the result `[Claude Fallback — <agent> retries failed]`. Restarting an agent to change its effort is not an option here: it destroys the pane's context, and for an adopted pane it destroys the user's session.
+```bash
+herdr pane close <pane>
+```
 
-### 6. Hard rules
-
-- Never skip the agent prompt and review it yourself. A same-model review is the one thing this skill exists to avoid.
-- Never auto-answer a `blocked` dialog. Surface it and ask.
-- Never close a pane, tab, or workspace you did not create. If you reused an existing agent, it is not yours to shut down.
-- Never run bare `herdr` (it launches the TUI) and never `herdr server stop`.
-- Parse IDs out of the JSON responses. Do not guess `w1:p2` from position.
-- Use `--format ansi` only when colour is itself the evidence.
-
----
+Delete the line after a successful close. No entry means no close. Keep started panes only if the user wants another round; say which are still open.
