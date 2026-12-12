@@ -2,6 +2,13 @@
 
 ## v4.1.0 (2026-12-12)
 
+### dev-suite: `three-brain` rebuilt for Herdr TUI and HPC
+- OMP replaces Agy. Claude leads; Codex (correctness) and OMP (structure and contracts) audit a frozen diff in Review, Verify, Debug and Cross-analysis modes.
+- Spawned auditors start restricted (`codex --sandbox read-only`; OMP's built-in tools limited to `read,grep,glob`), and a tree fingerprint checks every run.
+- Cluster rules: scheduler jobs for tests, run files on a shared filesystem, no `/tmp` hand-offs.
+- Removed: Team mode (dev and content teams) and Agy's multimodal and long-context routes.
+- Fixed: `find-agents.sh` reported 0 agents when stdin was not a terminal, which could start duplicate panes.
+
 ### research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub
 - Nine artifact-gated stages replace the old core-plus-extension layout: primitives, relationship map, candidate ideas, two-pass literature, weighted ranking, seven-component argument, three-aim architecture, minimum viable evidence, eight-perspective adversarial review. Theory (`theory-scaffold`) and prototype (`numerical-prototype`) are optional tracks, and the old stage 4-8 numbers and artifact names are gone.
 - `research-spark` is the only registered pipeline skill. The seven stage skills are hidden sub-skills (`disable-model-invocation: true`) that the hub loads by path. The hub jumps to the stage a request needs ("has this been done", "which idea should I pursue", "poke holes in my plan", "derive the equations"). Registered research skills go from 10 to 3 hubs (14 sub-skills); marketplace totals go from 42 hubs and 169 sub-skills to 35 hubs and 176.

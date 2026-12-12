@@ -4,6 +4,12 @@ Changelog
 v4.1.0 (2026-12-12)
 -------------------
 
+**dev-suite: three-brain rebuilt for Herdr TUI and HPC.** OMP replaces Agy.
+Claude leads; Codex and OMP audit a frozen diff read-only for review,
+verification, debugging and cross-analysis, with scheduler jobs for tests on a
+cluster. Team mode and Agy's multimodal and long-context routes are removed.
+``find-agents.sh`` no longer reports 0 agents when stdin is not a terminal.
+
 **research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub**
 
 * Nine artifact-gated stages replace the old core-plus-extension layout: primitives, relationship map,

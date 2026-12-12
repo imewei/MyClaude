@@ -129,10 +129,10 @@ Entry-point router for the whole suite. Dispatches to the 8 domain hubs below
 Hub: three-brain (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Multi-model routing between Claude, Codex, and Agy: a one-shot second opinion
-(Route mode — code review, multimodal analysis, long-context scans) or a
-persistent dev/content team that stays alive across a multi-round project
-(Team mode). Also reachable from ``dev-workflows``.
+Three-agent work inside Herdr TUI, including on HPC clusters: Claude implements
+and arbitrates while Codex and OMP audit the same frozen change read-only, for
+review, verification, debugging and cross-analysis. It does not run in the
+Herdr GUI. Also reachable from ``dev-workflows``.
 
 Hub: backend-patterns (3 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
