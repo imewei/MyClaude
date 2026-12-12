@@ -2,7 +2,7 @@
 """
 convergence_study.py
 
-Run a convergence study for a Stage 6 prototype. Given a callable that produces
+Run a convergence study for a prototype-track run. Given a callable that produces
 an observable as a function of a resolution parameter (timestep, grid size,
 particle count), run at multiple resolutions and estimate the converged value
 via Richardson extrapolation.

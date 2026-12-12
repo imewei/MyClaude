@@ -3,9 +3,9 @@
 observable_extractor.py
 
 Scaffold for extracting the predicted observable from a simulation trajectory
-in the format Stage 7 (experiment-designer) expects. The actual extraction
+in the format the evidence stage (Stage 8, experiment-designer) expects. The actual extraction
 logic is problem-specific; this module provides the structure and the output
-formatting so that every Stage 6 prototype emits a predicted observable in
+formatting so that every prototype-track run emits a predicted observable in
 the same schema, regardless of what the observable actually is.
 
 The typical integration is:

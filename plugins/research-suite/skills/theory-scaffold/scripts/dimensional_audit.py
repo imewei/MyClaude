@@ -11,11 +11,11 @@ provides the scaffold: an extracted list of equations with their labels, ready
 to be annotated.
 
 Usage:
-    python dimensional_audit.py path/to/05_formalism.tex
-    python dimensional_audit.py path/to/05_formalism.tex --annotate
+    python dimensional_audit.py path/to/T2_formalism.tex
+    python dimensional_audit.py path/to/T2_formalism.tex --annotate
         # writes <input>.audit.md with a checklist
 
-Future extension: a YAML sidecar file (05_formalism.dims.yaml) that maps
+Future extension: a YAML sidecar file (T2_formalism.dims.yaml) that maps
 symbol -> dimensions, which would let the script check automatically.
 """
 

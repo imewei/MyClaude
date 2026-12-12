@@ -1,85 +1,79 @@
 ---
 name: theory-scaffold
-description: Stages 4 and 5 of the research-spark pipeline (merged because derivation and formalization interleave in practice). Derives a theoretical framework from first principles, formalizes it in LaTeX, checks known limits, and identifies governing dimensionless groups. Triggers on phrases like "derive the equations", "write down the theory for this claim", "formalize the model", "check the limits", "identify the dimensionless groups", "build the Fokker-Planck / Langevin / GLE / variational structure for this", "work out the math for the claim", or after Stage 3 completes. Also triggers on SciML gray-box specifications where the user needs to draw the boundary between physics-prescribed and learned components. Enforces a stepwise derivation protocol that blocks multi-step mathematical leaps, because that is where symbolic errors concentrate. Produces 04_theory.md plus a compilable 05_formalism.tex.
+description: Optional track of the research-spark pipeline, called from Stage 7 (research architecture) when an aim is "explain the mechanism or develop a model" and 07_architecture.md records a Theory track decision of Needed = yes. It is not a numbered stage and never appears in `stages_completed`. Derives a theoretical framework from first principles, formalizes it in LaTeX, checks known limits, and identifies governing dimensionless groups. Triggers on phrases like "derive the equations", "write down the theory for this claim", "formalize the model", "check the limits", "identify the dimensionless groups", "build the Fokker-Planck / Langevin / GLE / variational structure for this", "work out the math for the claim", or when Stage 7 marks the theory track as needed. Also triggers on SciML gray-box specifications where the user needs to draw the boundary between physics-prescribed and learned components. Enforces a stepwise derivation protocol that blocks multi-step mathematical leaps, because that is where symbolic errors concentrate. Produces artifacts/T1_theory.md plus a compilable artifacts/T2_formalism.tex.
 ---
 
 # theory-scaffold
 
-Stages 4-5. Derives the theoretical framework and produces a formalized mathematical statement.
+Optional track, called from Stage 7. Derives the theoretical framework and produces a formalized mathematical statement. The 9-stage core is complete without it; the track never renumbers anything and is recorded only as `tracks: {theory: pending | done | skipped (reason)}` in `_state.yaml`.
 
-## Why merged, and why this stage exists
+## When to run it (and when not to)
 
-Deriving the framework and formalizing it mathematically interleave constantly. A formalization step exposes a missing assumption; the derivation is revisited; a new dimensionless group emerges; the formalization updates. Splitting the two stages creates artificial handoffs. This skill handles both.
+Run it when an aim in `07_architecture.md` is "explain the mechanism or develop a model", the question is a mechanism or prediction question, and the system admits a formal model (physical science, dynamics, SciML). Stage 7 records this call under `## Theory track` as `Needed: yes`; confirm it with the user and keep `tracks.theory` at `pending` until the work is done.
 
-Claims without theoretical scaffolding are hard to test because their predictions are imprecise. A spectral gap "should" drop before flocculation, but by how much, over what timescale, under what scaling? Without theory, that is a hunch; with theory, it is a prediction with quantified magnitude and dependencies that Stage 6 can test and Stage 7 can design a measurement for.
+Skip it for design and measurement questions and for domains with no formalizable governing structure; Stage 8's evidence plan carries the methods in those cases and a formalism adds length without adding testability. Write `theory: skipped (reason)` in `_state.yaml` and under `## Theory track`.
+
+Theory earns its cost by turning a hunch into a prediction. A spectral gap "should" drop before flocculation, but by how much, over what timescale, under what scaling? With a model that is a quantified prediction Stage 8 can test and the prototype track can compute. If the claim is already sharp enough to test, derivation delays the work.
+
+Derivation and formalization interleave: formalizing exposes a missing assumption, the derivation is revisited, a new dimensionless group appears. One skill handles both to avoid artificial handoffs.
+
+## Inputs
+
+- `04_landscape.md`: the terminology map (use community symbols and names) and the standard methods and baselines, which are the reference results the limit checks recover.
+- `06_argument.md`: the central insight (section 5) is the thing to formalize; the because-clause says which mechanism the model must express.
+- `07_architecture.md`: the aim, the central claim and its `Refuted if` / `Fails if` condition, and the success criteria. The aim's success criteria fix what the model must predict.
+- `08_evidence.md`, if it exists: the metric rows in the design table are the observables the model must produce. If the formalism cannot yield a quantity in those rows with a stated magnitude, it does not yet serve the claim.
 
 ## Workflow
 
 ### 1. Name the governing framework and the assumptions
 
-From the claim (Stage 3) and the landscape (Stage 2), identify: conservation laws in play (mass, momentum, energy, charge, particle number); symmetries (translation, rotation, time-reversal, gauge); variational structure (action, free energy functional); stochastic framework (Langevin, Fokker-Planck, generalized Langevin with memory, master equation); linear vs nonlinear regime.
+From the argument and the landscape, identify conservation laws (mass, momentum, energy, charge, particle number), symmetries (translation, rotation, time-reversal, gauge), variational structure (action, free energy functional), the stochastic framework (Langevin, Fokker-Planck, generalized Langevin with memory, master equation), and linear vs nonlinear regime.
 
-Write these at the top of `05_formalism.tex` as the "Assumptions and framework" section. Every downstream step references back.
-
-Enumerate assumptions with explicit validity regimes and the cost of violation (qualitative / quantitative / catastrophic). An assumption without a regime is a trap waiting to be sprung.
+Write these at the top of `artifacts/T2_formalism.tex` as "Assumptions and framework", and list the target observables (metric rows or Aim 2 success criteria) as the model's outputs. Every downstream step references back. Give each assumption an explicit validity regime and the cost of violation (qualitative, quantitative, catastrophic); an assumption without a regime is a trap.
 
 ### 2. Load and follow the stepwise derivation protocol
 
-`templates/stepwise_derivation_protocol.md` is the most important piece of this skill. It enforces one conceptual step per invocation with a verification pass before the next is allowed. This is inconvenient in the short term and pays back consistently on any derivation longer than five steps.
+`templates/stepwise_derivation_protocol.md` is the most important piece of this skill. It enforces one conceptual step per invocation with a verification pass before the next. That is inconvenient in the short term and pays back on any derivation longer than five steps.
 
-The short version: one atomic operation (substitute, linearize, transform, integrate by parts, etc.) per step, followed by at least one verification (dimensional check, limit check, or sanity argument). The operation is named explicitly; "after some algebra" is not an operation.
-
-Multi-step leaps hide sign errors and dropped terms in verbose LaTeX. Every stepwise-derivation bug tends to come from trying to save time here.
+One atomic operation (substitute, linearize, transform, integrate by parts) per step, followed by at least one verification (dimensional check, limit check, sanity argument). Name the operation; "after some algebra" is not an operation. Multi-step leaps hide sign errors and dropped terms.
 
 ### 3. Derive the core equations
 
-For each step, emit into `05_formalism.tex` with a LaTeX comment indicating the step number and the operation. `templates/derivation_skeleton.tex` provides the scaffold.
-
-Each step's output is a labeled equation that downstream work (Stage 6 reconciliation, the citation graph in the eventual paper) can reference.
+Emit each step into `T2_formalism.tex` with a LaTeX comment giving the step number and the operation. `templates/derivation_skeleton.tex` is the scaffold. Each step's output is a labeled equation that later work (the prototype track's reconciliation, the eventual paper) can reference. End with an explicit expression for each target observable.
 
 ### 4. Known-limit checks
 
-For every core equation, switch off the new physics (or take a known limit) and verify the theory reduces to the reference result. `scripts/limit_check.py` does symbolic limits via SymPy; for limits that are qualitative or by dimensional argument, write the limit and target explicitly.
+For every core equation, switch off the new physics (or take a known limit) and verify the theory reduces to the reference result, such as a Stage 4 baseline. `python3 ${CLAUDE_PLUGIN_ROOT}/skills/theory-scaffold/scripts/limit_check.py <spec.json>` does symbolic limits via SymPy; for qualitative or dimensional limits, write the limit and target explicitly.
 
-Failure modes this catches that are hard to spot visually:
-- Sign errors that survived the derivation
-- Dropped terms
-- Coefficient errors (powers of 2 or pi, mainly)
-- Implicit assumptions that were not listed in Step 1
-
-If a limit does not reduce correctly, the error is in the derivation or in an un-stated assumption. Find which. Do not proceed until the limit passes; a failed limit that is rationalized propagates forward silently.
+This catches sign errors, dropped terms, coefficient errors (powers of 2 or pi) and assumptions missing from step 1. If a limit fails, the error is in the derivation or an unstated assumption. Find which; do not proceed until the limit passes, because a rationalized failure propagates silently.
 
 ### 5. Dimensional analysis
 
-Identify governing dimensionless groups via Buckingham Pi. `templates/dimensional_analysis.md` has the worksheet and worked examples. `scripts/dimensional_audit.py` extracts equations from the LaTeX for an audit table.
-
-The groups are useful downstream because:
-- They tell Stage 6 which parameters to sweep independently and which are redundant
-- They tell Stage 7 which experimental conditions access which regime
-- If the Pi-theorem count does not match the variable count minus the dimension count, a variable was miscounted: hunt down the discrepancy
+Identify governing dimensionless groups via Buckingham Pi. `templates/dimensional_analysis.md` has the worksheet and worked examples; `python3 ${CLAUDE_PLUGIN_ROOT}/skills/theory-scaffold/scripts/dimensional_audit.py <workspace>/artifacts/T2_formalism.tex` extracts equations from the LaTeX for an audit table. The groups say which parameters the prototype track should sweep, which experimental conditions access which regime, and whether a variable was miscounted (the Pi count equals variables minus dimensions).
 
 ### 6. Gray-box boundary (SciML only)
 
-If the claim involves learned components, specify the boundary explicitly using `templates/graybox_boundary.md`: what is prescribed from physics, what is learned, how each learned piece is validated standalone before coupling.
+If the claim involves learned components, specify the boundary with `templates/graybox_boundary.md`: what physics prescribes, what is learned, and how each learned piece is validated standalone before coupling. Without per-component validation the loss cannot distinguish a theory error, a generalization failure and a preprocessing bug.
 
-Gray-box models without per-component validation fail in ways that are hard to diagnose once everything is coupled, because the loss function cannot distinguish a theoretical error, a learned-component generalization failure, and a data-preprocessing bug. The per-component pass-criterion is the mechanism that separates these.
+### 7. Write `artifacts/T1_theory.md`
 
-### 7. Write `04_theory.md` (the prose companion)
+The prose companion the user re-reads to remember what the theory says; it points into the `.tex` for detail. Sections: framework and assumptions; core result with physical interpretation; predicted form of each target observable; derivation outline with pointers to LaTeX sections; limits verified; dimensionless groups; gray-box spec if SciML; open questions. End it with the uncertainty block from `../_research-commons/scripts/uncertainty.py`: `## Weakest assumption` with the four fields.
 
-`04_theory.md` is the document the user re-reads to remember what the theory says. It points into the `.tex` for details.
+### 8. Feed back, compile, lint, hand back
 
-Structure: framework and assumptions; core result with physical interpretation; derivation outline with pointers to LaTeX sections; limits verified; dimensionless groups; gray-box spec if SciML; open questions for Stage 6.
-
-### 8. Compile, lint, hand off
-
-Run `scripts/latex_compile_check.sh` on the `.tex` file. Fix undefined references or compile errors. Style-lint `04_theory.md`. Update `_state.yaml`.
+- Append a short note under Aim 2 in `07_architecture.md` (what the model predicts, which limits passed, what it changed about the aim) and, if `08_evidence.md` exists, update the MVE metric rows with the predicted form and expected effect size. Do not renumber or restructure either file.
+- Run `bash ${CLAUDE_PLUGIN_ROOT}/skills/theory-scaffold/scripts/latex_compile_check.sh <workspace>/artifacts/T2_formalism.tex` and fix undefined references. Style-lint with `python3 ${CLAUDE_PLUGIN_ROOT}/skills/_research-commons/scripts/style_lint.py --strict <workspace>/artifacts/T1_theory.md`.
+- Set `tracks.theory: done` in `_state.yaml` (do not touch `stages_completed`) and update `idea_canvas.md` sections C (theoretical rationale, assumptions) and D (Aim 2).
 
 ## Failure modes worth naming
 
-- **Leaping multiple steps at once because "the algebra is obvious."** This is where sign errors live. The protocol exists for the cases where the algebra feels obvious but is not.
-- **Skipping the limit check because "the derivation is clean."** Clean derivations routinely have dropped factors. Limit checks are cheap and catch them.
-- **Implicit dimensionless groups.** Write them down even when they feel obvious. The explicit list is what Stage 6 consumes; a mental list does not transfer.
-- **Gray-box boundary without per-component validation plans.** A learned component that "learns what the physics does not" is an un-validated component. Specify what would falsify it in isolation.
+- **Deriving theory the claim does not need.** A formalism that predicts nothing in the metric rows or Aim 2 success criteria is decoration. Return to the `## Theory track` decision in `07_architecture.md` instead of deriving on.
+- **Leaping multiple steps because "the algebra is obvious."** This is where sign errors live.
+- **Skipping the limit check because "the derivation is clean."** Clean derivations routinely have dropped factors; limit checks are cheap.
+- **Implicit dimensionless groups.** Write them down even when they feel obvious; a mental list does not transfer to the prototype track.
+- **Gray-box boundary without per-component validation plans.** A component that "learns what the physics does not" is unvalidated until you state what would falsify it in isolation.
+- **Notation drifting from the community's.** The Stage 4 terminology map exists so reviewers can read the formalism.
 
 ## Templates and scripts
 
@@ -91,6 +85,6 @@ Run `scripts/latex_compile_check.sh` on the `.tex` file. Fix undefined reference
 - `scripts/limit_check.py`: SymPy-based symbolic limit verification
 - `scripts/latex_compile_check.sh`: compile plus undefined-reference check
 
-## Handoff to Stage 6
+## Handoff
 
-Stage 6 takes `05_formalism.tex` as the authoritative equation set and implements it in JAX. Stage 6's reconciliation check compares symbols in the code against symbols in the LaTeX. If they disagree, either the theory or the code is wrong; finding out which is the point of running Stage 6 at all.
+Return to the core: the next stage is Stage 8, [experiment-designer](../experiment-designer/SKILL.md), which reads the Aim 2 note and the updated metric rows. The orchestrator (`research-spark`) resumes where it left off. Stage 9 reads `T1_theory.md` and `T2_formalism.tex` if they exist. If a pilot or simulation is wanted, Stage 8's `## Pilot` can call [numerical-prototype](../numerical-prototype/SKILL.md), which takes `T2_formalism.tex` as the authoritative equation set; if code and LaTeX disagree, either the theory or the code is wrong, and finding out which is the point.

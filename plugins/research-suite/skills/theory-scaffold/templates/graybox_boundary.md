@@ -8,7 +8,7 @@ Gray-box models that are not specified component-wise fail in ways that are hard
 
 ## The specification
 
-### 1. Governing equations (from Stage 4-5)
+### 1. Governing equations (from the theory track, T2_formalism.tex)
 
 Write the governing equations in their prescribed form, with placeholders for the terms that will be learned.
 

@@ -1,7 +1,7 @@
 """
 prototype_skeleton.py
 
-Starting scaffold for Stage 6 numerical prototypes. Copy into src/<package>/core.py
+Starting scaffold for prototype-track numerical prototypes. Copy into src/<package>/core.py
 and fill in the physics for your specific formalism.
 
 Conventions (see _research-commons/code_architecture/jax_first_rules.md):
@@ -65,7 +65,7 @@ def _single_particle_update(pos: Array, vel: Array, key: Array, params: Params) 
     Fill in the physics from Eq. (X) of the formalism here.
     """
     # Placeholder: overdamped Brownian dynamics with an interaction stub.
-    # Replace with the physics from 05_formalism.tex.
+    # Replace with the physics from T2_formalism.tex.
     noise = jax.random.normal(key, pos.shape, dtype=DTYPE)
     drift = -params.interaction_strength * pos  # stub interaction
     new_pos = pos + drift * params.dt + jnp.sqrt(2 * params.diffusion * params.dt) * noise
@@ -114,9 +114,9 @@ def integrate(
 # --- Observable extractor ---------------------------------------------------
 def extract_observable(trajectory: State, params: Params) -> dict:
     """
-    Convert the trajectory into the predicted observable that Stage 7 will
+    Convert the trajectory into the predicted observable that Stage 8 will
     design a measurement for. Replace this with the problem-specific observable
-    from 04_theory.md.
+    named in the 08_evidence.md metric rows.
 
     Returned dict follows templates/predicted_observable.md.
     """

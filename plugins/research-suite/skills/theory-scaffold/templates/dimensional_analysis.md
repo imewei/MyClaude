@@ -1,6 +1,6 @@
 # Dimensional analysis worksheet
 
-Buckingham Pi-theorem workflow. Use it on the final governing equation(s) from the derivation. The dimensionless groups that fall out are the parameters Stage 6 will sweep.
+Buckingham Pi-theorem workflow. Use it on the final governing equation(s) from the derivation. The dimensionless groups that fall out are the parameters the prototype track will sweep.
 
 ## Step 1: List all variables
 
