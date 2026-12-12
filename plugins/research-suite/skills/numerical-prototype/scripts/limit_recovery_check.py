@@ -2,7 +2,7 @@
 """
 limit_recovery_check.py
 
-Automate the analytic-limit recovery pass for a Stage 6 numerical prototype.
+Automate the analytic-limit recovery pass for a prototype-track numerical prototype.
 Given a simulation callable and an analytic reference for the limiting case,
 run both and report whether they agree within tolerance.
 

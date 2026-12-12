@@ -2,7 +2,7 @@
 
 Every code artifact produced by the research-spark stack uses the same environment contract.
 
-Julia counterpart: see `julia_first_rules.md` if Julia was chosen for the Stage 6 prototype instead.
+Julia counterpart: see `julia_first_rules.md` if Julia was chosen for the numerical-prototype track instead.
 
 ## Python version
 

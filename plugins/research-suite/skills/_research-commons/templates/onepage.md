@@ -1,6 +1,6 @@
 # One-page summary
 
-Used at Stage 8 for external critique. Must fit on a single printed page (approximately 500 words).
+Optional end step of Stage 9 for external critique. Must fit on a single printed page (approximately 500 words).
 
 ## Structure
 

@@ -8,7 +8,7 @@ Cheapest and most diagnostic first. Most expensive and most specific last.
 
 A typical order for Rheo-SAXS-XPCS work:
 
-1. **Simulation with pre-measurement parameters** (hours to days, computed locally). Confirms the predicted observable has the expected magnitude given the nominal system parameters. If not, revisit Stage 6 before any physical measurement.
+1. **Simulation with pre-measurement parameters** (hours to days, computed locally). Confirms the predicted observable has the expected magnitude given the nominal system parameters. If not, revisit the prototype track (`T3_prototype.md`) or the MVE effect-size estimate before any physical measurement.
 
 2. **Sample characterization** (hours, bench chemistry). Volume fraction, particle size distribution, zeta potential, viscosity at low shear. Confirms the sample is what you think it is. Samples that fail this gate do not proceed.
 
@@ -27,7 +27,7 @@ Between each pair of modalities, place a decision point with an explicit criteri
 - After characterization: does the sample match the nominal spec within tolerance? If not, make a new sample.
 - After benchtop rheology: is the rheological signature in the expected range? If not, the claim's premise may be wrong for this sample; reconsider before using beamtime.
 - After static SAXS: is the structure factor consistent with the assumption underlying the predicted observable? If not, the observable extraction may not work as predicted.
-- After initial XPCS runs: does the signal look like the predicted observable at all? If not, stop the campaign, revisit Stage 6.
+- After initial XPCS runs: does the signal look like the predicted observable at all? If not, stop the campaign, revisit the prediction in `T3_prototype.md` or the MVE metric rows.
 
 ## Time budget
 
@@ -67,7 +67,7 @@ If the plan is building something that should produce a target state, the orderi
 
 ## Writing the sequencing in the plan
 
-In the 07_plan.md artifact, the sequencing goes in its own section with:
+In `08_evidence.md`, the sequencing goes in its own subsection of `## Detailed plan` with:
 - Ordered list of modalities and their estimated duration
 - Decision point between each adjacent pair, with the criterion that advances or halts
 - Total estimated duration with contingency

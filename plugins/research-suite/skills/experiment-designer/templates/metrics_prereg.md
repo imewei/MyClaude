@@ -1,13 +1,13 @@
 # Pre-registered success metrics
 
-Fixed at Stage 7. Not revised post-hoc. The metrics turn the Stage 3 claim into a binary pass/fail that the Stage 6 predicted observable and the Stage 7 measurement can resolve.
+Fixed when the Detailed plan is written (Stage 8, optional mode). Not revised post-hoc. The metrics turn the `**Refuted if.**` and `**Fails if.**` clauses in `07_architecture.md`, and the minimum meaningful outcome column of the `08_evidence.md` matrix, into a binary pass/fail that the measurement can resolve. Start from thresholds already pre-specified there; do not invent new ones.
 
 ## For each claim component
 
 ```
 ### Metric N: [name]
 
-**What is measured:** [observable, reference to Stage 6 predicted observable file]
+**What is measured:** [metric row from the MVE design table in `08_evidence.md`; `T3_prototype.md` predicted observable if the prototype track ran]
 
 **Sample size:** [N, from power analysis]
 

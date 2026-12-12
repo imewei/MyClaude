@@ -1,6 +1,6 @@
 # Risk register
 
-Structured list of risks, with explicit probability, impact, mitigation, and early-signal columns. The early-signal column is the hook Stage 8 (premortem-critique) will use to insert milestones back into the plan.
+Structured list of risks, with explicit probability, impact, mitigation, and early-signal columns. The early-signal column is the hook Stage 9 (premortem-critique, `09_review.md`) will use to insert milestones back into the plan.
 
 ## Format
 
@@ -33,7 +33,7 @@ Priority is derived: any H in either P or I makes the row at least MEDIUM; H in 
 
 ## Why the early-signal column is critical
 
-Stage 8 (premortem-critique) writes the failure narrative from the plan. Its output is a list of failure modes with early signals. Those early signals get inserted into the plan as milestones, making the risk register a living document rather than a compliance exercise.
+Stage 9 (premortem-critique) writes the failure narrative from the plan. Its output is a list of failure modes with early signals. Those early signals get inserted into the plan as milestones, making the risk register a living document rather than a compliance exercise.
 
 If a risk has no early signal, it means the team will not know the risk materialized until the damage is done. That is the worst case. Every H-priority risk should have an early signal that can be checked in month 1 or 2.
 

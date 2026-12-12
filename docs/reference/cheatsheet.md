@@ -1,6 +1,6 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **21 Registered Commands** | **42 Hub Skills** (routing to 169 sub-skills; 211 SKILL.md on disk)
+**3 Suites** | **27 Agents** | **21 Registered Commands** | **35 Hub Skills** (routing to 176 sub-skills; 211 SKILL.md on disk)
 **Version:** 4.0.6
 
 ---
@@ -30,13 +30,13 @@ plugin.json → hub skill → routing decision tree → sub-skill
 
 ### 2. Research Suite (`research-suite`)
 
-**Purpose:** Peer review, research-spark pipeline (5-stage core + optional extension), and methodology orchestration.
+**Purpose:** Peer review, research-spark pipeline (9-stage pipeline + optional theory and prototype tracks), and methodology orchestration.
 
 | Component | Count | Details |
 |-----------|-------|---------|
 | Agents | 2 | research-expert (opus), research-spark-orchestrator (opus) |
 | Commands | 3 registered | `/lit-review`, `/paper-implement`, `/replicate` |
-| Skills | 10 hubs → 7 sub | research-hub, research-spark, scientific-review, spark-articulator, landscape-scanner, falsifiable-claim, theory-scaffold, numerical-prototype, experiment-designer, premortem-critique (research-practice is a sub-skill reached via research-hub) |
+| Skills | 3 hubs → 14 sub | research-hub, research-spark, scientific-review (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
 | Hooks | 4 events | SessionStart (artifact-resume), PostToolUse (scientific-review deliverable check), SubagentStop (research-spark artifact check), TaskCompleted (audit log) |
 
 ### 3. Science Suite (`science-suite`)
@@ -69,7 +69,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 
 ### Research (idea to plan)
 1. `@research-spark-orchestrator` — drive the pipeline
-2. Stages 1-5 (core) emit `01_spark.md` → `05_formalism.tex` into `artifacts/`, ending in a fundable proposal; Stages 6-8 (optional) continue to `08_premortem.md` only on request
+2. Nine stages emit `01_primitives.md` → `09_review.md` into `artifacts/`, then, once `research-spark/scripts/workspace_check.py <workspace>` exits 0, a 2-3 page `proposal_draft.md` concept note; theory and prototype are optional tracks (`T1_theory.md`, `T2_formalism.tex`, `T3_prototype.md`) on request
 3. `SubagentStop` hook verifies each stage artifact before advancing
 
 ### Peer Review (manuscript to .docx)

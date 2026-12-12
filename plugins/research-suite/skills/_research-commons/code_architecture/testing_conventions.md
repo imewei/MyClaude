@@ -1,8 +1,8 @@
 # Testing conventions
 
-Every code module emitted by the research-spark stack has a matching test file. The test file structure is fixed so that the reconciliation scripts and the Stage 6 validation passes can locate tests automatically.
+Every code module emitted by the research-spark stack has a matching test file. The test file structure is fixed so that the reconciliation scripts and the prototype-track validation passes can locate tests automatically.
 
-Julia counterpart: see `julia_first_rules.md` if Julia was chosen for the Stage 6 prototype instead.
+Julia counterpart: see `julia_first_rules.md` if Julia was chosen for the numerical-prototype track instead.
 
 ## Test file layout
 
@@ -86,6 +86,6 @@ def test_convergence(default_params):
 - Exact floating-point equality for stochastic simulations (use `rtol`/`atol` with documented tolerance)
 - Wall-clock performance (put those in `benchmarks/`, not `tests/`, and mark with `@pytest.mark.benchmark`)
 
-## How this integrates with Stage 6
+## How this integrates with the prototype track
 
-The `numerical-prototype` skill runs these tests as its validation pass. If the property tests or limit-recovery tests fail, the prototype does not pass validation and the Stage 6 artifact is flagged incomplete.
+The `numerical-prototype` skill runs these tests as its validation pass. If the property tests or limit-recovery tests fail, the prototype does not pass validation and T3_prototype.md is flagged incomplete.

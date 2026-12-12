@@ -1,7 +1,7 @@
 """
 prototype_skeleton.jl
 
-Starting scaffold for Stage 6 numerical prototypes implemented in Julia. Copy
+Starting scaffold for prototype-track numerical prototypes implemented in Julia. Copy
 into src/<PackageName>.jl, rename `module PrototypeSkeleton` to match the
 package name, and fill in the physics for your specific formalism. The
 `_self_test` block below the module is for running this file standalone
@@ -67,7 +67,7 @@ in the hot loop. Fill in the physics from Eq. (X) of the formalism here.
 """
 function step!(state::State, params::Params, rng::AbstractRNG)
     # Placeholder: overdamped Brownian dynamics with an interaction stub.
-    # Replace with the physics from 05_formalism.tex.
+    # Replace with the physics from T2_formalism.tex.
     noise_scale = sqrt(2 * params.diffusion * params.dt)
     @inbounds for i in axes(state.positions, 2)
         for d in axes(state.positions, 1)
@@ -101,11 +101,11 @@ end
 """
     extract_observable(trajectory, params) -> NamedTuple
 
-Convert the trajectory into the predicted observable that Stage 7 will design
+Convert the trajectory into the predicted observable that Stage 8 will design
 a measurement for. Replace with the problem-specific observable from
-04_theory.md. Returns the identity/values subset of the schema in
+the 08_evidence.md metric rows. Returns the identity/values subset of the schema in
 templates/predicted_observable.md; combine with uncertainty and units via
-scripts/observable_extractor.py's ObservableBuilder before the Stage 6 write-up.
+scripts/observable_extractor.py's ObservableBuilder before the T3_prototype.md write-up.
 """
 function extract_observable(trajectory::Vector{State}, params::Params)
     t = [s.t for s in trajectory]

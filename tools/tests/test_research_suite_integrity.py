@@ -360,7 +360,7 @@ def test_subagent_stop_flags_missing_artifact_on_disk(tmp_path):
     proj = tmp_path / "my-idea"
     proj.mkdir()
     (proj / "_state.yaml").write_text(
-        "current_stage: 4\nstages_completed: [3]\n", encoding="utf-8"
+        "schema: 2\ncurrent_stage: 4\nstages_completed: [3]\n", encoding="utf-8"
     )
     (proj / "artifacts").mkdir()
 
@@ -369,7 +369,7 @@ def test_subagent_stop_flags_missing_artifact_on_disk(tmp_path):
         {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
     )
 
-    assert "03_claim.md" in hook_context(out)
+    assert "03_candidates.md" in hook_context(out)
     assert "not found" in hook_context(out)
 
 
@@ -377,9 +377,9 @@ def test_subagent_stop_confirms_artifact_present_on_disk(tmp_path):
     proj = tmp_path / "my-idea"
     (proj / "artifacts").mkdir(parents=True)
     (proj / "_state.yaml").write_text(
-        "current_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
+        "schema: 2\ncurrent_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
     )
-    (proj / "artifacts" / "03_claim.md").write_text("claim\n", encoding="utf-8")
+    (proj / "artifacts" / "03_candidates.md").write_text("candidates\n", encoding="utf-8")
 
     out = run_hook(
         "subagent_stop.py",
@@ -395,10 +395,10 @@ def test_subagent_stop_does_not_flag_in_progress_stage(tmp_path):
     proj = tmp_path / "my-idea"
     proj.mkdir()
     (proj / "_state.yaml").write_text(
-        "current_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
+        "schema: 2\ncurrent_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
     )
     (proj / "artifacts").mkdir()
-    for name in ("01_spark.md", "02_landscape.md", "03_claim.md"):
+    for name in ("01_primitives.md", "02_map.md", "03_candidates.md"):
         (proj / "artifacts" / name).write_text("x\n", encoding="utf-8")
 
     out = run_hook(
@@ -406,7 +406,43 @@ def test_subagent_stop_does_not_flag_in_progress_stage(tmp_path):
         {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
     )
 
-    assert "04_theory.md" not in hook_context(out)
+    assert "04_landscape.md" not in hook_context(out)
+    assert "verified present" in hook_context(out)
+
+
+def test_subagent_stop_checks_only_the_highest_completed_stage(tmp_path):
+    """A skipped or reordered stage must not trip the check: only the
+    artifact of max(stages_completed) is verified."""
+    proj = tmp_path / "my-idea"
+    (proj / "artifacts").mkdir(parents=True)
+    (proj / "_state.yaml").write_text(
+        "schema: 2\ncurrent_stage: 9\nstages_completed: [1, 2, 3, 8]\n", encoding="utf-8"
+    )
+    (proj / "artifacts" / "08_evidence.md").write_text("e\n", encoding="utf-8")
+
+    out = run_hook(
+        "subagent_stop.py",
+        {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
+    )
+
+    assert "verified present" in hook_context(out)
+
+
+def test_subagent_stop_verifies_legacy_workspace_against_old_names(tmp_path):
+    """A workspace created before schema 2 (eight stages, old filenames) is
+    verified against the old artifact map, not false-flagged."""
+    proj = tmp_path / "old-idea"
+    (proj / "artifacts").mkdir(parents=True)
+    (proj / "_state.yaml").write_text(
+        "current_stage: 4\nstages_completed: [1, 2, 3]\n", encoding="utf-8"
+    )
+    (proj / "artifacts" / "03_claim.md").write_text("claim\n", encoding="utf-8")
+
+    out = run_hook(
+        "subagent_stop.py",
+        {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
+    )
+
     assert "verified present" in hook_context(out)
 
 
@@ -434,7 +470,7 @@ def test_subagent_stop_finds_default_workspace_layout(tmp_path):
     proj = tmp_path / "research-spark" / "my-idea"
     proj.mkdir(parents=True)
     (proj / "_state.yaml").write_text(
-        "current_stage: 4\nstages_completed: [3]\n", encoding="utf-8"
+        "schema: 2\ncurrent_stage: 4\nstages_completed: [3]\n", encoding="utf-8"
     )
     (proj / "artifacts").mkdir()
 
@@ -443,8 +479,83 @@ def test_subagent_stop_finds_default_workspace_layout(tmp_path):
         {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
     )
 
-    assert "03_claim.md" in hook_context(out)
+    assert "03_candidates.md" in hook_context(out)
     assert "not found" in hook_context(out)
+
+
+def _stop_fixture(tmp_path, state: str):
+    proj = tmp_path / "my-idea"
+    (proj / "artifacts").mkdir(parents=True, exist_ok=True)
+    (proj / "_state.yaml").write_text(state, encoding="utf-8")
+    return proj
+
+
+def test_subagent_stop_accepts_plugin_scoped_agent_type(tmp_path):
+    """Claude Code reports `<plugin>:<agent>`; the documented SubagentStop payload."""
+    _stop_fixture(tmp_path, "schema: 2\ncurrent_stage: 9\nstages_completed: [9]\n")
+    for name in ("research-suite:research-spark-orchestrator", "other-plugin:research-spark-orchestrator"):
+        out = run_hook(
+            "subagent_stop.py",
+            {"hook_event_name": "SubagentStop", "agent_type": name, "cwd": str(tmp_path)},
+        )
+        assert "09_review.md" in hook_context(out)
+    out = run_hook(
+        "subagent_stop.py",
+        {"hook_event_name": "SubagentStop", "agent_type": "research-suite:research-expert", "cwd": str(tmp_path)},
+    )
+    assert out == {}
+    out = run_hook(
+        "subagent_stop.py",
+        {"agent_type": "not-research-spark-orchestrator", "cwd": str(tmp_path)},
+    )
+    assert out == {}
+
+
+def test_subagent_stop_reads_block_sequence(tmp_path):
+    _stop_fixture(tmp_path, "schema: 2\ncurrent_stage: 9\nstages_completed:\n  - 3\n  - 9\n  - 4\n")
+    out = run_hook(
+        "subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)}
+    )
+    assert "09_review.md" in hook_context(out)
+    assert "not found" in hook_context(out)
+
+
+def test_subagent_stop_flags_invalid_stages_completed(tmp_path):
+    for bad in ("[3, nine]", "[0]", "[10]", "3", "[3, 9", "\n  - 2\n  - x"):
+        _stop_fixture(tmp_path, f"schema: 2\ncurrent_stage: 4\nstages_completed: {bad}\n")
+        out = run_hook(
+            "subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)}
+        )
+        assert "stages_completed is invalid" in hook_context(out), bad
+
+
+def test_subagent_stop_rejects_quoted_and_malformed_flow_lists(tmp_path):
+    for bad in ('["9"]', "[3,,9]", "[,]", "[3] extra", "['9', 3]"):
+        _stop_fixture(tmp_path, f"schema: 2\ncurrent_stage: 4\nstages_completed: {bad}\n")
+        out = run_hook(
+            "subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)}
+        )
+        assert "stages_completed is invalid" in hook_context(out), bad
+    _stop_fixture(tmp_path, 'schema: 2\ncurrent_stage: 4\nstages_completed:\n  - "9"\n')
+    out = run_hook("subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)})
+    assert "stages_completed is invalid" in hook_context(out)
+
+
+def test_subagent_stop_accepts_multiline_flow_with_comments_and_trailing_comma(tmp_path):
+    _stop_fixture(
+        tmp_path,
+        "schema: 2\ncurrent_stage: 9\nstages_completed: [\n  3,  # done\n\n  # the review\n  9,\n]\n",
+    )
+    out = run_hook("subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)})
+    assert "09_review.md" in hook_context(out) and "not found" in hook_context(out)
+
+
+def test_subagent_stop_legacy_schema_rejects_stage_nine(tmp_path):
+    _stop_fixture(tmp_path, "current_stage: 4\nstages_completed: [9]\n")
+    out = run_hook(
+        "subagent_stop.py", {"agent_type": "research-spark-orchestrator", "cwd": str(tmp_path)}
+    )
+    assert "stages_completed is invalid" in hook_context(out)
 
 
 def test_subagent_stop_silent_for_other_agents():
@@ -614,3 +725,60 @@ def test_julia_prototype_skeleton_self_test_runs():
     assert final_value >= 0, (
         f"mean-square displacement must be non-negative, got {final_value}"
     )
+
+
+# --- research-spark is the only registered entry for the pipeline ---
+
+SPARK_STAGE_SKILLS = [
+    "spark-articulator",
+    "landscape-scanner",
+    "falsifiable-claim",
+    "experiment-designer",
+    "premortem-critique",
+    "theory-scaffold",
+    "numerical-prototype",
+]
+
+
+def _frontmatter(path: Path) -> str:
+    return path.read_text(encoding="utf-8").split("---")[1]
+
+
+def test_only_three_research_hubs_are_registered():
+    skills = json.loads((SUITE / ".claude-plugin" / "plugin.json").read_text())["skills"]
+    assert skills == [
+        "./skills/research-hub",
+        "./skills/research-spark",
+        "./skills/scientific-review",
+    ]
+
+
+@pytest.mark.parametrize("name", SPARK_STAGE_SKILLS)
+def test_spark_stage_skill_is_a_hidden_sub_skill(name: str):
+    skill = SUITE / "skills" / name / "SKILL.md"
+    assert re.search(r"(?m)^disable-model-invocation: true$", _frontmatter(skill))
+    hub = (SUITE / "skills" / "research-spark" / "SKILL.md").read_text(encoding="utf-8")
+    assert f"../{name}/SKILL.md" in hub, f"research-spark must link {name} so it stays reachable"
+
+
+def test_spark_hub_routes_every_stage_and_track_from_a_request():
+    hub = (SUITE / "skills" / "research-spark" / "SKILL.md").read_text(encoding="utf-8")
+    section = hub.split("## Jumping in from a request", 1)[1].split("\n## ", 1)[0]
+    for stage in range(1, 10):
+        assert re.search(rf"\| Stage {stage}\b", section), f"no request row routes to Stage {stage}"
+    for target in ("assemble", "theory track", "prototype track", "resume"):
+        assert target in section, f"no request row routes to {target}"
+
+
+def test_spark_jump_rules_cover_the_cases_real_prompts_exposed():
+    hub = (SUITE / "skills" / "research-spark" / "SKILL.md").read_text(encoding="utf-8")
+    rules = hub.split("**Jump rules.**", 1)[1].split("\n## ", 1)[0]
+    for needle in (
+        "run its checker",  # a finished stage whose artifact fails counts as missing
+        "Needed: yes",  # theory track entry condition
+        "T2_formalism.tex",  # prototype track entry condition
+        "`overrides`",  # skipped stages are logged, not completed
+        "scientific-review",  # someone else's manuscript is not a pipeline request
+        "reopens that stage",  # one-line notice before re-entry
+    ):
+        assert needle in rules, f"jump rules lost: {needle}"

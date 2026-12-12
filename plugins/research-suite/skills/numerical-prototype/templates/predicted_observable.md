@@ -1,6 +1,6 @@
 # Predicted observable
 
-Standardized format for the handoff from Stage 6 to Stage 7. The predicted observable file tells the experimental designer what signal the measurement needs to resolve.
+Standardized format for the handoff from the prototype track to Stage 8 (`08_evidence.md`, `## Pilot` and `## Detailed plan`). The predicted observable file tells the experimental designer what signal the measurement needs to resolve.
 
 ## Required fields
 
@@ -8,7 +8,7 @@ Standardized format for the handoff from Stage 6 to Stage 7. The predicted obser
 
 - **Name:** Short identifier (e.g., "g1_correlation_function", "spectral_gap_time_series", "mean_square_displacement")
 - **Type:** Time series / spectrum / scalar / tensor / distribution
-- **Physical meaning:** 1-2 sentences linking this observable to the claim from Stage 3.
+- **Physical meaning:** 1-2 sentences linking this observable to the central claim in 07_architecture.md and a metric row in 08_evidence.md.
 
 ### 2. Predicted values
 
@@ -27,11 +27,11 @@ Every reported value has an uncertainty. The uncertainty has three components, r
 - **Parametric:** from sensitivity to physical parameters within their validity range (often the largest)
 - **Statistical:** if the observable is derived from stochastic simulation, the standard error from the ensemble
 
-Total uncertainty at the expected measurement point is the quadrature sum, but reporting the components lets Stage 7 reason about which source dominates.
+Total uncertainty at the expected measurement point is the quadrature sum, but reporting the components lets Stage 8 reason about which source dominates.
 
 ### 4. Temporal structure (for time-dependent observables)
 
-- **Characteristic timescale:** the timescale of the feature Stage 7 needs to resolve
+- **Characteristic timescale:** the timescale of the feature Stage 8 needs to resolve
 - **Minimum required sampling rate:** 10× the inverse characteristic timescale, at minimum, to avoid aliasing
 - **Total duration:** how long the measurement window must be
 
@@ -54,7 +54,7 @@ The noise model matters because it sets the signal-to-noise ratio the experiment
 
 ### 7. Expected signal-to-noise at typical measurement conditions
 
-Estimate: given the observable amplitude and the noise model, what SNR would a typical measurement achieve? This is the number Stage 7 will try to improve.
+Estimate: given the observable amplitude and the noise model, what SNR would a typical measurement achieve? This is the number Stage 8 will try to improve.
 
 ## File format
 
@@ -103,6 +103,6 @@ noise_model:
 expected_snr_at_typical_conditions: 15
 ```
 
-## What Stage 7 does with this
+## What Stage 8 does with this
 
-Stage 7 compares each field against the available instrument's capability. The 3× margin rule applies on every dimension (time, space, SNR): if the margin is less than 3, the measurement is flagged high-risk and requires an explicit mitigation in the plan.
+Stage 8 compares each field against the available instrument capability (capability map in `## Detailed plan`). The 3× margin rule applies on every dimension (time, space, SNR): if the margin is less than 3, the measurement is flagged high-risk and requires an explicit mitigation in the plan.

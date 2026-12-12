@@ -5,7 +5,7 @@
 # any undefined references or compilation errors.
 #
 # Usage:
-#   bash latex_compile_check.sh path/to/05_formalism.tex
+#   bash latex_compile_check.sh path/to/T2_formalism.tex
 #
 # Exit codes:
 #   0: compilation succeeded with no undefined references

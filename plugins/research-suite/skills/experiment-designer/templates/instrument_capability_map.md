@@ -1,6 +1,6 @@
 # Instrument capability map
 
-For each observable dimension the measurement depends on, compare the predicted signal (from Stage 6) against the instrument's capability. The 3× margin rule is a heuristic default; override with an explicit, logged reason if Wei's experience with the specific instrument indicates a different threshold.
+For each observable dimension the measurement depends on, compare the predicted signal (from `T3_prototype.md` when the prototype track ran, or the effect size in the MVE design table's metric rows in `08_evidence.md` and the Stage 7 feasibility screen in `07_architecture.md` when it did not) against the instrument's capability. The 3× margin rule is a heuristic default; override with an explicit, logged reason if Wei's experience with the specific instrument indicates a different threshold.
 
 ## Format
 
@@ -42,8 +42,8 @@ When a dimension is MEDIUM or HIGH, the mitigation must be specific, not aspirat
 
 - **"Increase photon flux":** specify by what factor and at what cost (beam damage, reduced coherence, longer exposure)
 - **"Ensemble multiple runs":** specify how many and what that does to total duration
-- **"Alternative observable":** specify which; Stage 6 may need a new extraction
-- **"Rescope the claim":** specify what the rescoped claim would be; this sends the plan back to Stage 3
+- **"Alternative observable":** specify which; the prototype track (`T3_prototype.md`) may need a new extraction
+- **"Rescope the claim":** specify what the rescoped claim would be; this sends the plan back to the Stage 7 claim in `07_architecture.md`
 
 Aspirational mitigations ("we will be careful", "we will calibrate") are not mitigations.
 
@@ -61,7 +61,7 @@ Every override is recorded in the artifact with a one-line justification.
 
 Three or more MEDIUM-or-higher rows usually means one of:
 1. The predicted signal is near the instrument's limit across the board: the measurement is a genuine stretch and the plan should acknowledge this upfront
-2. The Stage 6 prediction is too optimistic about signal amplitude: revisit the prototype's predicted uncertainty
+2. The prototype (or estimated) prediction is too optimistic about signal amplitude: revisit the prototype's predicted uncertainty
 3. The instrument is not a good match for this claim: consider a different measurement approach
 
 Do not let a capability map full of MEDIUM rows pass without comment. Flag in the executive summary that the measurement is near capability limits.

@@ -20,23 +20,25 @@ Shared assets for the research-spark skill stack. Not a standalone workflow.
   - `env_conventions.md`: Python 3.12+, uv, pyproject.toml layout
   - `testing_conventions.md`: pytest, property-based tests for invariants
   - `repo_layout.md`: standard directory structure matching homodyne/heterodyne/RheoJax
-  - `julia_first_rules.md`: Julia counterpart to the four files above (env choice, type stability, package layout, testing, juliacall bridge), used when Stage 6 picks Julia over JAX
+  - `julia_first_rules.md`: Julia counterpart to the four files above (env choice, type stability, package layout, testing, juliacall bridge), used when the numerical-prototype track picks Julia over JAX
 
 - `templates/`: cross-cutting templates used by more than one skill
-  - `reviewer2_persona.md`: adversarial-reviewer prompt pattern (used by landscape-scanner and falsifiable-claim)
-  - `heilmeier.md`: six-question catechism (used by falsifiable-claim)
-  - `onepage.md`: one-page summary format (used by premortem-critique)
+  - `reviewer2_persona.md`: adversarial-reviewer prompts, one per Stage 9 perspective plus a novelty-skeptic prompt for Stage 4 Pass B
+  - `heilmeier.md`: six-question catechism (plain-language skeleton of the concept note abstract)
+  - `onepage.md`: one-page summary format (optional end step of Stage 9, premortem-critique)
   - `abstract.md`: shared abstract structure with length variants (used anywhere an abstract is written)
   - `project_log.md`: orchestrator's log format
-  - `hostile_self_audit.md`: solo adversarial audit (kill switch, artifact check, bottleneck route), used at the core-completion checkpoint
-  - `proposal_assembly.md`: reverse-order draft assembly into `proposal_draft.md` (used at the core-completion checkpoint)
+  - `hostile_self_audit.md`: Stage 9 procedure (eight reviewer perspectives, severity rubric, loop-back rule, kill switch, bottleneck route)
+  - `proposal_assembly.md`: reverse-order assembly of the 2-3 page concept note `proposal_draft.md`, plus the two-day sprint time budget (core checkpoint)
+  - `idea_canvas.md`: the single living canvas (sections A-I) every stage updates
 
 - `scripts/`: utilities invoked by multiple skills
   - `style_lint.py`: flags banned vocabulary and em dashes in emitted markdown
+  - `uncertainty.py`: checks the shared `## Weakest assumption` block every Stage 4-9 artifact ends with
   - `latex_sanity.py`: LaTeX compilation and undefined-reference check
   - `artifact_diff.py`: compares iterations of an artifact across stages
   - `concept_extractor.py`: extracts key concepts from Stage 1 for Stage 2 handoff
-  - `formalism_code_reconcile.py`: checks symbol correspondence between Stage 5 LaTeX and Stage 6 code
+  - `formalism_code_reconcile.py`: checks symbol correspondence between T2_formalism.tex and prototype-track code
 
 ## How other skills use this directory
 

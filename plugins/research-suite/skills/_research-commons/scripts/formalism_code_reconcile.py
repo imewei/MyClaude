@@ -2,8 +2,8 @@
 """
 formalism_code_reconcile.py
 
-Compare symbols used in a LaTeX formalism (Stage 4-5 output) against symbols
-defined in a Python implementation (Stage 6 output). Flags symbols present in
+Compare symbols used in a LaTeX formalism (theory-track output, T2_formalism.tex) against symbols
+defined in a Python implementation (prototype-track output). Flags symbols present in
 one but not the other.
 
 This is heuristic. Not every LaTeX symbol becomes a Python identifier, and
@@ -11,8 +11,8 @@ vice versa; the script produces a list of candidates the human reviews, not
 a pass/fail signal.
 
 Usage:
-    python formalism_code_reconcile.py 05_formalism.tex src/mypackage/
-    python formalism_code_reconcile.py 05_formalism.tex src/mypackage/ --config map.yaml
+    python formalism_code_reconcile.py T2_formalism.tex src/mypackage/
+    python formalism_code_reconcile.py T2_formalism.tex src/mypackage/ --config map.yaml
 
 Config file (optional) maps LaTeX symbol names to Python identifiers and
 lists symbols to ignore on each side:

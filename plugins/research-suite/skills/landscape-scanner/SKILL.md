@@ -1,89 +1,84 @@
 ---
 name: landscape-scanner
-description: Stage 2 of the research-spark pipeline. Conducts a structured three-layer literature scan (foundational / recent / adjacent), steelmanner each paper, builds a gap matrix mapping phenomena against methods, and runs a Reviewer 2 adversarial pass against the proposed research gap. Triggers when the user has a Stage 1 articulation and needs to survey the field, or on phrases like "map the literature on X", "survey what's known about Y", "what's the state of the field on Z", "steelman the prior work on W", "find the gap", or "gap analysis for [project]". Also triggers when the orchestrator advances to Stage 2. The output is not a paper pile but a defendable synthesis, specifically a document the user could hand to the researcher who wrote one of the cited papers.
+disable-model-invocation: true
+description: Stages 4 and 5 of the research-spark pipeline. Stage 4 grounds the candidate ideas in the literature with two passes, an orientation pass and an adversarial novelty search on the 3 to 5 strongest candidates. Stage 5 ranks them with hard rejection criteria and a weighted matrix and picks one primary idea plus one or two backups. Use after 03_candidates.md exists, or on phrases like "literature check", "novelty check", "has this been done", "is this already solved", "am I about to be scooped", "check for prior art", "what do people call this", "gap analysis", "find the gap", "which idea should I pursue", "rank my ideas", "pick the best research direction", "compare these candidates". Also use when a user has several research ideas and cannot choose.
 ---
 
 # landscape-scanner
 
-> **SEE ALSO:** For general multi-source research synthesis outside an active research-spark project, use `ruflo-goals:deep-researcher` or `ruflo-goals:research-synthesize`.
-> Use this skill for Stage 2 of the research-spark pipeline specifically — the three-layer scan, steelmanning, and Reviewer 2 pass tied to that pipeline's artifact contract.
+Stages 4 and 5. Two different jobs, two different roles. Stage 4 is a **Literature investigator** who tries to break each candidate with evidence. Stage 5 is a **Research strategist** who chooses among the survivors by rule, not by enthusiasm.
 
-Stage 2. Three-layer literature scan with mandatory steelmanning and an adversarial reviewer pass.
+> For general research synthesis outside an active research-spark project, use `/lit-review`.
 
-## Why this stage exists and why it is structured this way
+## Why two passes and a rule-based ranking
+Searching only to confirm an idea finds papers that agree with it. The literature should also reveal opportunities, so Pass A learns the field's vocabulary and frameworks first, and Pass B then searches on purpose for evidence that a candidate is already done, rests on a false assumption, or cannot be carried out. Ranking by which idea feels exciting, or which is easiest, repeats the premature convergence the earlier stages avoided. Hard rejection comes before any score.
 
-Surface searches produce lists of titles. They do not produce an understanding of where the field stands, where it is stuck, and why. The three things that distinguish this stage from a keyword search are:
+## Keep the roles apart
+Re-read the input artifacts at the start of each stage and take that stage's role fresh. Do not defend the candidates you wrote in Stage 3. In Claude Code, run Pass B and Stage 5 each in a fresh sub-agent given only the artifacts (`01_primitives.md`, `02_map.md`, `03_candidates.md`, `04_landscape.md`), not the conversation.
 
-- A three-layer search (foundational, recent, adjacent) rather than just "recent papers on X." Each layer catches a different kind of prior art.
-- A steelman note for every paper, stating its strongest claim *and* the conditions under which it breaks. The break-conditions field is the one that does the work.
-- A Reviewer 2 pass against the proposed gap. The reviewer argues the gap is not real, not tractable, or not impact-bearing. A gap that survives this argument is worth investing in.
+## Stage 4: two-pass literature
 
-The product is a synthesis the user can defend in front of someone who wrote one of the cited papers.
+### 1. Set the window and show the plan
+No hard year cap and no source cap. Foundational literature is required alongside recent work, because a 2 to 3 year window misses older work that already addresses the idea. Write the span in the `Window:` line. Record the older literature sought on an exact `Foundational:` line giving the span and the query run. The Window is the overall span of all searches, so the foundational pass lies inside it: the Window start must be no later than the earliest Foundational year (`pre-2000` or `before 2000` means searched back to 2000, so `Window: 1990-2026` passes and `Window: 2005-2026` fails). Foundational means the span reaches back at least 10 years before the window ends (years in the query do not count); a field younger than that writes `Foundational: field begins YYYY; earliest work searched YYYY via `query``, with the earliest year 0 to 2 years after the start, the Window starting no later than it, and no year past the Window end (the same future-year rule applies to the ordinary span); if search cannot run, omit it and use the unavailable path. Show the search strings before running them; users often know the one review that matters. Search strategy and layers: `references/search_strategy.md`.
 
-## Workflow
+### 2. Pass A: orientation (30 to 60 minutes)
+Do not read comprehensively. Produce three things in `04_landscape.md`: a terminology map (the user's word, the community's term, a source), the dominant frameworks and open controversies, and the standard evaluation methods and baselines with what each is judged on. Name seminal works and reviews only with a locator or the word `unverified`. The community's terms feed Pass B, since absence under the user's own words often means a different vocabulary.
 
-### 1. Extract concepts from `01_spark.md`
+### 3. Pass B: adversarial novelty (60 to 120 minutes)
+Take the 3 to 5 strongest candidates from `03_candidates.md`. For each, search for evidence that invalidates its novelty, assumptions or feasibility, using the community's terms and one adjacent-field phrasing. Record:
+- **Verdict**: SOLVED (same problem, same regime, resolved), PARTIAL (resolved elsewhere or in part), OPEN (nothing close after the community's terms were tried), UNCLEAR (sources conflict or access was limited).
+- **Closest work**: a table with locator, what they did, what remains different.
+- **Gap type**: Empirical (evidence missing or inconsistent), Theoretical (theories cannot explain it), Methodological (current methods are fundamentally limited), Mechanistic (relationship known, cause unclear), Generalization (not validated under relevant conditions), Integration (knowledge is disconnected), Translational (established knowledge cannot be applied).
+- **Why consequential**: a reason the gap matters. The absence of research is not a justification by itself.
+- **Evidence against novelty, assumptions or feasibility**: what the search found, or `none found` with the strings tried.
 
-Pull out the named mechanisms, system type, measurement modalities, and adjacent-field hooks. If these are vague, return a specific clarifying question rather than guessing; Stage 1 produced a spark that was supposed to name these.
+Check a keyword hit against regime and measured quantity before calling it SOLVED. For a SOLVED or UNCLEAR candidate, say so plainly to the user; do not advance it silently. The optional deep mode (steelman notes, gap matrix, Reviewer 2 pass) is in `references/deep_scan.md`.
 
-### 2. Build a three-layer search plan
+### 4. If search is unavailable
+Write `UNVERIFIED: search unavailable` as the search tool, cite nothing from memory, list the strings to run and where, set every verdict to `UNCLEAR`, mark every table entry `unverified`, and write no URL or DOI anywhere (Sources reads `none: search unavailable`; the checker rejects a locator on this path). A wrong citation here carries into the argument and the proposal.
 
-Follow `references/search_strategy.md`. Briefly: Layer 1 is the foundational papers the subfield cites without re-reading (often 10-40 years old); Layer 2 is 3-5 recent papers that moved the state of the art on the specific phenomenon; Layer 3 is adjacent fields that encountered the phenomenon from a different angle.
+Open `Pass B` with a `Shortlist: C1, C2, C3` line; the blocks must match it, once each.
 
-Show the user the search plan before executing. They often know exactly which Layer 1 papers matter, and a quick "the two or three papers that define this subfield" question saves an hour of search.
+### 5. Check
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/landscape-scanner/scripts/landscape_check.py --candidates <workspace>/artifacts/03_candidates.md <workspace>/artifacts/04_landscape.md` (`--candidates` is required, without it the script exits 2, and every Shortlist and Pass B id must be a `### C<n>:` card there; template: `templates/04_landscape.md`; `<workspace>` is the project folder holding `_state.yaml`). The checker is structural; a person still confirms each locator supports the claim attached to it. Then update the Weakest assumption block and commit Stage 4 (Final steps).
 
-### 3. Steelman every paper
+## Stage 5: rank and select (30 minutes)
 
-Use `templates/steelman_note.md`. Three fields are required: strongest claim (as the authors would phrase it, at its most ambitious), conditions under which it breaks (specific regime or parameter range, not generic "this is approximate"), and residual uncertainty bearing on the user's spark.
+### 1. Hard rejection first
+For each candidate on the Stage 4 `Shortlist:` fill the table in `templates/05_selection.md`. All four columns are worded so that `yes` means the criterion fails: essential data inaccessible (yes: the data the test needs cannot be obtained), unacceptable ethics (yes: the work cannot be done ethically as framed), unresolved novelty (yes: Pass B verdict SOLVED, or UNCLEAR that cannot be resolved), cannot produce meaningful evidence (yes: no feasible observation would discriminate). Rejected is derived, not chosen: any `yes` means Rejected `yes`, and all `no` means Rejected `no`. The checker flags both mismatches. To reject on other grounds, mark the criterion that fails; if none fits, add a `- C<n> reason: ...` line under the table. A rejected candidate cannot be primary whatever its score; a high score never rescues it. A candidate whose Pass B verdict is SOLVED is never scored as a survivor, so it appears only as Rejected with Unresolved novelty `yes`; the same holds for any ID missing from the Shortlist.
 
-A break-conditions field that says "fails in extreme cases" has not been steelmanned. Either dig further or mark the paper "not fully surveyed" rather than pretending.
+### 2. Score the rest
+Scores 1 to 5, weights 20 / 20 / 15 / 15 / 10 / 10 / 10 for significance, novelty, feasibility, testability, mechanistic depth, resource alignment, broader impact. Weighted /100 = sum(weight * score / 5). Bands: 80 and above Strong, 65 to 79 Promising, 50 to 64 Marginal, below 50 Weak. These are heuristics. To adapt them, declare the weights in the Scores header (`Significance (25)`, summing to 100) and a `**Bands.** Strong >=80, Promising 65-79, Marginal 50-64, Weak <50` line (one `>=` top band, ranges whose upper limit meets the band above, and a closing `<N` equal to the lowest lower bound), log why, and the checker recomputes with your values. Write a one-line reason per score (`- C1 novelty: ...`, every candidate and criterion) that cites Stage 4 evidence, and keep the novelty score consistent with the Pass B verdict. Fill every hard-rejection cell with exactly `yes` or `no`.
 
-### 4. Build the gap matrix
+### 3. Select
+Choose the highest-scoring non-rejected candidate as primary, plus one or two distinct backups. Each needs a Pass B verdict of PARTIAL or OPEN: a blank, SOLVED or UNCLEAR verdict is not eligible (UNCLEAR means retry the search). If Stage 4 recorded `search unavailable`, every verdict is UNCLEAR, so do not rank: the checker stops with a finding. Retry the search and rerun Stage 4; there is no override, because a ranking built on unverified novelty would carry into the proposal. If the primary is not the top score, write an `**Override reason.**` line and say why. Name the weakest assumption of the primary in the shared block.
 
-Rows are phenomena or sub-questions; columns are methods or approaches; cells describe what is known, with a citation. Empty cells are gaps. Use `templates/gap_matrix.md`.
+### 4. Check
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/landscape-scanner/scripts/rank_ideas.py --landscape <workspace>/artifacts/04_landscape.md <workspace>/artifacts/05_selection.md` (`--landscape` is required; without it the script exits 2) ties every candidate to the Stage 4 Shortlist and Pass B verdicts, recomputes every total with the declared weights and bands, flags mismatches, out-of-range scores, an incomplete rejection table and a hard-rejected or missing primary, and prints the ranking.
 
-The matrix is a tool for spotting where the user's spark fits. Intersection of an empty row and an empty column is a candidate research question. Verify it is real (not just underreported), tractable (some route to a measurement exists), and impact-bearing (resolving it changes something downstream).
+### 5. When too few candidates survive
+A passing portfolio needs one primary plus one viable backup (not rejected, not SOLVED). Never invent a backup or soften a rejection to reach two. If fewer survive (all or mixed SOLVED, or several UNCLEAR because search was unavailable), stop and tell the user: return to Stage 3 to add candidates, then rerun Stage 4 Pass B on them, or rerun Stage 4 when search is available. Do not append 5 to `stages_completed`. A SOLVED candidate narrowed to a residual gap becomes a revised candidate: add it to `03_candidates.md` and the Shortlist, recheck it in Pass B, and only then score it.
 
-**Exit gate: state the gap as a failure, not an absence.** You must be able to say the core problem *is* a failure or limitation of an existing theoretical framework (a governing equation that does not apply in this regime, a model that breaks at a specific boundary, a bound the literature has not reached), rather than "nobody has measured this yet." An absence of data is not a gap; a framework that cannot explain the phenomenon is. This is also where Layer 3 (adjacent fields) earns its keep: check the empty cell is not simply the same problem solved under different terminology in a neighboring subfield before calling it a gap.
+## One declaration per item
+Both checkers require exactly one of each required heading, field and line (Search tool, Window, Foundational, Shortlist, each candidate block and its Verdict, Gap type, Why consequential, Closest work, Evidence, the Read-past-abstract line, and in 05 each table, the Bands line, each score reason, Primary, each Backup slot and the Override reason). Comments and fenced code blocks are examples, not declarations: a heading, field or card id inside one does not count, in 03, 04 or 05, and a comment or fence that never closes is a finding. Source numbers are plain integers (`1.`, not `01.`) and every number on the `Read past the abstract:` line must be in the list (or write `none`). A second, conflicting copy is a finding and is never read as the "first wins" value; edit the artifact instead of appending a correction.
 
-### 5. Reviewer 2 pass against the proposed gap
+## Exit gate
+Stage 4: a verdict with evidence for every shortlisted candidate, a gap type and a consequence line, every source located or marked `unverified`, the user told plainly about any SOLVED verdict; it closes on its own, before any ranking. Stage 5: a primary and at least one distinct backup that pass `rank_ideas.py`.
 
-Use the Stage 2 variant in `../_research-commons/templates/reviewer2_persona.md`. The reviewer argues one of three positions: gap is not real (already filled in the cited literature), not tractable (no route with current tools), or not impact-bearing (resolving it changes nothing downstream).
+## Failure modes
+- Reading to confirm. Pass B counts only when it looked for the disconfirming paper.
+- Accepting OPEN on the user's words alone. Retry with the community's terms.
+- A gap justified only by absence. Add the consequence or drop the gap.
+- Citing from memory or from titles. Locator or `unverified`, always.
+- Scoring by excitement or ease. Hard rejection first; justify each score with evidence.
+- Letting the artifact become a literature review. Pass A is orientation; depth belongs to the deep mode.
 
-Append the reviewer transcript to the artifact. Write counter-rebuttals directly below it, paragraph by paragraph. A gap advances only when every reviewer argument has a solid rebuttal or has been absorbed as a revision.
+## Final steps
+Each stage commits separately; neither appends the other's number.
+- **Stage 4**, after `landscape_check.py` passes: record verdicts and the shortlist in `idea_canvas.md` section B (existing knowledge, evidence challenging the gap, supporting literature); in `_state.yaml` add 4 to `stages_completed` if it is not already listed, set `current_stage: 5`, and refresh `top_uncertainty` from the 04 Weakest assumption.
+- **Stage 5**, after `rank_ideas.py` passes: update `idea_canvas.md` section B from the primary (working title, target phenomenon, limitation, consequence, specific gap); in `_state.yaml` add 5 to `stages_completed` if it is not already listed, set `current_stage: 6`, set `primary_idea` (for example `C2`; backups stay in `05_selection.md`), and refresh `top_uncertainty` from the primary's Weakest assumption.
 
-If the reviewer writes soft critique ("interesting work, a few questions"), re-prompt with the harsher calibration in the persona file. The value of this pass is its adversarial bite.
+Files: `templates/04_landscape.md`, `templates/05_selection.md`, `scripts/landscape_check.py`, `scripts/rank_ideas.py`; deep mode: `references/deep_scan.md`, `templates/steelman_note.md`, `templates/gap_matrix.md`, `scripts/dedupe_refs.py`, `scripts/bib_to_steelman.py`.
 
-### 6. Synthesis
-
-Two or three paragraphs at the top of the artifact, summarizing what the field knows, what it does not know, and where the user's spark fits. Write this last, not first. A synthesis written before the steelmanning is speculation; written after, it is the summary of work actually done.
-
-### 7. Write, lint, hand off
-
-`artifacts/02_landscape.md`, in this order: synthesis, gap matrix, Reviewer 2 transcript with rebuttals, bibliography with steelman notes, open questions for Stage 3. Style-lint the output. Update `_state.yaml`.
-
-## Depth expectation
-
-Aim for roughly 8 fully steelmanned papers before advancing to Stage 3. This is a default, not a law. If the literature is genuinely thin (a niche subfield, a very new phenomenon) advance with fewer and log the override with a one-line reason. Thin literature is itself informative.
-
-What "fully steelmanned" means: the break-conditions field is specific, and the residual-uncertainty field names something that actually bears on the user's spark. Twelve papers with empty break-conditions fields are less useful than five with filled ones.
-
-## Failure modes worth naming
-
-- **Padding the bibliography with papers that were not read past the abstract.** Better to list fewer papers honestly.
-- **A gap matrix where every cell cites the same 2-3 papers.** Either the matrix is too narrow (the rows and columns are not actually distinct), or the literature is thinner than it looks.
-- **A Reviewer 2 pass that produces only nitpicks.** Re-prompt harder. The pass is supposed to challenge the gap's existence, not argue about methodology.
-- **Skipping Layer 3 because "adjacent fields aren't relevant."** Usually they are, and the user does not know which until they look. Ecology has early-warning-signal literature that rheologists can learn from; dynamical systems has regime-shift work that chemistry can use.
-
-## Templates, references, scripts
-
-- `templates/steelman_note.md`: per-paper format
-- `templates/gap_matrix.md`: matrix format with worked example
-- `references/search_strategy.md`: three-layer search protocol
-- `scripts/dedupe_refs.py`: DOI-based bibliography de-duplication
-- `scripts/bib_to_steelman.py`: converts `.bib` entries to steelman-note stubs
-- Shared: `../_research-commons/templates/reviewer2_persona.md`
-
-## Handoff to Stage 3
-
-Stage 3 consumes the synthesis and the surviving gap. If the surviving gap is too wide for a single falsifiable claim, Stage 3 will flag it and send the user back here to sub-divide. That is fine and should not feel like failure; wide gaps often need iterative narrowing between stages.
+## Handoff
+Stage 6 reads `05_selection.md` (primary and backups) and the Pass B block of the primary. Next: `../falsifiable-claim/SKILL.md`.

@@ -1,90 +1,65 @@
 ---
 name: spark-articulator
-description: Stage 1 of the research-spark pipeline. Compresses a rough research idea into a 3-5 sentence articulation that names what the idea is, what is surprising about it, and what observation would confirm it. Triggers on early-stage phrases like "I had this thought about...", "rough idea:", "what if we could...", "I've been wondering whether...", "I want to explore whether X might...", or any time a user shares a research hunch that is not yet tightly scoped. Also triggers when the orchestrator advances to Stage 1. The compression itself is the work; most sparks die here because they will not survive it, which is the point.
+disable-model-invocation: true
+description: Stages 1-3 of the research-spark pipeline. Turns sparse, disconnected or fragmentary notes into a portfolio of 5-10 competing candidate research ideas by decomposing them into knowledge primitives with epistemic tags, mapping the relationships between them, and applying ten intellectual operations, without searching any literature and without converging on one problem statement. Use whenever the user shares scattered notes, "I have a pile of observations", a rough idea, odd results, half-formed questions, or asks to brainstorm research directions, "what could this become", "what could I do with this", "help me find a good research question", "I had this thought about...", "rough idea:", "what if we could...", "I've been wondering whether...", or "I'm stuck on where to start". Also the entry point when the orchestrator advances to Stage 1, 2 or 3. Anything the notes do not contain is reported as an empty category, which is a finding.
 ---
 
 # spark-articulator
 
-Stage 1. Converts a rough idea into a precise articulation that downstream stages can act on.
+Stages 1, 2 and 3. Sparse notes go in; a portfolio of competing ideas comes out. The stage does no literature work and picks no winner: ranking is Stage 5, after Stage 4 has grounded the candidates.
 
-## What this stage does and why it comes first
+## Why divergence first
 
-Most research sparks die at articulation, not at execution. They die because the person carrying the spark cannot compress it into a single precise paragraph. Compression exposes three weaknesses that ruin downstream work if left hidden: vagueness (the idea is actually several ideas), absence of novelty (someone has already done this), and absence of a falsifiable core (no observation could confirm or deny it).
+A single early problem statement is the fastest way to a feasible but uninteresting project: the first framing hides every better one, and later stages then polish it. Interesting ideas tend to sit in the relations between fragments, not inside any one of them, and they need several rivals to be seen. So this skill widens the field in three controlled steps and defers every choice. It never searches: reading papers now would pull the ideas toward whatever the loudest papers say, and Stage 4 is where that check belongs, with a protocol.
 
-The articulation has three required components because each component catches one of those weaknesses:
-- *What the idea is* catches vagueness
-- *What is surprising* catches prior-art overlap
-- *What observation would confirm it* catches unfalsifiability
+## Rules for all three stages
+- Never invent a fact, dataset, effect size, mechanism or citation. When a step needs something the notes lack, mark it Unknown, list it as an empty category, or put it under a card's Evidence required. At most three targeted questions to the user; then proceed.
+- Running several stages in one conversation: at the start of each, re-read its inputs and take that stage's role fresh. Do not defend the earlier stage's output.
+- Artifacts go in `artifacts/`. Time boxes are defaults; overriding one needs a logged reason in `_state.yaml`.
+- `<workspace>` is the project folder holding `_state.yaml`. Check each artifact from anywhere (exit 0 pass, 1 findings, 2 usage) and fix findings before the exit gate:
+  ```bash
+  python3 ${CLAUDE_PLUGIN_ROOT}/skills/spark-articulator/scripts/spark_check.py --stage 1 <workspace>/artifacts/01_primitives.md
+  python3 ${CLAUDE_PLUGIN_ROOT}/skills/spark-articulator/scripts/spark_check.py --stage 2 <workspace>/artifacts/02_map.md --primitives <workspace>/artifacts/01_primitives.md
+  python3 ${CLAUDE_PLUGIN_ROOT}/skills/spark-articulator/scripts/spark_check.py --stage 3 <workspace>/artifacts/03_candidates.md --primitives <workspace>/artifacts/01_primitives.md --map <workspace>/artifacts/02_map.md
+  ```
 
-An articulation missing any of the three is not ready for the pipeline. This is not bureaucratic; it is what distinguishes a hunch from a research claim.
+## Stage 1: decompose into knowledge primitives (15-20 min, role: knowledge organizer)
+1. Ask for everything: intuitions, odd observations, data on hand, failed attempts, questions. A one-sentence idea is not enough input; fragments carry the mechanism and data clues a sentence drops. If nothing more exists, proceed and say so.
+2. Split the dump into fragments, one row each, **in the user's words**: no editing, no merging, no tidying.
+3. Give each fragment one category and one status. Categories: Observation, Problem, Mechanism, Assumption, Contradiction, Opportunity, Resource, Unknown. Status: fact, observation, inference, speculation. Category questions and wording cues: [references/operations.md](references/operations.md). Ask for the status when the user did not give it; if they cannot say, use `speculation`.
+4. List the empty categories with what each absence implies (no Mechanism: an observation-led idea; no Resource: nothing yet to test with; no Problem: a solution looking for one). This is a finding, not a defect; do not fill the gap.
+5. Write the single most consequential unknown in one line.
 
-## Workflow
+Artifact: `artifacts/01_primitives.md` from [templates/01_primitives.md](templates/01_primitives.md). Sections: `## Fragments` (table `ID | Fragment | Category | Status`, IDs F1, F2, ...), `## Empty categories`, `## Most consequential unknown`.
+Exit gate: every row has a valid category and status; empty categories are listed or `none`; the unknown is one line; wording is the user's; the checker passes.
 
-### 1. Hear the rough version
+## Stage 2: conceptual relationship map (20-30 min, role: conceptual synthesizer)
+Grouping fragments is not enough. Connect them pairwise and look at what the connections reveal.
+1. Link fragments by relation: causal, conditional, contradicts, complements. Give each a one-line why drawn from the notes. Include at least one link across two categories and, where the notes allow, one `contradicts`.
+2. Scan for tensions and tag each: unexplained anomaly, conflicting assumption, boundary condition, missing mechanism, cross-domain transfer.
+3. Name 3 or more directions D1, D2, ... (unique ids), each citing the F-ids and the relation it grew from. Cite it as `causal F2 to F1`: the pair and relation type must be a row of your Relations table, and causal or conditional keep the table's From to To order (contradicts and complements may use `and`). Add the row first if the direction needs one. Directions are places to look, not research questions yet.
 
-Let the user say whatever they want, at whatever length. Do not interrupt to impose structure. The rough version contains information that premature compression will lose, including the user's own attempt at framing, which is worth knowing.
+Artifact: `artifacts/02_map.md` from [templates/02_map.md](templates/02_map.md). Sections: `## Relations` (table `From | Relation | To | Why`), `## Anomalies and tensions`, `## Directions`.
+Exit gate: at least one cross-category relation, 3 or more directions each tied to F-ids and to a row of the Relations table, every F-id resolves to Stage 1, checker passes with `--primitives`.
 
-### 2. Targeted elicitation (only on gaps)
+## Stage 3: competing candidate ideas (30-45 min, role: creative scientist)
+Generate 5 to 10 candidates and keep them all. Apply the ten operations (Challenge, Explain, Extend, Integrate, Transfer, Simplify, Generalize, Reframe, Predict, Intervene); the table with each operation's question is in [references/operations.md](references/operations.md). One operation per card.
+1. Use the directions and tensions as seeds. Each card cites the F-ids it grows from, so no card floats free of the notes; it may also name its direction in the Fragments field (`F2, F5; D1`), and the checker verifies that D-id against the map.
+2. Use at least 4 different operations. Include a card that challenges or reframes a dominant assumption, and one plausible but unconventional card with `(unconventional)` in its title.
+3. If the user already has a favorite idea, make it one card and write rivals beside it.
+4. Write each insight as a proposal, not a fact. Evidence required names the observation or comparison that would support or refute it, with no invented data. If the notes are too thin for 5 grounded cards, ask the user for more fragments instead of padding.
+5. Do not rank, score or select. The portfolio note says which cards look most promising and why, in one line, and nothing more.
 
-Ask questions only about gaps in the rough version. If the user already stated the system clearly, do not ask "what system?" again. Typical gap categories:
+Artifact: `artifacts/03_candidates.md` from [templates/03_candidates.md](templates/03_candidates.md). Cards `### C<n>: <title>` with bold fields `**Operation.**`, `**Problem.**`, `**Insight.**`, `**Contribution.**`, `**Evidence required.**`, `**Greatest uncertainty.**`, `**Fragments.**`; then `## Portfolio note`.
+Exit gate: 5 to 10 cards, 4 or more distinct operations, one Challenge or Reframe card, one `(unconventional)` card, no selection made, checker passes with `--primitives`.
 
-- **Scope.** What is in, what is out. Which regime, which system, which phenomenon.
-- **Novelty.** What makes this different from what is already known. Has this been tried, tried and failed, tried and succeeded, or not tried?
-- **Verifiability.** What measurement would resolve the question.
+## Failure modes
+- **Tidying the user's words** in Stage 1. A merged fragment loses the odd detail that often holds the idea.
+- **Quiet convergence.** Three cards that are the same question in different words. Each card needs a different operation or a different problem.
+- **Searching "just to check".** A lookup now anchors the portfolio. Put the question under Evidence required for Stage 4.
+- **Filling an empty category** to look complete. The gap is the output.
 
-One question per category is usually enough. If the user cannot answer the verifiability question, that is information: the spark may not be ready, and manufacturing an answer for them is worse than noting the gap.
+## Final step
+At the end of each stage, after its checker passes, update `_state.yaml`: add that stage's own number to `stages_completed` if it is not already listed (Stage 1 adds 1, Stage 2 adds 2, Stage 3 adds 3, never a later one; a re-run never lists a number twice) and set `current_stage` to the next stage (2, 3, then 4). Set `top_uncertainty` from `## Most consequential unknown` in `01_primitives.md`. Update `idea_canvas.md` section A (fragments, relations, directions); when Stage 3 ends, also write the candidate list (`C1: title`, unranked) into section B's working title. If the user stops after Stage 1 or 2, record that stage and stop.
 
-### 3. Produce three candidate framings
-
-Write three 3-5-sentence versions of the articulation, each under a different framing:
-
-- **Mechanistic.** "When [conditions], [mechanism] produces [observable]."
-- **Predictive.** "Given [inputs], we predict [output] to within [precision]."
-- **Design-oriented.** "By [manipulation], we can achieve [target state]."
-
-The user picks one or blends two. Discards go into the final artifact as "Rejected alternatives" because they usually resurface in the paper's Discussion section later.
-
-See `templates/framing_variants.md` for worked examples.
-
-### 4. Elevator test
-
-Read the chosen articulation as if you were a researcher in an adjacent but distinct subfield. Would the point land in one pass? If jargon blocks understanding, rewrite. If structure blocks understanding, reorder. Run `scripts/readability_check.py` as a sanity check on sentence length, jargon density, and passive voice.
-
-### 5. Self-check against the three components
-
-Before writing the artifact, confirm the articulation explicitly contains:
-
-1. What the idea is (one clause, the proposition)
-2. What is surprising (one clause, the departure from default expectation)
-3. What observation would confirm it (one clause, the falsifiable signature)
-
-If any component is missing or vague, add it or return to elicitation. Producing an artifact that is missing a component sets up downstream failure. The user may want to push through; the right move is to show them what is missing rather than paper over it.
-
-### 6. Write `01_spark.md` and hand off
-
-Use `templates/spark_template.md`. The artifact is short: half a page of prose plus the rejected alternatives. Run the shared style linter (`../_research-commons/scripts/style_lint.py`) on the output. Update `_state.yaml`.
-
-## Failure modes worth naming
-
-These come up often enough that they deserve explicit recognition:
-
-- **Articulations that smuggle their conclusion into the question.** "We will show that X because Y is obviously true" is a paper abstract, not a research claim. Flag and rewrite without the assumed answer.
-
-- **Verifiability answered with "it will be interesting to see."** That is not an observation. Either the user has a falsifiable signature in mind and has not named it yet, or they do not have one. Both outcomes are informative.
-
-- **Framing ambiguity between mechanistic and predictive.** Not every mechanism is a good predictor, and not every predictor has a known mechanism. Forcing the user to pick one sharpens what the downstream work needs to do.
-
-## Templates and scripts bundled here
-
-- `templates/spark_template.md`: artifact structure
-- `templates/framing_variants.md`: worked examples of the three framings
-- `scripts/readability_check.py`: sentence length, jargon density, passive voice
-
-## What Stage 2 will read from the output
-
-- Named mechanisms or phenomena (for literature queries)
-- System type (dense colloidal suspension, vitrimer nanocomposite, etc.)
-- Measurement modality if named
-- Adjacent-field hooks the user flagged
-
-If any of these are vague in the final artifact, Stage 2 will come back with clarifying questions, which is normal. A too-sharp Stage 1 risks premature commitment; a too-loose Stage 1 makes Stage 2 unnecessarily painful. Aim for "the concepts are nameable" rather than "every term is defined."
+Next: [../landscape-scanner/SKILL.md](../landscape-scanner/SKILL.md), which reads `03_candidates.md` and `01_primitives.md` (the Resource and Unknown rows tell it what the user can and cannot test).

@@ -7,12 +7,12 @@ The orchestrator (`research-spark`) appends to this file on every stage transiti
 One entry per line. YAML-compatible block entries for decisions.
 
 ```
-[2026-04-18T14:22] stage 3 complete; advanced to stage 4-5
-[2026-04-18T15:30] artifact revised: 03_claim.md v2 (reviewer2 pass added)
+[2026-04-18T14:22] stage 3 complete; advanced to stage 4
+[2026-04-18T15:30] artifact revised: 07_architecture.md v2 (loop-back from the Stage 9 review)
 [2026-04-18T16:45] decision:
-    stage: 4
-    what: selected Fokker-Planck framework over Langevin
-    why: predicted observable is the stationary distribution, not a trajectory
+    stage: 5
+    what: selected candidate C3 as primary over C1
+    why: C1 was rejected on inaccessible essential data, whatever its score
     reversible: yes
 ```
 
@@ -22,7 +22,7 @@ One entry per line. YAML-compatible block entries for decisions.
 - Artifact version bumps, with one-line reason
 - Decisions at named decision points (see `_state.yaml`)
 - Abandoned directions (why they were abandoned; useful when the same wall gets hit again in 6 months)
-- Every override of a pipeline invariant (e.g., "proceeded to Stage 3 with N=5 steelmanned papers, below default threshold of 8, because adjacent literature genuinely is thin")
+- Every override of a pipeline invariant (e.g., "kept only 3 candidates at Stage 3, below the 5-10 default, because the notes genuinely supported no more")
 
 ## What not to log
 

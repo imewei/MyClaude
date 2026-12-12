@@ -1,6 +1,6 @@
 # Validation report
 
-Structure for the three validation passes required by Stage 6. Each pass has a pass/fail outcome and supporting evidence. Failure of any pass blocks advance to Stage 7.
+Structure for the three validation passes required by the prototype track. Each pass has a pass/fail outcome and supporting evidence. Failure of any pass blocks the hand-back to Stage 8 (08_evidence.md `## Pilot`).
 
 ## Pass 1: Analytic-limit recovery
 
@@ -18,7 +18,7 @@ Structure for the three validation passes required by Stage 6. Each pass has a p
 
 **Evidence:** [path to plot showing numerical vs analytic; timestep sensitivity if relevant]
 
-**If FAIL:** [what is being done about it; do not proceed to Stage 7 until this passes]
+**If FAIL:** [what is being done about it; do not hand back to Stage 8 until this passes]
 
 ---
 
@@ -70,7 +70,7 @@ Structure for the three validation passes required by Stage 6. Each pass has a p
 - Pass 2 (synthetic benchmark): [pass / fail]
 - Pass 3 (convergence): [pass / fail]
 
-All three must pass before the predicted observable is emitted as Stage 6 output.
+All three must pass before the predicted observable is emitted as prototype-track output.
 
 ## Timing and resources
 
@@ -78,4 +78,4 @@ All three must pass before the predicted observable is emitted as Stage 6 output
 - Hardware used: [CPU / single GPU / etc.]
 - Peak memory: [approximate]
 
-This helps Stage 7 estimate whether the prototype can be run at the scales the experimental design implies.
+This helps Stage 8 estimate whether the prototype can be run at the scales the experimental design implies.

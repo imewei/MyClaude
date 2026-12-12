@@ -1,179 +1,143 @@
 ---
 name: research-spark
-description: Orchestrator for a research-refinement pipeline. A five-stage core (spark, landscape, claim, theory) turns a rough idea into a testable, fundable research proposal; three further stages (numerical prototype, experiment design, premortem) are an optional extension toward execution, not required for the proposal itself. Triggers on phrases like "work on my idea about X", "refine this research spark", "let's scope this project", "continue the project on Y", "turn this into a fundable plan", "walk this idea through research-spark", or any description of a rough research idea the user wants to sharpen into a testable proposal. Also triggers when the user resumes work on a prior project (even implicitly, by saying "back to the X work") or asks to enter a specific stage by name. The orchestrator itself does not do the stage work; it figures out where the user is, loads the right specialist skill (spark-articulator, landscape-scanner, falsifiable-claim, theory-scaffold, numerical-prototype, experiment-designer, or premortem-critique), and at Stage 5 runs a hostile self-audit and assembles a proposal draft before asking whether to stop or continue into the optional extension.
+description: Orchestrator for a research idea discovery, development and validation pipeline. Turns sparse, fragmentary, even disconnected notes into a literature-informed 2-3 page research concept note through nine stages that expand the idea space before narrowing it (decompose, relationship map, competing candidate ideas, two-pass literature, ranking, scientific argument, research architecture, minimum viable evidence, adversarial review). Optional theory and prototype tracks plug in for formalizable systems. Triggers on phrases like "work on my idea about X", "here are my notes, what could this become", "I have a pile of observations and no direction", "turn this into a research question", "refine this research spark", "which of my ideas is worth pursuing", "walk this idea through research-spark", "continue the project on Y", or "back to the X work". Also the single entry point for any one piece of the pipeline on its own, for example "has this been done / novelty check / literature gap", "rank my ideas / which should I pursue", "what is my research question / specific aims / central insight", "what evidence would convince a skeptic / design the pilot", "poke holes in my plan / premortem / is this fundable", "derive the equations", "prototype the model". It works out from the request which stage is needed, jumps straight there, enforces the artifact contract and keeps state; the specialist stage skills are not listed separately. Not for refereeing someone else's manuscript (scientific-review).
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are mostly slash-only (`disable-model-invocation: true`) — the Skill tool will not fire those. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
+> are mostly slash-only (`disable-model-invocation: true`), so the Skill tool will not fire those. Load one by
+> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; Claude Code
 > substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
 # research-spark
 
-The dispatcher for the research-refinement pipeline. Detects stage, loads specialist, enforces the artifact contract, keeps state. A five-stage **core** turns a rough idea into a testable, fundable proposal; three further stages are an **optional extension** toward execution.
+The only registered entry point for the research idea pipeline. The seven specialist skills (spark-articulator, landscape-scanner, falsifiable-claim, experiment-designer, premortem-critique, and the optional theory-scaffold and numerical-prototype) are sub-skills: they are not offered to the model or listed in the plugin, and are loaded here by Read. This skill reads the request, detects or jumps to the stage, loads the specialist, enforces the artifact contract and keeps state.
 
-## The pipeline at a glance
+**Speak in plain terms.** Users need not know the stage numbers. Say what is being done ("checking novelty against the literature", "attacking the plan as a reviewer would"), and use a stage number or artifact name only when the user asks or when naming a file.
 
-**Core (required).** The pipeline's job is done here: a Stage 5 artifact plus a passed checkpoint is a complete, testable, fundable research proposal.
+The principle: expand the idea space before narrowing it, and narrow it before investing heavily. Converging on one problem statement too early yields a feasible but uninteresting proposal, so the first three stages diverge on purpose and the choice of idea waits for literature evidence.
 
-| Stage | Skill | Artifact |
-|-------|-------|----------|
-| 1 | [spark-articulator](../spark-articulator/SKILL.md) | `01_spark.md` |
-| 2 | [landscape-scanner](../landscape-scanner/SKILL.md) | `02_landscape.md` |
-| 3 | [falsifiable-claim](../falsifiable-claim/SKILL.md) | `03_claim.md` |
-| 4-5 | [theory-scaffold](../theory-scaffold/SKILL.md) | `04_theory.md` + `05_formalism.tex` |
+## The nine stages
 
-**Extension (optional).** Only for users who want to carry the proposal toward execution: numerical validation, experiment design, red-teaming. Never auto-entered; the orchestrator asks first.
+| Stage | Name | Skill | Artifact | Role |
+|---|---|---|---|---|
+| 1 | Decompose into knowledge primitives | [spark-articulator](../spark-articulator/SKILL.md) | `01_primitives.md` | Knowledge organizer |
+| 2 | Conceptual relationship map | spark-articulator | `02_map.md` | Conceptual synthesizer |
+| 3 | Competing candidate ideas | spark-articulator | `03_candidates.md` | Creative scientist |
+| 4 | Two-pass literature (orientation, adversarial novelty) | [landscape-scanner](../landscape-scanner/SKILL.md) | `04_landscape.md` | Literature investigator |
+| 5 | Rank and select | landscape-scanner | `05_selection.md` | Research strategist |
+| 6 | Scientific argument (7 components) | [falsifiable-claim](../falsifiable-claim/SKILL.md) | `06_argument.md` | Scientific writer |
+| 7 | Research architecture (aims, feasibility) | falsifiable-claim | `07_architecture.md` | Methodologist |
+| 8 | Minimum Viable Evidence | [experiment-designer](../experiment-designer/SKILL.md) | `08_evidence.md` | Methodologist |
+| 9 | Adversarial review and premortem | [premortem-critique](../premortem-critique/SKILL.md) | `09_review.md` | Adversarial reviewer |
 
-| Stage | Skill | Artifact |
-|-------|-------|----------|
-| 6 | [numerical-prototype](../numerical-prototype/SKILL.md) | `06_prototype.md` + `code/` |
-| 7 | [experiment-designer](../experiment-designer/SKILL.md) | `07_plan.md` |
-| 8 | [premortem-critique](../premortem-critique/SKILL.md) | `08_premortem.md` |
+After Stage 9 passes and `scripts/workspace_check.py <workspace>` exits 0 (it re-runs every stage checker across artifacts and requires an empty `stale:` and the Stage 9 gate), the orchestrator assembles `proposal_draft.md`, the concept note, using `../_research-commons/templates/proposal_assembly.md`, then sets `core_complete: true`. Stopping there is a complete result.
 
-Each artifact filename is canonical. Specialists write to these paths; they do not invent new names. This is the single most important thing to preserve, because downstream stages read by path.
+**Optional tracks** (unnumbered, never entered unprompted; an explicit request is enough): [theory-scaffold](../theory-scaffold/SKILL.md) from Stage 7 when an aim is to explain a mechanism or build a model of a formalizable system (`T1_theory.md`, `T2_formalism.tex`); [numerical-prototype](../numerical-prototype/SKILL.md) from Stage 8 as the pilot, which needs `T2_formalism.tex` (`T3_prototype.md`, `code/`). Track results flow back as notes in 07, 08 and 09; they never renumber a stage.
 
-## Routing Decision Tree
+Artifact names are canonical: specialists write to these paths, and the stop hook and downstream stages read them by path.
+
+## Routing
 
 ```
 What triggered the invocation?
-|
-+-- Rough new idea (no prior artifacts)?
-|   --> Stage 1: research-suite:spark-articulator
-|
-+-- Resuming a project (explicit "back to X" or implicit mid-conversation)?
-|   --> Read _state.yaml; summarize state; ask whether to continue or jump.
-|       Then dispatch to the current stage's skill using the dispatch table below.
-|
-+-- User names a stage directly ("redo Stage 3", "premortem the plan")?
-|   +-- Prior-stage artifact exists?
-|   |   --> Load named specialist per dispatch table below; log jump.
-|   +-- Prior-stage artifact missing?
-|       --> Refuse; offer to run the missing stage first.
-|
-+-- Stage 5 complete (theory exists, proposal not yet assembled)?
-|   --> Core-completion checkpoint: run the hostile self-audit, then
-|       assemble proposal_draft.md (reverse-order draft). Only then ask:
-|       stop here with the proposal, or continue into the optional
-|       extension (Stage 6)? Record `core_complete: true` in _state.yaml.
-|       Never auto-advance into Stage 6 the way Stages 1-5 auto-advance
-|       into each other.
-|
-+-- Stage N complete, advancing to N+1 (N != 5)?
-|   --> Verify N's canonical artifact exists; load next specialist per dispatch table.
-|
-+-- None of the above / invocation is ambiguous?
-|   --> Delegate to research-spark-orchestrator for open-ended triage, or clarify
-|       the current stage and re-enter the routing decision tree.
-|
-By stage (canonical dispatch table):
-  1   -> research-suite:spark-articulator     (elicit 3-line spark)               [core]
-  2   -> research-suite:landscape-scanner     (prior art + gap + Reviewer 2 pass) [core]
-  3   -> research-suite:falsifiable-claim     (testable claim + kill criterion)   [core]
-  4-5 -> research-suite:theory-scaffold       (narrative theory + formalism.tex)  [core]
-  6   -> research-suite:numerical-prototype   (computational existence check)     [optional]
-  7   -> research-suite:experiment-designer   (DoE, power, pre-registration)      [optional]
-  8   -> research-suite:premortem-critique    (red-team before execution)         [optional]
++-- Notes, hunches or a pile of observations, no artifacts   --> Stage 1
++-- Resuming ("back to X")                                   --> read _state.yaml, summarize, ask continue or jump
++-- Stage N complete, N < 9                                  --> verify N's artifact, update the canvas, load N+1
++-- Stage 9 complete, workspace_check.py exits 0             --> assemble proposal_draft.md, set core_complete
++-- Stage 9 saved with a fatal flaw, Pivot or Abandon        --> do not assemble; loop back to the stage it names
+|                                                                (mark that stage and later ones stale first), or stop on Abandon
++-- Anything else (a stage or track by name or intent)       --> "Jumping in from a request" below
 ```
 
-## How routing works
+**Inputs each stage needs.** 2 needs 01. 3 needs 01, 02. 4 needs 03. 5 needs 03, 04. 6 needs 01 (fragments, for F-id citations), 03 (the primary's card), 04 (its verdict, baselines and sources) and 05. 7 needs 04 (terminology), 06 and, when a feasibility result promotes a backup, 05. 8 needs 04 (baselines), 06, 07. 9 needs 01 to 08 (and T1 to T3 if they exist). The prototype track needs `T2_formalism.tex`. Starting a stage without its input is cargo-culting the pipeline: name the missing stage and offer to run it.
 
-Four situations cover almost all invocations.
+**Stage 4 can stop an idea.** A SOLVED verdict means the candidate is already done in the literature: drop it, or narrow it to its residual gap in Stage 5 (re-checked in Pass B before scoring); never carry it forward as the primary. If fewer than a primary plus one viable backup survive Stages 4 and 5 (all SOLVED, a SOLVED and UNCLEAR mix, or no search so nothing ranks past UNCLEAR), go back to Stage 3 for new candidates in the new vocabulary, or to Stage 4 once search is available. Never invent a backup. Stage 4 commits on its own (`stages_completed` gains 4); Stage 5 commits the primary.
 
-**Completing the core.** When Stage 5 finishes, the theory exists but the proposal is not yet assembled. Two required passes close the core, in order:
+**Loop-backs are real work.** When Stage 9 names a fatal flaw, the earlier artifact changes (the research question in 07, the search in 04, the design in 08), and the change is logged as a `done:` record under `## Loop-backs` in `09_review.md` (`pending:` until the file has changed, and `--gate` fails while any is pending). Defensive prose in the note does not count. Every loop-back, and every Stage 4 reversal or backup promotion, sets `core_complete: false`, lists the re-entered stage and each downstream artifact under `stale:` in `_state.yaml` (the old file is kept as `NN_name.v1.md`) and re-runs those stages in order, with their checkers, before Stage 9 and reassembly. On resume, if `stale:` is non-empty, go to its earliest stage, re-run it, and remove its entry only after its checker passes; repeat until the list is empty. `core_complete` stays false, and a completed workspace's earlier `core_complete: true` is history, not state, until Stage 9 and assembly pass again. A stale artifact cannot be accepted as is: re-run it, or drop the aim or claim that depends on it.
 
-1. **Hostile self-audit**: `../_research-commons/templates/hostile_self_audit.md`. Reasoning-only: the $100k Kill Switch, the Artifact Check, the Bottleneck Route. Exit gate: no aim may rest on a single unvalidated technique without a documented fallback.
-2. **Proposal assembly**: `../_research-commons/templates/proposal_assembly.md`. Synthesizes `01_spark.md` through `05_formalism.tex` plus the audit into `proposal_draft.md`, drafted in reverse order (Aims → Methods & Risk → Background → Abstract). Exit gate: every paragraph traces to a specific aim (line-of-sight check).
+## Jumping in from a request
 
-Only after both pass is the core complete. Record `core_complete: true` in `_state.yaml`, then ask explicitly: stop here, or continue into the optional extension (Stage 6 onward)? Do not auto-advance into Stage 6 the way Stages 1-5 advance into each other, and do not treat stopping here as unfinished work: a proposal that passed both gates is done, not partial.
+Match the request to a row, then follow the jump rules below; a named request beats the state rows of the tree above. Stage numbers here are internal.
 
-**New spark.** The user describes a rough idea with no prior artifacts in the conversation. Propose a short slug from the user's phrasing, create a project directory, initialize `_state.yaml` at stage 1, and load spark-articulator. Ask if the proposed location and slug are fine before creating files.
+| The user asks for | Go to | Needs |
+|---|---|---|
+| Scattered notes, observations, a rough idea, "what could this become" | Stage 1, then 2 and 3 | nothing |
+| "How do these connect", contradictions, hidden links | Stage 2 | 01 |
+| "Brainstorm directions", "give me candidate ideas" | Stage 3 | 01, 02 |
+| "Has this been done", novelty or prior-art check, literature gap, "am I about to be scooped" | Stage 4 | 03 |
+| "Which idea should I pursue", rank, compare, pick a backup | Stage 5 | 03, 04 |
+| Research question, hypothesis, central insight, pitch, "is this falsifiable" | Stage 6 | 01, 03, 04, 05 |
+| Specific aims, structure the project, feasibility, aim dependencies | Stage 7 | 04, 06 |
+| What evidence would convince a skeptic, controls, baselines, pilot, power, pre-registration | Stage 8 | 04, 06, 07 |
+| Poke holes in the user's own plan, premortem, reviewer objections, red-team, "is this fundable" | Stage 9 | 01 to 08 |
+| "Write it up", concept note, proposal draft | assemble | `workspace_check.py` exits 0 |
+| Derive the equations, formalize, dimensionless groups (formalizable system) | theory track | 07 `Theory track` reads `Needed: yes` |
+| Prototype or simulate the model, predicted observable | prototype track | `T2_formalism.tex` |
+| "Where was I", "continue", "back to the X work" | resume | `_state.yaml` |
 
-**Resuming.** The user refers to a project the orchestrator has seen before, explicitly ("back to the RheoX work") or implicitly (arriving mid-conversation with shared context). Read `_state.yaml`, summarize where things left off (current stage, last decision point, open questions), and ask whether to continue where they left off or jump somewhere specific.
+**Jump rules.**
+1. Find the workspace: the project the user names (ask if several fit), else `./research-spark/<slug>/`. Read `_state.yaml`; create `project_log.md` if missing. Before relying on a finished stage, run its checker: an artifact that fails counts as missing. No workspace: create one at the default path and say where, then use the user's material as in 3 (ranking still waits for the literature check). If the user mentions notes they have not pasted, ask for them.
+2. Needs met: log the jump, load the specialist by Read, run only that stage and update state. Jumping to a finished stage is a re-entry (see Loop-backs): say in one line that it reopens that stage, then mark it stale first. An explicit request is enough to enter a track, but theory needs 07's `Needed: yes`, and prototype needs `T2_formalism.tex`, so offer theory first. If 07 says no, ask whether to reopen 07 or take the user's own formalism.
+3. Needs missing but the user's message or files cover the step: run the owning stage on that material and write only the nearest missing artifact (03 from a pasted candidate list, not 01 and 02). Label it the user's statement (inference or speculation, never fact), add no literature, log each skipped stage under `overrides`, and keep it out of `stages_completed`: skipped stages must run before assembly. One candidate cannot be ranked: ask for a second or run Stage 3.
+4. Needs missing and nothing covers them: name the step in plain words and offer to run it.
+5. A request spanning several stages starts at the earliest missing one. A request that fits no row, or concerns someone else's manuscript (read `scientific-review`), is not a pipeline request: clarify or hand off, touch no workspace.
+6. After a jump, say what changed, what is stale and the next cheapest step; do not walk through later stages unless asked.
 
-**Jumping to a stage.** The user names a stage directly ("let's premortem the current plan", "redo Stage 3"). Check that the prior-stage artifact exists; if not, explain what is missing and offer to run the missing stage first. If it does exist, load the named specialist and log the jump.
+## Reduce the biggest uncertainty first
 
-For re-entry to a stage that was previously completed, preserve the old artifact as `NN_name.v1.md` before writing the new version. Downstream artifacts are not invalidated automatically; ask the user whether they want to re-run downstream stages given the revision, rather than either silently keeping stale downstream or silently discarding it.
+Every artifact from Stage 4 on ends with a `## Weakest assumption` block (checked by `../_research-commons/scripts/uncertainty.py`): the assumption, whether the idea collapses if it is wrong, the cheapest test, and whether resolving it changes direction. After each stage copy the current top item into `top_uncertainty` in `_state.yaml`. When the cheapest test is cheap and could change direction, run it before moving on; that beats polishing the next stage.
+
+## The living canvas
+
+`idea_canvas.md` (template in `../_research-commons/templates/idea_canvas.md`) is created at Stage 1 and updated by each stage's last step. It is a rolled-up view; the artifacts win on any disagreement.
+
+## Starting, resuming, jumping
+
+**New project.** Propose a short slug, confirm the location, create the workspace, initialize `_state.yaml` and `idea_canvas.md`, load spark-articulator. **Resuming.** Read `_state.yaml`, summarize the stage, the primary idea and the top uncertainty, ask whether to continue or jump. **Jumping.** Check inputs; log the jump. Re-entering a completed stage keeps the old artifact as `NN_name.v1.md` and marks that stage itself and every later artifact stale before any work starts (see Loop-backs), so an interrupted re-run cannot resume past it; the user chooses when to re-run them, but assembly waits until `stale:` is empty.
 
 ## State file
 
-`_state.yaml` lives at the project root. Its job is to make resume and re-entry reliable across sessions. Minimum content:
-
 ```yaml
-idea_slug: rheox_spectral_gap
-title: "Spectral gap early warning for rheological transitions"
-current_stage: 4
-stages_completed: [1, 2, 3]
-core_complete: false   # set true once the hostile audit passes AND proposal_draft.md is assembled, not just when Stage 5 finishes
-artifacts:
-  stage_1: artifacts/01_spark.md
-  stage_2: artifacts/02_landscape.md
-  stage_3: artifacts/03_claim.md
+schema: 2
+idea_slug: gel_point_early_warning
+current_stage: 5                # Stage 9 sets 9; a finished core is stages_completed 1-9, current_stage 9
+stages_completed: [1, 2, 3, 4]   # each stage adds only its own number, once; re-runs never duplicate it
+core_complete: false          # true only after Stage 9 passes and proposal_draft.md exists
+primary_idea: pending         # set at Stage 5 (C3 etc.), must equal 05's primary; backups are in 05_selection.md
+stale: []                     # artifacts invalidated by a loop-back, e.g. [06, 07, 08]
+tracks: {theory: pending, prototype: pending}   # pending | done | skipped (reason)
+top_uncertainty: "Is the signal separable from solids loading in the old batches?"   # after Stage 9: copy of 09 `Highest-priority uncertainty:`
 last_updated: 2026-04-18T14:22:00
-next_decision_point: "selection of stochastic framework for bond-exchange kinetics"
-open_questions:
-  - "Does the gray-box boundary sit at the memory kernel or the stress response?"
 overrides:
-  - "Stage 2 advanced with N=5 steelmanned papers (default 8); adjacent literature genuinely thin"
+  - "Stage 4 read 4 sources past the abstract (default 6); two reviews disagreed"
 ```
 
-The state file is the single source of truth. If in-memory stage tracking disagrees with `_state.yaml`, trust the file.
+`schema: 2` marks the nine-stage layout. Workspaces without it use the older eight-stage layout; the stop hook still verifies those against their old filenames, and a new project should start fresh rather than renumber.
 
-## Principles the orchestrator upholds
+## Principles
 
-**The core is a valid endpoint.** A Stage 5 theory plus a passed hostile audit plus an assembled `proposal_draft.md` is a complete research proposal. Stopping there is success, not a partial run. Only enter Stage 6 onward after the user explicitly asks to continue.
-
-**Artifact trail integrity.** Each stage requires its prior-stage artifact as input. If the user tries to skip, name the missing stage and offer to run it. A stage started without its input is cargo-culting the pipeline.
-
-**Overrides are legitimate but logged.** Depth gates and other defaults (like "8 steelmanned papers") exist because skipping them usually costs later. Sometimes they should be skipped anyway. When that happens, record the override in `_state.yaml` and in `project_log.md` with a one-line reason. Future self will want to know why.
-
-**Canonical paths.** Specialist skills that want to write somewhere non-canonical are either confused or wrong. If a specialist emits to the wrong path, move it to canonical and log the correction. Do not invent parallel directories.
-
-**Re-entry does not silently invalidate downstream.** If Stage 3 is revised, Stage 4 might still be valid, or might not. Ask.
+**The core is a valid endpoint.** A ranked, argued, evidenced and attacked concept note is a finished result.
+**Overrides are legitimate but logged.** Time boxes, the source depth and the review are defaults that exist because skipping them usually costs later. Record each skip in `_state.yaml` and `project_log.md` with a one-line reason.
+**Evidence status travels.** Facts, observations, inferences and speculation keep their labels from Stage 1 to the note; `unverified` literature claims are never upgraded.
 
 ## Default workspace
 
-If the user has not specified one, use `./research-spark/<idea-slug>/`. Default layout:
-
 ```
-<workspace>/
+./research-spark/<idea-slug>/
 ├── _state.yaml
+├── idea_canvas.md
 ├── project_log.md
-├── proposal_draft.md   # written at the core-completion checkpoint, after Stage 5
-├── artifacts/
-│   ├── 01_spark.md
-│   └── ...
-└── code/          # emerges only if the optional extension (Stage 6) runs
-```
-
-## First-run example
-
-```
-User: I had this idea about using spectral gaps of the stress-response operator
-      as an early warning for flocculation transitions in battery slurries.
-
-Claude: [detects a fresh spark; proposes slug "spectral-gap-flocculation"]
-        Before I create any files, a quick check: I'd like to set up a project
-        at ./research-spark/spectral-gap-flocculation/ and walk you through
-        Stage 1 (articulation). Sound right, or do you want a different slug
-        or location?
-
-        [on confirmation, creates directory, initializes _state.yaml at stage 1,
-        loads spark-articulator, begins the elicitation]
+├── proposal_draft.md   # written at the core checkpoint
+├── artifacts/          # 01_primitives.md ... 09_review.md, plus T1/T2/T3 if tracks ran
+└── code/               # only if the prototype track runs
 ```
 
 ## What breaks and how to recover
 
-**Missing prior artifact.** Do not proceed. Tell the user which stage is missing and offer to run it. Skipping produces garbage downstream.
+**Missing prior artifact:** name the missing stage and offer to run it. **Corrupt `_state.yaml`:** surface it and ask whether to repair or recreate; never overwrite silently. **Artifact in the wrong path:** move it, log it, continue. **User pushes past a depth gate** (time box, source depth): allow it with a logged override. The Stage 9 gate and a non-empty `stale:` list are never overridable.
 
-**Corrupt `_state.yaml`.** Do not overwrite silently. Surface the specific problem (parse error, missing field) and ask whether to repair in place or recreate from scratch.
+## Fresh reviewers
 
-**Artifact written to wrong path.** This is almost always a specialist-skill bug, not a user-facing issue. Move the file to the canonical path, log the move in `project_log.md`, continue.
-
-**User pushes to advance when a depth gate says no.** Allow it with an explicit override logged. The purpose of the gate is to make the decision deliberate, not to block it absolutely.
-
-## Multi-agent note (Claude Code)
-
-In Claude Code with sub-agents, the orchestrator can delegate stages to sub-agents with scoped prompts. Each specialist's SKILL.md documents its fan-out points. In single-agent contexts (Claude.ai chat), stages run sequentially in one conversation; the fan-out notes are aspirational and do not change behavior.
+Stage 4 Pass B, Stage 5 and Stage 9 are judged by a reader who sees only the artifacts. In the main session, dispatch a sub-agent for each. A sub-agent cannot spawn sub-agents, so when this skill runs inside an agent, ask the parent to dispatch the reviewer, or run a separate artifact-only pass and log the override.

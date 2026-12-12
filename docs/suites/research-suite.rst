@@ -1,9 +1,9 @@
 Research Suite
 ==============
 
-Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own rough idea → fundable proposal, 5-stage core + optional extension), and ``research-practice`` (general methodology hub).
+Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), and ``research-practice`` (general methodology hub).
 
-**Version:** 4.0.6 | **2 Agents** | **3 Registered Commands** | **10 Hubs → 7 Sub-skills** | **4 Hook Events**
+**Version:** 4.0.6 | **2 Agents** | **3 Registered Commands** | **3 Hubs → 14 Sub-skills** | **4 Hook Events**
 
 Created in v3.4.0 by extracting ``research-expert`` plus 5 methodology skills from ``science-suite`` and adding the research-spark pipeline (new orchestrator + 7 stage-specialist skills + ``_research-commons`` resource hub).
 
@@ -16,7 +16,7 @@ Agents
    :version: 4.0.6
 
 .. agent:: research-spark-orchestrator
-   :description: Autonomous driver for the research-spark refinement pipeline (5-stage core to a fundable proposal + optional extension). Owns ``_state.yaml``, enforces the artifact contract, fans out to parallel sub-agents at Stage 2 (literature layers), Stage 6 (validation passes), and Stage 8 (reviewer archetypes).
+   :description: Autonomous driver for the research-spark refinement pipeline (9-stage pipeline to a research concept note + optional theory and prototype tracks). Owns ``_state.yaml``, enforces the artifact contract, asks the parent session to dispatch fresh artifact-only reviewers for Stage 4 Pass B, Stage 5 and Stage 9 (a sub-agent cannot spawn sub-agents).
    :model: opus
    :version: 4.0.6
 
@@ -49,25 +49,25 @@ Peer review of a single manuscript (PDF / DOCX / pasted text) with six competenc
 Skill: _research-commons
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Shared assets for the research-spark skill stack — not a standalone workflow. Other skills reference files here for writing style (``style/writing_constraints.md`` with banned-vocabulary list), code architecture rules (``code_architecture/jax_first_rules.md``, plus ``code_architecture/julia_first_rules.md`` when Stage 6 picks Julia), shared templates (``templates/heilmeier.md``, ``templates/reviewer2_persona.md``, ``templates/abstract.md``, ``templates/onepage.md``, ``templates/project_log.md``, ``templates/hostile_self_audit.md``, ``templates/proposal_assembly.md``), and utility scripts (``scripts/style_lint.py``, ``scripts/formalism_code_reconcile.py``, ``scripts/concept_extractor.py``, ``scripts/latex_sanity.py``, ``scripts/artifact_diff.py``).
+Shared assets for the research-spark skill stack — not a standalone workflow. Other skills reference files here for writing style (``style/writing_constraints.md`` with banned-vocabulary list), code architecture rules (``code_architecture/jax_first_rules.md``, plus ``code_architecture/julia_first_rules.md`` when the prototype track picks Julia), shared templates (``templates/heilmeier.md``, ``templates/reviewer2_persona.md``, ``templates/abstract.md``, ``templates/onepage.md``, ``templates/project_log.md``, ``templates/hostile_self_audit.md``, ``templates/proposal_assembly.md``), and utility scripts (``scripts/style_lint.py``, ``scripts/formalism_code_reconcile.py``, ``scripts/concept_extractor.py``, ``scripts/latex_sanity.py``, ``scripts/artifact_diff.py``).
 
-research-spark Pipeline (5-stage core + optional extension)
--------------------------------------------------------------
+research-spark Pipeline (9-stage pipeline + optional theory and prototype tracks)
+---------------------------------------------------------------------------------
 
-Pipeline orchestrator plus seven stage-specialist skills. Each stage writes one canonical artifact at a canonical path; the next stage consumes it as authoritative input. State lives in ``_state.yaml`` at the project root. Stages 1-5 are the core — they produce a testable, fundable research proposal, and the pipeline's job is done there. Stages 6-8 are an optional extension toward execution, entered only on explicit request.
+Pipeline orchestrator plus seven specialist skills covering nine stages. Each stage writes one canonical artifact at a canonical path; the next stage consumes it as authoritative input. State lives in ``_state.yaml`` (``schema: 2``) at the project root. The nine stages expand the idea space before narrowing it (decompose, relationship map, competing candidate ideas, two-pass literature, ranking, argument, architecture, minimum viable evidence, adversarial review) and end in a 2-3 page concept note; the pipeline's job is done there. Theory and prototype are optional unnumbered tracks, entered only on explicit request.
 
 Hub: research-spark
 ^^^^^^^^^^^^^^^^^^^
 
-Orchestrator for the refinement pipeline. Detects current stage from ``_state.yaml`` + user cue, loads the right stage specialist, enforces canonical paths, preserves prior-stage artifacts when a completed stage is re-entered, and logs depth-gate overrides (e.g., the 8-steelmanned-papers rule in Stage 2).
+Only registered entry point for the idea pipeline; the specialists below are sub-skills it loads on demand. A plain-language request (a novelty check, a ranking, the aims, a premortem) jumps straight to the stage that fits. Detects current stage from ``_state.yaml`` + user cue, loads the right stage specialist, enforces canonical paths, preserves prior-stage artifacts when a completed stage is re-entered, tracks the top uncertainty, and logs override of time boxes and gates.
 
-- ``spark-articulator`` — **Stage 1.** Rough idea → 3-5 sentence articulation naming the spark, its novelty, and the observation that would confirm it. Writes ``01_spark.md``.
-- ``landscape-scanner`` — **Stage 2.** Three-layer literature scan (foundational / recent / adjacent), steelmanning each paper, gap matrix, Reviewer 2 adversarial pass. Writes ``02_landscape.md``.
-- ``falsifiable-claim`` — **Stage 3.** Claim + Heilmeier catechism + kill criterion + Reviewer 2 challenge. Writes ``03_claim.md``.
-- ``theory-scaffold`` — **Stages 4-5** (merged). Stepwise derivation protocol → LaTeX formalism. Blocks multi-step symbolic leaps, identifies governing dimensionless groups, checks known limits. Writes ``04_theory.md`` + ``05_formalism.tex``.
-- ``numerical-prototype`` — **Stage 6 (optional).** JAX or Julia solver (chosen per physical system) + three validation passes (analytic-limit recovery, synthetic benchmark, convergence study) → concrete predicted observable. Writes ``06_prototype.md`` + ``code/``.
-- ``experiment-designer`` — **Stage 7 (optional).** Instrument capability map (3x margin rule per dimension), DoE matrix, formal power analysis, pre-registered success metrics, risk register. Writes ``07_plan.md``.
-- ``premortem-critique`` — **Stage 8 (optional).** Failure narrative, root-cause clustering, cheapest early-warning signals fed back into Stage 7, simulated-reviewer critique across archetypes. Writes ``08_premortem.md``.
+- ``spark-articulator`` — **Stages 1-3.** Raw notes decomposed into eight knowledge-primitive categories with epistemic status, a typed relationship map, and 5-10 competing candidate idea cards from ten intellectual operations. No literature search; no premature convergence. Writes ``01_primitives.md``, ``02_map.md``, ``03_candidates.md``.
+- ``landscape-scanner`` — **Stages 4-5.** Two-pass literature investigation (orientation, then adversarial novelty search with gap types and a why-consequential line), honest ``UNVERIFIED: search unavailable`` rather than citing from memory, then weighted ranking with hard-rejection criteria. Writes ``04_landscape.md``, ``05_selection.md``.
+- ``falsifiable-claim`` — **Stages 6-7.** Seven-component scientific argument with a central insight, then the research architecture: central claim (hypothesis with ``Refuted if``, or proposition with explicit failure conditions), three aims, dependency check, Fermi feasibility screen. Writes ``06_argument.md``, ``07_architecture.md``.
+- ``theory-scaffold`` — **Optional track** (called from Stage 7). Stepwise derivation protocol → LaTeX formalism. Blocks multi-step symbolic leaps, identifies governing dimensionless groups, checks known limits. Writes ``T1_theory.md`` and ``T2_formalism.tex``.
+- ``numerical-prototype`` — **Optional track** (called from Stage 8 as the pilot). JAX or Julia solver (chosen per physical system) + three validation passes (analytic-limit recovery, synthetic benchmark, convergence study) → concrete predicted observable. Writes ``T3_prototype.md`` and ``code/``.
+- ``experiment-designer`` — **Stage 8.** Minimum Viable Evidence: claim-to-evidence matrix, design table (controls tied to the alternative each rules out), pilot. Optional detailed plan mode keeps the instrument capability map (3x margin rule), DoE matrix, power analysis and risk register. Writes ``08_evidence.md``.
+- ``premortem-critique`` — **Stage 9.** Eight reviewer perspectives with fatal / major / minor severity, loop-backs into earlier artifacts, premortem failure narrative with early signals, kill switch, bottleneck route. Writes ``09_review.md``.
 
 research-practice Hub (methodology)
 -----------------------------------
@@ -90,28 +90,29 @@ Phase to research-spark stage mapping
 
 When the user is inside an active research-spark project, the pipeline stage supersedes the generic methodology sub-skill — the stage version enforces tighter artifact contracts.
 
-+--------------------------------+----------------------------------------+
-| research-practice phase        | research-spark stage                   |
-+================================+========================================+
-| Design (research-methodology)  | Stage 7 — experiment-designer          |
-+--------------------------------+----------------------------------------+
-| Reproduce (paper-impl)         | Stage 6 — numerical-prototype          |
-+--------------------------------+----------------------------------------+
-| Synthesize (evidence-synth)    | Stage 2 — landscape-scanner            |
-+--------------------------------+----------------------------------------+
-| Write-up (sci-comm)            | Stage 1 — spark-articulator            |
-+--------------------------------+----------------------------------------+
-| Evaluate (quality-assessment)  | Stage 8 — premortem-critique           |
-+--------------------------------+----------------------------------------+
++-------------------------------+----------------------------------------------------+
+| research-practice phase       | research-spark stage                               |
++===============================+====================================================+
+| Design (research-methodology) | Stages 7-8: falsifiable-claim, experiment-designer |
++-------------------------------+----------------------------------------------------+
+| Reproduce (paper-impl)        | Prototype track: numerical-prototype               |
++-------------------------------+----------------------------------------------------+
+| Synthesize (evidence-synth)   | Stage 4: landscape-scanner                         |
++-------------------------------+----------------------------------------------------+
+| Write-up (sci-comm)           | Concept note assembly after Stage 9                |
++-------------------------------+----------------------------------------------------+
+| Evaluate (quality-assessment) | Stage 9: premortem-critique                        |
++-------------------------------+----------------------------------------------------+
 
-Three adversarial patterns worth knowing
------------------------------------------
+Adversarial patterns worth knowing
+-----------------------------------
 
 These exist because they catch failures the non-adversarial workflow misses.
 
-- **Reviewer 2 persona** (Stages 2-3). Adversarial reviewer argues the gap isn't real / tractable / impact-bearing, or the claim is physically impossible / mathematically unsound / already solved. Each rebuttal must cite a specific paper.
-- **Stepwise derivation protocol** (Stages 4-5). One conceptual step per invocation, with a verification pass (dimensional check, limit check, sanity argument) before the next step. Blocks multi-step symbolic leaps.
-- **Instrument capability margin** (Stage 7). For each measurable quantity, compute the margin between predicted signal and instrument capability on each axis. Margin < 3x → high-risk measurement requiring explicit mitigation.
+- **Adversarial novelty search** (Stage 4, Pass B). For the strongest candidates, search for evidence that the idea is already done, rests on a false assumption or is infeasible.
+- **Eight-perspective review** (Stage 9). Domain expert, novelty skeptic, theorist, methodologist, statistician, feasibility, funding and impact reviewers grade each objection fatal, major or minor; fatal flaws loop back to the earlier artifact.
+- **Stepwise derivation protocol** (theory track). One conceptual step per invocation, with a verification pass (dimensional check, limit check, sanity argument) before the next step. Blocks multi-step symbolic leaps.
+- **Instrument capability margin** (Stage 8, detailed plan mode). For each measurable quantity, compute the margin between predicted signal and instrument capability on each axis. Margin < 3x → high-risk measurement requiring explicit mitigation.
 
 Style enforcement
 -----------------
@@ -123,29 +124,29 @@ Cross-suite delegation
 
 The ``research-spark-orchestrator`` delegates across suite boundaries at natural fan-out points:
 
-+-----------------------------------+-----------------------------------------------------------------------+
-| Delegate to (suite)               | When                                                                  |
-+===================================+=======================================================================+
-| ``jax-pro`` (science-suite)       | Stage 6 JAX implementation details (JIT, vmap, integrator choice)     |
-+-----------------------------------+-----------------------------------------------------------------------+
-| ``julia-pro`` (science-suite)     | Stage 6 SciML/DifferentialEquations.jl, SINDy, stiff-ODE alternatives |
-+-----------------------------------+-----------------------------------------------------------------------+
-| ``nonlinear-dynamics-expert``     | Stages 4-5 when theory involves bifurcation, chaos, pattern formation |
-| (science-suite)                   |                                                                       |
-+-----------------------------------+-----------------------------------------------------------------------+
-| ``statistical-physicist``         | Stages 4-5 for correlation functions, Langevin/Fokker-Planck,         |
-| (science-suite)                   | critical phenomena                                                    |
-+-----------------------------------+-----------------------------------------------------------------------+
-| ``simulation-expert``             | Stage 6 when the prototype is MD or Monte Carlo                       |
-| (science-suite)                   |                                                                       |
-+-----------------------------------+-----------------------------------------------------------------------+
++-------------------------------+--------------------------------------------------------------------+
+| Delegate to (suite)           | When                                                               |
++===============================+====================================================================+
+| ``jax-pro`` (science-suite)   | Prototype-track JAX implementation details (JIT, vmap, integrator) |
++-------------------------------+--------------------------------------------------------------------+
+| ``julia-pro`` (science-suite) | Prototype-track SciML/DifferentialEquations.jl, SINDy, stiff-ODE   |
++-------------------------------+--------------------------------------------------------------------+
+| ``nonlinear-dynamics-expert`` | Theory track involving bifurcation, chaos, pattern formation       |
+| (science-suite)               |                                                                    |
++-------------------------------+--------------------------------------------------------------------+
+| ``statistical-physicist``     | Theory track for correlation functions, Langevin/Fokker-Planck,    |
+| (science-suite)               | critical phenomena                                                 |
++-------------------------------+--------------------------------------------------------------------+
+| ``simulation-expert``         | Prototype track when the prototype is MD or Monte Carlo            |
+| (science-suite)               |                                                                    |
++-------------------------------+--------------------------------------------------------------------+
 
 Hooks
 -----
 
 4 hook events (``hooks/hooks.json``):
 
-- ``SessionStart`` — Detect research-spark stage artifacts (``01_spark.md`` through ``08_premortem.md``) and resume at the latest completed stage
+- ``SessionStart`` — Report the research-spark stage from ``_state.yaml`` and resume at the latest completed stage
 - ``PostToolUse`` — Completeness check on ``scientific-review`` deliverables (``reviews/*.md`` / ``*.docx``) after Write or Bash
 - ``SubagentStop`` — Verify stage artifacts when ``research-spark-orchestrator`` stops; silent for other agents
 - ``TaskCompleted`` — Log research tasks to ``.research-log.jsonl`` (audit trail) and prompt stage-artifact commit before advancing
@@ -168,11 +169,13 @@ Project directory layout (research-spark)
 
    <workspace>/<idea-slug>/
    |-- _state.yaml
+   |-- idea_canvas.md
    |-- project_log.md
+   |-- proposal_draft.md        # concept note, after workspace_check.py exits 0
    |-- artifacts/
-   |   |-- 01_spark.md
-   |   `-- ... 08_premortem.md
-   `-- code/                    # emerges at Stage 6
+   |   |-- 01_primitives.md
+   |   `-- ... 09_review.md
+   `-- code/                    # only if the prototype track runs
        |-- pyproject.toml
        |-- src/<slug>/
        `-- tests/

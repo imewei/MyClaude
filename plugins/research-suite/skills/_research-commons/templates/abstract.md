@@ -42,7 +42,7 @@ For proposal executive summaries where multiple aims or outcomes need surfacing.
 
 ## Claim-type variants
 
-The framing leans on the question type from `03_claim.md`:
+The framing leans on the central claim type in `07_architecture.md` (hypothesis, proposition or evaluation criteria) and the claim types in `08_evidence.md`:
 
 - **Mechanism claim.** Moves 3-4 emphasize the mechanism and its signature. Predicate: "produces a measurable signature distinct from alternatives."
 - **Prediction claim.** Moves 3-4 emphasize the prediction's precision and margin over baselines. Predicate: "outperforms method X by margin Y under conditions Z."
