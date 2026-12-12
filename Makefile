@@ -113,9 +113,9 @@ lint: ## Run linters on Python code
 		uv run ruff check . || exit 1; \
 		uv run mypy --ignore-missing-imports tools/ plugins/; \
 	elif command -v ruff >/dev/null 2>&1; then \
-		ruff check . || true; \
+		ruff check . || exit 1; \
 		if command -v mypy >/dev/null 2>&1; then \
-			mypy --ignore-missing-imports tools/ plugins/ || true; \
+			mypy --ignore-missing-imports tools/ plugins/ || exit 1; \
 		fi \
 	fi
 	@echo "✓ Linting complete"

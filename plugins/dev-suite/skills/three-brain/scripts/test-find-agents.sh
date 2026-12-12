@@ -40,6 +40,7 @@ real=$(cd "$tmp/real" && pwd -P)
 check "symlinked cwd matches resolved"  "omp	1	w1:p9" "$(printf '{"result":{"agents":[{"agent":"omp","pane_id":"w1:p9","cwd":"%s"}]}}' "$real" | ./find-agents.sh --cwd "$tmp/link" --self x omp)"
 check "symlink on herdr's side matches"  "omp	1	w1:p9" "$(printf '{"result":{"agents":[{"agent":"omp","pane_id":"w1:p9","cwd":"%s/link"}]}}' "$tmp" | ./find-agents.sh --cwd "$real" --self x omp)"
 check "absent cwd never matches"         "omp	0	-" "$(printf '{"result":{"agents":[{"agent":"omp","pane_id":"w1:p9"}]}}' | ./find-agents.sh --cwd "$PWD" --self x omp)"
+check "backslash in the path matches"    "omp	1	w1:p9" "$(printf '%s' '{"result":{"agents":[{"agent":"omp","pane_id":"w1:p9","cwd":"/nonexist/a\\b"}]}}' | ./find-agents.sh --cwd '/nonexist/a\b' --self x omp)"
 rm -r "$tmp"
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"; [ "$fail" -eq 0 ]

@@ -26,4 +26,9 @@ detects "new ignored file"                   'echo 2 > run.log'
 detects "edit to a tracked file"             'echo 2 >> tracked'
 detects "second edit to a modified file"     'echo 3 >> tracked'
 
+mkdir "$tmp/.git/stub"; printf '#!/bin/sh\nexit 1\n' > "$tmp/.git/stub/stat"; chmod +x "$tmp/.git/stub/stat"
+out=$(PATH="$tmp/.git/stub:$PATH" bash "$script" 2>/dev/null); code=$?
+if [ "$code" -ne 0 ] && [ -z "$out" ]; then pass=$((pass+1)); echo "ok   fails loudly without GNU stat"
+else fail=$((fail+1)); echo "FAIL fails loudly without GNU stat"; fi
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"; [ "$fail" -eq 0 ]

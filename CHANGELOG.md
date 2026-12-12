@@ -19,7 +19,8 @@
 
 ### Fixes
 - Ruff SIM102 in `science-suite/.../nlsq-core-mastery/scripts/diagnose_optimization.py`, which had kept the CI lint job red.
-- `make lint` ignored a `ruff` failure when `mypy` passed, so `make verify` could report success on code CI rejects.
+- `make lint` ignored a `ruff` failure when `mypy` passed, so `make verify` could report success on code CI rejects. The fallback used without `uv` had the same fault.
+- `three-brain`, from a second review: the tree comparison is no longer truncated; the fingerprint refuses to run without GNU `stat`; discovery handles backslashes and bounds path resolution; `JOB_ID` counts only on Grid Engine; the pane record is tab-separated; pytest runs both shell self-checks.
 - `docs/integration-map.rst` and the scientific-workflows guide described the old research-spark layout and stale sub-skill counts; the `pyproject.toml` description counts are corrected.
 
 ## v4.0.6 (2026-10-13)

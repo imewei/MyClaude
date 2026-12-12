@@ -74,7 +74,8 @@ Read that file list before dispatch: name patterns cannot catch every secret. Co
 Do not run heavy, GPU or MPI tests or compute kernels on a login node; run quick lint and unit tests there only if the site and project allow it. Check where the shell is:
 
 ```bash
-command -v sbatch qsub bsub; echo "${SLURM_JOB_ID:-${PBS_JOBID:-${LSB_JOBID:-${JOB_ID:-not in an allocation}}}}"
+command -v sbatch qsub bsub
+job="${SLURM_JOB_ID:-${PBS_JOBID:-${LSB_JOBID:-${SGE_ROOT:+${JOB_ID:-}}}}}"; echo "${job:-not in an allocation}"
 ```
 
 With a scheduler and no allocation, submit the project's job script with a blocking submit (SLURM `sbatch --wait`, PBS `qsub -W block=true`, Grid Engine `qsub -sync y`, LSF `bsub -K`) as a background Bash call, and take the job's exit code and log as the gate. If none of these commands exists but the host looks like a login node, ask which scheduler the site uses. A successful submission is not a passing test. If there is no job script, ask for the partition and account rather than guessing. Copy the result to `$RUN/test.log`.
@@ -89,15 +90,14 @@ With a scheduler and no allocation, submit the project's job script with a block
 bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.before"
 ```
 
-Edit nothing until both auditors settle. Then confirm the tree did not move:
+If the script exits non-zero, stop: without a fingerprint there is no check. Edit nothing until both auditors settle. Then confirm the tree did not move:
 
 ```bash
-bash <skill-dir>/scripts/tree-fingerprint.sh | diff "$RUN/tree.before" - | head -40
+bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
+diff "$RUN/tree.before" "$RUN/tree.after" > "$RUN/tree.diff"; wc -l < "$RUN/tree.diff"
 ```
 
-No output means nothing changed.
-
-It covers tracked, untracked and ignored files, but not `.git`, nested repositories or anything outside the worktree. Any difference must be explained before continuing (a scheduler log appearing is one thing, an edited source file is another). Report an auditor write to the user; do not revert it silently.
+`0` means nothing changed. Otherwise read all of `$RUN/tree.diff`, in parts if it is long: every line must be accounted for before continuing (a scheduler log appearing is one thing, an edited source file is another). The fingerprint covers tracked, untracked and ignored files, but not `.git`, nested repositories or anything outside the worktree. Report an auditor write to the user; do not revert it silently.
 
 ## 5. Cross-analyze and verify
 

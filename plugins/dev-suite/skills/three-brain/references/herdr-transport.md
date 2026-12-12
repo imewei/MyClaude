@@ -57,7 +57,8 @@ herdr agent start omp-<slug>-<HHMMSS> --kind omp --pane <pane2> -- --tools=read,
 - Right after each split, and before `agent start`, record the pane so that a failed start does not leak it. The record lives in the git directory, so it survives between rounds without touching the worktree:
 
   ```bash
-  echo "$(hostname) $HERDR_SOCKET_PATH $HERDR_PANE_ID <pane> <kind> <name>" >> "$(git rev-parse --git-dir)/three-brain-panes"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(hostname)" "${HERDR_SOCKET_PATH:--}" "$HERDR_PANE_ID" <pane> <kind> <name> \
+    >> "$(git rev-parse --git-dir)/three-brain-panes"
   ```
 
 - `--no-alt-screen` keeps Codex's scrollback readable. `--tools` limits OMP's built-in tools to reading, so it has no shell to run `git` and the diff is prepared as a file. MCP or extension tools configured for OMP may still load (not verified), so for OMP the tree fingerprint is the check, within the limits `SKILL.md` section 4 lists. Do not add `--no-tools`: it also drops the extension Herdr reads OMP's state through.
@@ -95,7 +96,7 @@ Retry a weak answer by narrowing the question, not by restarting the pane. After
 
 ## Clean up
 
-Each line of `$(git rev-parse --git-dir)/three-brain-panes` is `host socket lead-pane pane kind name`. A line is yours only if the first three match `hostname`, `$HERDR_SOCKET_PATH` and `$HERDR_PANE_ID`. Any other line belongs to another login node, Herdr server or lead session: leave its pane and its line alone, and treat that agent as a user pane.
+Each line of `$(git rev-parse --git-dir)/three-brain-panes` has six tab-separated fields: host, socket, lead pane, pane, kind, name. A line is yours only if the first three match `hostname`, `${HERDR_SOCKET_PATH:--}` and `$HERDR_PANE_ID`. Any other line belongs to another login node, Herdr server or lead session: leave its pane and its line alone, and treat that agent as a user pane.
 
 For each of your lines, `herdr agent list` must show that pane still holding the recorded name. Then:
 

@@ -12,6 +12,8 @@ cluster. Team mode and Agy's multimodal and long-context routes are removed.
 After review, the tree fingerprint covers untracked and ignored files, pane
 cleanup is scoped to the lead session, and the ``subagent_stop.py``
 fabricated-review check is removed.
+A second review pass untruncated the tree comparison and hardened agent
+discovery; ``make lint`` now fails when ``ruff`` does.
 
 **research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub**
 

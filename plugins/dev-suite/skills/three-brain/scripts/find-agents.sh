@@ -36,8 +36,13 @@ if [ -t 0 ]; then payload=$(herdr agent list); else payload=$(cat); fi
 printf '%s' "$payload" | jq -es '.[0].result.agents | type == "array"' >/dev/null 2>&1 \
   || { echo "find-agents: no agent list on stdin; pipe 'herdr agent list' into this script" >&2; exit 1; }
 # Either side may go through a symlinked home or scratch directory, so compare
-# resolved paths. A path that does not exist here is compared as written.
-resolve() { (cd "$1" 2>/dev/null && pwd -P) || printf '%s' "${1%/}"; }
+# resolved paths. A path that does not exist here is compared as written. The
+# time limit keeps another agent's stalled network mount from hanging discovery.
+limit=env; command -v timeout >/dev/null && limit="timeout -s KILL 5"
+resolve() {
+  # $limit is split into words on purpose.
+  $limit bash -c 'cd -- "$1" && pwd -P' _ "$1" 2>/dev/null || printf '%s' "${1%/}"
+}
 want=$(resolve "$scope")
 
 for kind in "${kinds[@]}"; do
@@ -53,8 +58,13 @@ for kind in "${kinds[@]}"; do
 
   matches=()
   while IFS=$'\t' read -r handle dir; do
+    # @tsv escapes backslashes, tabs and newlines; %b reverses exactly that.
+    printf -v handle '%b' "$handle"; printf -v dir '%b' "$dir"
+    dir=${dir%/}
     # `cd ""` succeeds and stays put, so an absent cwd must not be resolved.
-    if [ -n "$handle" ] && [ -n "$dir" ] && [ "$(resolve "$dir")" = "$want" ]; then
+    [ -n "$handle" ] && [ -n "$dir" ] || continue
+    # Resolve only when the paths differ as written.
+    if [ "$dir" = "${scope%/}" ] || [ "$dir" = "$want" ] || [ "$(resolve "$dir")" = "$want" ]; then
       matches+=("$handle")
     fi
   done <<<"$rows"

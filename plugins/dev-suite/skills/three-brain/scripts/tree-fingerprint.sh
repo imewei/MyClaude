@@ -4,6 +4,8 @@
 # Not covered: .git, nested repositories, anything outside the worktree.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+# Fail before printing anything: two equally incomplete snapshots would compare equal.
+stat -c %s . >/dev/null 2>&1 || { echo "tree-fingerprint: GNU stat is required" >&2; exit 1; }
 
 git rev-parse HEAD
 git --no-optional-locks status --porcelain
