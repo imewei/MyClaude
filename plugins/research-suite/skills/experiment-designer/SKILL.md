@@ -1,112 +1,88 @@
 ---
 name: experiment-designer
-description: Stage 7 of the research-spark pipeline. Translates the Stage 6 predicted observable into an experimental plan with an instrument capability map (3x margin rule on every dimension), pre-registered success metrics, controls, a formal power analysis, a design-of-experiments matrix, and a risk register. Triggers on phrases like "design the experiment", "plan the measurements", "build the DoE", "check instrument capability for this prediction", "compute statistical power for this comparison", "write the risk register", "pre-register the metrics", "what samples do we need", or after Stage 6 completes. The capability map is the central artifact; it is the thing that catches "the measurement cannot actually resolve what we predicted" before beamtime is spent finding that out experimentally.
+description: Stage 8 of the research-spark pipeline, Minimum Viable Evidence (MVE). Use when the user asks what evidence would convince a skeptic, how to support a claim, "claim-to-evidence", "design the minimum study", which controls and baselines are needed, what alternative explanations to rule out, what pilot to run first, "plan the experiment", "power analysis", "check instrument capability", "pre-register the metrics", or after Stage 7 (07_architecture.md) completes. Builds the evidence around the claim to be supported, not around the experiment the researcher wants to run. It builds a claim-to-evidence matrix (claim type, evidence required, supporting and refuting evidence, alternative explanations, minimum meaningful outcome), a design table where every control names the alternative it rules out, the smallest pilot that cuts the top uncertainty, and a falsifiability check for hypothesis claims. Optional Detailed plan mode adds an instrument capability map (3x margin rule), pre-registered metrics, power analysis, DoE matrix and risk register when the user wants to proceed toward execution.
 ---
 
 # experiment-designer
 
-Stage 7. Translates the predicted observable into a testable plan, grounded in what the available instruments can actually resolve.
+Stage 8, Minimum Viable Evidence (about 90 minutes). Writes `artifacts/08_evidence.md`. Role: Methodologist. Anti-anchoring: take this role fresh. Re-read the inputs and do not defend the aims you wrote in Stage 7; if the evidence cannot be built for an aim, say so and loop back.
 
-## Why this stage exists
+## Why design from the claim
 
-A simulation that predicts an observable is not yet a testable plan. Three things must be added before it becomes one:
+A study designed from the experiment you want to run proves what the experiment can show. A study designed from the claim asks what a skeptic would need to see, what would count against it, and which rival explanations must be excluded. The evidence follows from the claim, so the experiment is the cheapest thing that produces it.
 
-1. **The instrument can actually resolve the predicted signal.** This is the capability map, and it is the new element that v2 of the pipeline centers on.
-2. **Success is pre-registered.** The pass/fail threshold is fixed before any data is taken, so "we found what we were looking for" is not a retroactive claim.
-3. **Ways the plan can fail are named with contingencies.** The risk register; not for paperwork, but so the project does not die on the first surprise.
+## Inputs
 
-## Prerequisites
-
-`06_prototype.md` and the predicted observable file must exist. The observable file's uncertainty decomposition (numerical / parametric / statistical) is what the capability map compares against.
+- `06_argument.md`: the central insight and evidence sentence.
+- `07_architecture.md`: central claim, aims, `**Refuted if.**` and `**Fails if.**` clauses, the feasibility screen.
+- `04_landscape.md`: the table of standard evaluation methods and baselines. Controls take their baselines from here; the field's own baseline is the one a reviewer will ask about.
+- `T3_prototype.md`, if the prototype track ran, and `T1_theory.md`.
 
 ## Workflow
 
-### 1. Load inputs
+### 1. List the major claims and type each one
 
-Read `06_prototype.md` and the predicted observable (YAML or JSON per the Stage 6 template). Pull out: observable amplitude, temporal and spatial structure, uncertainty decomposition, noise model, expected SNR.
+One claim per aim success criterion and one for the central claim. The central claim's row starts with the `**ID.**` it has in `07_architecture.md` (K1) and quotes its `**Claim.**` text verbatim, so the two files stay linked and the outcome and units cannot drift. Claim ids are unique; a duplicate id is a finding. Mark the type, which sets the evidence required:
 
-Also read `03_claim.md` to recover the question type. This determines which statistical test applies, which drives the power analysis.
+| Claim type | Evidence required |
+|---|---|
+| improves | comparison with suitable baselines |
+| causes | credible causal identification |
+| explains | mechanistic evidence and competing explanations |
+| generalizes | independent or out-of-distribution validation |
+| efficient | resource, cost and performance comparison |
+| robust | sensitivity analysis and stress tests |
 
-### 2. Build the instrument capability map
+### 2. Fill the claim-to-evidence matrix
 
-This is the central artifact. For each measurable quantity the plan depends on, compare the predicted signal against the instrument's capability on that dimension, compute the margin, flag the risk.
+Template `templates/evidence_template.md`. For each claim fill supporting evidence, refuting evidence, alternative explanations and the minimum meaningful outcome (the smallest result worth acting on, stated with a number or threshold). A claim with no refuting evidence is not yet a claim. A minimum meaningful outcome you cannot state means the effect size is unknown; write `unknown` and make the pilot measure it. Never invent effect sizes.
 
-Template: `templates/instrument_capability_map.md`. Required dimensions: temporal resolution, total duration, signal amplitude vs baseline noise, expected SNR, control variables. Add technique-specific dimensions (coherence length, q-range, count rate for XPCS; torque resolution, shear-rate stability for rheology; etc).
+### 3. Build the design table
 
-The **3× margin rule** is the default: if margin is below 3× on any dimension, the measurement is high-risk and needs a specific mitigation. The 3× value is a heuristic, not a law. If domain experience with the specific instrument indicates a different threshold is routinely achievable, override with a logged reason. The point is a hard threshold that forces a decision, not a magic number.
+For each intervention or comparison: independent variable, dependent variable with how it is measured and the expected effect size, control or baseline (from `04_landscape.md`), and the alternative explanation that control rules out. A control with no named alternative is padding. A named alternative with no control is a hole: add the row or record why it stays open. Every control must be a method named in that table; to use another, add `Replaced baseline: <old> -> <new>: <reason of at least 8 words>` inside the Design table section (the old one must be in `04_landscape.md`, and the reason says what the new control still rules out). Order rows so the cheapest decisive test comes first.
 
-For APS Rheo-XPCS work, `references/aps_rheo_xpcs_capabilities.md` has the baseline. Update it after each beamtime run; the file is meant to be a living record of how the capability evolves.
+### 4. Choose the pilot
 
-### 3. Pre-register success metrics
+Name the smallest pilot analysis, simulation, proof of concept or preliminary experiment that would reduce the top uncertainty before committing, and the result that would change the plan. If the aim is a mechanism or model, the prototype track (`../numerical-prototype/SKILL.md`, needs `T2_formalism.tex`) can serve as the pilot; call it only with the user's agreement. If nothing is feasible, write `none feasible, because ...` and the reason.
 
-Use `templates/metrics_prereg.md`. For each claim component, record: what is measured, sample size (from power analysis), test to be used, PASS threshold, FAIL threshold, what an inconclusive result triggers.
+### 5. Falsifiability check
 
-Pre-registration is fixed at this stage. "Inconclusive" is a legitimate outcome and must have its own response plan written down now; waiting to see the data and then deciding what to do defeats pre-registration's purpose.
+For each claim tagged `(hypothesis)`, apply `../falsifiable-claim/templates/falsifiability_checklist.md`: the kill criterion must be direct, achievable, pre-specified and distinguishing. Write each property as `pass: <rationale>`; `fail: <reason>` sends the claim back to Stage 7. If `07_architecture.md` types the central claim as hypothesis, the central claim's own row must carry `(hypothesis)` and get its block, which repeats the `**Refuted if.**` text of 07 verbatim as a `- Refuted if:` line; tagging another claim does not satisfy this. Other claim types write `n/a`.
 
-### 4. Enumerate controls
+### 6. Weakest assumption
 
-Three categories, each with a specific sample, expected outcome, and pass criterion:
+Close with the uncertainty block (format in the template). Set `top_uncertainty` in `_state.yaml` to the one the pilot targets.
 
-- **Positive control.** A case where the expected signal should appear strongly, validating that the pipeline can see it.
-- **Negative control.** A case where the expected signal should not appear, validating that the pipeline does not hallucinate.
-- **Null control.** The measurement with the new physics switched off. Recovers the baseline.
+### 7. Check and hand off
 
-A plan with fewer than three control types has a hole; ask what is being cut and why.
+`<workspace>` is the folder holding `_state.yaml`.
 
-### 5. Power analysis
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/evidence_check.py --architecture <workspace>/artifacts/07_architecture.md --landscape <workspace>/artifacts/04_landscape.md <workspace>/artifacts/08_evidence.md
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/_research-commons/scripts/style_lint.py --strict <workspace>/artifacts/08_evidence.md
+```
 
-`scripts/power_analysis.py` handles two-sample t-test, one-way ANOVA, and linear regression (the most common cases). Inputs: effect size (from Stage 6 prediction), noise (from the observable's noise model), test (from question type), desired alpha and power.
+Fix findings, then update the living document and state (see the end of this file).
 
-Output: required sample size. Compare against what is feasible (beamtime, reagent cost, sample availability). If required N exceeds feasible N, the plan is not ready: either tighten the measurement (reduce noise, increase signal, more efficient test), rescope the claim, or accept the risk explicitly and log it.
+## Detailed plan (optional mode)
 
-Computing "we can achieve N=10 feasibly and we need N=50 for power" is better information than not checking, even if the outcome is uncomfortable.
+Run only when the user wants to proceed toward execution; never auto-enter. It expands the MVE and is appended to `08_evidence.md` under `## Detailed plan`. The design table stays authoritative for independent variables, metrics and controls. If `T3_prototype.md` exists it supplies the predicted observable; otherwise take effect sizes from the MVE metric rows and state that the capability map rests on an estimate.
 
-### 6. Design-of-experiments matrix
+Contents (steps and criteria in `references/detailed_plan.md`):
 
-`templates/doe_matrix.md` covers selection among full factorial, fractional factorial, response surface, and Latin hypercube. `scripts/doe_generator.py` produces the concrete run list.
+- Instrument capability map with the 3x margin rule: `templates/instrument_capability_map.md`; baseline for APS Rheo-XPCS in `references/aps_rheo_xpcs_capabilities.md`.
+- Pre-registered metrics: `templates/metrics_prereg.md`.
+- Controls (positive, negative, null), power analysis (`${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/power_analysis.py`), DoE matrix (`templates/doe_matrix.md`, `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/doe_generator.py`), multimodal sequencing (`references/multimodal_sequencing.md`), risk register with early signals (`templates/risk_register.md`), timeline.
 
-Design patterns match question types roughly: mechanism work often benefits from fractional factorial to separate main effects from interactions; design work often benefits from response surface to find an optimum; measurement work often benefits from full factorial on a small set of factors to characterize behavior thoroughly.
+## Failure modes
 
-After generation, verify: factor balance, randomization, feasibility. A beautifully balanced design that requires 500 runs at 1 shift per run is not feasible beamtime planning; it is a wishlist.
+- Designing the experiment first and back-filling claims to fit it.
+- A refuting-evidence cell that restates the supporting evidence. Refuting evidence is an observation that would make the claim lose.
+- Controls that do not come from the literature baselines, so the comparison is against a straw man.
+- Treating the pilot as optional decoration. It is the cheapest way to learn whether the effect size was a guess.
 
-### 7. Multimodal sequencing (when applicable)
+## Handoff and updates
 
-If the plan involves Rheo-SAXS-XPCS plus simulation, or any other multi-modality setup, sequence the modalities so early results inform later design. `references/multimodal_sequencing.md` has the principles.
+Hand off to Stage 9, `../premortem-critique/SKILL.md`, which reads `08_evidence.md` (the Methodologist and Statistician perspectives start here; risk-register early signals become milestones if the Detailed plan exists).
 
-Short version: cheapest and most diagnostic first. Simulation, then benchtop characterization, then benchtop rheology, then static scattering, then the expensive Rheo-XPCS shifts. Decision points between each adjacent pair with a pass criterion for advancing.
-
-### 8. Risk register
-
-`templates/risk_register.md`. Each risk has a probability, impact, mitigation, and crucially an **early signal**: what, in month 1 or 2, would reveal this risk is materializing before it becomes fatal?
-
-The early-signal column is what Stage 8 (premortem) will loop back to. Every H-priority risk should have a signal that can be checked early. A risk with no early signal means the team will not know until the damage is done, which is the worst case.
-
-### 9. Timeline and resource estimate
-
-Beamtime shifts, sample preparation effort, analysis time, writeup time, key dependencies (collaborator inputs, external datasets). Realistic estimates include buffer. 60-70% of scheduled beamtime on the primary measurement is typical; the rest is alignment, calibration, and recovery from the sample issues that the cheap modalities missed.
-
-### 10. Write, lint, hand off
-
-`artifacts/07_plan.md` structure: executive summary (two paragraphs); capability map with margin annotations; pre-registered metrics; controls; power analysis; DoE matrix; multimodal sequencing if applicable; risk register; timeline; open questions for Stage 8. Style-lint. Update `_state.yaml`.
-
-## Failure modes worth naming
-
-- **Setting success metrics after looking at preliminary data.** This is how pre-registration dies; the fix is to set them now, accepting that the Stage 6 prediction is the best available guide.
-- **Skipping the capability map because "we know our instrument."** Familiarity bias. The 3× check catches surprises routinely even for well-known instruments, especially when a new sample class or new observable is involved.
-- **A risk register of easily-mitigated risks only.** Risks that cannot be fully mitigated are the important ones; omitting them does not make them go away, it just deprives the premortem of its inputs.
-- **A DoE matrix that was not generated by the script.** "243 runs in a balanced full factorial" on paper often becomes "about 200 runs if we skip the batch effects" in practice. Generate the concrete list, inspect it, confirm it is what you actually plan to do.
-
-## Templates, scripts, references
-
-- `templates/instrument_capability_map.md`: central artifact; capability-vs-signal with margins
-- `templates/metrics_prereg.md`: pre-registration format
-- `templates/doe_matrix.md`: DoE layout selection guide
-- `templates/risk_register.md`: P × I × mitigation × early-signal
-- `scripts/power_analysis.py`: common-test power calculations (scipy-based)
-- `scripts/doe_generator.py`: generates DoE tables
-- `references/multimodal_sequencing.md`: coordinating rheology / scattering / simulation
-- `references/aps_rheo_xpcs_capabilities.md`: 8-ID-I baseline
-
-## Handoff to Stage 8
-
-Stage 8 reads the full plan and writes the failure narrative. Its most important input is the risk register's early-signal column. Stage 8 turns those signals into concrete milestones inserted into this plan's timeline. The feedback loop is what makes the risk register a living document rather than a compliance exercise. If Stage 8 does not cause any revisions to this plan, something went wrong upstream.
+Final step: update `idea_canvas.md` sections E (evidence and methodology: claims, evidence required, controls and baselines, metrics, refutation criteria, alternative explanations, pilot, and the minimum meaningful outcomes) and G (feasibility and risk: resources, data access, major uncertainties, failure modes). Minimum meaningful outcomes are the smallest results worth acting on; they are not the contributions. Leave section F as Stage 7 wrote it, and only revise it if an outcome shows a contribution cannot be claimed as stated. In `_state.yaml` add `8` to `stages_completed` if it is not already listed, set `current_stage` to 9 and refresh `top_uncertainty`. If the artifact and the canvas disagree, the artifact wins.
