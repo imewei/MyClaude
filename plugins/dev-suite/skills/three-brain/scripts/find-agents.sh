@@ -35,29 +35,32 @@ if [ -t 0 ]; then payload=$(herdr agent list); else payload=$(cat); fi
 # Empty or error input must fail: reading it as "no agents" starts duplicates.
 printf '%s' "$payload" | jq -es '.[0].result.agents | type == "array"' >/dev/null 2>&1 \
   || { echo "find-agents: no agent list on stdin; pipe 'herdr agent list' into this script" >&2; exit 1; }
-# Herdr may report the resolved path of a symlinked home or scratch directory.
-phys=$(cd "$scope" 2>/dev/null && pwd -P) || phys="$scope"
+# Either side may go through a symlinked home or scratch directory, so compare
+# resolved paths. A path that does not exist here is compared as written.
+resolve() { (cd "$1" 2>/dev/null && pwd -P) || printf '%s' "${1%/}"; }
+want=$(resolve "$scope")
 
 for kind in "${kinds[@]}"; do
-  # Match on `agent` (the kind). Compare cwd by equality after trimming a
-  # trailing slash — startswith() would adopt /repo-old when PWD is /repo.
-  # Prefer `name`, fall back to pane_id: agent commands accept either, and a
-  # user-started agent often has no name.
-  handles=$(printf '%s' "$payload" | jq -r \
-    --arg kind "$kind" --arg cwd "$scope" --arg phys "$phys" --arg self "$self" '
-      [ .result.agents[]?
-        | select(.agent == $kind)
-        | select(.pane_id != $self)
-        | select(((.cwd // .foreground_cwd // "") | rtrimstr("/")) as $d
-                 | $d == ($cwd | rtrimstr("/")) or $d == ($phys | rtrimstr("/")))
-        | (.name // .pane_id) ]
-      | .[]')
+  # Match on `agent` (the kind). Compare cwd by equality: a prefix match would
+  # adopt /repo-old when the scope is /repo. Prefer `name`, fall back to
+  # pane_id: agent commands accept either, and a user-started agent often has
+  # no name.
+  rows=$(printf '%s' "$payload" | jq -r --arg kind "$kind" --arg self "$self" '
+      .result.agents[]
+      | select(.agent == $kind and .pane_id != $self)
+      | [(.name // .pane_id), (.cwd // .foreground_cwd // "")]
+      | @tsv')
 
-  if [ -z "$handles" ]; then
-    printf '%s\t0\t-\n' "$kind"
-  else
-    n=$(printf '%s\n' "$handles" | grep -c .)
-    if [ "$n" -eq 1 ]; then printf '%s\t1\t%s\n' "$kind" "$handles"
-    else printf '%s\t%s\t%s\n' "$kind" "$n" "$(printf '%s' "$handles" | paste -sd, -)"; fi
-  fi
+  matches=()
+  while IFS=$'\t' read -r handle dir; do
+    # `cd ""` succeeds and stays put, so an absent cwd must not be resolved.
+    if [ -n "$handle" ] && [ -n "$dir" ] && [ "$(resolve "$dir")" = "$want" ]; then
+      matches+=("$handle")
+    fi
+  done <<<"$rows"
+
+  case ${#matches[@]} in
+    0) printf '%s\t0\t-\n' "$kind" ;;
+    *) (IFS=,; printf '%s\t%s\t%s\n' "$kind" "${#matches[@]}" "${matches[*]}") ;;
+  esac
 done

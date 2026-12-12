@@ -8,6 +8,8 @@
 - Cluster rules: scheduler jobs for tests, run files on a shared filesystem, no `/tmp` hand-offs.
 - Removed: Team mode (dev and content teams) and Agy's multimodal and long-context routes.
 - Fixed: `find-agents.sh` reported 0 agents when stdin was not a terminal, which could start duplicate panes.
+- Fixed after review: the tree fingerprint now covers untracked and ignored files; pane cleanup is scoped to host, Herdr server and lead pane; PBS, Grid Engine and LSF jobs are recognized; more secret file names are kept out of the diff; symlinked paths match from either side; unrelated edits no longer block the freeze.
+- Removed: the `subagent_stop.py` fabricated-review check. It only saw subagent transcripts, which this skill no longer uses.
 
 ### research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub
 - Nine artifact-gated stages replace the old core-plus-extension layout: primitives, relationship map, candidate ideas, two-pass literature, weighted ranking, seven-component argument, three-aim architecture, minimum viable evidence, eight-perspective adversarial review. Theory (`theory-scaffold`) and prototype (`numerical-prototype`) are optional tracks, and the old stage 4-8 numbers and artifact names are gone.

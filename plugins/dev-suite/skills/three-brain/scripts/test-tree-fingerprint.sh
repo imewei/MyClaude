@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Self-check for tree-fingerprint.sh in a throwaway repository.
+set -uo pipefail
+script="$(cd "$(dirname "$0")" && pwd)/tree-fingerprint.sh"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+cd "$tmp" && git init -q . || exit 1
+printf '*.log\n.env\n' > .gitignore; echo a > tracked
+git add -A && git -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -qm init || exit 1
+mkdir newdir; echo 1 > newdir/one; echo 1 > notes; echo 1 > .env
+
+pass=0; fail=0
+detects() { # name command
+  before=$(bash "$script"); sh -c "$2"
+  if [ "$before" != "$(bash "$script")" ]; then pass=$((pass+1)); printf 'ok   %s\n' "$1"
+  else fail=$((fail+1)); printf 'FAIL %s\n' "$1"; fi
+}
+
+before=$(bash "$script")
+if [ "$before" = "$(bash "$script")" ]; then pass=$((pass+1)); echo "ok   stable when nothing changes"
+else fail=$((fail+1)); echo "FAIL stable when nothing changes"; fi
+
+detects "edit to an untracked file"          'echo 2 >> notes'
+detects "new file in an untracked directory" 'echo 2 > newdir/two'
+detects "edit to an ignored file"            'echo 2 >> .env'
+detects "new ignored file"                   'echo 2 > run.log'
+detects "edit to a tracked file"             'echo 2 >> tracked'
+detects "second edit to a modified file"     'echo 3 >> tracked'
+
+printf '\n%d passed, %d failed\n' "$pass" "$fail"; [ "$fail" -eq 0 ]

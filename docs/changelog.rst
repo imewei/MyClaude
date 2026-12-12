@@ -9,6 +9,9 @@ Claude leads; Codex and OMP audit a frozen diff read-only for review,
 verification, debugging and cross-analysis, with scheduler jobs for tests on a
 cluster. Team mode and Agy's multimodal and long-context routes are removed.
 ``find-agents.sh`` no longer reports 0 agents when stdin is not a terminal.
+After review, the tree fingerprint covers untracked and ignored files, pane
+cleanup is scoped to the lead session, and the ``subagent_stop.py``
+fabricated-review check is removed.
 
 **research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub**
 

@@ -47,19 +47,20 @@ One new pane per agent. Take each pane id from `.result.pane.pane_id`; never gue
 
 ```bash
 herdr pane split --current --direction right --cwd "$PWD" --no-focus
-herdr agent start codex-<slug> --kind codex --pane <pane1> -- --sandbox read-only --ask-for-approval never --no-alt-screen
+herdr agent start codex-<slug>-<HHMMSS> --kind codex --pane <pane1> -- --sandbox read-only --ask-for-approval never --no-alt-screen
 
 herdr pane split --current --direction down --cwd "$PWD" --no-focus
-herdr agent start omp-<slug> --kind omp --pane <pane2> -- --tools=read,grep,glob
+herdr agent start omp-<slug>-<HHMMSS> --kind omp --pane <pane2> -- --tools=read,grep,glob
 ```
 
-- Names must match `[a-z][a-z0-9_-]{0,31}` and be unique on the server.
+- Names must match `[a-z][a-z0-9_-]{0,31}` and be unique on the server, so keep `<slug>` lowercase and at most 19 characters; the time suffix keeps a second lead's agents distinct.
 - Right after each split, and before `agent start`, record the pane so that a failed start does not leak it. The record lives in the git directory, so it survives between rounds without touching the worktree:
 
   ```bash
-  echo "<pane> <kind> <name>" >> "$(git rev-parse --git-dir)/three-brain-panes"
+  echo "$(hostname) $HERDR_SOCKET_PATH $HERDR_PANE_ID <pane> <kind> <name>" >> "$(git rev-parse --git-dir)/three-brain-panes"
   ```
-- `--no-alt-screen` keeps Codex's scrollback readable. `--tools` limits OMP's built-in tools to reading, so it has no shell to run `git` and the diff is prepared as a file. MCP or extension tools configured for OMP may still load (not verified), so for OMP the tree snapshot is the real check. Do not add `--no-tools`: it also drops the extension Herdr reads OMP's state through.
+
+- `--no-alt-screen` keeps Codex's scrollback readable. `--tools` limits OMP's built-in tools to reading, so it has no shell to run `git` and the diff is prepared as a file. MCP or extension tools configured for OMP may still load (not verified), so for OMP the tree fingerprint is the check, within the limits `SKILL.md` section 4 lists. Do not add `--no-tools`: it also drops the extension Herdr reads OMP's state through.
 - An adopted pane has whatever permissions the user gave it. For it, read-only is only an instruction, and the tree snapshot is the check.
 - If Codex's sandbox fails to start (possible on older cluster kernels), do not switch to `danger-full-access`. Tell the user and ask.
 - `agent_not_ready` usually means a startup dialog (login, directory trust). Read the pane and show the user.
@@ -94,10 +95,14 @@ Retry a weak answer by narrowing the question, not by restarting the pane. After
 
 ## Clean up
 
-Read `$(git rev-parse --git-dir)/three-brain-panes`. A pane listed there is one this skill started, in this round or an earlier one, so reuse it as its own rather than as a user pane. Before closing, `herdr pane get <pane>` and `herdr agent list` must show that it still holds the recorded agent name, or no agent at all. Then:
+Each line of `$(git rev-parse --git-dir)/three-brain-panes` is `host socket lead-pane pane kind name`. A line is yours only if the first three match `hostname`, `$HERDR_SOCKET_PATH` and `$HERDR_PANE_ID`. Any other line belongs to another login node, Herdr server or lead session: leave its pane and its line alone, and treat that agent as a user pane.
+
+For each of your lines, `herdr agent list` must show that pane still holding the recorded name. Then:
 
 ```bash
 herdr pane close <pane>
 ```
 
-Delete the line after a successful close. No entry means no close. Keep started panes only if the user wants another round; say which are still open.
+A recorded pane with a different agent is not yours any more. A recorded pane with no agent may now be the user's shell (ids can be reused after a server restart), so show it and ask before closing. The one exception is a pane you split in this round whose `agent start` failed.
+
+Delete a line after its pane is closed. No line means no close. Keep started panes only if the user wants another round; say which are still open.

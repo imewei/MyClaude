@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Print a fingerprint of the worktree. Run before dispatching the auditors and
+# again after they settle: any difference means something was written.
+# Not covered: .git, nested repositories, anything outside the worktree.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+git rev-parse HEAD
+git --no-optional-locks status --porcelain
+git diff HEAD | git hash-object --stdin
+git diff --cached | git hash-object --stdin
+# Untracked and ignored files by size, mtime and ctime, not content.
+# shortcut: one stat per file; if ignored data makes this slow on a parallel
+# filesystem, prune those directories here and say so in the report.
+git ls-files -z --others | xargs -0 -r stat -c '%s %y %z %n' --
