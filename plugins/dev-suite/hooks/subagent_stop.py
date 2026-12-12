@@ -11,6 +11,7 @@ import sys
 
 from _hook_io import get_field, read_payload, untrusted, wrap_context
 
+
 def main() -> None:
     """Log subagent completion for dev workflow tracking."""
     try:
