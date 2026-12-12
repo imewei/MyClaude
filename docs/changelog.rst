@@ -1,6 +1,27 @@
 Changelog
 =========
 
+v4.1.0 (2026-12-12)
+-------------------
+
+**research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub**
+
+* Nine artifact-gated stages replace the old core-plus-extension layout: primitives, relationship map,
+  candidate ideas, two-pass literature, weighted ranking, seven-component argument, three-aim architecture,
+  minimum viable evidence, eight-perspective adversarial review. Theory and prototype are optional tracks.
+* ``research-spark`` is the only registered pipeline skill; the seven stage skills are hidden sub-skills that
+  the hub loads by path and jumps to from the request. Registered research skills go from 10 to 3 hubs
+  (14 sub-skills); marketplace totals go from 42 hubs and 169 sub-skills to 35 hubs and 176.
+* Mechanical checkers per stage and ``workspace_check.py`` (must exit 0 before ``proposal_draft.md`` is
+  assembled); ``_state.yaml`` schema 2; shared ``live_text``, ``state_io`` and ``uncertainty`` helpers.
+* Jump rules for failing checkers, skipped stages, re-entry, track entry conditions, and hand-off of other
+  people's manuscripts to ``scientific-review``.
+
+**Fixes**
+
+* Ruff SIM102 in ``diagnose_optimization.py``, which had kept the CI lint job red.
+* ``docs/integration-map.rst`` and the scientific-workflows guide described the old layout and stale counts.
+
 v4.0.6 (2026-10-13)
 -------------------
 
