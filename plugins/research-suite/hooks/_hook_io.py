@@ -14,7 +14,8 @@ from typing import Any
 
 STATE_FILENAME = "_state.yaml"
 CURRENT_STAGE_RE = re.compile(r"^\s*current_stage:\s*(\d+)", re.MULTILINE)
-STAGES_COMPLETED_RE = re.compile(r"^\s*stages_completed:\s*\[([^\]]*)\]", re.MULTILINE)
+STAGES_COMPLETED_KEY_RE = re.compile(r"^[ \t]*stages_completed:[ \t]*([^\n]*)", re.MULTILINE)
+_BLOCK_ITEM_RE = re.compile(r"^[ \t]*-[ \t]*([^\n]*)$")
 
 
 def read_payload() -> dict[str, Any]:
@@ -113,18 +114,98 @@ def read_current_stage(state_path: Path) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def read_stages_completed(state_path: Path) -> list[int]:
-    """Read `stages_completed` (e.g. `[1, 2, 3]`) — the stages whose
-    canonical artifact should already exist on disk. Empty list if absent,
-    unreadable, or no stage has completed yet."""
+def _strip_comment(value: str) -> str:
+    return re.sub(r"(?:^|\s)#.*$", "", value).strip()
+
+
+def _parse_stage_items(items: list[str], max_stage: int) -> tuple[list[int], str | None]:
+    stages: list[int] = []
+    for raw in items:
+        item = _strip_comment(raw)
+        if not re.fullmatch(r"\d+", item):
+            return [], f"unsupported entry {raw.strip()!r} (bare integers only)"
+        n = int(item)
+        if not 1 <= n <= max_stage:
+            return [], f"stage {n} is outside 1..{max_stage}"
+        stages.append(n)
+    return stages, None
+
+
+def _flow_items(text: str, start: int) -> tuple[list[str] | None, str | None]:
+    """Items of a flow list whose `[` is at text[start]. Comment lines and blank
+    lines are allowed inside; one trailing comma is allowed; `[,]` and `[3,,9]`
+    are not. Returns (items, error)."""
+    body = ""
+    for line in text[start + 1 :].split("\n"):
+        line = _strip_comment(line)
+        if "]" in line:
+            head, tail = line.split("]", 1)
+            if tail.strip():
+                return None, "text after the closing bracket"
+            body += " " + head
+            break
+        body += " " + line
+    else:
+        return None, "unterminated flow list"
+    body = body.strip()
+    if not body:
+        return [], None
+    parts = [p.strip() for p in body.split(",")]
+    if parts[-1] == "":
+        parts.pop()
+    if not parts or any(p == "" for p in parts):
+        return None, "empty entry between commas"
+    return parts, None
+
+
+def parse_stages_completed(text: str, max_stage: int = 9) -> tuple[list[int], str | None]:
+    """Parse `stages_completed` from state-file text, stdlib only.
+
+    Supported: a flow list of bare integers (`[3, 9, 4]`, may span lines, may
+    hold comments and one trailing comma) and a block sequence (`stages_completed:`
+    then `- 3` lines). An absent key, `[]`, a bare key or `null` give
+    ``([], None)``. Anything else (quoted numbers, empty entries, scalars, stages
+    outside 1..max_stage) gives ``([], diagnostic)`` so callers report it
+    instead of silently treating the project as having completed nothing.
+    """
+    match = STAGES_COMPLETED_KEY_RE.search(text)
+    if not match:
+        return [], None
+    rest = _strip_comment(match.group(1))
+    if rest.startswith("["):
+        items, err = _flow_items(text, match.start(1) + match.group(1).index("["))
+        if items is None:
+            return [], err
+        return _parse_stage_items(items, max_stage)
+    if rest in ("null", "~"):
+        return [], None
+    if rest == "":
+        items = []
+        for line in text[match.end() :].split("\n")[1:]:
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            item = _BLOCK_ITEM_RE.match(line)
+            if not item:
+                break
+            items.append(item.group(1))
+        return _parse_stage_items(items, max_stage)
+    return [], f"unsupported value {rest!r} (use [1, 2] or a '- 1' block list)"
+
+
+def read_stages_completed_checked(state_path: Path, max_stage: int = 9) -> tuple[list[int], str | None]:
+    """Like read_stages_completed but also returns a diagnostic for invalid values."""
     try:
         text = state_path.read_text(encoding="utf-8")
     except OSError:
-        return []
-    match = STAGES_COMPLETED_RE.search(text)
-    if not match:
-        return []
-    return [int(n) for n in re.findall(r"\d+", match.group(1))]
+        return [], None
+    return parse_stages_completed(text, max_stage)
+
+
+def read_stages_completed(state_path: Path) -> list[int]:
+    """Read `stages_completed` (e.g. `[1, 2, 3]`): the stages whose canonical
+    artifact should already exist on disk. Empty list if absent, unreadable,
+    invalid (see read_stages_completed_checked) or nothing completed yet."""
+    return read_stages_completed_checked(state_path)[0]
 
 
 # ---------------------------------------------------------------------------

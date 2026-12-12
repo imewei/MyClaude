@@ -13,20 +13,37 @@ All other agent types exit silently with no output.
 """
 
 import json
+import re
 import sys
+from pathlib import Path
 
 import _hook_io
 
-# Canonical artifact(s) expected once a stage NUMBER appears in
-# stages_completed in _state.yaml. Stage 4-5 share theory-scaffold; 05 only
-# exists once stage 5 itself is in stages_completed.
+# Canonical artifact expected once a stage NUMBER appears in stages_completed
+# in _state.yaml (schema 2: nine stages, one artifact each; the optional
+# theory and prototype tracks are unnumbered and never appear here).
 #
-# NOTE: current_stage is the stage IN PROGRESS, not yet done — SKILL.md's own
-# documented example pairs `current_stage: 4` with `stages_completed: [1, 2,
-# 3]`, where stage 4's artifact does not exist yet. Checking current_stage's
-# artifact (an earlier version of this function did) would false-flag every
-# normal mid-pipeline advance. stages_completed is the actual "done" set.
+# NOTE: current_stage is the stage IN PROGRESS, not yet done: the orchestrator
+# SKILL.md pairs `current_stage: 4` with `stages_completed: [1, 2, 3]`, where
+# stage 4's artifact does not exist yet. Checking current_stage's artifact
+# would false-flag every normal mid-pipeline advance. stages_completed is the
+# actual "done" set.
 STAGE_ARTIFACTS = {
+    1: ["01_primitives.md"],
+    2: ["02_map.md"],
+    3: ["03_candidates.md"],
+    4: ["04_landscape.md"],
+    5: ["05_selection.md"],
+    6: ["06_argument.md"],
+    7: ["07_architecture.md"],
+    8: ["08_evidence.md"],
+    9: ["09_review.md"],
+}
+
+# Workspaces created before schema 2 (no `schema: 2` line) used eight stages
+# with different artifact names; verify them against the old map so an
+# in-flight project is not false-flagged.
+LEGACY_STAGE_ARTIFACTS = {
     1: ["01_spark.md"],
     2: ["02_landscape.md"],
     3: ["03_claim.md"],
@@ -36,6 +53,17 @@ STAGE_ARTIFACTS = {
     7: ["07_plan.md"],
     8: ["08_premortem.md"],
 }
+
+ORCHESTRATOR = "research-spark-orchestrator"
+_SCHEMA_2_RE = re.compile(r"^\s*schema:\s*2\b", re.MULTILINE)
+
+
+def _stage_map(state_path: Path) -> dict[int, list[str]]:
+    try:
+        text = state_path.read_text(encoding="utf-8")
+    except OSError:
+        return STAGE_ARTIFACTS
+    return STAGE_ARTIFACTS if _SCHEMA_2_RE.search(text) else LEGACY_STAGE_ARTIFACTS
 
 
 def check_artifacts(cwd: str) -> str | None:
@@ -47,14 +75,22 @@ def check_artifacts(cwd: str) -> str | None:
     """
     lines = []
     for state_path in _hook_io.find_state_files(cwd):
-        completed = _hook_io.read_stages_completed(state_path)
+        stage_map = _stage_map(state_path)
+        completed, invalid = _hook_io.read_stages_completed_checked(state_path, max(stage_map))
+        if invalid:
+            lines.append(
+                f"{_hook_io.untrusted(state_path.parent.name or str(state_path.parent))}: _state.yaml "
+                f"stages_completed is invalid ({_hook_io.untrusted(invalid)}); fix it to a list of "
+                f"stage numbers 1-{max(stage_map)} before reporting any stage complete."
+            )
+            continue
         if not completed:
             continue
         stage = max(completed)
-        if stage not in STAGE_ARTIFACTS:
+        if stage not in stage_map:
             continue
         artifacts_dir = state_path.parent / "artifacts"
-        missing = [name for name in STAGE_ARTIFACTS[stage] if not (artifacts_dir / name).is_file()]
+        missing = [name for name in stage_map[stage] if not (artifacts_dir / name).is_file()]
         project = state_path.parent.name or str(state_path.parent)
         if missing:
             lines.append(
@@ -79,7 +115,8 @@ def main() -> None:
             default="",
         ).strip()
 
-        if agent_type != "research-spark-orchestrator":
+        # Installed plugin agents report a scoped name (`<plugin>:<agent>`).
+        if agent_type != ORCHESTRATOR and not agent_type.endswith(":" + ORCHESTRATOR):
             sys.exit(0)
 
         cwd = _hook_io.get_field(payload, "cwd", default="")
