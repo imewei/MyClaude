@@ -110,7 +110,7 @@ dev-install: install ## Install development dependencies
 lint: ## Run linters on Python code
 	@echo "Running linters..."
 	@if command -v uv >/dev/null 2>&1; then \
-		uv run ruff check .; \
+		uv run ruff check . || exit 1; \
 		uv run mypy --ignore-missing-imports tools/ plugins/; \
 	elif command -v ruff >/dev/null 2>&1; then \
 		ruff check . || true; \

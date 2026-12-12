@@ -19,6 +19,7 @@
 
 ### Fixes
 - Ruff SIM102 in `science-suite/.../nlsq-core-mastery/scripts/diagnose_optimization.py`, which had kept the CI lint job red.
+- `make lint` ignored a `ruff` failure when `mypy` passed, so `make verify` could report success on code CI rejects.
 - `docs/integration-map.rst` and the scientific-workflows guide described the old research-spark layout and stale sub-skill counts; the `pyproject.toml` description counts are corrected.
 
 ## v4.0.6 (2026-10-13)
