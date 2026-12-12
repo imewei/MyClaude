@@ -6,7 +6,7 @@ Scientific research workflows for Claude Code. Three complementary tracks:
 
 1. **`scientific-review`** — produce a rigorous, journal-ready peer review as a `.docx` (for reviewing *other people's*
    manuscripts).
-2. **`research-spark` stack** — refine a rough research idea into a fundable plan through eight artifact-gated stages
+2. **`research-spark` stack** — develop sparse research notes into a literature-informed concept note through nine artifact-gated stages
    (for scoping *your own* project).
 3. **`research-practice` hub** — general research methodology: study design, paper reproduction, quality assessment,
    scientific writing (IMRaD), and evidence synthesis (PRISMA, meta-analysis, GRADE).
@@ -19,6 +19,8 @@ research-spark and research-practice are skill-driven — just describe the task
 the matching skill auto-triggers. Paper reproduction and literature review also have
 dedicated commands (`/paper-implement`, `/replicate`, `/lit-review`) for explicit,
 direct invocation instead of relying on skill auto-trigger.
+
+A research-spark project is ready to turn into a concept note only when `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` exits 0.
 
 ```bash
 # Peer review (scientific-review skill, one-shot)
@@ -42,12 +44,12 @@ direct invocation instead of relying on skill auto-trigger.
 | Agent | Model | Specialization |
 |-------|-------|----------------|
 | `research-expert` | opus | Research methodology, literature synthesis, scientific communication — one-off tasks |
-| `research-spark-orchestrator` | opus | Autonomous driver for the research-spark pipeline (5-stage core to a fundable proposal + optional extension); owns state, enforces artifact contract, fans out to sub-agents |
+| `research-spark-orchestrator` | opus | Autonomous driver for the research-spark pipeline (9-stage pipeline to a research concept note + optional theory and prototype tracks); owns state, enforces artifact contract, asks the parent for fresh artifact-only reviewers |
 
 Use `research-expert` for discrete methodology tasks (power analysis, systematic review, IMRaD structuring). Use
-`research-spark-orchestrator` when you have a rough research idea you want to walk through articulation → theory with
-artifact-gated handoffs; the pipeline is done at Stage 5 (a fundable proposal) unless you ask to continue into the
-optional extension (prototype → experiment design → premortem).
+`research-spark-orchestrator` when you have a rough research idea you want to walk through the nine stages (decompose → candidate ideas →
+literature → ranking → argument → architecture → evidence → adversarial review) with artifact-gated handoffs; the
+pipeline is done at Stage 9 (a literature-informed concept note) unless you ask for the optional theory or prototype tracks.
 
 ## Commands
 
@@ -75,14 +77,14 @@ research-practice) stays skill-driven — no command needed.
 
 | Skill | Role |
 |-------|------|
-| `research-spark` | Orchestrator for the refinement pipeline (5-stage core + optional extension) |
-| `spark-articulator` | **Stage 1 (core)** — rough idea → 3-to-5-sentence articulation |
-| `landscape-scanner` | **Stage 2 (core)** — three-layer literature scan + Reviewer 2 pass |
-| `falsifiable-claim` | **Stage 3 (core)** — claim + Heilmeier doc + kill criterion |
-| `theory-scaffold` | **Stages 4–5 (core)** — stepwise derivation → LaTeX formalism; ends with a fundable proposal |
-| `numerical-prototype` | **Stage 6 (optional)** — JAX prototype + three validation passes |
-| `experiment-designer` | **Stage 7 (optional)** — DoE + instrument capability map + power analysis |
-| `premortem-critique` | **Stage 8 (optional)** — failure narratives + simulated reviewers |
+| `research-spark` | Orchestrator for the refinement pipeline (9-stage pipeline + optional theory and prototype tracks) |
+| `spark-articulator` | **Stages 1–3** — knowledge primitives, relationship map, 5–10 competing candidate ideas |
+| `landscape-scanner` | **Stages 4–5** — two-pass literature (orientation, adversarial novelty) + weighted ranking |
+| `falsifiable-claim` | **Stages 6–7** — seven-part scientific argument + research architecture (aims, feasibility) |
+| `experiment-designer` | **Stage 8** — Minimum Viable Evidence (claim-to-evidence matrix, pilot); optional detailed plan |
+| `premortem-critique` | **Stage 9** — eight-perspective adversarial review + premortem |
+| `theory-scaffold` | **Optional track** (from Stage 7) — stepwise derivation → LaTeX formalism |
+| `numerical-prototype` | **Optional track** (from Stage 8) — JAX or Julia prototype + three validation passes |
 | `_research-commons` | Shared style, code architecture, templates, scripts (not invoked directly) |
 
 ### research-practice hub (methodology)
@@ -105,25 +107,32 @@ Each stage writes one canonical artifact that the next consumes. This is the loa
 
 | Stage | Artifact | Format |
 |-------|----------|--------|
-| 1 | `01_spark.md` | 3–5 sentence articulation with rejected variants |
-| 2 | `02_landscape.md` | Bibliography, steelman notes, gap matrix, Reviewer 2 transcript |
-| 3 | `03_claim.md` | Claim, Heilmeier doc, kill criterion, Reviewer 2 challenge |
-| 4–5 | `04_theory.md` + `05_formalism.tex` | Derivation, limits, dimensionless groups, gray-box spec |
-| 6 | `06_prototype.md` + `code/` | Running JAX implementation, validation, predicted observable |
-| 7 | `07_plan.md` | DoE matrix, capability map, power analysis, risk register |
-| 8 | `08_premortem.md` | Failure narratives, early signals, reviewer critique |
+| 1 | `01_primitives.md` | Fragments in eight categories with epistemic status |
+| 2 | `02_map.md` | Typed relations, anomalies and tensions, candidate directions |
+| 3 | `03_candidates.md` | 5–10 idea cards from ten intellectual operations |
+| 4 | `04_landscape.md` | Terminology, frameworks, baselines, per-candidate novelty verdict and gap type, sources |
+| 5 | `05_selection.md` | Hard-rejection check, weighted scores, primary and backups |
+| 6 | `06_argument.md` | Seven-component argument and pitch |
+| 7 | `07_architecture.md` | Central claim, three aims, dependency check, feasibility screen |
+| 8 | `08_evidence.md` | Claim-to-evidence matrix, design table, pilot |
+| 9 | `09_review.md` | Eight reviewer perspectives, severity, premortem, decision |
+| track | `T1_theory.md` + `T2_formalism.tex`, `T3_prototype.md` + `code/` | Optional theory and prototype results |
+
+After Stage 9 the orchestrator runs `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` (every stage checker, empty `stale:`, Stage 9 gate); when it exits 0 it assembles `proposal_draft.md`, a 2–3 page concept note. `idea_canvas.md` is the single living summary.
 
 State lives in `_state.yaml` at the project root; the orchestrator reads it before every action.
 
-## Three adversarial patterns worth knowing
+## Adversarial patterns worth knowing
 
-- **Reviewer 2 persona** (stages 2 and 3): an adversarial reviewer argues the gap
-  isn't real / tractable / impact-bearing, or the claim is physically impossible /
-  mathematically unsound / already solved. Each rebuttal must cite a specific paper.
-- **Stepwise derivation protocol** (stages 4–5): one conceptual step per invocation,
+- **Adversarial novelty search** (stage 4, Pass B): for the strongest candidates, search for
+  evidence that the idea is already done, rests on a false assumption or is infeasible.
+- **Eight-perspective review** (stage 9): domain expert, novelty skeptic, theorist, methodologist,
+  statistician, feasibility, funding and impact reviewers grade each objection fatal, major or
+  minor; fatal flaws send the pipeline back to the earlier artifact.
+- **Stepwise derivation protocol** (theory track): one conceptual step per invocation,
   with a verification pass (dimensional check, limit check, sanity argument) before
   the next step. Blocks multi-step symbolic leaps where errors concentrate.
-- **Instrument capability margin** (stage 7): for each measurable quantity, compute
+- **Instrument capability margin** (stage 8, detailed plan mode): for each measurable quantity, compute
   the margin between the predicted signal and instrument capability on each axis.
   Margin < 3× → high-risk measurement requiring explicit mitigation before the plan advances.
 
@@ -144,11 +153,13 @@ State lives in `_state.yaml` at the project root; the orchestrator reads it befo
 ```text
 <workspace>/<idea-slug>/
 ├── _state.yaml
+├── idea_canvas.md
 ├── project_log.md
+├── proposal_draft.md        # concept note, written after Stage 9
 ├── artifacts/
-│   ├── 01_spark.md
-│   └── ... 08_premortem.md
-└── code/                    # emerges at Stage 6
+│   ├── 01_primitives.md
+│   └── ... 09_review.md
+└── code/                    # emerges only if the prototype track runs
     ├── pyproject.toml
     ├── src/<slug>/
     └── tests/
@@ -171,7 +182,7 @@ After installation, restart Claude Code for changes to take effect.
   All three require the same mental discipline — adversarial critique, explicit
   falsifiability, artifact-gated handoffs.
 - **Two agents, three commands.** The `research-expert` agent handles multi-step
-  research delegations; `research-spark-orchestrator` drives the pipeline (5-stage core + optional extension).
+  research delegations; `research-spark-orchestrator` drives the pipeline (9-stage pipeline + optional theory and prototype tracks).
   Paper reproduction (`/paper-implement`, `/replicate`, `/lit-review`) is
   command-driven for explicit invocation — everything else is skill-driven. The old
   `/paper-review` command was removed because `scientific-review` auto-triggers on
@@ -182,10 +193,11 @@ After installation, restart Claude Code for changes to take effect.
   owns one phase (design / evaluate / reproduce / write / synthesize) with explicit
   scope boundaries. See each skill's "Scope boundary" section to understand why the
   splits are drawn where they are.
-- **Sub-agent fan-out.** The `research-spark-orchestrator` agent can parallelize
-  across Claude Code sub-agents at natural points: Stage 2 literature layers,
-  Stage 6 validation passes, Stage 8 reviewer archetypes. Don't confuse it with
-  the `research-spark` skill, which is the stage-1 entry point that triggers it.
+- **Sub-agent fan-out.** The adversarial stages (Stage 4 Pass B, Stage 5, Stage 9 reviewer
+  perspectives) run in fresh sub-agents that see only the artifacts. A sub-agent cannot spawn sub-agents, so
+  the `research-spark` skill dispatches them from the main session, and the `research-spark-orchestrator` agent
+  asks its parent to do so. Don't confuse it with
+  the `research-spark` skill, which is the entry point that triggers it.
 - **Style enforcement.** Every emitted markdown passes
   `../_research-commons/scripts/style_lint.py`: no em dashes, no banned vocabulary
   (*innovative, state-of-the-art, transformative, novel, groundbreaking*, etc.),
@@ -200,10 +212,10 @@ After installation, restart Claude Code for changes to take effect.
 
 ## Integration / Workflow
 
-The `research-spark-orchestrator` delegates across suite boundaries at natural fan-out points: Stage 6 JAX
+The `research-spark-orchestrator` delegates across suite boundaries at natural fan-out points: prototype-track JAX
 implementation → `jax-pro` (science-suite); SciML/DifferentialEquations.jl → `julia-pro` (science-suite);
-bifurcation/chaos theory at Stages 4–5 → `nonlinear-dynamics-expert` (science-suite); correlation functions / Langevin /
-critical phenomena → `statistical-physicist` (science-suite); MD or Monte Carlo prototypes at Stage 6 →
+bifurcation/chaos in the theory track → `nonlinear-dynamics-expert` (science-suite); correlation functions / Langevin /
+critical phenomena → `statistical-physicist` (science-suite); MD or Monte Carlo prototypes in the prototype track →
 `simulation-expert` (science-suite). Off-pipeline methodology questions route to `research-expert` (this suite). See
 `docs/integration-map.rst` for the full delegation graph.
 

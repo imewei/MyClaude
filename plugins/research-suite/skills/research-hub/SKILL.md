@@ -19,7 +19,7 @@ Meta-router. Identifies the user's research task and delegates to the correct sp
 
 - **`research-expert`**: Methodology, literature synthesis, scientific communication.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/research-expert.md`
-- **`research-spark-orchestrator`**: Artifact-gated pipeline from rough idea to fundable proposal — 5-stage core + optional extension.
+- **`research-spark-orchestrator`**: Artifact-gated pipeline from sparse notes to a research concept note — 9-stage pipeline + optional theory and prototype tracks.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/research-spark-orchestrator.md`
 
 ## Hub Skills

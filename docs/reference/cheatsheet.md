@@ -30,7 +30,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 
 ### 2. Research Suite (`research-suite`)
 
-**Purpose:** Peer review, research-spark pipeline (5-stage core + optional extension), and methodology orchestration.
+**Purpose:** Peer review, research-spark pipeline (9-stage pipeline + optional theory and prototype tracks), and methodology orchestration.
 
 | Component | Count | Details |
 |-----------|-------|---------|
@@ -69,7 +69,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 
 ### Research (idea to plan)
 1. `@research-spark-orchestrator` — drive the pipeline
-2. Stages 1-5 (core) emit `01_spark.md` → `05_formalism.tex` into `artifacts/`, ending in a fundable proposal; Stages 6-8 (optional) continue to `08_premortem.md` only on request
+2. Nine stages emit `01_primitives.md` → `09_review.md` into `artifacts/`, then, once `research-spark/scripts/workspace_check.py <workspace>` exits 0, a 2-3 page `proposal_draft.md` concept note; theory and prototype are optional tracks (`T1_theory.md`, `T2_formalism.tex`, `T3_prototype.md`) on request
 3. `SubagentStop` hook verifies each stage artifact before advancing
 
 ### Peer Review (manuscript to .docx)
