@@ -8,6 +8,8 @@
 - Cluster rules: scheduler jobs for tests, run files on a shared filesystem, no `/tmp` hand-offs.
 - Removed: Team mode (dev and content teams) and Agy's multimodal and long-context routes.
 - Fixed: `find-agents.sh` reported 0 agents when stdin was not a terminal, which could start duplicate panes.
+- Fixed after review: the tree fingerprint now covers untracked and ignored files; pane cleanup is scoped to host, Herdr server and lead pane; PBS, Grid Engine and LSF jobs are recognized; more secret file names are kept out of the diff; symlinked paths match from either side; unrelated edits no longer block the freeze.
+- Removed: the `subagent_stop.py` fabricated-review check. It only saw subagent transcripts, which this skill no longer uses.
 
 ### research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub
 - Nine artifact-gated stages replace the old core-plus-extension layout: primitives, relationship map, candidate ideas, two-pass literature, weighted ranking, seven-component argument, three-aim architecture, minimum viable evidence, eight-perspective adversarial review. Theory (`theory-scaffold`) and prototype (`numerical-prototype`) are optional tracks, and the old stage 4-8 numbers and artifact names are gone.
@@ -17,6 +19,8 @@
 
 ### Fixes
 - Ruff SIM102 in `science-suite/.../nlsq-core-mastery/scripts/diagnose_optimization.py`, which had kept the CI lint job red.
+- `make lint` ignored a `ruff` failure when `mypy` passed, so `make verify` could report success on code CI rejects. The fallback used without `uv` had the same fault.
+- `three-brain`, from a second review: the tree comparison is no longer truncated; the fingerprint refuses to run without GNU `stat`; discovery handles backslashes and bounds path resolution; `JOB_ID` counts only on Grid Engine; the pane record is tab-separated; pytest runs both shell self-checks.
 - `docs/integration-map.rst` and the scientific-workflows guide described the old research-spark layout and stale sub-skill counts; the `pyproject.toml` description counts are corrected.
 
 ## v4.0.6 (2026-10-13)

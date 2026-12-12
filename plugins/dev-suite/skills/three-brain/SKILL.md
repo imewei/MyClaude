@@ -56,25 +56,29 @@ Run from the repository root. Create a private run directory **outside the workt
 umask 077; RUN="${SCRATCH:-$HOME/.cache}/three-brain/$(basename "$PWD")-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$RUN"; echo "$RUN"
 ```
 
-- **Frozen** means `git diff --quiet` succeeds and no untracked file belongs to the change. Stage the change's files by name. Commit only if the user asked.
+- **Frozen** means `git diff --quiet -- <paths of the change>` succeeds and no untracked file belongs to the change. Stage the change's files by name. Commit only if the user asked. Leave unrelated edits alone: never stage or stash them; mention them in the report, since tests and auditors see the working tree.
 - **BASE** is `HEAD` for uncommitted work, or the merge-base with the target branch for a branch.
 
 ```bash
-git diff --cached "$BASE" -- . ':(exclude,glob)**/.env*' ':(exclude,glob)**/secrets/**' \
-  ':(exclude,glob)**/*.pem' ':(exclude,glob)**/*.key' ':(exclude,glob)**/*credential*' > "$RUN/review.diff"
+EXCLUDE=(); for p in '.env*' '*.env' 'secrets/**' 'secrets.y*ml' 'secrets.toml' 'secrets.json' 'secrets.ini' \
+  '*credential*' '*credential*/**' '.netrc' 'id_rsa*' 'id_ed25519*' '*.pem' '*.key' '*.p12' '*.pfx'; do
+  EXCLUDE+=(":(exclude,glob,icase)**/$p"); done
+git diff --cached "$BASE" -- <paths of the change> "${EXCLUDE[@]}" > "$RUN/review.diff"
+git diff --cached --name-only "$BASE" -- <paths of the change> "${EXCLUDE[@]}"
 ```
 
-An agent pane can open any file under the repository, so the exclusion also goes into its prompt. If the change sits entirely in secret files, do not dispatch. Redact tokens and connection strings from logs before writing them to `$RUN`.
+Read that file list before dispatch: name patterns cannot catch every secret. Compare it with the same command without `"${EXCLUDE[@]}"` and name the excluded files in the report, because an excluded source file has not been reviewed. An agent pane can open any file under the repository, so the exclusions also go into its prompt. If the change sits entirely in secret files, do not dispatch. Redact tokens and connection strings from logs before writing them to `$RUN`.
 
 ### Tests on a cluster
 
 Do not run heavy, GPU or MPI tests or compute kernels on a login node; run quick lint and unit tests there only if the site and project allow it. Check where the shell is:
 
 ```bash
-command -v sbatch; echo "${SLURM_JOB_ID:-not in an allocation}"
+command -v sbatch qsub bsub
+job="${SLURM_JOB_ID:-${PBS_JOBID:-${LSB_JOBID:-${SGE_ROOT:+${JOB_ID:-}}}}}"; echo "${job:-not in an allocation}"
 ```
 
-With a scheduler and no allocation, submit the project's job script with a blocking submit (`sbatch --wait`, `qsub -W block=true`, `bsub -K`) as a background Bash call, and take the job's exit code and log as the gate. A successful submission is not a passing test. If there is no job script, ask for the partition and account rather than guessing. Copy the result to `$RUN/test.log`.
+With a scheduler and no allocation, submit the project's job script with a blocking submit (SLURM `sbatch --wait`, PBS `qsub -W block=true`, Grid Engine `qsub -sync y`, LSF `bsub -K`) as a background Bash call, and take the job's exit code and log as the gate. If none of these commands exists but the host looks like a login node, ask which scheduler the site uses. A successful submission is not a passing test. If there is no job script, ask for the partition and account rather than guessing. Copy the result to `$RUN/test.log`.
 
 ## 4. Dispatch in parallel
 
@@ -83,16 +87,17 @@ With a scheduler and no allocation, submit the project's job script with a block
 3. Snapshot the tree, then prompt both at once:
 
 ```bash
-{ git rev-parse HEAD; git --no-optional-locks status --porcelain; git diff HEAD | git hash-object --stdin; } > "$RUN/tree.before"
+bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.before"
 ```
 
-Edit nothing until both auditors settle. Then confirm the tree did not move:
+If the script exits non-zero, stop: without a fingerprint there is no check. Edit nothing until both auditors settle. Then confirm the tree did not move:
 
 ```bash
-{ git rev-parse HEAD; git --no-optional-locks status --porcelain; git diff HEAD | git hash-object --stdin; } | diff "$RUN/tree.before" -
+bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
+diff "$RUN/tree.before" "$RUN/tree.after" > "$RUN/tree.diff"; wc -l < "$RUN/tree.diff"
 ```
 
-Any difference must be explained before continuing (a scheduler log appearing is one thing, an edited source file is another). Report an auditor write to the user; do not revert it silently.
+`0` means nothing changed. Otherwise read all of `$RUN/tree.diff`, in parts if it is long: every line must be accounted for before continuing (a scheduler log appearing is one thing, an edited source file is another). The fingerprint covers tracked, untracked and ignored files, but not `.git`, nested repositories or anything outside the worktree. Report an auditor write to the user; do not revert it silently.
 
 ## 5. Cross-analyze and verify
 
@@ -108,7 +113,7 @@ After fixes, run another audit round only if the user asks or a CRITICAL fix cha
 
 ## 6. Clean up and report
 
-Close only panes this run started (see the transport reference). Leave the user's panes running.
+Close only panes this lead session started (see the transport reference). Leave the user's panes running.
 
 ```text
 [three-brain] <mode> of <target> (BASE..HEAD or staged)

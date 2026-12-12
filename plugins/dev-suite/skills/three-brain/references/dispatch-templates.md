@@ -7,7 +7,9 @@ Build each auditor's prompt file as **Common block + its Lens + one Mode block**
 ```text
 You are auditing a frozen change. Work strictly READ-ONLY: do not edit, create or delete files,
 do not run git commands that change state, and do not run tests, builds or compute jobs
-(this may be a shared login node). Do not open .env*, secrets/, *.pem, *.key or *credential* files.
+(this may be a shared login node). Do not open, grep or quote secret files, in any letter case:
+.env*, *.env, secrets/, secrets.{yaml,yml,toml,json,ini}, *credential*, .netrc, id_rsa*, id_ed25519*,
+*.pem, *.key, *.p12, *.pfx.
 
 Repository: <repo root>
 Diff under review: <RUN>/review.diff   (BASE <base sha>)

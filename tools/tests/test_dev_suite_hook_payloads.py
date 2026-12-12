@@ -239,126 +239,6 @@ def test_session_start_reads_payload_cwd_not_just_pwd(tmp_path):
     assert "python" in context.lower(), f"did not detect stack from payload cwd: {context}"
 
 
-# --- three-brain fabrication check (subagent_stop.py) -----------
-
-
-def test_subagent_stop_catches_real_reviewer_heading(tmp_path):
-    """The reviewer subagent's OWN transcript uses 'Codex Code Review' /
-    'Codex Content Review', never the bare 'Codex Review' heading."""
-    transcript = tmp_path / "t.jsonl"
-    transcript.write_text(
-        '{"type":"assistant","content":"## Codex Code Review\\nFabricated, no CLI call."}\n'
-    )
-    out = run_hook(
-        "subagent_stop.py",
-        {"agent_name": "codex-reviewer", "transcript_path": str(transcript)},
-    )
-    assert "integrity check" in hook_context(out)
-
-
-def test_subagent_stop_catches_omp_heading_without_cli_call(tmp_path):
-    """Regression guard: a stale CLI name in the second reviewer's regex goes
-    unnoticed — assert the OMP path actually fires, not just
-    the Codex path the older tests already covered."""
-    transcript = tmp_path / "t.jsonl"
-    transcript.write_text(
-        '{"type":"assistant","content":"## OMP Code Review\\nFabricated, no CLI call."}\n'
-    )
-    out = run_hook(
-        "subagent_stop.py",
-        {"agent_name": "omp-reviewer", "transcript_path": str(transcript)},
-    )
-    assert "integrity check" in hook_context(out)
-
-
-def test_subagent_stop_case_insensitive_heading_match(tmp_path):
-    transcript = tmp_path / "t.jsonl"
-    transcript.write_text("## CODEX CODE REVIEW\nno bash call to codex anywhere\n")
-    out = run_hook(
-        "subagent_stop.py",
-        {"agent_name": "x", "transcript_path": str(transcript)},
-    )
-    assert "integrity check" in hook_context(out)
-
-
-def test_subagent_stop_does_not_false_flag_on_escaped_quotes(tmp_path):
-    """A real codex invocation preceded by a quoted echo/arg must not trip
-    the CLI-invocation regex just because an escaped quote appears first."""
-    transcript = tmp_path / "t.jsonl"
-    transcript.write_text(
-        '{"input": {"command": "echo \\"note\\" && codex exec --prompt \\"review\\""}}\n'
-        "## Codex Code Review\nfindings here\n"
-    )
-    out = run_hook(
-        "subagent_stop.py",
-        {"agent_name": "codex-reviewer", "transcript_path": str(transcript)},
-    )
-    assert "integrity check" not in hook_context(out)
-
-
-def test_subagent_stop_clean_when_cli_actually_invoked(tmp_path):
-    transcript = tmp_path / "t.jsonl"
-    transcript.write_text(
-        '{"input": {"command": "codex exec --full-auto review.txt"}}\n'
-        "## Codex Code Review\nfindings here\n"
-    )
-    out = run_hook(
-        "subagent_stop.py",
-        {"agent_name": "codex-reviewer", "transcript_path": str(transcript)},
-    )
-    assert "integrity check" not in hook_context(out)
-
-
-def test_subagent_stop_clean_when_omp_cli_actually_invoked(tmp_path):
-    transcript = tmp_path / "t.jsonl"
-    transcript.write_text(
-        '{"input": {"command": "omp -p review.txt"}}\n'
-        "## OMP Code Review\nfindings here\n"
-    )
-    out = run_hook(
-        "subagent_stop.py",
-        {"agent_name": "omp-reviewer", "transcript_path": str(transcript)},
-    )
-    assert "integrity check" not in hook_context(out)
-
-
-def test_subagent_stop_catches_fabrication_despite_review_file_mktemp(tmp_path):
-    """Regression guard: a REVIEW_FILE=$(mktemp
-    /tmp/review-XXXXXX.txt) / rm -f $REVIEW_FILE boilerplate must never
-    itself satisfy OMP_CMD_RE/CODEX_CMD_RE — those commands never contain
-    the literal word 'omp' or 'codex', only the generic $REVIEW_FILE
-    variable. A subagent that runs just the temp-file prep and fabricates
-    the review section must still be flagged."""
-    transcript = tmp_path / "t.jsonl"
-    transcript.write_text(
-        '{"input": {"command": "REVIEW_FILE=$(mktemp /tmp/review-XXXXXX.txt)"}}\n'
-        '{"input": {"command": "rm -f $REVIEW_FILE"}}\n'
-        "## OMP Code Review\nFabricated, no real CLI call.\n"
-    )
-    out = run_hook(
-        "subagent_stop.py",
-        {"agent_name": "omp-reviewer", "transcript_path": str(transcript)},
-    )
-    assert "integrity check" in hook_context(out)
-
-
-def test_subagent_stop_logs_when_transcript_path_missing(tmp_path):
-    """A stale/wrong transcript_path must not silently no-op with zero trail."""
-    result = subprocess.run(
-        [sys.executable, str(HOOKS_DIR / "subagent_stop.py")],
-        input=json.dumps(
-            {"agent_name": "x", "transcript_path": str(tmp_path / "does-not-exist.jsonl")}
-        ),
-        capture_output=True,
-        text=True,
-        timeout=15,
-        cwd=tmp_path,
-        check=False,
-    )
-    assert result.returncode == 0
-    assert "transcript_path not found" in result.stderr
-
-
 # --- HEAD staleness (session_end.py -> session_start.py) ------------------
 
 
@@ -438,10 +318,8 @@ def test_progress_file_without_head_line_degrades_gracefully(tmp_path):
 
 
 def test_subagent_stop_reads_documented_field_names():
-    """Claude Code's SubagentStop payload names the agent in `agent_type` and puts the
-    subagent's own transcript in `agent_transcript_path`; `transcript_path` is the
-    parent session's. The hook read neither, so every completion reported as
-    'unknown' and the reviewer-integrity check scanned the wrong transcript."""
+    """Claude Code's SubagentStop payload names the agent in `agent_type`; the hook
+    once read other keys only, so every completion reported as 'unknown'."""
     import json
     import subprocess
 
@@ -449,8 +327,6 @@ def test_subagent_stop_reads_documented_field_names():
     payload = {
         "agent_type": "quality-specialist",
         "agent_id": "a1",
-        "transcript_path": "/nonexistent/parent.jsonl",
-        "agent_transcript_path": "/nonexistent/sub.jsonl",
         "last_assistant_message": "done",
     }
     out = subprocess.run(
@@ -463,5 +339,3 @@ def test_subagent_stop_reads_documented_field_names():
     ctx = hook_context(json.loads(out.stdout))
     assert "quality-specialist" in ctx
     assert "unknown" not in ctx
-    # it looked for the subagent's transcript, not the parent's
-    assert "sub.jsonl" in out.stderr and "parent.jsonl" not in out.stderr
