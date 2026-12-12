@@ -1,6 +1,6 @@
 # Falsifiability checklist
 
-Every claim has a kill criterion. The kill criterion must satisfy four properties. A claim whose kill criterion fails any property is not yet ready for Stage 4-5.
+Every claim has a kill criterion. The kill criterion must satisfy four properties. A claim whose kill criterion fails any property is not yet ready for the adversarial review (Stage 9). Stage 8 (`../../experiment-designer/SKILL.md`) applies this checklist to every hypothesis-type claim from Stage 7.
 
 ## Property 1: Direct
 
@@ -65,5 +65,5 @@ If all four pass, the claim advances. If any fails, iterate on the criterion (or
 
 - **Property 1 fails:** The measurement has two interpretations. Either narrow the claim (specify which interpretation is being tested) or add a second measurement that disambiguates.
 - **Property 2 fails:** Either rescope the claim to a regime where measurement is possible, or flag as a long-term program where the measurement capability is part of the contribution.
-- **Property 3 fails:** Pre-register the threshold. If the user is uncomfortable pre-registering, usually the reason is that they are not confident in the magnitude; address that head-on by doing more preliminary simulation in Stage 6.
-- **Property 4 fails:** Usually means the claim's mechanism does not actually predict anything specific. Return to Stage 3 draft and tighten the mechanism's consequences.
+- **Property 3 fails:** Pre-register the threshold. If the user is uncomfortable pre-registering, usually the reason is that they are not confident in the magnitude; address that head-on by doing more preliminary simulation in the Stage 8 pilot.
+- **Property 4 fails:** Usually means the claim's mechanism does not actually predict anything specific. Return to the Stage 7 central claim and tighten the mechanism's consequences.

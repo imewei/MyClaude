@@ -1,9 +1,10 @@
 # Fermi feasibility screen
 
-A cheap check, done before drafting the claim: is the target effect even in a
-reachable regime? This is order-of-magnitude reasoning, not derivation:
-Stage 4-5's `dimensional_analysis.md` does the rigorous Buckingham Pi version
-once the claim is fixed. Budget minutes, not hours.
+A cheap check inside Stage 7, run once the aims are drafted and before the claim is
+frozen: is the target effect even in a reachable regime? This is order-of-magnitude
+reasoning, not derivation: the optional theory track (`../../theory-scaffold/SKILL.md`)
+does the rigorous Buckingham Pi version when it runs. Budget minutes, not hours. The
+result goes into `## Feasibility screen` of `07_architecture.md`.
 
 ## Fermi table
 
@@ -40,23 +41,27 @@ of the screen: it tells you *where* in parameter space to look, not just
 (shear timescale). The predicted spectral-gap collapse should appear for
 De ~ O(1); at De >> 1 the network behaves elastically and the gap should be
 absent, at De << 1 it behaves as a simple fluid and there is no gap to
-collapse. This pins the experimental regime before Stage 7 designs anything.
+collapse. This pins the experimental regime before Stage 8 designs anything.
 
 ## Exit gate
 
 The target phenomenon must occupy a non-zero, reachable domain in the
 dimensionless ratio's range, and the Fermi table's signal must clear the
-noise floor or fall within feasible compute/time budgets.
+noise floor or fall within feasible compute/time budgets. Record each row as
+`Quantity | Estimate | Floor or budget | Verdict` with a verdict of `reachable`,
+`below the noise floor`, or `unknown: <what is missing>`, then one overall verdict:
 
 ```
 Effect size vs. noise floor: [estimate] vs [floor] -> margin [Nx]
 Compute/time vs. feasible budget: [estimate] vs [budget] -> margin [Nx] or [within/exceeds]
 Reachable regime (dimensionless ratio): [name] ~ [range] where the effect should appear
-Verdict: [PASS - draft the claim / FAIL - return to Stage 1-2]
+Verdict: reachable | below the noise floor | unknown: what is missing
 ```
 
-If margin is comfortably above 1x on every row, proceed to drafting the
-claim. A thin margin (close to 1x) is not an automatic fail, but the claim
+`unknown` is allowed and honest, but it must name the measurement, noise
+floor or scaling law you lack; it is a candidate for the Stage 8 pilot.
+
+If margin is comfortably above 1x on every row, freeze the claim. A thin margin (close to 1x) is not an automatic fail, but the claim
 should say so explicitly rather than presenting the effect as safely
 observable.
 
@@ -64,12 +69,12 @@ observable.
 
 - **Effect below the noise floor by orders of magnitude.** The idea may
   still be real but is not testable as scoped. Either find an amplification
-  mechanism (larger sample, longer averaging, different observable) or
-  return to Stage 1 and reframe around a larger effect.
+  mechanism (larger sample, longer averaging, different observable), reframe the aim around a larger effect, or
+  switch to the backup idea in `05_selection.md`.
 - **Compute bound exceeds any feasible budget.** Look for a reduced-order
   model, a smaller representative system, or an analytic approximation that
   captures the mechanism without the full computation; that becomes the
-  "minimal non-trivial model" Stage 4-5 formalizes.
+  minimal non-trivial model the theory track formalizes.
 - **No clear dimensionless ratio emerges.** Usually means the mechanism is
-  still underspecified. Return to Stage 1's mechanistic framing and name the
+  still underspecified. Return to the Stage 6 central insight and name the
   competing timescales, forces, or energy scales explicitly.

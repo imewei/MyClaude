@@ -1,97 +1,70 @@
 ---
 name: falsifiable-claim
-description: Stage 3 of the research-spark pipeline. Converts the Stage 1 articulation plus the Stage 2 landscape into a falsifiable claim with an explicit kill criterion, shaped by a Fermi feasibility screen, the Heilmeier catechism, and a Reviewer 2 adversarial pass. Triggers on phrases like "sharpen the hypothesis", "write the Heilmeier", "state what we're actually claiming", "what would falsify this", "tighten the research question", "turn this into something testable", "make this a pre-registerable claim", "is this even measurable", "order-of-magnitude check", or after Stage 2 completes. The output is a claim that names a single measurement that could kill it, pre-specified before any data is taken, on a physically or computationally reachable effect size.
+description: Stages 6 and 7 of the research-spark pipeline. Stage 6 turns the selected primary idea into a seven-component scientific argument (context, limitation, consequence, knowledge gap, central insight, evidence, contribution) and a one-paragraph pitch. Stage 7 builds the research architecture (overarching objective, central research question, central claim typed hypothesis, proposition or evaluation-criteria, a three-aim table, dependency check, Fermi feasibility screen, theory-track decision). Use after 05_selection.md exists, or on phrases like "what is my research question", "write the hypothesis", "specific aims", "structure the aims", "what is my central insight", "write the pitch", "explain why this matters", "is this falsifiable", "what would prove me wrong", "is this even measurable", "order-of-magnitude check", or "turn this into something testable". Use it even when the idea is theoretical, qualitative or design-oriented and a hypothesis does not fit, and it states how the project can fail without forcing a hypothesis.
 ---
 
 # falsifiable-claim
 
-Stage 3. Converts a sharpened idea plus a surveyed landscape into a claim with a kill criterion.
+Stages 6 and 7. Stage 6 writes the argument for the primary idea; Stage 7 turns it into aims that can be evaluated. Not every project needs a falsifiable hypothesis, but every project needs a stated way to fail.
 
 ## Why this stage exists
 
-A spark that cannot be falsified by a specific measurement is not yet a research claim. It may be interesting inquiry, but no experiment or simulation can confirm or refute it, which means downstream effort cannot converge. Stage 3 forces the conversion. A project that arrives at Stage 4 with a non-falsifiable claim wastes theoretical and computational work on something that was never going to have a crisp answer.
+Weak proposals name a gap and jump to a method. Stage 6 forces the step in between: the central insight, which says why the approach should work. Stage 7 then structures the work so one negative result does not end it, and checks that the effect is large enough to see before anyone designs an experiment.
 
-The four failure modes this stage catches:
-- Claims that are trivially true (follow from the assumptions with no empirical content)
-- Claims that are trivially unfalsifiable (no measurement could contradict them)
-- Claims whose "kill criterion" is actually a consistency check that any theory would pass
-- Claims built around an effect that is real in principle but unreachable in practice (below any plausible noise floor, beyond feasible compute): caught by a cheap Fermi estimate before Stage 4-5's derivation is spent on it
+Start each stage by re-reading its inputs and taking its role fresh: do not defend what an earlier stage concluded.
 
-## Workflow
+## Stage 6: scientific argument (40 min, role: scientific writer and strategist)
 
-### 1. Load inputs and classify the question type
+Input: the primary idea in `05_selection.md`, its Pass B entry in `04_landscape.md`, and its card in `03_candidates.md`. If the primary is hard-rejected, stop and return to Stage 5.
 
-Read `01_spark.md` and `02_landscape.md`, noting the surviving gap and the open questions Stage 2 flagged.
+### 1. Write seven sentences, one per heading, in order
+`## 1. Context` (what is known), `## 2. Limitation` (where it fails), `## 3. Consequence` (why that matters), `## 4. Knowledge gap` (what specifically is unknown; reuse the gap type and the why-consequential line from Pass B), `## 5. Central insight` (the new explanation or approach), `## 6. Evidence` (how validity will be established), `## 7. Contribution` (how the field changes if it works). Each is one sentence. Take literature claims from `04_landscape.md` with their locators, or write `UNVERIFIED`; do not add citations from memory. The Context sentence and any sentence that attributes a result to the literature must carry a real locator (`doi:10.xxxx/...`, `arXiv:NNNN.NNNNN`, a URL, or `[n]` matching an entry of `## Sources` in `04_landscape.md` that itself has a locator or `UNVERIFIED`, and whose number appears once in the list) or the word `UNVERIFIED`; the bare words DOI or arXiv do not count. A sentence about the user's own observation with no literature cue cites its fragment instead (`(F3)`, a row of the `## Fragments` table in `01_primitives.md`), which keeps its provenance. Every `[n]` and F-id is validated even next to a direct locator. The checker enforces this.
 
-Classify the claim's question type, because this drives the methodological backbone downstream:
+### 2. Make the central insight carry a because-clause
+"We will apply X to Y" is a method, not an insight. Say why X should work on Y: the mechanism, structure or property that makes the approach expected to succeed. The insight is a different sentence from the Evidence sentence: the insight explains why it should work, the evidence says how you will find out. If you cannot write the because-clause, that is the finding; record it as the weakest assumption.
 
-- **Mechanism.** What process generates the behavior? (Theory-heavy.)
-- **Prediction.** Can we forecast X from Y with specified accuracy? (Prototype-heavy.)
-- **Design.** Can we construct a system with target properties? (Experiment-heavy.)
-- **Measurement.** Can we resolve a quantity previously inaccessible? (Measurement itself is the contribution.)
+### 3. Compose the pitch
+Join the seven sentences into one paragraph under `## Pitch`, word for word and in order; the checker compares them after ignoring case, spacing and punctuation. Read it aloud: if the argument stops being coherent, a sentence is doing two jobs or the gap does not follow from the limitation. Fix the sentence, not the paragraph.
 
-Canonical-form variants for each type are in `templates/claim_schema.md`.
+### 4. Close
+Add the `## Weakest assumption` block (format in `../_research-commons/scripts/uncertainty.py`), fill `templates/argument_template.md` into `<workspace>/artifacts/06_argument.md` (`<workspace>` is the folder holding `_state.yaml`) and run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/falsifiable-claim/scripts/claim_check.py --stage 6 <workspace>/artifacts/06_argument.md --landscape <workspace>/artifacts/04_landscape.md --primitives <workspace>/artifacts/01_primitives.md --selection <workspace>/artifacts/05_selection.md --candidates <workspace>/artifacts/03_candidates.md`. The primary must be the one Stage 5 selected and have a Stage 3 card, and a direct locator must already be in the `## Sources` of `04_landscape.md`; a new source goes through Stage 4 first. Then update `idea_canvas.md` section C (insight, rationale, assumptions that must hold, conditions for failure) and `_state.yaml`: add 6 to `stages_completed` if it is not already listed, set `current_stage` to 7, refresh `top_uncertainty`.
 
-### 2. Fermi feasibility screen
+## Stage 7: research architecture (60 min, role: methodologist)
 
-Before drafting the claim, run 2-4 back-of-the-envelope estimates for the effect the claim would test: expected signal magnitude, signal-to-noise or contrast ratio, computational complexity bound, or time-to-solution, whichever the question type calls for. Identify at least one governing dimensionless ratio (a timescale ratio, force-balance ratio, or signal-to-background ratio) that defines the regime where the phenomenon should be observable at all.
+### 1. Objective and central question
+`## Overarching objective` in one or two sentences; `## Central question` as one question the aims together answer. Use the community terms from `04_landscape.md`.
 
-**Exit gate:** the target phenomenon must occupy a non-zero, reachable domain in that ratio's range. If the estimate puts the effect orders of magnitude below any plausible noise floor, or the compute bound orders of magnitude beyond feasible resources, do not draft a claim around it; return to Stage 1-2 and narrow or reframe. A claim built on an unreachable effect wastes Stage 4-5's derivation on something that was never going to be testable.
+### 2. Choose the central claim type
+Give the claim a stable `**ID.** K1`: Stage 8 carries it into its matrix row and falsifiability block. Pick the type by what the project can actually deliver, using the forms in `templates/claim_schema.md`:
+- **hypothesis**: a measurable effect with direction and size. Needs `**Refuted if.**` with a number or threshold, an event-order criterion, or a named absent observable (examples in `templates/claim_schema.md`), written as a separate sentence from the claim. A provisional number with its source (a Stage 4 baseline or the Fermi screen) is fine. What does not count is a clause that no observation could trigger ("clearly better"): state a refutation condition in one of the three forms.
+- **proposition**: a theoretical or conceptual statement. Needs `**Fails if.**`, the explicit condition under which it breaks (a derivation step, a limit not recovered, a counterexample).
+- **evaluation-criteria**: a design, exploratory or qualitative aim. Needs `**Evaluation criteria.**` (thresholds where possible) and/or `**Fails if.**`.
+Forcing a hypothesis onto a design or theory project produces a threshold nobody believes. Name the real standard instead.
 
-This is a screen, not a derivation: Stage 4-5's `dimensional_analysis.md` does the rigorous Buckingham Pi version once the claim is fixed. `templates/fermi_screen.md` has the worksheet and worked examples.
+### 3. Aims table (typically three)
+Columns: `Aim | Purpose | Question | Hypothesis or proposition | Methodology | Data | Success criteria | Limitations | Alternative strategy`. Aim 1 characterizes the problem, Aim 2 explains the mechanism or builds the solution, Aim 3 validates and generalizes. One to five rows; every cell filled, or `n/a, because ...`. Success criteria are where each aim states how it can fail.
 
-### 3. Draft the claim in canonical form
+### 4. Dependency check
+Say what survives if Aim 1 is negative and which aims run without which. If a negative Aim 1 makes the project impossible, restructure the aims; a negative result should redirect the project, not end it.
 
-"Under conditions C, system S exhibits behavior B with measurable signature M."
+### 5. Feasibility (Fermi) screen
+Run `templates/fermi_screen.md`: two to four order-of-magnitude rows (effect size against noise floor, sample size, compute or time), each with a verdict `reachable`, `below the noise floor` or `unknown: <what is missing>`, plus an overall verdict. Below the floor by an order of magnitude means switch to the backup idea in `05_selection.md` or reframe the aim; do not build the plan around it.
 
-All four slots filled, specifically. C and S are specific (not "generic colloidal suspensions"; "aqueous silica suspensions at volume fractions 0.45-0.55"). B is a physical behavior, not a metric. M is a measurable quantity with units and expected magnitude.
+### 6. Theory-track decision
+Write `Needed: yes` or `Needed: no`, because ... in `## Theory track`. Yes when Aim 2 asks to explain a mechanism or develop a model and the system admits a formal one; the orchestrator reads this line, then offers the optional track in `../theory-scaffold/SKILL.md`. Never start it unprompted.
 
-If any slot is a placeholder, keep drafting. Vague slots cascade forward into vague downstream work.
-
-### 4. Complete the Heilmeier catechism
-
-Use `../_research-commons/templates/heilmeier.md`. Answer in plain language, no jargon that needs a definition.
-
-The Heilmeier is also a cross-check on the claim: if question 1 (what are you trying to do) requires specialist vocabulary, the claim is not yet crisp; if question 3 (what is new) gestures vaguely, the novelty is not yet specific; if question 7 (what are the midterm and final exams) has no quantitative pass/fail, the claim is not yet falsifiable.
-
-### 5. Reviewer 2 challenge
-
-Use the Stage 3 variant in `../_research-commons/templates/reviewer2_persona.md`. The reviewer picks the strongest of three positions: physically impossible (violates a conservation law or thermodynamic bound), mathematically unsound (circular, ill-posed, or trivially derivable), or already solved (equivalent to an existing result).
-
-Append the transcript. Write counter-rebuttals paragraph by paragraph. A claim advances only when every reviewer argument has a solid rebuttal or has been absorbed as a revision.
-
-If the reviewer argues "already solved" and cites a specific paper, cross-check with Stage 2's bibliography. A missing paper means Stage 2 was incomplete; consider a targeted pass back there rather than handwaving.
-
-### 6. Falsifiability check
-
-The kill criterion must pass four properties (see `templates/falsifiability_checklist.md`):
-
-- **Direct.** The measurement contradicts the claim by itself, without auxiliary assumptions.
-- **Achievable.** The measurement is possible with current or near-future instrumentation.
-- **Pre-specified.** The pass/fail threshold is written down before the measurement is taken, not chosen post-hoc.
-- **Distinguishing.** The claim and the null hypothesis (mechanism does not operate) predict different measurement outcomes at the resolution being measured.
-
-A kill criterion that fails a property is a signal to iterate on the criterion, or sometimes on the claim itself. The repair moves are in the checklist.
-
-### 7. Write, lint, hand off
-
-`artifacts/03_claim.md`, in this order: claim in canonical form, question type and rationale, Fermi screen with dimensionless ratio, Heilmeier answers, Reviewer 2 transcript with rebuttals, kill criterion with four-property audit, open questions for Stage 4. Style-lint. Update `_state.yaml`.
+### 7. Close
+Add the `## Weakest assumption` block, fill `templates/architecture_template.md` into `<workspace>/artifacts/07_architecture.md` and run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/falsifiable-claim/scripts/claim_check.py --stage 7 <workspace>/artifacts/07_architecture.md --argument <workspace>/artifacts/06_argument.md`. `## Central claim` also carries `**Primary.**` and `**Central insight.**` copied verbatim from Stage 6, so a changed intervention or outcome has to loop back to Stage 6. Then update `idea_canvas.md`: section D (architecture), section F (contributions: copy the Stage 6 Contribution sentence, then revise it whenever the aims or claim type change) and section G (the feasibility rows). Update `_state.yaml`: add 7 to `stages_completed` if it is not already listed, set `current_stage` to 8, refresh `top_uncertainty`.
 
 ## Failure modes worth naming
+- **Insight that is the method restated.** If the because-clause could be deleted without changing the sentence, there is no insight.
+- **A Refuted-if nothing could trigger.** "Significant improvement" with no threshold, event order or named observable is not pre-specified.
+- **Hypothesis theater.** A threshold or criterion invented to satisfy the checker. If the project is a design or theory aim, change the type.
+- **Aims in a chain.** Aim 3 needing Aim 2 needing Aim 1 to succeed.
+- **Skipping the Fermi screen because the effect feels obvious.** Obvious effects are sometimes orders of magnitude below the noise.
 
-- **Skipping the Fermi screen because "the effect is obviously there."** The screen is cheap precisely so it can run even on ideas that feel obvious; obvious effects turn out to be three orders of magnitude below the noise floor often enough to be worth the two minutes.
-- **Vague "significant correlation" as a kill criterion.** A correlation coefficient with a pre-specified threshold and a power analysis is a kill criterion; "a significant relationship" is not.
-- **A Reviewer 2 pass that concedes immediately.** The persona is calibrated adversarial; if the output is soft, re-prompt with the harsher tone in the persona file.
-- **Folding the kill criterion into the claim statement.** The claim says what is true; the kill criterion says what would show it false. Conflating them creates circular structure that cannot be tested.
-- **Post-hoc threshold selection, framed as "we'll set the threshold after we see the data."** This is how pre-registration dies in practice. If the user resists pre-specification, the usual reason is they do not yet trust the Stage 6 prediction. Address that by sharpening Stage 6, not by waiving pre-registration.
+## Files
+Under `${CLAUDE_PLUGIN_ROOT}/skills/falsifiable-claim/`: `templates/argument_template.md`, `templates/architecture_template.md`, `templates/claim_schema.md`, `templates/fermi_screen.md`; `scripts/claim_check.py`. `templates/falsifiability_checklist.md` (direct, achievable, pre-specified, distinguishing) is applied in Stage 8 to each hypothesis-type claim, not here.
 
-## Templates
-
-- `templates/claim_schema.md`: canonical-form variants per question type
-- `templates/fermi_screen.md`: back-of-envelope worksheet and dimensionless-ratio worked examples
-- `templates/falsifiability_checklist.md`: four-property audit with repair moves
-- Shared: `../_research-commons/templates/heilmeier.md`, `../_research-commons/templates/reviewer2_persona.md`
-
-## Handoff to Stage 4-5
-
-Stage 4-5 reads the claim and builds a theoretical framework whose predictions match the claim's signature M. The kill criterion is the specific prediction that framework must produce. If the framework cannot reproduce the signature even in principle, either the framework is wrong or the claim is; either way, Stage 4-5 will surface the mismatch, which is a useful thing to surface early. The Fermi screen's dimensionless ratio is a head start on Stage 4-5's own Buckingham Pi analysis, not a substitute for it.
+## Handoff
+Stage 8 builds the minimum viable evidence for this claim: `../experiment-designer/SKILL.md`. The adversarial reviewer in Stage 9 later attacks both artifacts.
