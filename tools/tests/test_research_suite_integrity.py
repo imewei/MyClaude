@@ -768,3 +768,17 @@ def test_spark_hub_routes_every_stage_and_track_from_a_request():
         assert re.search(rf"\| Stage {stage}\b", section), f"no request row routes to Stage {stage}"
     for target in ("assemble", "theory track", "prototype track", "resume"):
         assert target in section, f"no request row routes to {target}"
+
+
+def test_spark_jump_rules_cover_the_cases_real_prompts_exposed():
+    hub = (SUITE / "skills" / "research-spark" / "SKILL.md").read_text(encoding="utf-8")
+    rules = hub.split("**Jump rules.**", 1)[1].split("\n## ", 1)[0]
+    for needle in (
+        "run its checker",  # a finished stage whose artifact fails counts as missing
+        "Needed: yes",  # theory track entry condition
+        "T2_formalism.tex",  # prototype track entry condition
+        "`overrides`",  # skipped stages are logged, not completed
+        "scientific-review",  # someone else's manuscript is not a pipeline request
+        "reopens that stage",  # one-line notice before re-entry
+    ):
+        assert needle in rules, f"jump rules lost: {needle}"
