@@ -17,32 +17,9 @@ test -f "${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}/extensions/herdr-omp-agent-sta
 - The Herdr server lives on one node. If expected panes are gone after reconnecting, compare `hostname` (round-robin logins) before starting new ones.
 - Agents need network access to their model APIs, which compute nodes often lack. Keep agent panes on the node where they can reach it, and send only test jobs to the scheduler.
 
-## Discover
+## Start the auditors
 
-```bash
-herdr agent list | bash <skill-dir>/scripts/find-agents.sh      # kind, count, handle
-```
-
-`<skill-dir>` is this skill's base directory. The script matches the agent kind, requires the pane's cwd to equal the repository root, and excludes the calling pane.
-
-| Count | Do |
-|---|---|
-| 1 | Use that handle if its status allows (below) |
-| 0 | Start one |
-| 2+ | Ask the user which |
-
-A non-zero exit means discovery failed, which is not the same as "no agent". Do not start one on an error.
-
-| `agent_status` | Do |
-|---|---|
-| `idle`, `done` | Ready |
-| `working` | Busy with someone else's turn: `herdr agent wait <target> --timeout 600000`, or ask |
-| `blocked` | An approval dialog is open. Read it, show the user, never answer it yourself |
-| `unknown` | Not proof it is free. Read the pane first |
-
-An adopted pane may be in the middle of unrelated work. Read its last lines before prompting it.
-
-## Start a missing agent with restricted tools
+Always start fresh panes, and never prompt a pane this task did not start: it carries its owner's permissions and context. First close your own panes left from an earlier task (Clean up). A `blocked` pane has an approval dialog open: read it, show the user, never answer it yourself.
 
 One new pane per agent. Take each pane id from `.result.pane.pane_id`; never guess ids.
 
@@ -59,7 +36,8 @@ have=$(awk '{print $1}' <<<"$list"); OFF=()
 for f in hooks apps plugins browser_use browser_use_external computer_use in_app_browser image_generation; do
   if grep -qx "$f" <<<"$have"; then OFF+=(--disable "$f"); else echo "not a feature here: $f"; fi
 done
-json=$(codex mcp list --json) || { echo "cannot list MCP servers: Codex not started"; exit 1; }
+json=$(codex mcp list --json) && jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; .name | type == "string"))' <<<"$json" >/dev/null ||
+  { echo "cannot read the MCP server list: Codex not started"; exit 1; }
 MCP=()
 for s in $(jq -r '.[].name' <<<"$json"); do
   case $s in *[!A-Za-z0-9_-]*) echo "unsafe MCP server name: $s"; exit 1;; esac
@@ -68,11 +46,15 @@ done
 herdr agent start codex-<slug>-<HHMMSS> --kind codex --pane <pane1> -- --no-daemon --sandbox read-only --ask-for-approval never --no-alt-screen "${OFF[@]}" "${MCP[@]}" -c web_search=disabled
 ```
 
-For OMP, check which of these flags the installed version has, and pass only those it prints:
+For OMP, add only the flags the installed version has:
 
 ```bash
-omp --help | grep -oE -- '--(only-mcp|no-lsp)' | sort -u
-herdr agent start omp-<slug>-<HHMMSS> --kind omp --pane <pane2> -- --tools=read,grep,glob --only-mcp=three-brain-tui-none --no-lsp
+omphelp=$(omp --help) || { echo "cannot read omp --help: OMP not started"; exit 1; }
+OMPF=(--tools=read,grep,glob)
+for f in --only-mcp=three-brain-tui-none --no-lsp; do
+  if grep -qe "${f%%=*}" <<<"$omphelp"; then OMPF+=("$f"); else echo "not a flag here: ${f%%=*}"; fi
+done
+herdr agent start omp-<slug>-<HHMMSS> --kind omp --pane <pane2> -- "${OMPF[@]}"
 ```
 
 `--only-mcp` loads only the named servers, so a name that matches none should load none. This has not been confirmed on a cluster: check it on first use.
@@ -90,8 +72,7 @@ Herdr does not document how it passes the arguments after `--`, so keep every on
 - `--no-alt-screen` keeps Codex's scrollback readable. `--no-daemon` stops Codex from using a shared background server, so the launch flags apply to this pane.
 - `--disable hooks` also turns off Herdr's own Codex hook. Herdr's docs say that hook only records the session identity and that Codex's state is read from the screen; not confirmed in a live run.
 - `--tools` limits OMP's built-in tools to reading, so it has no shell to run `git` and the diff is prepared as a file.
-- **Known limits:** OMP extensions and custom tools may still load. Do not add `--no-tools` or `--no-extensions`: Herdr reads OMP's state through an extension. Codex keeps its own thread, worktree and subagent tools. The prompt forbids their use and the tree fingerprint is the check, within the limits `SKILL.md` section 4 lists.
-- An adopted pane has whatever permissions the user gave it. For it, read-only is only an instruction, and the tree snapshot is the check.
+- **Known limits:** neither agent is confined to the repository for reading. OMP extensions and custom tools may still load. Do not add `--no-tools` or `--no-extensions`: Herdr reads OMP's state through an extension. Codex keeps its own thread, worktree and subagent tools. The prompt forbids their use and the tree fingerprint is the check, within the limits `SKILL.md` section 4 lists.
 - If Codex's sandbox fails to start (possible on older cluster kernels), do not switch to `danger-full-access`. Tell the user and ask.
 - `agent_not_ready` usually means a startup dialog (login, directory trust). Read the pane and show the user.
 
@@ -100,10 +81,15 @@ Herdr does not document how it passes the arguments after `--`, so keep every on
 Prompts are files, so there is no shell quoting and the run is reproducible. `--wait` blocks until that agent settles, so start both and wait for both. Run this as one background Bash call:
 
 ```bash
-herdr agent prompt <codex> "Read $RUN/codex.md and follow it." --wait --timeout 900000 > "$RUN/codex.status.json" 2>&1 &
-herdr agent prompt <omp>   "Read $RUN/omp.md and follow it."   --wait --timeout 900000 > "$RUN/omp.status.json" 2>&1 &
-wait
+RUN=<run directory>
+[ -s "$RUN/codex.md" ] && [ -s "$RUN/omp.md" ] || { echo "missing prompt file in RUN=$RUN: nothing sent"; exit 1; }
+herdr agent prompt <codex> "Read $RUN/codex.md and follow it." --wait --timeout 900000 > "$RUN/codex.status.json" 2>&1 & c=$!
+herdr agent prompt <omp>   "Read $RUN/omp.md and follow it."   --wait --timeout 900000 > "$RUN/omp.status.json" 2>&1 & o=$!
+wait "$c"; echo "codex exit=$?"
+wait "$o"; echo "omp exit=$?"
 ```
+
+When dispatching only one auditor, drop the other's lines. A non-zero exit: read that agent's status file and use this table.
 
 | Error | Meaning | Do |
 |---|---|---|
@@ -119,13 +105,13 @@ Always pass `--timeout`; `agent wait` otherwise waits forever. A settled state i
 herdr agent read <target> --source recent-unwrapped --lines 400
 ```
 
-A complete reply holds both `BEGIN <run-id>` and `END <run-id>`. No end line: unfinished. No begin line: the top is cut off, so read more lines. An idle agent with neither may have hit a quota or login error: read the pane. Once the agent is idle, ask for the findings again in pages ("repeat findings 1-5 only, then END <run-id>"). Do not ask a read-only agent to write its reply to a file. Save what you read to `$RUN/<agent>.reply.md`.
+Each request to a pane has a number `<n>`: 1 for the first, one higher for each follow-up. A complete reply holds both `BEGIN <run-id>-<n>` and `END <run-id>-<n>`; earlier replies stay on screen, so no other pair counts. No end line: unfinished. No begin line: the top is cut off, so read more lines. An idle agent with neither may have hit a quota or login error: read the pane. Once the agent is idle, ask for the findings again in pages ("repeat findings 1-5 only, between BEGIN and END lines for <run-id>-<n>", with the next `<n>`). Do not ask a read-only agent to write its reply to a file. Save what you read to `$RUN/<agent>.reply.md`.
 
 Retry a weak answer by narrowing the question, not by restarting the pane. After two failed retries, report that auditor as failed.
 
 ## Clean up
 
-Each line of `$(git rev-parse --git-dir)/three-brain-panes` has six tab-separated fields: host, socket, lead pane, pane, kind, name. A line is yours only if the first three match `hostname`, `${HERDR_SOCKET_PATH:--}` and `$HERDR_PANE_ID`. Any other line belongs to another login node, Herdr server or lead session: leave its pane and its line alone, and treat that agent as a user pane.
+Each line of `$(git rev-parse --git-dir)/three-brain-panes` has six tab-separated fields: host, socket, lead pane, pane, kind, name. A line is yours only if the first three match `hostname`, `${HERDR_SOCKET_PATH:--}` and `$HERDR_PANE_ID`. Any other line belongs to another login node, Herdr server or lead session: leave its pane and its line alone, and treat that agent as the user's.
 
 For each of your lines, `herdr agent list` must show that pane still holding the recorded name. Then:
 

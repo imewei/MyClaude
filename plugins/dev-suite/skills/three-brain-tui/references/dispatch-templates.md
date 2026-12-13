@@ -1,6 +1,6 @@
 # Dispatch templates
 
-Build each auditor's prompt file as **Common block + its Lens + one Mode block**, with every `<...>` filled in. Omit a line that has no value (no spec, no plan) instead of inventing one. `<run-id>` is the last component of the run directory.
+Build each auditor's prompt file as **Common block + its Lens + one Mode block**, with every `<...>` filled in. Omit a line that has no value (no spec, no plan) instead of inventing one. `<run-id>` is the last component of the run directory. `<n>` is 1 in the first prompt to a pane and goes up by one for each follow-up, so an old reply cannot pass for a new one.
 
 ## Common block
 
@@ -8,7 +8,7 @@ Build each auditor's prompt file as **Common block + its Lens + one Mode block**
 You are auditing a frozen change. Work strictly READ-ONLY: do not edit, create or delete files,
 do not run git commands that change state, and do not run tests, builds or compute jobs
 (this may be a shared login node). Do not start subagents, create worktrees or threads, message
-other threads, or use web or MCP tools. Do not open, grep or quote secret files, in any letter case:
+other threads, or use web or MCP tools. Stay inside the repository and the run folder. Do not open, grep or quote secret files, in any letter case:
 .env*, *.env, secrets/, secrets.{yaml,yml,toml,json,ini}, *credential*, .netrc, id_rsa*, id_ed25519*,
 *.pem, *.key, *.p12, *.pfx.
 
@@ -18,11 +18,11 @@ Spec: <path>
 Plan: <path>
 Test log: <RUN>/test.log
 
-Start your reply with a line made of the word BEGIN, one space, and this run id: <run-id>
+Start your reply with a line made of the word BEGIN, one space, and this run id and number: <run-id>-<n>
 Report at most 10 findings, most severe first, one line each:
 [SEVERITY: CRITICAL|HIGH|MEDIUM|LOW] file:line — discrepancy — reproduction/proof or proposed fix
 Report only what you can point to in the code. If you find nothing, say so and list what you checked.
-Finish with a line made of the word END, one space, and this run id: <run-id>
+Finish with a line made of the word END, one space, and this run id and number: <run-id>-<n>
 ```
 
 ## Lens: codex
@@ -74,6 +74,6 @@ For Cross-analysis without a failure, replace the Symptom lines with the questio
 ```text
 Another reviewer claims: "<finding, verbatim>"
 Try to refute it from the code. Start your reply with a line made of the word BEGIN, one space,
-and this run id: <run-id>. Answer CONFIRMED, REFUTED or UNCERTAIN with file:line evidence.
-Finish with a line made of the word END, one space, and this run id: <run-id>
+and this run id and number: <run-id>-<n>. Answer CONFIRMED, REFUTED or UNCERTAIN with file:line evidence.
+Finish with a line made of the word END, one space, and this run id and number: <run-id>-<n>
 ```

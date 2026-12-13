@@ -25,7 +25,7 @@ The lenses differ so that the two auditors do not return the same generic feedba
 
 If this fails, say which condition failed and stop. `HC_TERMINAL_ID` means Herdr GUI (use `three-brain-gui` when `HERDR_ENV` is unset), and no `HERDR_ENV` means a plain terminal; neither is this skill's job. Never call `hc` from here, and never fall back to running `codex exec` or `omp -p` directly.
 
-Read `references/herdr-transport.md` before the first `herdr` command. It has the discovery, spawn, dispatch, read and cleanup commands, and the cluster pitfalls.
+Read `references/herdr-transport.md` before the first `herdr` command. It has the spawn, dispatch, read and cleanup commands, and the cluster pitfalls.
 
 ### Command map
 
@@ -50,10 +50,10 @@ Read `references/herdr-transport.md` before the first `herdr` command. It has th
 
 ## 3. Freeze the target
 
-Run from the repository root. Create a private run directory **outside the worktree on a shared filesystem**, and reuse its literal path afterwards (shell variables do not survive between Bash calls):
+Run from the repository root. Create a private run directory **outside the worktree on a shared filesystem**, and reuse the path it prints. Shell variables do not survive between Bash calls, so every block below that uses `$RUN` or `$BASE` sets them on its first line: put the literal values there.
 
 ```bash
-umask 077; RUN="${SCRATCH:-$HOME/.cache}/three-brain-tui/$(basename "$PWD")-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$RUN"; echo "$RUN"
+umask 077; mkdir -p "${SCRATCH:-$HOME/.cache}/three-brain-tui"; mktemp -d "${SCRATCH:-$HOME/.cache}/three-brain-tui/$(basename "$PWD")-$(date +%Y%m%d-%H%M%S)-XXXXXX"
 ```
 
 - **Frozen** means `git diff --quiet -- <paths of the change>` succeeds and no untracked file belongs to the change. Stage the change's files by name. Commit only if the user asked. Leave unrelated edits alone: never stage or stash them; mention them in the report, since tests and auditors see the working tree.
@@ -61,6 +61,8 @@ umask 077; RUN="${SCRATCH:-$HOME/.cache}/three-brain-tui/$(basename "$PWD")-$(da
 - In Review and Verify, run the tests (below) **before** taking the diff, and wait for a scheduler job to return. A test run that rewrites a tracked file would otherwise leave the auditors reading a stale diff.
 
 ```bash
+RUN=<run directory> BASE=<base sha>
+git diff --quiet -- <paths of the change> || { echo "not frozen (did the tests rewrite a file?): stage it and rerun the tests"; exit 1; }
 EXCLUDE=(); for p in '.env*' '*.env' 'secrets/**' 'secrets.y*ml' 'secrets.toml' 'secrets.json' 'secrets.ini' \
   '*credential*' '*credential*/**' '.netrc' 'id_rsa*' 'id_ed25519*' '*.pem' '*.key' '*.p12' '*.pfx'; do
   EXCLUDE+=(":(exclude,glob,icase)**/$p"); done
@@ -68,7 +70,7 @@ git diff --cached "$BASE" -- <paths of the change> "${EXCLUDE[@]}" > "$RUN/revie
 git diff --cached --name-only "$BASE" -- <paths of the change> "${EXCLUDE[@]}"
 ```
 
-Read that file list before dispatch: name patterns cannot catch every secret. Compare it with the same command without `"${EXCLUDE[@]}"` and name the excluded files in the report, because an excluded source file has not been reviewed. An agent pane can open any file under the repository, so the exclusions also go into its prompt. If the change sits entirely in secret files, do not dispatch. Redact tokens and connection strings from logs before writing them to `$RUN`.
+Read that file list before dispatch: name patterns cannot catch every secret. Compare it with the same command without `"${EXCLUDE[@]}"` and name the excluded files in the report, because an excluded source file has not been reviewed. Read-only stops writes, not reads: Codex can read any file your account can, inside or outside the repository, and OMP's read tools may too (not verified). So the exclusions also go into the prompt. If the change sits entirely in secret files, do not dispatch. Redact tokens and connection strings from logs before writing them to `$RUN`.
 
 ### Tests on a cluster
 
@@ -83,17 +85,19 @@ With a scheduler and no allocation, submit the project's job script with a block
 
 ## 4. Dispatch in parallel
 
-1. Discover idle `codex` and `omp` panes; start only the missing kind, with its tools restricted at launch.
+1. Start a fresh, restricted pane for each auditor. Never prompt a pane this task did not start, even an idle `codex` or `omp`: it carries its owner's permissions and context. First close your own panes left from an earlier task; within one task, reuse yours for follow-ups.
 2. Write `$RUN/codex.md` and `$RUN/omp.md` from `references/dispatch-templates.md`. Give absolute paths.
-3. Snapshot the tree, then prompt both at once:
+3. Snapshot the tree, then prompt both at once (`<skill-dir>` is this skill's base directory):
 
 ```bash
+RUN=<run directory>
 bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.before"
 ```
 
 If the script exits non-zero, stop: without a fingerprint there is no check. Edit nothing until both auditors settle. Then confirm the tree did not move:
 
 ```bash
+RUN=<run directory>
 bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
 diff "$RUN/tree.before" "$RUN/tree.after" > "$RUN/tree.diff"; echo "diff exit=$?"; wc -l < "$RUN/tree.diff"
 ```
@@ -107,7 +111,7 @@ A finding is a hypothesis, not an instruction.
 1. Merge duplicates by root cause. Agreement between both auditors raises priority but proves nothing.
 2. Check every finding yourself against the code, spec and plan, with a reproduction or test where one is possible (on the cluster, through the scheduler).
 3. Label each **confirmed**, **rejected** (with the reason) or **unverified** (with what is missing). Write the list to `$RUN/verdicts.md`.
-4. For a conflict or an important finding you cannot settle, run one cross-examination round: send each auditor the other's claim (Template D). One round, then decide.
+4. For a conflict or an important finding you cannot settle, run one cross-examination round: send each auditor the other's claim (Template D, with the next `<n>`). One round, then decide.
 5. In Review and Verify, fix confirmed findings within the task's scope. In Debug, fix the root cause once it is reproduced. Re-run the gate.
 
 After fixes, run another audit round only if the user asks or a CRITICAL fix changed the design.
@@ -118,7 +122,7 @@ Close only panes this lead session started (see the transport reference). Leave 
 
 ```text
 [three-brain-tui] <mode> of <target> (BASE..HEAD or staged)
-Auditors: codex <started restricted | adopted> <answered | failed>; omp <...>
+Auditors: codex <answered | failed>; omp <answered | failed>
 ## Codex Code Review
 <findings with verdicts>
 ## OMP Code Review
@@ -127,7 +131,7 @@ Auditors: codex <started restricted | adopted> <answered | failed>; omp <...>
 confirmed and fixed: N · rejected: N (reasons) · unverified: N
 Tests: <command, job id, exit code>   Run files: <RUN path>
 Not enforced: <launch restrictions that could not be applied, or none>
-Secrets: excluded from the diff and prompt only; the auditors could still read the worktree
+Secrets: excluded from the diff and prompt only; read-only does not confine reading, so the auditors could open other files
 ```
 
 If an auditor failed or was skipped, say so. Never write a review section for a model that did not answer, and never stand in for it yourself without labelling the section `[Claude Fallback]`.

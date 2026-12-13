@@ -18,3 +18,6 @@ git diff --cached | git hash-object --stdin
 # shortcut: one stat per file; if ignored data makes this slow on a parallel
 # filesystem, prune those directories here and say so in the report.
 git ls-files -z --others | xargs -0 -r stat -c '%s %y %z %n' --
+# Tracked files flagged assume-unchanged or skip-worktree: git status and diff skip them.
+git ls-files -v -z | tr '\0' '\n' | sed -n 's/^[a-zS] //p' |
+  while IFS= read -r f; do if [ -e "$f" ] || [ -L "$f" ]; then stat -c '%s %y %z %n' -- "$f"; fi; done

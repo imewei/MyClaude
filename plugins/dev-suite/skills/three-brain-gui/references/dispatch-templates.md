@@ -2,7 +2,7 @@
 
 Build each auditor's prompt file as **Common block + its Lens + one Mode block**, with every `<...>` filled in. Omit a line that has no value (no spec, no plan) instead of inventing one.
 
-The start and end markers are spelled out in words on purpose: the prompt is echoed on the auditor's screen, so a literal marker there would look like a reply.
+The start and end markers are spelled out in words on purpose: the prompt is echoed on the auditor's screen, so a literal marker there would look like a reply. `<n>` is 1 in the first prompt to a terminal and goes up by one for each follow-up, so an old reply cannot pass for a new one.
 
 ## Common block
 
@@ -20,11 +20,11 @@ Spec: <path>
 Plan: <path>
 Test log: <RUN>/test.log
 
-Start your reply with one line holding the words BEGIN and FINDINGS joined by an underscore.
+Start your reply with one line holding the words BEGIN, FINDINGS and the number <n>, joined by underscores.
 Report at most 10 findings, most severe first, one line each:
 [SEVERITY: CRITICAL|HIGH|MEDIUM|LOW] file:line — discrepancy — reproduction/proof or proposed fix
 Report only what you can point to in the code. If you find nothing, say so and list what you checked.
-End your reply with one line holding the words END and FINDINGS joined by an underscore.
+End your reply with one line holding the words END, FINDINGS and the number <n>, joined by underscores.
 ```
 
 ## Lens: codex
@@ -77,7 +77,7 @@ Send with `hc send --wait` to the auditor that did not make the claim.
 
 ```text
 Another reviewer claims: "<finding, verbatim>"
-Try to refute it from the code. Start your reply with one line holding the words BEGIN and
-FINDINGS joined by an underscore. Answer CONFIRMED, REFUTED or UNCERTAIN with file:line evidence.
-End your reply with one line holding the words END and FINDINGS joined by an underscore.
+Try to refute it from the code. Start your reply with one line holding the words BEGIN,
+FINDINGS and the number <n>, joined by underscores. Answer CONFIRMED, REFUTED or UNCERTAIN with file:line evidence.
+End your reply with one line holding the words END, FINDINGS and the number <n>, joined by underscores.
 ```

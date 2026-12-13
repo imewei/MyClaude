@@ -27,6 +27,13 @@ detects "edit to a tracked file"             'echo 2 >> tracked'
 detects "second edit to a modified file"     'echo 3 >> tracked'
 detects "new branch"                         'git branch side'
 detects "new worktree"                       'git worktree add -q --detach "$PWD/.git/wt"'
+# Flag the file before the first snapshot, so only the content changes between the two.
+git update-index --assume-unchanged tracked
+detects "edit to an assume-unchanged file"   'echo 5 >> tracked'
+mv tracked .git/kept
+if bash "$script" >/dev/null 2>&1; then pass=$((pass+1)); echo "ok   a missing flagged file does not stop it"
+else fail=$((fail+1)); echo "FAIL a missing flagged file does not stop it"; fi
+mv .git/kept tracked; git update-index --no-assume-unchanged tracked
 
 mkdir "$tmp/.git/stub"; printf '#!/bin/sh\nexit 1\n' > "$tmp/.git/stub/stat"; chmod +x "$tmp/.git/stub/stat"
 out=$(PATH="$tmp/.git/stub:$PATH" bash "$script" 2>/dev/null); code=$?

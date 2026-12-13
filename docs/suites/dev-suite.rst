@@ -3,7 +3,7 @@ Dev Suite
 
 Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 10 hubs routing to 36 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
-**Version:** 4.1.0 | **12 Agents** | **14 Registered Commands** | **9 Hubs → 36 Sub-skills** | **7 Hook Events**
+**Version:** 4.1.0 | **12 Agents** | **14 Registered Commands** | **10 Hubs → 36 Sub-skills** | **7 Hook Events**
 
 Agents
 ------

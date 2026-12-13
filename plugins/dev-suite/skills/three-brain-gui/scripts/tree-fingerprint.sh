@@ -21,3 +21,6 @@ git diff --cached | git hash-object --stdin
 # shortcut: one stat per file; if ignored data makes this slow, prune those
 # directories here and say so in the report.
 git ls-files -z --others | xargs -0 -r stat "${fmt[@]}" --
+# Tracked files flagged assume-unchanged or skip-worktree: git status and diff skip them.
+git ls-files -v -z | tr '\0' '\n' | sed -n 's/^[a-zS] //p' |
+  while IFS= read -r f; do if [ -e "$f" ] || [ -L "$f" ]; then stat "${fmt[@]}" -- "$f"; fi; done
