@@ -81,7 +81,7 @@ Currently used events marked ✅. Unused but available marked ○.
 | Hook `if` conditional filter | schema | Permission-rule syntax filter before subprocess spawns | Reduce hook overhead for non-matching commands |
 | Hook `once` option | schema | Hook auto-removes after first execution | One-shot setup hooks |
 | Hook `async` / `asyncRewake` | schema | Background hook execution; `asyncRewake` can re-wake model | Long-running post-processing without blocking |
-| `skillListingMaxDescChars` setting | schema | Caps description length in skill listing (default: 1536) | All 213 MyClaude skills are within limit ✅ (checked by `routing_checker.py`) |
+| `skillListingMaxDescChars` setting | schema | Caps description length in skill listing (default: 1536) | All 214 MyClaude skills are within limit ✅ (checked by `routing_checker.py`) |
 | `skillListingBudgetFraction` setting | schema | Context fraction for skill listing (default: 0.01) | Only the 37 hubs are listed (sub-skills opt out), so the default 1% suffices |
 | `skillOverrides` setting | schema | Per-skill: "name-only", "user-invocable-only", "off" | Not needed: sub-skills use `disable-model-invocation: true` instead |
 

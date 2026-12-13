@@ -7,8 +7,8 @@ suite for zero-friction cross-concern agent delegation.
 ## Overview
 
 Dev Suite covers the complete software development lifecycle with 12 specialized agents
-(2 opus, 8 sonnet, 2 haiku), 14 registered slash commands, and 11 hub skills routing to
-36 sub-skills. From architecture design through CI/CD to production debugging, every
+(2 opus, 8 sonnet, 2 haiku), 12 registered slash commands, and 13 hub skills routing to
+35 sub-skills. From architecture design through CI/CD to production debugging, every
 engineering workflow is covered. Agents delegate across specializations automatically —
 software-architect delegates to quality-specialist for security audits, sre-expert hands
 off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-reviewer`,
@@ -60,17 +60,15 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 | `type-design-analyzer` | sonnet | `/review-pr` fan-out: illegal-state-unrepresentable types |
 | `code-simplifier` | sonnet | `/review-pr` fan-out, or standalone via `/refactor-clean` |
 
-## Commands (14 registered)
+## Commands (12 registered)
 
 | Command | Description |
 |---------|-------------|
-| `/code-review` | Single-pass review of local diffs or a PR, can publish via `gh pr review` |
 | `/commit` | Analyzed, quality-scored, atomic git commits |
 | `/docs` | Documentation generation and sync |
 | `/double-check` | Multi-dimensional validation (security, perf, a11y) |
 | `/eng-feature-dev` | End-to-end guided feature development |
 | `/fix-commit-errors` | Auto-fix GitHub Actions failures |
-| `/git-branch` | Full branch lifecycle: `finish` (review, commit, push, merge, sync, cleanup — default), `clean` (merged/stale sweep), `rollback` (reset/revert), `worktree` (add/list/remove/prune/migrate) |
 | `/modernize` | Legacy modernization and migration planning |
 | `/refactor-clean` | Refactor code toward SOLID principles and reduced code smell |
 | `/review-pr` | Multi-agent PR review: 6-agent parallel fan-out, report-only |
@@ -79,7 +77,10 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 | `/test-generate` | Generate comprehensive test suites |
 | `/workflow-automate` | Automate repeatable engineering workflows |
 
-## Skills (11 hubs → 36 sub-skills)
+## Skills (13 hubs → 35 sub-skills)
+
+`/git-branch` (finish, clean, rollback, worktree) and `/code-review` (local diff or PR) are
+skills: typed like commands, each loads one reference file per action or mode.
 
 Covers the complete SDLC:
 

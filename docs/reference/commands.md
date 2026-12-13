@@ -1,6 +1,6 @@
 # Command Reference
 
-**21 Registered Commands** | **0 Skill-Invoked Commands** | **Version:** 4.1.0
+**19 Registered Commands** | **0 Skill-Invoked Commands** | **Version:** 4.1.0
 
 Commands fall into two categories:
 - **Registered commands** are declared in `plugin.json` and available as user-facing `/slash-commands`.
@@ -10,7 +10,7 @@ Commands fall into two categories:
 
 ## Registered Commands
 
-### Dev Suite (`dev-suite`) — 14 Commands
+### Dev Suite (`dev-suite`) — 12 Commands
 
 | Command | Description |
 |---------|-------------|
@@ -24,10 +24,8 @@ Commands fall into two categories:
 | `/test-generate` | Generate comprehensive test suites with scientific computing support |
 | `/workflow-automate` | Automated CI/CD workflow generation for GitHub Actions and GitLab CI |
 | `/review-pr` | Multi-agent PR review: 6-agent parallel fan-out, report-only, PR-scoped (adopted from `ecc`); for a single pass use `/code-review` |
-| `/code-review` | Single-pass review of local diffs or a PR, can publish to GitHub via `gh pr review` (adopted from `ecc`, integrated with `quality-specialist`) |
 | `/commit` | Analyzed, quality-scored, atomic git commits with conventional commit format (restored from v3.4.1) |
 | `/refactor-clean` | Code refactoring toward SOLID principles and reduced code smell, standalone or path-scoped (restored from v3.4.1) |
-| `/git-branch` | Full branch lifecycle — `finish` (review, commit, push, merge direct or via PR/MR, sync, cleanup, default action), `clean` (merged/stale sweep), `rollback` (reset/revert), `worktree` (add/list/remove/prune/migrate). Supersedes `/merge-all` (`finish --all` reproduces its sweep) |
 
 ### Research Suite (`research-suite`) — 3 Commands
 
@@ -54,7 +52,7 @@ These commands exist on disk and are triggered by skills during workflows. They 
 
 ### Dev Suite — 0 Skill-Invoked
 
-No unregistered command files on disk. All 14 dev-suite commands are registered slash commands.
+No unregistered command files on disk. All 12 dev-suite commands are registered slash commands. `/git-branch` and `/code-review` are skills since v4.1.0: they are typed the same way, and load one reference file per action or mode.
 
 ### Science Suite — 0 Skill-Invoked
 

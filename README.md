@@ -2,13 +2,13 @@
 
 [![Plugins](https://img.shields.io/badge/Plugins-3-blue.svg)](https://myclaude.readthedocs.io/en/latest/plugins/)
 [![Agents](https://img.shields.io/badge/Agents-26-green.svg)](docs/reference/agents.md)
-[![Commands](https://img.shields.io/badge/Commands-21-orange.svg)](docs/reference/commands.md)
+[![Commands](https://img.shields.io/badge/Commands-19-orange.svg)](docs/reference/commands.md)
 [![Skills](https://img.shields.io/badge/Skills-42_hubs_→_157_sub-purple.svg)](docs/reference/cheatsheet.md)
 [![Version](https://img.shields.io/badge/Version-4.1.0-red.svg)](https://github.com/imewei/MyClaude/releases/tag/v4.1.0)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-ReadTheDocs-brightgreen.svg)](https://myclaude.readthedocs.io/en/latest/)
 
-Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **21 registered commands**, and **37 hub skills** routing to **176 sub-skills**. Built for the Claude 5.5 generation (Opus 5.5, Sonnet 5.5, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 16 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
+Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **19 registered commands**, and **37 hub skills** routing to **177 sub-skills**. Built for the Claude 5.5 generation (Opus 5.5, Sonnet 5.5, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 16 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
 
 ## The 3-Suite Hub Architecture
 

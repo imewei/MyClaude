@@ -1,7 +1,7 @@
 Scientific Computing Suite
 ==========================
 
-High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 23 hubs routing to 126 sub-skills.
+High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 126 sub-skills.
 
 **Version:** 4.1.0 | **13 Agents** | **4 Registered Commands** | **23 Hubs → 126 Sub-skills** | **5 Hook Events**
 
@@ -99,7 +99,7 @@ The legacy ``paper-review`` command moved to ``research-suite`` and was then rem
 Hub Skills
 ----------
 
-Skills use a hub architecture: 23 hub skills registered in ``plugin.json`` route to 126 specialized sub-skills. Hubs
+Skills use a hub architecture: 21 hub skills registered in ``plugin.json`` route to 128 specialized sub-skills. Hubs
 overlap by design — a sub-skill reachable from several hubs is listed under each; counts below are per-hub routing
 fan-out, not disjoint partitions. ``science-hub`` is the top-level router.
 
@@ -129,7 +129,7 @@ Hub: julia-language (23 sub-skills)
 
 Meta-orchestrator for Julia language and ecosystem.
 
-Routes to hubs: ``julia-mastery``
+Routes to sub-hub: ``julia-mastery``
 
 - ``core-julia-patterns`` — Broadcasting, comprehensions, closures, standard library
 - ``package-management`` — Pkg.jl, Project.toml, Manifest.toml, environments
@@ -155,8 +155,8 @@ Routes to hubs: ``julia-mastery``
 - ``testing-julia-package`` — Test projects (workspace or extras), `Pkg.test()`, focused and parallel runs.
 - ``using-juliacheck`` — Rule-based static checks with JuliaCheck.jl.
 
-Hub: julia-mastery (21 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Sub-hub: julia-mastery (under julia-language; 21 sub-skills)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Master the Julia language for scientific computing.
 
@@ -408,8 +408,8 @@ Meta-orchestrator for LLM integration into scientific workflows and AI engineeri
 - ``rag-implementation`` — Vector stores, chunking, re-ranking, hybrid retrieval
 - ``nlp-fundamentals`` — Tokenization, embeddings, NER, text classification
 
-Hub: python-development (5 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Sub-hub: python-development (under research-and-domains; 5 sub-skills)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Master modern Python systems engineering for scientific computing.
 
@@ -424,7 +424,7 @@ Hub: research-and-domains (13 sub-skills)
 
 Specialized scientific domains, scientific Python systems, and AI-research methods not covered by the other hubs.
 
-Routes to hubs: ``python-development``
+Routes to sub-hub: ``python-development``
 
 - ``self-improving-ai`` — Research overview for autonomous self-improvement
 - ``dspy-basics`` — Depth-skill companion for DSPy programmatic prompt optimization

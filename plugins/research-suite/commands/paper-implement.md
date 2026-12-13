@@ -8,10 +8,10 @@ allowed-tools: ["Read", "Write", "Edit", "Bash", "WebFetch"]
 # /paper-implement — Paper Method Reproduction
 
 Routes to `research-expert` for methodology parsing, then cross-delegates to the specialist matching the paper's method:
-agent `jax-pro` (general JAX numerics), agent `julia-pro` (general Julia numerics), agent `continuum-mechanics-engineer`
-(FEM/FEA, constitutive modeling, rheology/DMA, transient networks, nanocomposites), agent `statistical-physicist` (phase
-transitions, correlations, glass/collective phenomena, physical learning), agent `pinn-engineer` (physics-informed
-neural networks, NeuralPDE), or agent `simulation-expert` (MD/HPC particle simulation).
+agent `science-suite:jax-pro` (general JAX numerics), agent `science-suite:julia-pro` (general Julia numerics), agent `science-suite:continuum-mechanics-engineer`
+(FEM/FEA, constitutive modeling, rheology/DMA, transient networks, nanocomposites), agent `science-suite:statistical-physicist` (phase
+transitions, correlations, glass/collective phenomena, physical learning), agent `science-suite:pinn-engineer` (physics-informed
+neural networks, NeuralPDE), or agent `science-suite:simulation-expert` (MD/HPC particle simulation).
 
 **Arguments:** $ARGUMENTS
 

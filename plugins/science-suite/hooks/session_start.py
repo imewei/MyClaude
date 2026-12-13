@@ -48,14 +48,17 @@ def detect_compute_env() -> dict:
         env["julia"] = True
         try:
             result = subprocess.run(
-                ["julia", "-e", "println(VERSION)"],
+                # --version skips runtime startup: ~20 ms against ~250 ms for `-e`.
+                ["julia", "--version"],
                 capture_output=True,
                 text=True,
                 timeout=PROBE_TIMEOUT,
                 check=False,
             )
             if result.returncode == 0:
-                env["julia_version"] = result.stdout.strip()
+                env["julia_version"] = result.stdout.strip().removeprefix(
+                    "julia version "
+                )
         except (subprocess.TimeoutExpired, FileNotFoundError):
             pass
 

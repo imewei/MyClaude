@@ -4,6 +4,14 @@ Changelog
 v4.1.0 (2026-12-12)
 -------------------
 
+**Routing: fewer overlapping hubs, two commands become skills.** ``julia-mastery`` and
+``python-development`` are demoted to sub-skills reached through ``julia-language`` and ``research-and-domains``
+instead of registered hubs (23 -> 21 science hubs). ``/git-branch`` and ``/code-review`` are
+skills that load one reference file per action or mode (14 -> 12 dev commands, 11 -> 13 dev
+hubs); ``code-review`` merges the command with the former sub-skill of the same name.
+``/replicate`` and ``/paper-implement`` name cross-suite agents in full. The science-suite
+session start probes Julia with ``julia --version``. Triggering was not re-measured.
+
 **dev-suite: new herdr-flow skill for Herdr GUI.** Request-to-PR delivery, registered
 as a hub: a cross-model reviewed plan, a worktree build by the Claude lead,
 review-fix loops by Codex plus ``agy`` or OMP (picked by model family, quota and
