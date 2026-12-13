@@ -45,7 +45,10 @@ def load_raw(path: Path) -> list[dict[str, Any]]:
 def collect(args: argparse.Namespace) -> int:
     items = json.loads(args.set.read_text())
     done = {(rec["i"], rec["run"]) for rec in load_raw(args.out)}
-    skills = r.build_catalog(r.claude_sources(args.config, args.project), r.SELECTORS)
+    skills = r.build_catalog(
+        r.claude_sources(args.config, args.project),
+        r.SELECTORS | frozenset(args.exclude),
+    )
     cfg = replace(r.Config(), model=args.model, timeout=args.timeout)
     wanted = range(len(items)) if args.only is None else args.only
     with args.out.open("a") as out:
@@ -197,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--timeout", type=float, default=30.0)
     c.add_argument("--only", type=int, nargs="+", help="item indexes to run")
     c.add_argument("--run", type=int, default=0, help="repeat number (0 is the set)")
+    c.add_argument("--exclude", nargs="+", default=[], help="skill ids to leave out")
     c.add_argument("--config", type=Path, default=Path.home() / ".claude")
     c.add_argument("--project", type=Path, default=Path.cwd())
     c.set_defaults(func=collect)
