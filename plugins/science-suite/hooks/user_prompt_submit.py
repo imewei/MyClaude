@@ -24,7 +24,7 @@ HUBS = {
     "continuum-mechanics-and-rheology": r"finite element|\bfem\b|\bfea\b|constitutive|viscoelastic|rheolog|\bdma\b|hyperelastic|vitrimer|nanocomposite",
     "llm-and-ai": r"\bllms?\b|\brag\b|langchain|embedding|retrieval|\bnlp\b",
     "time-series-analysis": r"time series|arima|garch|forecast|stationarity|prophet",
-    "python-development": r"pyo3|rust extension|type hints|\bmypy\b|\bruff\b|pyproject|taskgroup",
+    "research-and-domains": r"pyo3|rust extension|type hints|\bmypy\b|\bruff\b|pyproject|taskgroup",
     "parallel-computing": r"parallel|openmp|multithread|distributed",
 }
 

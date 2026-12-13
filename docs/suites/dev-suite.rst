@@ -1,9 +1,9 @@
 Dev Suite
 =========
 
-Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 12 hubs routing to 36 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
+Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 14 hubs routing to 35 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
-**Version:** 4.1.0 | **12 Agents** | **14 Registered Commands** | **11 Hubs → 36 Sub-skills** | **7 Hook Events**
+**Version:** 4.1.0 | **12 Agents** | **12 Registered Commands** | **14 Hubs → 35 Sub-skills** | **7 Hook Events**
 
 Agents
 ------
@@ -71,9 +71,6 @@ Agents
 Registered Commands
 -------------------
 
-.. command:: /code-review
-   :description: Single-pass review of local diffs or a PR; can publish to GitHub via gh pr review.
-
 .. command:: /commit
    :description: Intelligent git commit with automated analysis, quality validation, and atomic commit enforcement.
 
@@ -88,9 +85,6 @@ Registered Commands
 
 .. command:: /fix-commit-errors
    :description: Diagnose and fix CI/CD failures by analyzing logs, applying fixes, and rerunning workflows.
-
-.. command:: /git-branch
-   :description: Full branch lifecycle — finish (review, commit, push, merge direct or via PR/MR, sync, cleanup; default action), clean (merged/stale sweep), rollback (reset/revert), worktree (add/list/remove/prune/migrate).
 
 .. command:: /modernize
    :description: Legacy code migration using Strangler Fig pattern with incremental modernization.
@@ -116,7 +110,7 @@ Registered Commands
 Hub Skills
 ----------
 
-Skills use a hub architecture: 12 hub skills route to 36 specialized sub-skills.
+Skills use a hub architecture: 14 hub skills route to 35 specialized sub-skills.
 
 Hub: dev-hub (top-level router)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -161,6 +155,23 @@ short list closely, and returns one of ``ROUTE``, ``NO_SKILL``, ``REVIEW`` or
 ``UNAVAILABLE``. It needs a ``TYPESAFE_API_KEY``; without one, normal skill selection
 continues. Thresholds are uncalibrated.
 
+Hub: git-branch (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Typed as ``/git-branch``. Full branch lifecycle: ``finish`` (review, commit, push,
+merge direct or via PR/MR, sync, cleanup; the default action), ``clean`` (merged or
+stale sweep), ``rollback`` (reset or revert) and ``worktree`` (add, list, remove,
+prune, migrate). A command until v4.1.0; now a skill that loads one reference file
+per action.
+
+Hub: code-review (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Typed as ``/code-review``. Single-pass review of local changes or a GitHub PR, with
+the 6-step review process and checklists. A command until v4.1.0, merged with the
+former ``code-review`` sub-skill; loads one reference file per mode. Also reachable
+from ``testing-and-quality``.
+
 Hub: backend-patterns (3 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -183,8 +194,8 @@ Clean Architecture, DDD, microservices, monorepos, containers, cloud, and migrat
 - ``cloud-provider-patterns`` — AWS, GCP, Azure cloud-native architecture
 - ``modernization-migration`` — Legacy migration and dependency upgrades
 
-Hub: testing-and-quality (5 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: testing-and-quality (4 sub-skills + 1 hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Test automation, patterns, E2E, validation, and code review.
 
@@ -192,7 +203,7 @@ Test automation, patterns, E2E, validation, and code review.
 - ``testing-patterns`` — Unit, integration, contract testing with mocks/fixtures
 - ``e2e-testing-patterns`` — Playwright, Cypress, Selenium
 - ``comprehensive-validation`` — Schema validation, data integrity, runtime assertions
-- ``code-review`` — Structured review checklists, PR feedback standards
+- ``code-review`` (registered hub) — Structured review checklists, PR feedback standards
 
 Hub: ci-cd-pipelines (5 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

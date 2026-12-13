@@ -8,8 +8,8 @@ allowed-tools: ["Read", "Write", "Edit", "Bash", "WebFetch", "WebSearch"]
 # /replicate — End-to-End Paper Replication
 
 Routes to `research-expert` (claim extraction and replication design) → the specialist matching the paper's method
-(agent `jax-pro`, agent `julia-pro`, agent `continuum-mechanics-engineer`, agent `statistical-physicist`, agent
-`pinn-engineer`, or agent `simulation-expert` — implementation) → `quality-specialist` (numerical validation gates).
+(agent `science-suite:jax-pro`, agent `science-suite:julia-pro`, agent `science-suite:continuum-mechanics-engineer`, agent `science-suite:statistical-physicist`, agent
+`science-suite:pinn-engineer`, or agent `science-suite:simulation-expert` — implementation) → `dev-suite:quality-specialist` (numerical validation gates).
 
 **Arguments:** $ARGUMENTS
 
@@ -24,11 +24,11 @@ Routes to `research-expert` (claim extraction and replication design) → the sp
 
 1. Fetches paper via arXiv ID or DOI
 2. `research-expert` extracts falsifiable claims, key numerical results, and designs the replication plan
-3. The specialist matching the paper's method implements the core method (agent `jax-pro`/agent `julia-pro` for general
-   numerics, agent `continuum-mechanics-engineer` for FEM/rheology/materials, agent `statistical-physicist` for
-   stat-mech/glass/physical-learning, agent `pinn-engineer` for physics-informed neural PDEs, agent `simulation-expert`
+3. The specialist matching the paper's method implements the core method (agent `science-suite:jax-pro`/agent `science-suite:julia-pro` for general
+   numerics, agent `science-suite:continuum-mechanics-engineer` for FEM/rheology/materials, agent `science-suite:statistical-physicist` for
+   stat-mech/glass/physical-learning, agent `science-suite:pinn-engineer` for physics-informed neural PDEs, agent `science-suite:simulation-expert`
    for MD/HPC particle simulation)
-4. `quality-specialist` validates numerical outputs against reported numbers within `--tolerance`
+4. `dev-suite:quality-specialist` validates numerical outputs against reported numbers within `--tolerance`
 5. Produces a replication report noting exact match, within-tolerance match, or deviation
 
 ## Tolerance

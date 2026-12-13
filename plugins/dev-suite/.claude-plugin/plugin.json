@@ -38,13 +38,11 @@
     "./agents/type-design-analyzer.md"
   ],
   "commands": [
-    "./commands/code-review.md",
     "./commands/commit.md",
     "./commands/docs.md",
     "./commands/double-check.md",
     "./commands/eng-feature-dev.md",
     "./commands/fix-commit-errors.md",
-    "./commands/git-branch.md",
     "./commands/modernize.md",
     "./commands/refactor-clean.md",
     "./commands/review-pr.md",
@@ -59,6 +57,8 @@
     "./skills/three-brain-gui",
     "./skills/herdr-flow",
     "./skills/jev-skill-router",
+    "./skills/git-branch",
+    "./skills/code-review",
     "./skills/architecture-and-infra",
     "./skills/backend-patterns",
     "./skills/ci-cd-pipelines",

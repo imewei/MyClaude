@@ -1,19 +1,30 @@
 ---
 name: code-review
-disable-model-invocation: true
-description: Systematic process for code review focused on security, performance, maintainability, and knowledge sharing. Use when reviewing pull requests, auditing code quality, or enforcing coding standards. Also use when checking for security vulnerabilities, evaluating test coverage, assessing error handling patterns, or providing constructive feedback on code architecture. Use proactively when the user shares code and asks "what do you think," mentions a PR review, or wants a second opinion on implementation quality.
+description: Code review — local uncommitted changes or GitHub PR (pass PR number/URL for PR mode). For a six-agent parallel PR review use /review-pr.
+argument-hint: "[pr-number | pr-url | blank for local review]"
 ---
 
-# Code Review Excellence
+# Code Review
+
+> PR review mode adapted from PRPs-agentic-eng by Wirasm. Part of the PRP workflow series.
+
+**Input**: $ARGUMENTS
 
 ## Expert Agent
-
-For systematic code review, security auditing, and quality enforcement, delegate to:
 
 - **`quality-specialist`**: Conducts deep code reviews focused on security, performance, maintainability, and test coverage.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/quality-specialist.md`
 
-Expert guide for conducting thorough and constructive code reviews.
+## Mode Selection
+
+Mode selection applies when this skill is run as `/code-review`, by the user or by `/git-branch finish`: read exactly one reference file from this skill's directory and follow its phases.
+
+A reader sent here only for the review process (an agent such as `quality-specialist`, or the `testing-and-quality` hub) uses the 6-step process and checklists below, opens no mode reference, and publishes nothing to GitHub.
+
+| Input | Mode | Read |
+|-------|------|------|
+| A PR number, PR URL, or `--pr` | PR Review Mode | `references/pr-review.md` |
+| Anything else, or blank | Local Review Mode | `references/local-review.md` |
 
 ## 1. The 6-Step Review Process
 
@@ -48,3 +59,18 @@ Expert guide for conducting thorough and constructive code reviews.
 - [ ] Code follows project style and idiomatic patterns.
 - [ ] Automated tests pass and cover new logic.
 - [ ] Documentation is updated if public APIs changed.
+
+## Edge Cases (PR Review Mode)
+
+- **No `gh` CLI**: Fall back to local-only review (read the diff, skip GitHub publish). Warn user.
+- **Diverged branches**: Suggest `git fetch origin && git rebase origin/<base>` before review.
+- **Large PRs (>50 files)**: Warn about review scope. Focus on source changes first, then tests, then config/docs.
+
+## dev-suite Integration
+
+The two mode references are the upstream command (`ecc:code-review`) unmodified. The following is dev-suite-specific wiring.
+
+- **Phase 2 (Local Review Mode)** and **Phase 3 (PR Review Mode)** — delegate to `quality-specialist` (applies the 6-step process above: Context → Architecture → Logic → Security & Perf → Tests → Feedback) instead of reviewing inline. The checklists above and the severity tiers in the mode reference still apply as `quality-specialist`'s scope.
+- **Phase 4 (VALIDATE, PR Review Mode)** — for Python projects, prefer `uv run pytest` and `uv run ruff check .` over bare `pytest` per this repo's tooling.
+- See also `/review-pr` — multi-agent fan-out (`code-reviewer`, `comment-analyzer`, `pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer`, `code-simplifier`), PR-only, report-only, no GitHub publish. This skill is single-pass, covers local diffs too, and can publish to GitHub.
+- `/git-branch finish` invokes this skill as its review gate for the no-PR/MR direct-merge path (and `/review-pr` for the PR/MR path) before committing, pushing, or merging.

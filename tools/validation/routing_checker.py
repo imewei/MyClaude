@@ -25,11 +25,9 @@ DESCRIPTION_CAP = 1536
 # Names that are also ordinary topic words, not routing instructions.
 TOPIC_WORDS = {"bioinformatics", "extreme-value-statistics"}
 LOOKALIKES = [
-    ("julia-language", "julia-mastery"),
     ("deep-learning", "deep-learning-hub"),
     ("statistical-physics", "statistical-physics-hub"),
     ("machine-learning", "ml-and-data-science"),
-    ("python-development", "research-and-domains"),
     ("julia-pro", "julia-implementer"),
     ("julia-ml-hpc", "julia-implementer"),
     ("code-review", "review-pr"),

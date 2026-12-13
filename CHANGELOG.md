@@ -2,6 +2,13 @@
 
 ## v4.1.0 (2026-12-12)
 
+### Routing: fewer overlapping hubs, two commands become skills
+- science-suite: `julia-mastery` and `python-development` are no longer registered hubs. They are demoted, not folded in: each stays as a sub-skill reached through `julia-language` or `research-and-domains` (two hops), keeping its own links. `research-and-domains` already linked all 5 of `python-development`'s sub-skills; `julia-language` shared 10 of `julia-mastery`'s 23. 23 -> 21 science hubs.
+- dev-suite: `/git-branch` and `/code-review` are skills now, typed the same way. Each loads one reference file per action or mode instead of the whole command (`git-branch`: 18.5k characters before, about 2.5k plus one action file now). `code-review` merges the command with the former `code-review` sub-skill, which ends the shared name. 14 -> 12 dev commands, 11 -> 13 dev hubs.
+- `/replicate` and `/paper-implement` name cross-suite agents in full (`science-suite:jax-pro`, `dev-suite:quality-specialist`).
+- science-suite session start probes Julia with `julia --version` (about 20 ms) instead of starting the runtime (about 250 ms).
+- Not measured: whether triggering changed. No prompt eval was run.
+
 ### dev-suite: new `jev-skill-router` skill
 - Advisory skill selection through TypeSafe Jev, a decision model, registered as a hub and routed from `dev-hub`. `scripts/route.py` lists the skills the current agent can load (enabled plugins, project and user skills, minus any the model cannot invoke), asks Jev to rank them in parallel batches, checks a short list closely, and returns `ROUTE`, `NO_SKILL`, `REVIEW` or `UNAVAILABLE`.
 - A failed or malformed reply is `UNAVAILABLE`, never "no skill". A request that looks like it holds a secret is not sent. A suggestion grants no permission and waives no workflow gate.
