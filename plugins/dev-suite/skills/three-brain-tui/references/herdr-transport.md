@@ -81,7 +81,7 @@ Herdr does not document how it passes the arguments after `--`, so keep every on
 Prompts are files, so there is no shell quoting and the run is reproducible. `--wait` blocks until that agent settles, so start both and wait for both. Run this as one background Bash call:
 
 ```bash
-RUN=<run directory>
+RUN="<run directory>"
 [ -s "$RUN/codex.md" ] && [ -s "$RUN/omp.md" ] || { echo "missing prompt file in RUN=$RUN: nothing sent"; exit 1; }
 herdr agent prompt <codex> "Read $RUN/codex.md and follow it." --wait --timeout 900000 > "$RUN/codex.status.json" 2>&1 & c=$!
 herdr agent prompt <omp>   "Read $RUN/omp.md and follow it."   --wait --timeout 900000 > "$RUN/omp.status.json" 2>&1 & o=$!
