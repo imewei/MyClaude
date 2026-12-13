@@ -26,7 +26,7 @@ Do not guess a state from the status word alone: read the screen. The four failu
 |---|---|
 | A send to a booting agent can be dropped. | The task is on the `hc run` launch line; follow-ups use `hc send --wait`. |
 | Status right after launch is `idle`, `turn: 0`, so a status wait returns at once. | Completion is the END marker on screen plus `collect`, never a status word. |
-| A trust or sign-in dialog reports no status and swallows input. A new worktree is a new folder, so the first code round may open one. | `hc` leaves the screen alone; read it and take the question to the user. |
+| A folder-trust dialog swallows the launch prompt's turn. Seen live: `agy` asks once per folder, so once for the repository (plan round) and again for the worktree (first code round), and reports `blocked` with `Trust this folder?`. Codex asks once per repository, shows no status at all while asking (`hc ls` lists it as `env`, `running`), and did not ask again for the worktree. | `hc` leaves the screen alone. Read it, ask the user, and only on their yes press `hc keys <name> enter`; the launch prompt then runs by itself. A Codex that stays `running` with no reply is probably at this dialog. |
 | Reviewers are launched read-only (Codex sandbox, `agy` deny rules, OMP read tools only). | They cannot write a findings file or run `hc send`. The reply is read from the screen between two markers and `collect` turns it into the artifact file. |
 | The prompt is echoed on the reviewer's screen. | The prompt spells the markers in words, so the echo cannot pass for a reply. |
 | `hc read` is lossy for long output. | Replies are capped at 10 one-line findings; a missing BEGIN marker fails `collect` instead of yielding half a review. |
@@ -42,6 +42,7 @@ Do not guess a state from the status word alone: read the screen. The four failu
 
 ## Not yet verified against live tools
 
+- Run live once (scratch repository, 2026-12-13): `round`, `dispatch`, `collect`, `rule`, `worktree`, `tested` and the `ship` gates, with real Codex and `agy` reviewers on a plan round and a code round. Not run live: failover, OMP, a push, a PR or MR.
 - The OMP launch line (`--tools=read,grep,glob --no-lsp --only-mcp=herdr-flow-none`) has not been run under `hc`. On first use, read its screen: confirm it started, took the prompt, and reports a status. If it reports none, completion still comes from the END marker.
 - `agy` staying inside the workspace and the run folder is set by `--settings` and was not tested.
 - The GitLab path (`glab mr create`, `glab mr update`) was checked against `glab` 1.36 help text only; the MR URL is scraped from `glab`'s output.
