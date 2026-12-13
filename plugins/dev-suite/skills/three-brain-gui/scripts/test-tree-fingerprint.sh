@@ -25,10 +25,27 @@ detects "edit to an ignored file"            'echo 2 >> .env'
 detects "new ignored file"                   'echo 2 > run.log'
 detects "edit to a tracked file"             'echo 2 >> tracked'
 detects "second edit to a modified file"     'echo 3 >> tracked'
+detects "new branch"                         'git branch side'
+detects "new worktree"                       'git worktree add -q --detach "$PWD/.git/wt"'
+# Flag the file before the first snapshot, so only the content changes between the two.
+git update-index --assume-unchanged tracked
+detects "edit to an assume-unchanged file"   'echo 5 >> tracked'
+mv tracked .git/kept
+if bash "$script" >/dev/null 2>&1; then pass=$((pass+1)); echo "ok   a missing flagged file does not stop it"
+else fail=$((fail+1)); echo "FAIL a missing flagged file does not stop it"; fi
+mv .git/kept tracked; git update-index --no-assume-unchanged tracked
 
 mkdir "$tmp/.git/stub"; printf '#!/bin/sh\nexit 1\n' > "$tmp/.git/stub/stat"; chmod +x "$tmp/.git/stub/stat"
 out=$(PATH="$tmp/.git/stub:$PATH" bash "$script" 2>/dev/null); code=$?
-if [ "$code" -ne 0 ] && [ -z "$out" ]; then pass=$((pass+1)); echo "ok   fails loudly without GNU stat"
-else fail=$((fail+1)); echo "FAIL fails loudly without GNU stat"; fi
+if [ "$code" -ne 0 ] && [ -z "$out" ]; then pass=$((pass+1)); echo "ok   fails loudly without a usable stat"
+else fail=$((fail+1)); echo "FAIL fails loudly without a usable stat"; fi
+
+# macOS branch: a stat that rejects -c and answers -f. Only the selection is tested, not BSD formats.
+real=$(command -v stat)
+printf '#!/bin/sh\n[ "$1" = -c ] && exit 1\nshift 2\n[ "$1" = -- ] && shift\nexec %s -c "%%s %%y %%z %%n" -- "$@"\n' "$real" > "$tmp/.git/stub/stat"
+before=$(PATH="$tmp/.git/stub:$PATH" bash "$script"); code=$?; echo 4 >> notes
+after=$(PATH="$tmp/.git/stub:$PATH" bash "$script")
+if [ "$code" -eq 0 ] && [ "$before" != "$after" ]; then pass=$((pass+1)); echo "ok   uses the BSD branch when stat -c fails"
+else fail=$((fail+1)); echo "FAIL uses the BSD branch when stat -c fails"; fi
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"; [ "$fail" -eq 0 ]

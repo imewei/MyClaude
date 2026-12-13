@@ -571,7 +571,8 @@ class MetadataValidator:
     # Skills that lack a routing tree but are explicitly approved as user-facing standalones.
     # These may be added to plugin.json without triggering the tier-compliance warning.
     _TIER2_STANDALONE_WHITELIST: ClassVar[set[str]] = {
-        "three-brain",      # dev-suite: Codex + OMP read-only audit in Herdr TUI
+        "three-brain-tui",      # dev-suite: Codex + OMP read-only audit in Herdr TUI
+        "three-brain-gui",  # dev-suite: Codex + agy read-only audit in Herdr GUI
         "scientific-review",  # research-suite: peer-review deliverable
         "research-spark",     # research-suite: hub for the 9-stage pipeline; stage skills are unregistered sub-skills
     }

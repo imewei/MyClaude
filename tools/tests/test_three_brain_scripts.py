@@ -1,21 +1,23 @@
-"""Run the three-brain shell self-checks so `make verify` and CI catch regressions."""
+"""Run the three-brain-tui and three-brain-gui shell self-checks under `make verify` and CI."""
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-SCRIPTS = Path(__file__).parents[2] / "plugins/dev-suite/skills/three-brain/scripts"
+SKILLS = Path(__file__).parents[2] / "plugins/dev-suite/skills"
+CHECKS = [
+    "three-brain-tui/scripts/test-tree-fingerprint.sh",
+    "three-brain-gui/scripts/test-tree-fingerprint.sh",
+]
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="the scripts target Linux clusters")
-@pytest.mark.skipif(shutil.which("jq") is None, reason="jq not installed")
-@pytest.mark.parametrize("name", ["test-find-agents.sh", "test-tree-fingerprint.sh"])
-def test_three_brain_self_check(name):
+@pytest.mark.skipif(sys.platform != "linux", reason="the self-checks assume GNU tools")
+@pytest.mark.parametrize("check", CHECKS)
+def test_three_brain_self_check(check):
     result = subprocess.run(
-        ["bash", str(SCRIPTS / name)],
+        ["bash", str(SKILLS / check)],
         capture_output=True,
         text=True,
         timeout=120,

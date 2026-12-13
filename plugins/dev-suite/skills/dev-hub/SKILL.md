@@ -1,7 +1,7 @@
 ---
 name: dev-hub
 description: >-
-  Top-level router for software development lifecycle topics, with a dedicated track for scientific-computing code quality. Use for: FastAPI/asyncio backend services; full-stack web/mobile app development; system architecture (microservices/containers/cloud/CLI tools/Terraform/K8s); test automation/TDD/E2E/coverage/code review/plugin validation; numerical-precision and reproducibility validation for JAX/Julia scientific codebases; GitHub Actions/GitLab CI/deployment pipelines/security scanning/CI errors; Prometheus/Grafana/distributed tracing/SLOs/monitoring/observability/incident response; database schema/SQL optimization/caching/search/authentication/secrets management; Git workflow/technical documentation/Airflow data pipelines/systematic debugging; multi-agent Claude+Codex+OMP review, verification, debugging and cross-analysis in Herdr TUI (second opinion, ask codex, ask omp, cross-check).
+  Top-level router for software development lifecycle topics, with a dedicated track for scientific-computing code quality. Use for: FastAPI/asyncio backend services; full-stack web/mobile app development; system architecture (microservices/containers/cloud/CLI tools/Terraform/K8s); test automation/TDD/E2E/coverage/code review/plugin validation; numerical-precision and reproducibility validation for JAX/Julia scientific codebases; GitHub Actions/GitLab CI/deployment pipelines/security scanning/CI errors; Prometheus/Grafana/distributed tracing/SLOs/monitoring/observability/incident response; database schema/SQL optimization/caching/search/authentication/secrets management; Git workflow/technical documentation/Airflow data pipelines/systematic debugging; multi-agent Claude+Codex+OMP review, verification, debugging and cross-analysis in Herdr TUI (second opinion, ask codex, ask omp, cross-check), or Claude+Codex+agy in Herdr GUI (ask agy).
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -33,7 +33,8 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [observability-and-sre](../observability-and-sre/SKILL.md) — Prometheus, Grafana, SLOs, distributed tracing, incident response
 - [data-and-security](../data-and-security/SKILL.md) — Databases, SQL optimization, secrets management, auth patterns
 - [dev-workflows](../dev-workflows/SKILL.md) — Git workflow, documentation, debugging, Airflow pipelines
-- [three-brain](../three-brain/SKILL.md) — Claude leads; Codex and OMP audit read-only in Herdr TUI panes (review, verify, debug, cross-analysis)
+- [three-brain-tui](../three-brain-tui/SKILL.md) — Claude leads; Codex and OMP audit read-only in Herdr TUI panes on supercomputers (review, verify, debug, cross-analysis)
+- [three-brain-gui](../three-brain-gui/SKILL.md) — Claude leads; Codex and Antigravity (agy) audit read-only in Herdr GUI terminals on a laptop or desktop (same four modes)
 
 ## Routing Decision Tree
 
@@ -63,7 +64,11 @@ What is the primary concern?
 |
 +-- Second agent on a review, verification, or hard bug (Herdr TUI)?
 |   Triggers: second opinion, ask codex, ask omp, cross-check, "use all three"
-|   --> dev-suite:three-brain
+|   --> dev-suite:three-brain-tui
+|
++-- The same, in Herdr GUI (HC_TERMINAL_ID set, HERDR_ENV unset)?
+|   Triggers: second opinion, ask codex, ask agy, ask antigravity, cross-check, "use all three"
+|   --> dev-suite:three-brain-gui
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to software-architect for open-ended triage, or clarify the
@@ -81,7 +86,8 @@ What is the primary concern?
 | Prometheus, Grafana, tracing, SLOs, oncall | dev-suite:observability-and-sre |
 | SQL, database design, migrations, Redis, caching, Elasticsearch, vector search, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
 | Git branching, docs, debugging, Airflow | dev-suite:dev-workflows |
-| Second opinion, ask codex, ask omp, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr TUI only) | dev-suite:three-brain |
+| Second opinion, ask codex, ask omp, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr TUI, `HERDR_ENV=1`) | dev-suite:three-brain-tui |
+| Second opinion, ask codex, ask agy, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:three-brain-gui |
 
 ## Checklist
 
@@ -92,4 +98,4 @@ What is the primary concern?
 - [ ] Ensure tests are planned or updated whenever implementation changes
 - [ ] Confirm observability hooks (logs, metrics, traces) are in scope for production changes
 - [ ] Check CI/CD pipeline is updated when new build steps or env vars are introduced
-- [ ] Inside Herdr TUI, use `dev-suite:three-brain` for second opinions, high-risk path scrutiny, repeated failures, or three-agent review and verification
+- [ ] For second opinions, high-risk paths, repeated failures or three-agent review, use `dev-suite:three-brain-tui` in Herdr TUI and `dev-suite:three-brain-gui` in Herdr GUI
