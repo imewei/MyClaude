@@ -38,6 +38,17 @@ EXCERPT_CHARS = 700  # stage 2 adds this much of each shortlisted skill's body
 NO_SKILL, REVIEW, NO_MATCH = "__no_skill__", "__review__", "__no_match__"
 # Skills that pick other skills: ranking them would crowd out task procedures.
 SELECTORS = frozenset({"jev-skill-router", "using-superpowers", "find-skills"})
+# Five code-review skills split the route probability (0.54 for the best one) and the
+# request stayed REVIEW. With KEEP_REVIEW in the catalogue the others are left out.
+KEEP_REVIEW = "dev-suite:code-review"
+REVIEW_DUPLICATES = frozenset(
+    {
+        "code-review-and-quality",
+        "mattpocock-skills:code-review",
+        "superpowers:requesting-code-review",
+        "ponytail:ponytail-review",
+    }
+)
 
 # Deliberately narrow: an instruction, however short, is not an acknowledgement.
 TRIVIAL_RE = re.compile(
@@ -248,6 +259,8 @@ def build_catalog(
             continue
         ids.add(skill.id)
         skills.append(skill)
+    if KEEP_REVIEW in ids:
+        skills = [s for s in skills if s.id not in REVIEW_DUPLICATES]
     return sorted(skills, key=lambda s: s.id)
 
 

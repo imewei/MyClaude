@@ -340,6 +340,25 @@ def main() -> int:
             ]
             == ["delta"],
         )
+        desc = "description: Review a change for defects before it is merged."
+        skill(tmp / "rv", "code-review", f"name: code-review\n{desc}")
+        skill(tmp / "rv", "ponytail-review", f"name: ponytail-review\n{desc}")
+        review = [
+            ("dev-suite:", tmp / "rv/code-review/SKILL.md"),
+            ("ponytail:", tmp / "rv/ponytail-review/SKILL.md"),
+        ]
+        check(
+            "duplicate review skills are left out when dev-suite:code-review is present",
+            [s.id for s in r.build_catalog(review, r.SELECTORS)]
+            == ["dev-suite:code-review"],
+        )
+        check(
+            "they stay when dev-suite:code-review is absent or excluded",
+            [s.id for s in r.build_catalog(review[1:], r.SELECTORS)]
+            == ["ponytail:ponytail-review"]
+            and [s.id for s in r.build_catalog(review, frozenset({r.KEEP_REVIEW}))]
+            == ["ponytail:ponytail-review"],
+        )
         import calibrate as c
 
         rec = {
