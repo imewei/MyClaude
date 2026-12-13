@@ -109,6 +109,18 @@ Each request to a pane has a number `<n>`: 1 for the first, one higher for each 
 
 Retry a weak answer by narrowing the question, not by restarting the pane. After two failed retries, report that auditor as failed.
 
+When an auditor cannot answer, the outcome decides what to do:
+
+| On the pane | Do |
+|---|---|
+| still working | wait again with `herdr agent wait <target> --timeout 600000`; do not resubmit |
+| a quota, rate-limit or usage message, no reply | report the message, continue with the other auditor, and state the lost coverage |
+| a login or expired-token message | the same; tell the user, who must sign in on the cluster |
+| an approval, permission or directory-trust dialog | show it to the user; never answer it yourself |
+| a crash, or the agent is gone | report it and continue with the other auditor; never relaunch with fewer restrictions |
+
+An auditor that did not answer is never counted as having approved, and the lead does not stand in for it.
+
 ## Clean up
 
 Each line of `$(git rev-parse --git-dir)/three-brain-panes` has six tab-separated fields: host, socket, lead pane, pane, kind, name. A line is yours only if the first three match `hostname`, `${HERDR_SOCKET_PATH:--}` and `$HERDR_PANE_ID`. Any other line belongs to another login node, Herdr server or lead session: leave its pane and its line alone, and treat that agent as the user's.
