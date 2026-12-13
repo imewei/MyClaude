@@ -38,6 +38,8 @@ If `hc` fails with `cannot open core start lock: Read-only file system`, the Bas
 | **Debug** | failure reproduced and logged, tree frozen (tests need not pass) | failing command, log, suspect paths |
 | **Cross-analysis** | a question or two competing explanations, tree frozen | the question and the evidence |
 
+For code in Review, Verify or Debug, read `references/lead-skills.md` before dispatch.
+
 ## 3. Freeze the target
 
 Run from the repository root. Create a private run directory **outside the worktree** and reuse the path it prints. Shell variables do not survive between Bash calls, so every block below that uses `$RUN` or `$BASE` sets them on its first line: put the literal values there.

@@ -48,6 +48,8 @@ Read `references/herdr-transport.md` before the first `herdr` command. It has th
 | **Debug** | failure reproduced and logged, tree frozen (tests need not pass) | failing command, log, suspect paths |
 | **Cross-analysis** | a question or two competing explanations, tree frozen | the question and the evidence |
 
+For code in Review, Verify or Debug, read `references/lead-skills.md` before dispatch.
+
 ## 3. Freeze the target
 
 Run from the repository root. Create a private run directory **outside the worktree on a shared filesystem**, and reuse the path it prints. Shell variables do not survive between Bash calls, so every block below that uses `$RUN` or `$BASE` sets them on its first line: put the literal values there.

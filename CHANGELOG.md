@@ -7,6 +7,7 @@
 - Auditors are fresh child terminals started read-only (`codex --no-daemon --sandbox read-only` with hooks, connectors, plugins, web search and MCP servers switched off; `agy` with per-session deny rules for writes, commands, MCP and URLs). The skill shares no files with `three-brain-tui`.
 - Fixed after review: the launch block stops when a prompt file or a readable MCP server list is missing; each reply carries its own numbered markers; the freeze is checked again after tests; run folders are unique; the fingerprint covers assume-unchanged and skip-worktree files.
 - Both `three-brain` skills now re-review after fixes: Review and Verify until a round confirms no CRITICAL or HIGH finding (3 rounds at most), Debug until zero confirmed bugs with tests passing (10 rounds at most).
+- For code, the lead adds its own pass with `code-review`, `systematic-debugging`, `diagnosing-bugs` or `smart-debug` when installed (`references/lead-skills.md`).
 
 ### dev-suite: `three-brain-tui` rebuilt for Herdr TUI and HPC
 - Renamed from `three-brain`: `/dev-suite:three-brain` no longer exists.

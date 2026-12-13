@@ -8,7 +8,8 @@ v4.1.0 (2026-12-12)
 Herdr TUI skill for supercomputers. On a laptop or desktop, Claude leads and Codex
 and Antigravity (``agy``) audit a frozen diff read-only through ``hc``. The two
 skills share no files. Both re-review after fixes: up to 3 rounds for review and
-verification, up to 10 for debugging.
+verification, up to 10 for debugging. For code, the lead adds its own review or
+debugging pass with existing skills when they are installed.
 
 **dev-suite: three-brain rebuilt for Herdr TUI and HPC, and renamed
 three-brain-tui.** ``/dev-suite:three-brain`` no longer exists. OMP replaces Agy.
