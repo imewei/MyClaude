@@ -6,7 +6,8 @@
 - Request-to-PR delivery, registered as a hub and also routed from `dev-hub` and `dev-workflows`: a cross-model reviewed plan, a build by the Claude lead in a git worktree, review-fix loops that run until Claude, Codex and the third reviewer all sign off (cap 20 rounds), and a draft GitHub pull request or GitLab merge request, which is then reviewed with `/dev-suite:review-pr`. It never merges.
 - Four backends, three slots: Codex reviews for correctness; the structure reviewer is Antigravity `agy` or OMP, picked each round by model family, measured quota (`agy usage`) and availability, with one failover per round. A substitute reviews from scratch.
 - `scripts/flow.sh` keeps the run state and enforces the round caps, reviewer selection, the failover budget and the ship gate (every reviewer `READY` on the exact commit, passing tests there). Substitutions and lost review coverage are written into the PR body.
-- Not yet run against live tools: `scripts/test-flow.sh` uses fake `hc`, `gh`, `glab` and agent CLIs; the OMP launch line and the GitLab path are untested live.
+- Run live once on a scratch repository with real Codex and `agy` reviewers (plan and code rounds, ship gates). Fixed from that run: `agy` is now launched with a pinned Gemini model (`HERDR_FLOW_AGY_MODEL`), because its saved default can be a Claude model, the author's own family; folder-trust dialogs are documented; `ship` reports a missing `origin` remote.
+- Still not run live: failover, the OMP launch line, a push, a PR or MR, and the GitLab path.
 
 ### dev-suite: new `three-brain-gui` skill for Herdr GUI
 - Separate from `three-brain-tui`, which stays the Herdr TUI skill for supercomputers. For a laptop or desktop: Claude leads; Codex (correctness) and Antigravity `agy` (structure and contracts) audit a frozen diff through `hc`.

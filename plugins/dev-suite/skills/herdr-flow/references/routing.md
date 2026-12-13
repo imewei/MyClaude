@@ -72,7 +72,8 @@ Environment variables, or `KEY=value` lines in `~/.config/herdr-flow/env` (the e
 | `HERDR_FLOW_ADAPTIVE` | `agy omp` | preference order; a single name pins the adaptive slot |
 | `HERDR_FLOW_DISABLE` | empty | backends never to use, space separated |
 | `HERDR_FLOW_QUOTA_LOW` | `20` | percent remaining below which `agy` is `QUOTA_LOW` |
-| `HERDR_FLOW_AGY_POOL` | `Gemini` | which rows of `agy usage` count; change it if `agy` runs a Claude or GPT model |
+| `HERDR_FLOW_AGY_MODEL` | `gemini-4-neon-high` | model `agy` is launched with (`agy models` lists them). It is pinned because `agy`'s saved default can be a Claude model, which would make the "independent" reviewer the author's own family |
+| `HERDR_FLOW_AGY_POOL` | `Gemini` | which rows of `agy usage` count; set it to `Claude and GPT` together with a non-Gemini `HERDR_FLOW_AGY_MODEL` and the matching `HERDR_FLOW_FAMILY_AGY` |
 | `HERDR_FLOW_FAMILY_CODEX`, `_AGY`, `_OMP` | `openai`, `google`, `unknown` | model family, for diversity |
 | `HERDR_FLOW_PLAN_ROUNDS`, `HERDR_FLOW_CODE_ROUNDS` | `20`, `20` | round caps |
 | `HERDR_FLOW_FORGE` | from the origin URL | `github` (`gh`, pull request) or `gitlab` (`glab`, merge request); set it for a self-hosted GitLab whose host name lacks "gitlab" |

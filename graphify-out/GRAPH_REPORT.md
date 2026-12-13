@@ -1,7 +1,7 @@
 # Graph Report - MyClaude  (2026-12-13)
 
 ## Corpus Check
-- 596 files · ~514,984 words
+- 596 files · ~515,213 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 6, .tex 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c0afe3d2`
+- Built from commit: `2100fb25`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -4342,7 +4342,7 @@ Nodes (3): 6. Multi-Threading & Distributed Computing, Distributed Memory (Multi
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `main` to `doe_generator.py`, `numpyro_distributions`, `os`, `json`, `sensor_calibration.py`, `time`, `numpy`, `numpyro_infer`, `callbacks_demo.py`, `formalism_code_reconcile.py`, `bayesian_workflow_template.py`, `concept_extractor.py`, `jax`, `Pre-Implementation Review`, `hmm.py`, `dimensional_audit.py`, `numpyro_distributions`, `Secrets Management Skill`, `vqe_hydrogen.py`, `jax_numpy`, `Neural Architecture Patterns`, `hierarchical_model_template.py`, `cfd_taylor_green.py`, `analyze_activations.py`, `lint_file`?**
-  _High betweenness centrality (0.142) - this node is a cross-community bridge._
+  _High betweenness centrality (0.153) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `HERDR_FLOW_ROOT`, `HERDR_FLOW_CONFIG`, `HC_TERMINAL_ID` to the rest of the system?**
@@ -4350,8 +4350,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `lint_command_file` be split into smaller, more focused modules?**
   _Cohesion score 0.07490079365079365 - nodes in this community are weakly interconnected._
 - **Why does `MCMC Diagnostics` connect `Neural Architecture Patterns` to `main`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._
 - **Should `numpyro_distributions` be split into smaller, more focused modules?**
   _Cohesion score 0.06887755102040816 - nodes in this community are weakly interconnected._
 - **Why does `2. Build the minimal implementation` connect `prototype_skeleton.py` to `numerical-prototype`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
