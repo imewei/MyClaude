@@ -1,83 +1,8 @@
----
-description: Code review — local uncommitted changes or GitHub PR (pass PR number/URL for PR mode). For a six-agent parallel PR review use /review-pr.
-argument-hint: [pr-number | pr-url | blank for local review]
----
-
-# Code Review
-
-> PR review mode adapted from PRPs-agentic-eng by Wirasm. Part of the PRP workflow series.
-
-**Input**: $ARGUMENTS
-
----
-
-## Mode Selection
-
-If `$ARGUMENTS` contains a PR number, PR URL, or `--pr`:
-→ Jump to **PR Review Mode** below.
-
-Otherwise:
-→ Use **Local Review Mode**.
-
----
-
-## Local Review Mode
-
-Comprehensive security and quality review of uncommitted changes.
-
-### Phase 1 — GATHER
-
-```bash
-git diff --name-only HEAD
-```
-
-If no changed files, stop: "Nothing to review."
-
-### Phase 2 — REVIEW
-
-Read each changed file in full. Check for:
-
-**Security Issues (CRITICAL):**
-- Hardcoded credentials, API keys, tokens
-- SQL injection vulnerabilities
-- XSS vulnerabilities
-- Missing input validation
-- Insecure dependencies
-- Path traversal risks
-
-**Code Quality (HIGH):**
-- Functions > 50 lines
-- Files > 800 lines
-- Nesting depth > 4 levels
-- Missing error handling
-- console.log statements
-- TODO/FIXME comments
-- Missing JSDoc for public APIs
-
-**Best Practices (MEDIUM):**
-- Mutation patterns (use immutable instead)
-- Emoji usage in code/comments
-- Missing tests for new code
-- Accessibility issues (a11y)
-
-### Phase 3 — REPORT
-
-Generate report with:
-- Severity: CRITICAL, HIGH, MEDIUM, LOW
-- File location and line numbers
-- Issue description
-- Suggested fix
-
-Block commit if CRITICAL or HIGH issues found.
-Never approve code with security vulnerabilities.
-
----
-
-## PR Review Mode
+# PR Review Mode
 
 Comprehensive GitHub PR review — fetches diff, reads full files, runs validation, posts review.
 
-### Phase 1 — FETCH
+## Phase 1 — FETCH
 
 Parse input to determine PR:
 
@@ -94,7 +19,7 @@ gh pr diff <NUMBER>
 
 If PR not found, stop with error. Store PR metadata for later phases.
 
-### Phase 2 — CONTEXT
+## Phase 2 — CONTEXT
 
 Build review context:
 
@@ -103,7 +28,7 @@ Build review context:
 3. **PR intent** — Parse PR description for goals, linked issues, test plans
 4. **Changed files** — List all modified files and categorize by type (source, test, config, docs)
 
-### Phase 3 — REVIEW
+## Phase 3 — REVIEW
 
 Read each changed file **in full** (not just the diff hunks — you need surrounding context).
 
@@ -135,7 +60,7 @@ Assign severity to each finding:
 | **MEDIUM** | Code quality issue or missing best practice | Fix recommended |
 | **LOW** | Style nit or minor suggestion | Optional |
 
-### Phase 4 — VALIDATE
+## Phase 4 — VALIDATE
 
 Run available validation commands:
 
@@ -170,7 +95,7 @@ pytest  # Tests
 
 Run only the commands that apply to the detected project type. Record pass/fail for each.
 
-### Phase 5 — DECIDE
+## Phase 5 — DECIDE
 
 Form recommendation based on findings:
 
@@ -186,7 +111,7 @@ Special cases:
 - Only docs/config changes → Lighter review, focus on correctness
 - Explicit `--approve` or `--request-changes` flag → Override decision (but still report all findings)
 
-### Phase 6 — REPORT
+## Phase 6 — REPORT
 
 Create review artifact at `.claude/reviews/pr-<NUMBER>-review.md` unless the repo already uses legacy `.claude/PRPs/reviews/` for this workstream:
 
@@ -228,7 +153,7 @@ Create review artifact at `.claude/reviews/pr-<NUMBER>-review.md` unless the rep
 <list of files with change type: Added/Modified/Deleted>
 ```
 
-### Phase 7 — PUBLISH
+## Phase 7 — PUBLISH
 
 Post the review to GitHub:
 
@@ -261,7 +186,7 @@ gh api "repos/{owner}/{repo}/pulls/<NUMBER>/reviews" \
   --input comments.json  # [{"path": "file", "line": N, "body": "comment"}, ...]
 ```
 
-### Phase 8 — OUTPUT
+## Phase 8 — OUTPUT
 
 Report to user:
 
@@ -279,23 +204,3 @@ Artifacts:
 Next steps:
   - <contextual suggestions based on decision>
 ```
-
----
-
-## Edge Cases
-
-- **No `gh` CLI**: Fall back to local-only review (read the diff, skip GitHub publish). Warn user.
-- **Diverged branches**: Suggest `git fetch origin && git rebase origin/<base>` before review.
-- **Large PRs (>50 files)**: Warn about review scope. Focus on source changes first, then tests, then config/docs.
-
----
-
-## dev-suite Integration
-
-Everything above this line is the unmodified upstream command (`ecc:code-review`). The following is dev-suite-specific wiring, added without altering the copied text above.
-
-- **Phase 2 (Local Review Mode)** and **Phase 3 (PR Review Mode)** — delegate to `quality-specialist` (loads `dev-suite:code-review`'s 6-step process: Context → Architecture → Logic → Security & Perf → Tests → Feedback) instead of reviewing inline. Same checklists and severity tiers above still apply as `quality-specialist`'s scope.
-- **Phase 4 (VALIDATE)** — for Python projects, prefer `uv run pytest` and `uv run ruff check .` over bare `pytest` per this repo's tooling.
-- See also `/review-pr` — multi-agent fan-out (`code-reviewer`, `comment-analyzer`, `pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer`, `code-simplifier`), PR-only, report-only, no GitHub publish. This command is single-pass, covers local diffs too, and can publish to GitHub.
-- `/git-branch finish` invokes this command as its review gate for the no-PR/MR direct-merge path (and `/review-pr` for the PR/MR path) before committing, pushing, or merging.
-- **Naming note**: `/code-review` (this slash command) and `code-review` (the skill at `skills/code-review/SKILL.md`, `disable-model-invocation: true`) share a name but live in different Claude Code namespaces — not a collision. `quality-specialist` invokes the skill internally; you invoke the command directly.

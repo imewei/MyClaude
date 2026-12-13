@@ -1,6 +1,6 @@
 ---
 name: julia-language
-description: Meta-orchestrator for Julia language and ecosystem. Routes to core patterns, packages, compilation, performance, testing, CI/CD, visualization, and interop skills. Use when writing Julia code, creating, testing, documenting, or auditing a Julia package (Project.toml, Documenter, exports, precompilation, JET), profiling performance, setting up CI/CD, or building cross-language workflows. For SciML/DiffEq use sciml-and-diffeq; for Lux or GPU use julia-ml-and-dl; for dispatch, type, and metaprogramming idioms use julia-mastery.
+description: Meta-orchestrator for Julia language and ecosystem. Routes to multiple dispatch, type stability, and metaprogramming idioms, core patterns, packages, compilation, performance, testing, CI/CD, visualization, and interop skills. Use when writing Julia code, designing dispatch hierarchies or fixing type instability, creating, testing, documenting, or auditing a Julia package (Project.toml, Documenter, exports, precompilation, JET), profiling performance, setting up CI/CD, or building cross-language workflows. For SciML/DiffEq use sciml-and-diffeq; for Lux or GPU use julia-ml-and-dl.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below

@@ -2,6 +2,13 @@
 
 ## v4.1.0 (2026-12-12)
 
+### Routing: fewer overlapping hubs, two commands become skills
+- science-suite: `julia-mastery` and `python-development` are no longer registered hubs. They are demoted, not folded in: each stays as a sub-skill reached through `julia-language` or `research-and-domains` (two hops), keeping its own links. `research-and-domains` already linked all 5 of `python-development`'s sub-skills; `julia-language` shared 10 of `julia-mastery`'s 23. 23 -> 21 science hubs.
+- dev-suite: `/git-branch` and `/code-review` are skills now, typed the same way. Each loads one reference file per action or mode instead of the whole command (`git-branch`: 18.5k characters before, about 2.5k plus one action file now). `code-review` merges the command with the former `code-review` sub-skill, which ends the shared name. 14 -> 12 dev commands, 11 -> 13 dev hubs.
+- `/replicate` and `/paper-implement` name cross-suite agents in full (`science-suite:jax-pro`, `dev-suite:quality-specialist`).
+- science-suite session start probes Julia with `julia --version` (about 20 ms) instead of starting the runtime (about 250 ms).
+- Not measured: whether triggering changed. No prompt eval was run.
+
 ### dev-suite: new `herdr-flow` skill for Herdr GUI
 - Request-to-PR delivery, registered as a hub and also routed from `dev-hub` and `dev-workflows`: a cross-model reviewed plan, a build by the Claude lead in a git worktree, review-fix loops that run until Claude, Codex and the third reviewer all sign off (cap 20 rounds), and a draft GitHub pull request or GitLab merge request, which is then reviewed with `/dev-suite:review-pr`. It never merges.
 - Four backends, three slots: Codex reviews for correctness; the structure reviewer is Antigravity `agy` or OMP, picked each round by model family, measured quota (`agy usage`) and availability, with one failover per round. A substitute reviews from scratch.
