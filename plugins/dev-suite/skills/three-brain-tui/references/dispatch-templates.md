@@ -71,6 +71,8 @@ For Cross-analysis without a failure, replace the Symptom lines with the questio
 
 ## Template D: Cross-examination (one pass)
 
+Write it over the prompt file of the auditor that did not make the claim and send it with the Dispatch block, under the next `<n>`.
+
 ```text
 Another reviewer claims: "<finding, verbatim>"
 Try to refute it from the code. Start your reply with a line made of the word BEGIN, one space,
