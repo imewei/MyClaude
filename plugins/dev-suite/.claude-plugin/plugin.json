@@ -57,6 +57,7 @@
     "./skills/dev-hub",
     "./skills/three-brain-tui",
     "./skills/three-brain-gui",
+    "./skills/herdr-flow",
     "./skills/architecture-and-infra",
     "./skills/backend-patterns",
     "./skills/ci-cd-pipelines",

@@ -1,17 +1,17 @@
-# Graph Report - MyClaude  (2026-12-12)
+# Graph Report - MyClaude  (2026-12-13)
 
 ## Corpus Check
-- 590 files · ~503,553 words
+- 596 files · ~514,984 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 6, .tex 1)
 
 ## Summary
-- 9803 nodes · 11841 edges · 2410 communities (453 shown, 1957 thin omitted)
+- 9879 nodes · 12027 edges · 2433 communities (470 shown, 1963 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 375 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ca040b44`
+- Built from commit: `c0afe3d2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,7 +21,7 @@
 - science-suite/hooks/_hook_io.py
 - numpyro_distributions
 - test_cross_suite_invariants.py
-- MetadataValidator
+- main
 - test_dev_suite_hook_payloads.py
 - _frontmatter
 - science-suite/hooks/_hook_io.py
@@ -31,18 +31,17 @@
 - sensor_calibration.py
 - sanitize_readme_probe
 - run_hook
-- reaction_kinetics.py
+- flow.sh
 - adjoint-methods.py
-- ValidationIssue
+- numpyro_infer
 - PluginLoader
 - _cli
 - GraphQL Schema Design Patterns
-- _cli
 - ._extract_from_file
 - main
 - Continuous Distributions
 - NumPyro Core Mastery
-- cfd_taylor_green.py
+- SkillInventoryValidator
 - xla-optimization.py
 - test_spark_workspace_check.py
 - PluginLoader
@@ -59,7 +58,7 @@
 - sciml-and-diffeq/SKILL.md
 - ML Expert
 - Simulation Expert
-- tempfile
+- diffrax
 - App Developer
 - demo
 - Chaos Characterization & Attractor Analysis
@@ -79,7 +78,7 @@
 - jax
 - Scientific Feature Development
 - Pre-Implementation Review
-- MD Simulation Setup
+- hmm.py
 - DocCheckResult
 - prototype_skeleton.py
 - Automation Engineer
@@ -89,7 +88,7 @@
 - prototype_skeleton.py
 - Julia Graph Neural Networks
 - MCMC Convergence Diagnostics
-- dais_demo.py
+- numpyro_distributions
 - vqe_hydrogen.py
 - Python Systems Engineering
 - Monorepo Management
@@ -103,8 +102,8 @@
 - Zarr in Julia
 - Documentation Management
 - Distributed Tracing
-- science-hub/SKILL.md
-- limit_recovery_check.py
+- cfd_taylor_green.py
+- ._check_routing_redundancy
 - Execution
 - Experimental Data Interpretation
 - spmd-parallelism.py
@@ -118,7 +117,7 @@
 - prodlda.py
 - Plugin Scientific Computing Redesign Implementation Plan
 - Global Constraints
-- pinn_heat_equation.py
+- ._extract_from_file
 - Authentication & Authorization Patterns
 - Grafana Dashboards
 - Refactor and Clean Code
@@ -127,10 +126,11 @@
 - Numerical Methods Implementation
 - diagnose_optimization.py
 - analyze_activations.py
+- NumPyro Core Mastery
 - Nonlinear Dynamics Expert
 - Advanced ML Systems
-- analyze_activations.py
-- get_user
+- ValidationIssue
+- test-flow.sh
 - LLM Evaluation
 - function_library_demo.py
 - Non-Equilibrium Theory
@@ -141,7 +141,7 @@
 - Bayesian Universal Differential Equation Workflow
 - statistical-physics-hub/SKILL.md
 - JAX Core Programming
-- demonstrate_donation
+- dev-suite/hooks/session_start.py
 - Julia Neural Architectures
 - Network-Coupled Dynamics
 - GaussianShell
@@ -160,8 +160,8 @@
 - julia-mastery/SKILL.md
 - Core Julia Patterns
 - generate_diagrams.py
-- stack_across_files.py
-- sanitize_readme_probe
+- limit_recovery_check.py
+- dataclasses
 - Core Skills
 - run_script
 - Workflow
@@ -178,7 +178,7 @@
 - make_engine
 - premortem-critique/SKILL.md
 - test_spark_premortem_critique.py
-- science-hub/SKILL.md
+- sanitize_readme_probe
 - API Design Principles
 - Path
 - run_script
@@ -204,7 +204,7 @@
 - JuMP Optimization
 - enhanced_error_messages_demo.py
 - sensor_calibration.py
-- NumPyro Core Mastery
+- functional_training_loop
 - hierarchical_model_template.py
 - Modern SciML Stack
 - .categorize_errors
@@ -280,7 +280,7 @@
 - example_bayesian_inference
 - Julia Testing Patterns
 - LLM and AI
-- Continuum Mechanics & Rheology Hub
+- load_plugin_json
 - Rare-Events Sampling
 - Signal Processing
 - Statistical Analysis Fundamentals
@@ -308,7 +308,7 @@
 - Model Optimization & Deployment
 - Documenting a Julia Package with Documenter.jl
 - TestGreet
-- enzyme_kinetics.py
+- science-suite/hooks/session_end.py
 - rank_ideas.py
 - formalism_code_reconcile.py
 - extract_code_blocks
@@ -318,7 +318,7 @@
 - Comprehensive Validation
 - Experiment Tracking
 - landscape_check.py
-- os
+- science-suite/hooks/session_start.py
 - Test Automation
 - Multimodal sequencing
 - Instrument capability map
@@ -326,7 +326,7 @@
 - formalism_code_reconcile.py
 - Research Quality Assessment
 - Steps
-- load_plugin_json
+- concept_extractor.py
 - Harmonic Response & Time-Temperature Superposition
 - Complete Training Pipeline Architecture
 - LangChain Architecture
@@ -339,7 +339,7 @@
 - Solutions
 - test_spark_numerical_prototype.py
 - workspace_check.py
-- numpyro
+- analyze_activations.py
 - example_multi_device_scaling
 - Quality Specialist
 - Execution
@@ -366,10 +366,10 @@
 - core.py
 - TestVersioningSupport
 - Profiling Julia Performance
+- copy_blocks
 - bayesian-inference/SKILL.md
+- numerical-prototype
 - Turing.jl Model Design
-- continuum-mechanics-and-rheology/SKILL.md
-- disable_nan_checking
 - _check_formatting
 - .test_run_does_not_trigger_workflow_after_commit_failure
 - patch
@@ -393,7 +393,7 @@
 - julia-ml-and-dl/SKILL.md
 - Pre-Response Validation Framework (5 Checks)
 - Chain-of-Thought Decision Framework
-- Physical Systems & Correlation Functions
+- PluginMetadata
 - Best Practices
 - pure-log-prob-models.py
 - Robust Testing in Python
@@ -402,16 +402,16 @@
 - TestCrossReferences
 - TestVersioningSupport
 - dev-suite/hooks/session_end.py
-- Julia Interoperability Patterns
+- TestAgentPromptBudget
 - Testing a Julia Package
-- nlsq
+- enzyme_kinetics.py
 - review-pr.md
 - ci-cd-pipelines/SKILL.md
 - Automated Scripts
 - Validation Checklist
-- test_dev_suite_integrity.py
+- parametrize
 - Stage 9: Adversarial review and refinement
-- test_science_suite_integrity.py
+- dev-hub/SKILL.md
 - numpy
 - Four invariants you enforce
 - Pre-registered success metrics
@@ -423,46 +423,45 @@
 - Physical Learning Systems
 - inspect_jaxpr
 - Graph Theory
-- concept_extractor.py
+- pytest
 - Dispatch templates
 - Checking Julia Code with JuliaCheck.jl
 - How It Works
 - Research Idea Development Canvas
 - DifferentialEquations.jl
 - TestGreeterFixture
-- Linear Algebra Essentials
+- convergence_study.py
 - pathlib
 - Merge All Branches
-- Marketplace Documentation Index
 - Constitutional AI Principles
 - Constitutional AI Principles
 - 07_architecture.md
 - Section 4: v2.1.128 Compliance Audit
 - data-and-security/SKILL.md
 - One-page summary
-- model_comparison.py
+- Routing: backend selection, failover and degraded modes
 - Scientific Communication
 - Analyze Data
 - Run Experiment
-- good_fixed_shapes
+- herdr-flow: Plan → Build → Review → Ship on Herdr GUI
 - bayesian_workflow_template.py
 - Core Skills
 - Extreme Value Statistics
 - ModelingToolkit.jl
 - Lux Training Loop, Custom Message Passing, and Molecular GNN — Full Reference
 - llm-and-ai/SKILL.md
-- Julia Mastery
+- PrototypeSkeleton
 - 01_basic_fault_tolerance.py
 - Deep mode for Pass B (optional)
 - gradient_checkpointing
-- Core Skills
+- colloidal_dynamics
 - Section 1: Agent Restructuring
 - backend-patterns/SKILL.md
 - Approval Gates
 - Research Paper Implementation
 - Core Skills
 - Systems & CLI Engineering Skill
-- gradient_checkpointing
+- _is_hub_skill
 - scientific-review skill
 - Domain 6: Nonlinear Dynamics (DynamicalSystems.jl + AUTO-07p)
 - Third-Party Notices
@@ -479,13 +478,13 @@
 - Advanced Retrieval
 - enable_all_plugins.py
 - extract_code_blocks
-- parametrize
+- main
 - Kafka Patterns
 - Cloud ML Platforms
 - JAX Core Programming Assets
 - Memory Optimization Stack (Remat/BF16/Sharding)
 - 1. JIT Compilation (`jax.jit`)
-- Julia Visualization Patterns
+- Loss Curves
 - 3. Multi-Device Parallelism (`jax.pmap`)
 - 4. Automatic Differentiation (`jax.grad`)
 - JAX Core Programming References
@@ -513,7 +512,7 @@
 - Boundary Conditions
 - Molecular Dynamics Validation
 - Chain Rule
-- Graph Theory
+- run_parallel_chains
 - Neural Network Applications
 - For Learning
 - nlsq-core-mastery/references/api_reference.md
@@ -710,8 +709,10 @@
 - Latin hypercube
 - Response surface
 - Selection: [idea slug]
-- memory_efficient_scan
-- Extreme Value Statistics
+- dev-suite/hooks/task_completed.py
+- dimensional_audit.py
+- xref_validator.py
+- neural_ode_surrogate
 - three-brain-gui/scripts/test-tree-fingerprint.sh
 - Property 3: Pre-specified
 - Property 4: Distinguishing
@@ -2324,23 +2325,25 @@
 - 01 Knowledge primitives
 - 02 Relationship map
 - 03 Candidate ideas
-- Optimization.jl Patterns
+- titration_curves.py
 - Primitive categories and idea operations
-- Modern SciML Components
-- _is_hub_skill
-- Loss Curves
+- Julia-first code architecture rules
+- BestParameterTracker
+- demonstrate_donation
 - .test_skill_agent_hub_links
-- test_cli_exit_codes
+- spectroscopy_peaks.py
 - three-brain-gui/scripts/tree-fingerprint.sh
 - TestSearchFunctionality
-- TestAgentModelTier
-- argparse
-- main
+- .test_language_hint_and_confidence
+- Julia Interoperability Patterns
+- Calculus for Backpropagation
 - Creating a Julia App
-- reader
-- plan
+- science-hub/SKILL.md
+- Failure modes of reviewer terminals under `hc`
+- Julia Visualization Patterns
+- Validation Checklist
 - three-brain-tui/scripts/test-tree-fingerprint.sh
-- load_training_log
+- Lead skills: where superpowers fits and where herdr-flow wins
 - three-brain-tui/scripts/tree-fingerprint.sh
 - launch-flags.md
 - test_session_start_silent_on_unrelated_repo
@@ -2354,6 +2357,27 @@
 - test_post_tool_use_malformed_docx_reports_parse_failure
 - test_post_tool_use_bash_fallback_finds_recent_docx
 - test_post_tool_use_bash_fallback_ignores_old_docx
+- good_fixed_shapes
+- Python/Julia Ecosystem Selection
+- memory_efficient_scan
+- Graph Theory
+- TestAgentModelTier
+- Optimization.jl Patterns
+- Modern SciML Components
+- TestSanitizerLanguageHint
+- testing-and-quality/SKILL.md
+- implicit_adjoint_example
+- 2. GPU Acceleration (Cross-Platform)
+- stiff_chemical_kinetics
+- disable_nan_checking
+- Solver Selection
+- model_comparison.py
+- Core Skills
+- plan
+- gradient_checkpointing
+- Molecular Dynamics (MD)
+- 6. Multi-Threading & Distributed Computing
+- load_training_log
 
 ## God Nodes (most connected - your core abstractions)
 1. `main()` - 144 edges
@@ -2427,27 +2451,31 @@
 - **Research-Spark Style Enforcement System** — plugins_research_suite_skills_research_commons_style_writing_constraints_style_lint_script, plugins_research_suite_skills_research_commons_style_writing_constraints_writing_constraints, plugins_research_suite_skills_research_commons_style_citation_style_venue_override, plugins_research_suite_skills_research_commons_style_figure_standards_venue_overrides [INFERRED 0.85]
 - **Julia Ecosystem Standards** — plugins_science_suite_skills_package_development_workflow_skill_julia_package_development, plugins_science_suite_skills_package_management_skill_julia_package_management, plugins_science_suite_skills_performance_tuning_skill_julia_performance_tuning [INFERRED 0.90]
 
-## Communities (2410 total, 1957 thin omitted)
+## Communities (2433 total, 1963 thin omitted)
 
 ### Community 0 - "doe_generator.py"
-Cohesion: 0.12
-Nodes (17): central_composite(), fractional_factorial(), full_factorial(), latin_hypercube(), main(), randomize(), replicate(), write_csv() (+9 more)
+Cohesion: 0.18
+Nodes (8): central_composite(), fractional_factorial(), full_factorial(), latin_hypercube(), main(), randomize(), replicate(), write_csv()
 
 ### Community 1 - "lint_command_file"
 Cohesion: 0.07
 Nodes (21): _rules(), TestBrokenStepReference, TestDuplicateHeading, TestHeadingSkip, TestRealCommandFiles, TestRouteTargets, TestTrailingWhitespace, TestUnbalancedFence (+13 more)
 
 ### Community 2 - "science-suite/hooks/_hook_io.py"
-Cohesion: 0.18
+Cohesion: 0.16
 Nodes (5): get_field(), read_payload(), untrusted(), untrusted_block(), wrap_context()
 
 ### Community 3 - "numpyro_distributions"
 Cohesion: 0.07
-Nodes (41): approx_periodic_gp_ncp(), approx_se_ncp(), birthdays_model(), diag_spectral_density(), diag_spectral_density_periodic(), eigenfunctions(), eigenfunctions_periodic(), get_floating_days_indicators() (+33 more)
+Nodes (28): main(), model(), run_inference(), approx_periodic_gp_ncp(), approx_se_ncp(), diag_spectral_density(), diag_spectral_density_periodic(), eigenfunctions() (+20 more)
 
 ### Community 4 - "test_cross_suite_invariants.py"
-Cohesion: 0.08
+Cohesion: 0.10
 Nodes (17): git_init_repo(), hook_context(), run_hook(), test_head_check_fails_open_when_not_a_git_repo(), test_head_unchanged_no_stale_marker(), test_hook_resolves_payload_fields(), test_hook_survives_absent_stdin(), test_hook_survives_malformed_stdin() (+9 more)
+
+### Community 5 - "main"
+Cohesion: 0.05
+Nodes (38): generate_batch_size_scaling(), generate_memory_optimization_chart(), generate_optimizer_comparison(), generate_speedup_chart(), generate_training_progress(), main(), setup_plot_style(), demo_comparison() (+30 more)
 
 ### Community 6 - "test_dev_suite_hook_payloads.py"
 Cohesion: 0.07
@@ -2466,11 +2494,11 @@ Cohesion: 0.05
 Nodes (41): @app-developer, automation-engineer, Debugging Toolkit Skill, quality-specialist, software-architect, sre-expert, Testing and Quality Skill, Development Workflows Guide (+33 more)
 
 ### Community 10 - "context_budget_checker.py"
-Cohesion: 0.07
-Nodes (13): _make_skill(), TestAgentPromptBudget, TestCheckSkillBudget, AgentBudgetResult, BudgetReport, check_agent_budget(), check_all_plugins(), check_skill_budget() (+5 more)
+Cohesion: 0.10
+Nodes (12): _make_skill(), TestCheckSkillBudget, AgentBudgetResult, BudgetReport, check_agent_budget(), check_all_plugins(), check_skill_budget(), estimate_tokens() (+4 more)
 
 ### Community 11 - "research-suite/hooks/_hook_io.py"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (24): find_state_files(), _flow_items(), get_field(), _immediate_state_children(), _parse_stage_items(), parse_stages_completed(), read_current_stage(), read_payload() (+16 more)
 
 ### Community 12 - "sensor_calibration.py"
@@ -2485,29 +2513,29 @@ Nodes (36): Glossary, Integration Map, Agent Reference, Cross-Suite Delegation, 
 Cohesion: 0.05
 Nodes (38): API Keys, Authentication and Authorization, Batch Endpoints, Bearer Token, Bulk Operations, Cache Headers, Caching, Consistent Structure (+30 more)
 
-### Community 15 - "reaction_kinetics.py"
-Cohesion: 0.20
-Nodes (3): first_order_decay(), pseudo_first_order(), second_order_decay()
+### Community 15 - "flow.sh"
+Cohesion: 0.19
+Nodes (39): check_frozen(), cmd_clean(), cmd_collect(), cmd_dispatch(), cmd_failover(), cmd_init(), cmd_mark(), cmd_push() (+31 more)
 
 ### Community 16 - "adjoint-methods.py"
 Cohesion: 0.09
 Nodes (7): hook_context(), run_hook(), TestNoEnvVarDependency, TestPostToolUse, TestSessionRoundTrip, TestSubagentStop, TestUserPromptSubmit
+
+### Community 17 - "numpyro_infer"
+Cohesion: 0.05
+Nodes (25): bayesian_linear_model(), example_bayesian_inference(), mle_loss(), mle_step(), generate_synthetic_data(), get_data(), main(), model() (+17 more)
 
 ### Community 18 - "PluginLoader"
 Cohesion: 0.06
 Nodes (34): 1. Input/Payload Pattern, 1. Non-Null Types, 2. Interfaces for Polymorphism, 2. Optimistic Response Support, 3. Batch Mutations, 3. Unions for Heterogeneous Results, 4. Input Types, Arguments and Filtering (+26 more)
 
 ### Community 19 - "_cli"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (6): _cli(), required_n_anova(), required_n_regression(), required_n_two_sample(), check_limit(), _cli()
 
-### Community 21 - "_cli"
-Cohesion: 0.14
-Nodes (3): ValidationResult, main(), MetadataValidator
-
 ### Community 22 - "._extract_from_file"
-Cohesion: 0.07
-Nodes (6): _make_plugin(), TestBuildPluginIndex, CrossReference, CrossReferenceValidator, main(), XrefResult
+Cohesion: 0.17
+Nodes (4): _make_plugin(), TestBuildPluginIndex, TestImport, CrossReferenceValidator
 
 ### Community 23 - "main"
 Cohesion: 0.06
@@ -2521,25 +2549,21 @@ Nodes (17): _copy_marketplace(), test_marketplace_catches_version_and_unlisted_a
 Cohesion: 0.12
 Nodes (15): Dynamax, Bayesian Hawkes with HSGP background (JAX / NumPyro), Checklist, Composition with neighboring skills, Diagnostics specific to point processes, Expert Agent, Julia ecosystem, Parametric Hawkes via `tick` (Python reference) (+7 more)
 
-### Community 26 - "cfd_taylor_green.py"
-Cohesion: 0.12
-Nodes (11): advect_scalar(), compute_divergence_max(), compute_enstrophy(), compute_kinetic_energy(), compute_vorticity(), laplacian(), main(), navier_stokes_step() (+3 more)
+### Community 26 - "SkillInventoryValidator"
+Cohesion: 0.16
+Nodes (4): TestSkillValidator, main(), Skill, SkillInventoryValidator
 
 ### Community 27 - "xla-optimization.py"
 Cohesion: 0.09
 Nodes (10): bad_dynamic_layers(), bad_variable_shapes(), check_fusion(), enable_xla_dump(), inspect_hlo(), memory_inefficient(), monitor_compilations(), profile_compilation() (+2 more)
 
 ### Community 28 - "test_spark_workspace_check.py"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (19): calls(), coherent(), failing_stages(), make_workspace(), p9(), stub_root(), test_all_pass_runs_stages_in_order_with_cross_artifact_flags(), test_coherent_workspace_passes_every_stage_and_the_gate() (+11 more)
 
-### Community 29 - "PluginLoader"
-Cohesion: 0.04
-Nodes (9): _normalize_component_entry(), _normalize_component_list(), PluginLoader, _read_frontmatter(), PluginMetadata, TestSkillValidator, main(), Skill (+1 more)
-
 ### Community 31 - "Python Pro - Systems Engineer"
-Cohesion: 0.07
-Nodes (19): basic_sde_example(), diffusion(), drift(), colloidal_dynamics(), compute_forces(), force_on_i(), pair_force(), drift() (+11 more)
+Cohesion: 0.09
+Nodes (12): basic_sde_example(), diffusion(), drift(), ensemble_sde(), single_realization(), langevin_in_potential(), drift(), potential() (+4 more)
 
 ### Community 32 - "latex_sanity.py"
 Cohesion: 0.13
@@ -2550,8 +2574,8 @@ Cohesion: 0.24
 Nodes (4): check_numerical_integrity(), extract_output(), _in_numeric_context(), main()
 
 ### Community 34 - "result_enhancements_demo.py"
-Cohesion: 0.08
-Nodes (13): create_mixed_sampler(), mixed_step(), custom_nuts_sampler(), demo(), dual_averaging_step_size(), MixedSamplerState, parallel_tempering_step(), run_parallel_chains() (+5 more)
+Cohesion: 0.12
+Nodes (7): create_mixed_sampler(), mixed_step(), custom_nuts_sampler(), demo(), dual_averaging_step_size(), MixedSamplerState, tempered_log_prob()
 
 ### Community 35 - "Neural Network Master"
 Cohesion: 0.29
@@ -2562,16 +2586,16 @@ Cohesion: 0.25
 Nodes (7): Common Patterns & Anti-Patterns, Delegation Strategy, Engineering Defaults, NumPy and JAX Glue, Python Pro - Systems Engineer, Related Skills, When to invoke
 
 ### Community 37 - "pure-functional-patterns.py"
-Cohesion: 0.05
-Nodes (22): apply_weight_decay(), augment_batch(), clip_gradients(), count_params(), create_batch_iterator(), create_train_state(), dropout(), flatten_params() (+14 more)
+Cohesion: 0.07
+Nodes (14): apply_weight_decay(), augment_batch(), clip_gradients(), dropout(), flatten_params(), forward_with_dropout(), interpolate_params(), masked_update() (+6 more)
 
 ### Community 38 - "ML Expert"
 Cohesion: 0.09
 Nodes (22): 10. MLOps & Production, 1. Algorithm Selection, 2. Classification Workflow, 3. Regression Workflow, 4. Evaluation Metrics, 5. Handling Imbalanced Data, 6. Hyperparameter Tuning, 7. Feature Engineering & Selection (+14 more)
 
 ### Community 39 - "diffrax-bayesian-ode.py"
-Cohesion: 0.09
-Nodes (19): exponential_decay_model(), log_prob(), ode_fn(), solve_ode(), lotka_volterra_model(), log_prob(), neural_ode_surrogate(), solve_neural_ode() (+11 more)
+Cohesion: 0.15
+Nodes (9): exponential_decay_model(), log_prob(), ode_fn(), solve_ode(), lotka_volterra_model(), log_prob(), run_bayesian_ode_inference(), packed_log_prob() (+1 more)
 
 ### Community 40 - "DocumentationChecker"
 Cohesion: 0.07
@@ -2589,9 +2613,9 @@ Nodes (6): Common Patterns & Anti-Patterns, Delegation Strategy, ML Expert, Rela
 Cohesion: 0.07
 Nodes (28): 1. Computational Rigor, 2. Physical Validity, 3. Thermodynamic Consistency, 4. Statistical Robustness, 5. Mathematical Precision, 6. Theoretical Consistency, 7. Experimental Connection, AI-Enhanced Methods (+20 more)
 
-### Community 44 - "tempfile"
-Cohesion: 0.16
-Nodes (6): classify(), due_hubs(), main(), classify(), due_hubs(), main()
+### Community 44 - "diffrax"
+Cohesion: 0.12
+Nodes (9): get_adjoint_method(), NeuralODE, train_neural_ode(), loss_fn(), solve(), step(), production_sde_config(), get_solver() (+1 more)
 
 ### Community 45 - "App Developer"
 Cohesion: 0.40
@@ -2606,8 +2630,8 @@ Cohesion: 0.07
 Nodes (27): 1. Physics Correctness, 2. Numerical Stability, 3. Performance, 4. Validation, 5. Reproducibility, Chain-of-Thought Decision Framework, Common Patterns & Anti-Patterns, Constitutional AI Principles (+19 more)
 
 ### Community 48 - "Bayesian Universal Differential Equation Workflow"
-Cohesion: 0.10
-Nodes (19): AD backend choice, Additional Resources, Bayesian Universal Differential Equation Workflow, Checklist, Common pitfalls, Composition with neighboring skills, Composition with SINDy, Expert Agent (+11 more)
+Cohesion: 0.12
+Nodes (16): AD backend choice, Additional Resources, Bayesian Universal Differential Equation Workflow, Common pitfalls, Composition with neighboring skills, Composition with SINDy, Expert Agent, Mode Flag (+8 more)
 
 ### Community 49 - "Quality Specialist"
 Cohesion: 0.15
@@ -2619,11 +2643,11 @@ Nodes (27): Attractor Reconstruction (Takens Embedding), Chaos Characterization 
 
 ### Community 51 - "test_spark_landscape_scanner.py"
 Cohesion: 0.05
-Nodes (69): block(), dup_after(), fenced(), landscape_text(), pass_b(), run(), run_rank(), sel_with_all() (+61 more)
+Nodes (68): block(), dup_after(), fenced(), landscape_text(), pass_b(), run(), run_rank(), sel_with_all() (+60 more)
 
 ### Community 52 - "xla-optimization.py"
-Cohesion: 0.14
-Nodes (12): create_user(), ErrorDetail, ErrorResponse, http_exception_handler(), list_users(), PaginatedResponse, PaginationParams, User (+4 more)
+Cohesion: 0.11
+Nodes (16): create_user(), delete_user(), ErrorDetail, ErrorResponse, get_user(), http_exception_handler(), list_users(), PaginatedResponse (+8 more)
 
 ### Community 53 - "baseball.py"
 Cohesion: 0.10
@@ -2634,44 +2658,44 @@ Cohesion: 0.12
 Nodes (10): check_device_placement(), check_gradient_flow(), check_nan_inf(), check_array(), debug_jit(), good_fn(), loss_fn(), monitor_training_step() (+2 more)
 
 ### Community 55 - "compare_training_runs.py"
-Cohesion: 0.08
-Nodes (26): 1. Parallelism Types, 2. GPU Acceleration (Cross-Platform), 3. MPI (Distributed Memory), 4. OpenMP (Shared Memory), 5. Hybrid MPI+OpenMP, 6. Multi-Threading & Distributed Computing, 7. SLURM Job Scheduling, 8. Load Balancing (+18 more)
+Cohesion: 0.14
+Nodes (14): 1. Parallelism Types, 3. MPI (Distributed Memory), 4. OpenMP (Shared Memory), 5. Hybrid MPI+OpenMP, 7. SLURM Job Scheduling, 8. Load Balancing, 9. Dask (Python Distributed), Checklist (+6 more)
 
 ### Community 56 - "Turing.jl Model Design"
 Cohesion: 0.12
 Nodes (13): Lux.jl, Checklist, DifferentialEquations.jl, Expert Agent, Solver Selection, Checklist, Core Packages, Expert Agent (+5 more)
 
 ### Community 57 - "solver-selection.py"
-Cohesion: 0.10
-Nodes (9): compare_solvers(), demo(), detect_stiffness(), explicit_solver_example(), get_solver(), implicit_solver_example(), solve_with_protection(), stepsize_controller_configs() (+1 more)
+Cohesion: 0.12
+Nodes (7): compare_solvers(), demo(), detect_stiffness(), explicit_solver_example(), implicit_solver_example(), solve_with_protection(), stiffness_detection_example()
 
 ### Community 58 - "machine-learning/SKILL.md"
-Cohesion: 0.13
-Nodes (11): Best Practices, Data Wrangling and Communication, Expert Agent, Checklist, DevOps and ML Infrastructure, Experiment Tracking, Expert Agent, Checklist (+3 more)
+Cohesion: 0.10
+Nodes (14): Best Practices, Data Wrangling and Communication, Expert Agent, Checklist, DevOps and ML Infrastructure, Experiment Tracking, Expert Agent, Expert Agent (+6 more)
 
 ### Community 59 - "Core Skills"
 Cohesion: 0.09
 Nodes (24): Automated (AWS Lambda), AWS Secrets Manager, Best Practices, Checklist, CI Pipeline, Common Pitfalls, Expert Agent, External Secrets Operator (K8s) (+16 more)
 
 ### Community 60 - "Numerical Methods Implementation"
-Cohesion: 0.09
-Nodes (21): Checklist, Expert Agent, Performance, Python/Julia Ecosystem Selection, Toolchain, Differentiable MD (JAX-MD), Differentiable Physics (JAX), Expert Agent (+13 more)
+Cohesion: 0.20
+Nodes (9): Differentiable Physics (JAX), Expert Agent, Linear Algebra, Numerical Methods Implementation, Numerical Stability, ODE Solving, Optimization, Parallelization Strategies (+1 more)
 
 ### Community 61 - "jax"
-Cohesion: 0.05
-Nodes (22): check_recompilation(), compare_implementations(), dynamic_fn(), jit_matmul(), loss_fn(), memory_profile(), naive_matmul(), profile_decorator() (+14 more)
+Cohesion: 0.04
+Nodes (25): example_quick_prototyping(), fast_grad_fn(), loss_fn(), manual_batch_loss(), model_fn(), count_params(), create_mesh_examples(), debug_sharding() (+17 more)
 
 ### Community 62 - "Scientific Feature Development"
-Cohesion: 0.08
-Nodes (24): [Catalyst Reactions](../catalyst-reactions/SKILL.md), [CI/CD Patterns](../ci-cd-patterns/SKILL.md), [Compiler Patterns](../compiler-patterns/SKILL.md), [Core Julia Patterns](../core-julia-patterns/SKILL.md), Core Skills, [Differential Equations](../differential-equations/SKILL.md), [Interop Patterns](../interop-patterns/SKILL.md), [Julia Testing Patterns](../julia-testing-patterns/SKILL.md) (+16 more)
+Cohesion: 0.06
+Nodes (32): 1. Multiple Dispatch & Type System, 2. Performance Optimization, 3. The SciML Ecosystem, 4. Julia Development Workflow, [Catalyst Reactions](../catalyst-reactions/SKILL.md), Checklist, [CI/CD Patterns](../ci-cd-patterns/SKILL.md), [Compiler Patterns](../compiler-patterns/SKILL.md) (+24 more)
 
 ### Community 63 - "Pre-Implementation Review"
 Cohesion: 0.12
 Nodes (11): compare_configs(), compare_metrics(), extract_config(), extract_metrics(), _find_convergence_epoch(), main(), print_comparison_report(), _print_config_comparison() (+3 more)
 
-### Community 64 - "MD Simulation Setup"
-Cohesion: 0.15
-Nodes (13): Checklist, Engine Selection, Equilibration, Expert Agent, GROMACS, LAMMPS, MD Simulation Setup, ML Interatomic Potentials (+5 more)
+### Community 64 - "hmm.py"
+Cohesion: 0.20
+Nodes (11): glmm(), main(), print_results(), run_inference(), forward_log_prob(), scan_fn(), forward_one_step(), main() (+3 more)
 
 ### Community 65 - "DocCheckResult"
 Cohesion: 0.05
@@ -2698,8 +2722,8 @@ Cohesion: 0.05
 Nodes (5): _in_design(), test_every_required_section_subsection_and_field_is_read_exactly_once(), test_falsifiability_property_needs_pass_with_rationale(), test_fifo_to_lifo_replacement_needs_a_declared_reason(), test_kept_scripts_exist()
 
 ### Community 71 - "prototype_skeleton.py"
-Cohesion: 0.06
-Nodes (30): 1. Load inputs and choose the language, 2. Build the minimal implementation, 3. Run the three validation passes, 4. Emit the predicted observable, 5. Reconcile code against formalism, 6. Write `T3_prototype.md`, feed back, lint, Failure modes worth naming, Fan-out (Claude Code multi-agent) (+22 more)
+Cohesion: 0.16
+Nodes (9): 2. Build the minimal implementation, body(), extract_observable(), integrate(), Params, _self_test(), State, step() (+1 more)
 
 ### Community 72 - "Julia Graph Neural Networks"
 Cohesion: 0.13
@@ -2709,9 +2733,9 @@ Nodes (10): _analyze_convergence(), _analyze_cost_function(), _analyze_gradient(
 Cohesion: 0.13
 Nodes (14): 01_spark.md artifact, 1. Hear the rough version, 2. Targeted elicitation (only on gaps), 3. Produce three candidate framings, 4. Elevator test, 5. Self-check against the three components, 6. Write `01_spark.md` and hand off, Failure modes worth naming (+6 more)
 
-### Community 74 - "dais_demo.py"
-Cohesion: 0.10
-Nodes (13): get_data(), kernel(), main(), model(), run_nuts(), run_svi(), GaussianShell, main() (+5 more)
+### Community 74 - "numpyro_distributions"
+Cohesion: 0.05
+Nodes (40): get_data(), kernel(), main(), model(), run_nuts(), run_svi(), birthdays_model(), special_effect() (+32 more)
 
 ### Community 75 - "vqe_hydrogen.py"
 Cohesion: 0.14
@@ -2727,11 +2751,11 @@ Nodes (21): Advanced Diagnostics, Autocorrelation Plots, Common Failure Modes, D
 
 ### Community 78 - "test_spark_falsifiable_claim.py"
 Cohesion: 0.08
-Nodes (41): _anchored(), architecture(), argument(), test_aims_table_problems(), test_bad_claim_type(), test_bad_stage_raises(), test_bare_locator_words_are_not_locators(), test_central_claim_must_have_exactly_one_id_line() (+33 more)
+Nodes (40): _anchored(), architecture(), argument(), test_aims_table_problems(), test_bad_claim_type(), test_bare_locator_words_are_not_locators(), test_central_claim_must_have_exactly_one_id_line(), test_central_claim_needs_stable_id() (+32 more)
 
 ### Community 79 - "jax_numpy"
-Cohesion: 0.05
-Nodes (34): compute_rdf(), main(), exponential_phase(), gompertz_model(), logistic_growth(), hollomon_model(), linear_elastic(), power_law_hardening() (+26 more)
+Cohesion: 0.04
+Nodes (37): compute_rdf(), main(), exponential_phase(), gompertz_model(), logistic_growth(), first_order_decay(), pseudo_first_order(), second_order_decay() (+29 more)
 
 ### Community 80 - "Julia HPC & Distributed Computing"
 Cohesion: 0.09
@@ -2765,13 +2789,13 @@ Nodes (21): Additional Resources, Checklist, Compiled Loops with lax.scan, Compi
 Cohesion: 0.10
 Nodes (21): Atomistic-Continuum Multiscale Coupling (MD/Continuum handshake), Coupling Stability Criteria (Explicit vs Implicit), Data Assimilation Coupling (4D-Var), Multi-Physics Coupling Patterns, Electromagnetics-Thermal Coupling (Joule heating), Fluid-Structure Interaction (FSI), Particle-Fluid Coupling (DEM-CFD), PINN-Based Multi-Physics (shared network) (+13 more)
 
-### Community 88 - "science-hub/SKILL.md"
-Cohesion: 0.29
-Nodes (6): Checklist, Expert Agents, Hub Skills, Routing Decision Tree, Routing Table, Science Suite (science-hub)
+### Community 88 - "cfd_taylor_green.py"
+Cohesion: 0.12
+Nodes (11): advect_scalar(), compute_divergence_max(), compute_enstrophy(), compute_kinetic_energy(), compute_vorticity(), laplacian(), main(), navier_stokes_step() (+3 more)
 
-### Community 89 - "limit_recovery_check.py"
-Cohesion: 0.27
-Nodes (8): _absolute_max(), _as_array(), check_limit_recovery(), _cli(), _ks_distance(), LimitRecoveryResult, _relative_l2(), _relative_max()
+### Community 89 - "._check_routing_redundancy"
+Cohesion: 0.11
+Nodes (3): TestRoutingRedundancy, main(), MetadataValidator
 
 ### Community 90 - "Execution"
 Cohesion: 0.05
@@ -2821,10 +2845,6 @@ Nodes (20): ACEpotentials.jl — install and fit (Julia 1.12, v0.10.x), Checklis
 Cohesion: 0.10
 Nodes (20): Basic Reproduction Number on Networks, Bimodal Distribution Detection, Checklist, Chimera States, Common Pitfalls, Detection and Visualization, Ecosystem Selection, Epidemic Models on Networks (+12 more)
 
-### Community 103 - "pinn_heat_equation.py"
-Cohesion: 0.12
-Nodes (9): analytical_solution(), compute_pde_residual(), count_parameters(), HeatPINN, main(), pinn_loss(), sample_boundary_points(), sample_collocation_points() (+1 more)
-
 ### Community 104 - "Authentication & Authorization Patterns"
 Cohesion: 0.09
 Nodes (21): analyze_ecosystem.py, CI/CD Integration, context_budget_checker.py, Directory Structure, doc_checker.py, enable_all_plugins.py, License, Maintenance Tools (+13 more)
@@ -2849,21 +2869,21 @@ Nodes (19): Auth Middleware, Authentication & Authorization Patterns, Authorizat
 Cohesion: 0.15
 Nodes (10): first_author_surname(), main(), parse_bibfile(), parse_entry(), render_stub(), first_author_surname(), key_for_entry(), main() (+2 more)
 
+### Community 113 - "NumPyro Core Mastery"
+Cohesion: 0.12
+Nodes (15): ArviZ Integration, Best Practices, Checklist, Convergence Diagnostics, Expert Agents, Fixing Divergences, Guide Selection, Inference Method Selection (+7 more)
+
 ### Community 114 - "Nonlinear Dynamics Expert"
 Cohesion: 0.11
-Nodes (19): Bayesian Approximations, Calculus for Backpropagation, Chain Rule, Checklist, Core Mathematical Domains, Expert Agent, Hessian-Vector Product, Information Bottleneck (+11 more)
+Nodes (19): Bayesian Approximations, Checklist, Core Mathematical Domains, Einstein Notation, Expert Agent, Forward Pass, Gradient Flow Analysis, Information Bottleneck (+11 more)
 
 ### Community 115 - "Advanced ML Systems"
 Cohesion: 0.11
 Nodes (19): Amplitude Equations: Complex Ginzburg-Landau, Checklist, Common Pitfalls, Dispersion Relation, Expert Agents, FitzHugh-Nagumo (Julia + MethodOfLines.jl), Gray-Scott Model (JAX), JAX: Dispersion Relation Sweep (+11 more)
 
-### Community 116 - "analyze_activations.py"
-Cohesion: 0.07
-Nodes (10): ActivationHook, analyze_activation_statistics(), diagnose_activation_pathologies(), main(), print_activation_report(), register_activation_hooks(), compute_gradient_stats(), diagnose_gradient_pathology() (+2 more)
-
-### Community 117 - "get_user"
-Cohesion: 0.25
-Nodes (4): delete_user(), get_user(), update_user(), UserUpdate
+### Community 117 - "test-flow.sh"
+Cohesion: 0.21
+Nodes (10): f(), FAKE, GIT_CONFIG_GLOBAL, HC_TERMINAL_ID, HERDR_FLOW_CONFIG, HERDR_FLOW_ROOT, ok(), PATH (+2 more)
 
 ### Community 118 - "LLM Evaluation"
 Cohesion: 0.11
@@ -2898,16 +2918,16 @@ Cohesion: 0.12
 Nodes (17): API Design Principles, API Versioning, Best Practices, Checklist, Common Pitfalls, Consistent Error Response, Cursor-Based (GraphQL Relay), DataLoader (N+1 Prevention) (+9 more)
 
 ### Community 126 - "statistical-physics-hub/SKILL.md"
-Cohesion: 0.17
-Nodes (5): Algorithm Selection, Best Practices, Checklist, Computational Methods & Algorithms, Expert Agent
+Cohesion: 0.09
+Nodes (15): Algorithm Selection, Best Practices, Checklist, Computational Methods & Algorithms, Expert Agent, Best Practices, Checklist, Composition with neighboring skills (+7 more)
 
 ### Community 127 - "JAX Core Programming"
 Cohesion: 0.12
 Nodes (17): Bayesian Inference, [Bayesian PINN](../bayesian-pinn/SKILL.md), [Bayesian SINDy Workflow](../bayesian-sindy-workflow/SKILL.md), [Bayesian UDE in JAX](../bayesian-ude-jax/SKILL.md), [Bayesian UDE Workflow](../bayesian-ude-workflow/SKILL.md), Checklist, [Consensus MCMC with Pigeons](../consensus-mcmc-pigeons/SKILL.md), Core Skills (+9 more)
 
-### Community 128 - "demonstrate_donation"
-Cohesion: 0.29
-Nodes (4): configurable_network(), demonstrate_donation(), good_static_layers(), inplace_update()
+### Community 128 - "dev-suite/hooks/session_start.py"
+Cohesion: 0.27
+Nodes (4): detect_stack(), get_current_head(), main(), read_progress_file()
 
 ### Community 129 - "Julia Neural Architectures"
 Cohesion: 0.12
@@ -2938,8 +2958,8 @@ Cohesion: 0.12
 Nodes (17): [Bayesian PINN](../bayesian-pinn/SKILL.md), [Bayesian UDE Workflow](../bayesian-ude-workflow/SKILL.md), [Bifurcation Analysis](../bifurcation-analysis/SKILL.md), [Catalyst Reactions](../catalyst-reactions/SKILL.md), Checklist, Core Skills, [Differential Equations](../differential-equations/SKILL.md), [Equation Discovery (SINDy)](../equation-discovery/SKILL.md) (+9 more)
 
 ### Community 136 - "os"
-Cohesion: 0.07
-Nodes (18): main(), model_1(), transition_fn(), model_2(), model_3(), model_4(), model_5(), run_inference() (+10 more)
+Cohesion: 0.10
+Nodes (14): main(), model_1(), transition_fn(), model_2(), model_3(), model_4(), model_5(), run_inference() (+6 more)
 
 ### Community 137 - "example_production_training"
 Cohesion: 0.15
@@ -2947,7 +2967,7 @@ Nodes (4): create_dataset(), example_production_training(), train_step(), MLP
 
 ### Community 138 - "json"
 Cohesion: 0.05
-Nodes (22): main(), main(), main(), _cli(), ConvergenceResult, run_convergence(), _demo(), load_predicted_observable() (+14 more)
+Nodes (16): main(), main(), main(), classify(), due_hubs(), main(), _demo(), load_predicted_observable() (+8 more)
 
 ### Community 139 - "doe_generator.py"
 Cohesion: 0.12
@@ -2963,11 +2983,11 @@ Nodes (15): Confidential Comments to Editor (if needed), Document format, Major 
 
 ### Community 142 - "time"
 Cohesion: 0.06
-Nodes (21): example_quick_prototyping(), fast_grad_fn(), loss_fn(), manual_batch_loss(), model_fn(), benchmark_comparison(), exponential_decay_jax(), exponential_decay_numpy() (+13 more)
+Nodes (19): check_recompilation(), compare_implementations(), dynamic_fn(), jit_matmul(), loss_fn(), memory_profile(), naive_matmul(), profile_decorator() (+11 more)
 
 ### Community 143 - "simulation-and-hpc/SKILL.md"
-Cohesion: 0.15
-Nodes (9): Simulation Expert Agent, Checklist, Coarse-Graining, DPD (Dissipative Particle Dynamics), Expert Agent, Methods Overview, Multiscale Modeling, Parallelization Strategy (+1 more)
+Cohesion: 0.08
+Nodes (22): Simulation Expert Agent, Checklist, Engine Selection, Equilibration, Expert Agent, GROMACS, LAMMPS, MD Simulation Setup (+14 more)
 
 ### Community 144 - "julia-mastery/SKILL.md"
 Cohesion: 0.12
@@ -2981,13 +3001,13 @@ Nodes (16): AUTO-07p minimal usage sketch, Bifurcation Analysis, BifurcationKit.
 Cohesion: 0.12
 Nodes (16): 1. Type System Design, 2. Multiple Dispatch Patterns, 3. Performance Tuning, 4. Metaprogramming, Abstract Type Hierarchy, Checklist, Core Julia Patterns, Expert Agent (+8 more)
 
-### Community 147 - "stack_across_files.py"
-Cohesion: 0.43
-Nodes (3): blocks(), main(), sort_key()
+### Community 147 - "limit_recovery_check.py"
+Cohesion: 0.27
+Nodes (8): _absolute_max(), _as_array(), check_limit_recovery(), _cli(), _ks_distance(), LimitRecoveryResult, _relative_l2(), _relative_max()
 
-### Community 148 - "sanitize_readme_probe"
-Cohesion: 0.07
-Nodes (9): _classify_language(), _confidence_for(), sanitize_readme_probe(), SanitizedProbe, test_sanitizing_a_wrapped_value_refuses(), TestSanitizerAdversarial, TestSanitizerBenign, TestSanitizerLanguageHint (+1 more)
+### Community 148 - "dataclasses"
+Cohesion: 0.17
+Nodes (4): _classify_language(), _confidence_for(), SanitizedProbe, test_sanitizing_a_wrapped_value_refuses()
 
 ### Community 149 - "Core Skills"
 Cohesion: 0.13
@@ -3053,13 +3073,13 @@ Nodes (15): Bayesian PINN — see sibling skill, Checklist, Composition with nei
 Cohesion: 0.07
 Nodes (57): arch(), build(), conflicting(), gate(), swap(), test_aim_coverage_exact_match_passes(), test_architecture_without_aims_is_a_finding(), test_bad_severity_and_resolution() (+49 more)
 
-### Community 165 - "science-hub/SKILL.md"
-Cohesion: 0.18
-Nodes (11): [Advanced Optimization](../advanced-optimization/SKILL.md), [Control Theory](../control-theory/SKILL.md), Core Skills, [GPU Acceleration](../gpu-acceleration/SKILL.md), [MD Simulation Setup](../md-simulation-setup/SKILL.md), [ML Force Fields](../ml-force-fields/SKILL.md), [Numerical Methods Implementation](../numerical-methods-implementation/SKILL.md), [Parallel Computing](../parallel-computing/SKILL.md) (+3 more)
+### Community 165 - "sanitize_readme_probe"
+Cohesion: 0.21
+Nodes (3): sanitize_readme_probe(), TestSanitizerAdversarial, TestSanitizerMechanics
 
 ### Community 166 - "API Design Principles"
-Cohesion: 0.13
-Nodes (15): Checklist, Expert Agent, Routing Decision Tree, Skill Selection Table, Statistical Physics Hub, 1. Equilibrium Statistical Mechanics, 2. Non-Equilibrium & Active Matter, 3. Correlation Analysis (+7 more)
+Cohesion: 0.11
+Nodes (19): 1. Equilibrium Statistical Mechanics, 2. Non-Equilibrium & Active Matter, 3. Correlation Analysis, 4. Experimental Connection, [Active Matter](../active-matter/SKILL.md), Checklist, Core Skills, [Correlation Analysis](../correlation-analysis/SKILL.md) (+11 more)
 
 ### Community 167 - "Path"
 Cohesion: 0.05
@@ -3086,8 +3106,8 @@ Cohesion: 0.10
 Nodes (20): 1. Hard rejection first, 1. Set the window and show the plan, 2. Pass A: orientation (30 to 60 minutes), 2. Score the rest, 3. Pass B: adversarial novelty (60 to 120 minutes), 3. Select, 4. Check, 4. If search is unavailable (+12 more)
 
 ### Community 173 - "test_spark_spark_articulator.py"
-Cohesion: 0.14
-Nodes (25): _card(), has(), p3(), test_cli_map_flag(), test_comments_and_comparison_signs_are_not_placeholders(), test_comments_and_fences_do_not_satisfy_declarations(), test_every_required_section_table_and_field_is_read_exactly_once(), test_good_artifacts_pass() (+17 more)
+Cohesion: 0.12
+Nodes (26): _card(), has(), p3(), test_cli_exit_codes(), test_cli_map_flag(), test_comments_and_comparison_signs_are_not_placeholders(), test_comments_and_fences_do_not_satisfy_declarations(), test_every_required_section_table_and_field_is_read_exactly_once() (+18 more)
 
 ### Community 174 - "Workflow"
 Cohesion: 0.13
@@ -3106,7 +3126,7 @@ Cohesion: 0.14
 Nodes (13): 1. Physics Fidelity, 2. Training Stability, 3. Framework Choice, 4. Validation, Core Responsibilities, Delegation Strategy, Examples, Neural Operators (FNO / DeepONet) (+5 more)
 
 ### Community 178 - "Advanced Optimization"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (13): Advanced Optimization, Bayesian Optimization, BoTorch, Constraint Programming (OR-Tools), Convex Optimization (CVXPY), Expert Agent, Mixed-Integer Programming, Multi-Objective Optimization (+5 more)
 
 ### Community 179 - "Bayesian SINDy Workflow"
@@ -3134,8 +3154,8 @@ Cohesion: 0.27
 Nodes (4): _agent_names(), _all_skill_names(), _registered_skill_names(), TestDispatchEdgesAreDeclared
 
 ### Community 185 - "diffrax"
-Cohesion: 0.07
-Nodes (22): backsolve_adjoint_example(), loss(), simulate(), checkpoint_adjoint_example(), loss(), simulate(), vector_field(), checkpoint_memory_tradeoff() (+14 more)
+Cohesion: 0.13
+Nodes (12): backsolve_adjoint_example(), loss(), simulate(), checkpoint_adjoint_example(), loss(), simulate(), vector_field(), checkpoint_memory_tradeoff() (+4 more)
 
 ### Community 186 - "Julia GPU Kernels"
 Cohesion: 0.14
@@ -3157,9 +3177,9 @@ Nodes (14): Advanced Patterns, Best Practices, Checklist, Common Pitfalls, Exper
 Cohesion: 0.14
 Nodes (14): A/B Testing, Best Practices, Checklist, Common Pitfalls, Evaluation Types, Expert Agent, Human Evaluation, Inter-Rater Agreement (+6 more)
 
-### Community 191 - "NumPyro Core Mastery"
-Cohesion: 0.12
-Nodes (15): ArviZ Integration, Best Practices, Checklist, Convergence Diagnostics, Expert Agents, Fixing Divergences, Guide Selection, Inference Method Selection (+7 more)
+### Community 191 - "functional_training_loop"
+Cohesion: 0.16
+Nodes (7): create_batch_iterator(), create_train_state(), functional_training_loop(), jit_train_step(), scan_step(), train_step(), TrainState
 
 ### Community 192 - "hierarchical_model_template.py"
 Cohesion: 0.15
@@ -3310,8 +3330,8 @@ Cohesion: 0.17
 Nodes (12): Advanced configuration (`Inputs`), Basic pattern (Turing target), Checklist, Composition with arbitrary log-densities, Composition with neighboring skills, Consensus MCMC with Pigeons.jl, Diagnostics, Expert Agent (+4 more)
 
 ### Community 230 - "jax-computing/SKILL.md"
-Cohesion: 0.29
-Nodes (7): [Constitutive Equations](../constitutive-equations/SKILL.md), Core Skills, [DMA & Rheology](../dma-rheology/SKILL.md), [FEM/FEA](../fem-fea/SKILL.md), [Harmonic Response & Superposition](../harmonic-response-superposition/SKILL.md), [Nanocomposites & Adaptive Materials](../nanocomposites-and-adaptive-materials/SKILL.md), [Transient Networks & CAN](../transient-networks-and-can/SKILL.md)
+Cohesion: 0.17
+Nodes (12): Checklist, [Constitutive Equations](../constitutive-equations/SKILL.md), Continuum Mechanics & Rheology Hub, Core Skills, [DMA & Rheology](../dma-rheology/SKILL.md), Expert Agent, [FEM/FEA](../fem-fea/SKILL.md), [Harmonic Response & Superposition](../harmonic-response-superposition/SKILL.md) (+4 more)
 
 ### Community 231 - "Core Skills"
 Cohesion: 0.17
@@ -3338,8 +3358,8 @@ Cohesion: 0.17
 Nodes (12): Diagnostic Checklist, Enzyme Debugging, Expert Agent, Gradient Clipping, Gradient Monitoring, Julia Training Diagnostics, Learning Rate Range Test, Mutation Fix Example (+4 more)
 
 ### Community 237 - "Core Skills"
-Cohesion: 0.29
-Nodes (7): Core Skills, [DevOps ML Infrastructure](../devops-ml-infrastructure/SKILL.md), [Federated Learning](../federated-learning/SKILL.md), [ML Engineering Production](../ml-engineering-production/SKILL.md), [ML Pipeline Workflow](../ml-pipeline-workflow/SKILL.md), [Model Deployment Serving](../model-deployment-serving/SKILL.md), [Model Optimization Deployment](../model-optimization-deployment/SKILL.md)
+Cohesion: 0.17
+Nodes (12): Checklist, Core Skills, [DevOps ML Infrastructure](../devops-ml-infrastructure/SKILL.md), Expert Agent, [Federated Learning](../federated-learning/SKILL.md), ML Deployment, [ML Engineering Production](../ml-engineering-production/SKILL.md), [ML Pipeline Workflow](../ml-pipeline-workflow/SKILL.md) (+4 more)
 
 ### Community 238 - "ML Pipeline Workflow"
 Cohesion: 0.17
@@ -3418,7 +3438,7 @@ Cohesion: 0.18
 Nodes (10): Abstract template, Claim-type variants, Length variants, Long (300-400 words), Self-check, Short (100-150 words), Standard (200-250 words), Structure (+2 more)
 
 ### Community 259 - "Glass & Collective Dynamics"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (7): Cooperative & Collective Dynamics, Delegation, Expert Agent, Glass & Collective Dynamics, Glass & Jamming, Percolation Theory, Routing Within This Skill
 
 ### Community 260 - "review_check.py"
@@ -3426,8 +3446,8 @@ Cohesion: 0.11
 Nodes (27): _aim_coverage(), architecture_aims(), check(), _clean(), _decision(), _exactly_once(), _fatal_flaws_open(), _filled() (+19 more)
 
 ### Community 261 - "Bayesian Universal Differential Equations in JAX"
-Cohesion: 0.33
-Nodes (6): Constitutive Equations, Delegation, Expert Agent, Fitting Workflow (Prony Series to DMA Data), Model Catalog, Selecting a Hyperelastic Model
+Cohesion: 0.20
+Nodes (7): Continuum Mechanics Engineer Agent, Constitutive Equations, Delegation, Expert Agent, Fitting Workflow (Prony Series to DMA Data), Model Catalog, Selecting a Hyperelastic Model
 
 ### Community 262 - "Bioinformatics"
 Cohesion: 0.18
@@ -3449,9 +3469,9 @@ Nodes (11): Advanced System Image Options, App Bundling with Artifacts, Checklis
 Cohesion: 0.18
 Nodes (11): Checklist, Core Skills, [Deep Learning Experimentation](../deep-learning-experimentation/SKILL.md), Deep Learning Mastery, Expert Agents, [Model Optimization](../model-optimization-deployment/SKILL.md), [Neural Architecture Patterns](../neural-architecture-patterns/SKILL.md), [Neural Network Mathematics](../neural-network-mathematics/SKILL.md) (+3 more)
 
-### Community 267 - "Continuum Mechanics & Rheology Hub"
-Cohesion: 0.40
-Nodes (5): Checklist, Continuum Mechanics & Rheology Hub, Expert Agent, Routing Decision Tree, Skill Selection Table
+### Community 267 - "load_plugin_json"
+Cohesion: 0.18
+Nodes (4): load_plugin_json(), TestCommandRegistration, TestSubSkillReachability, TestVersionSync
 
 ### Community 268 - "Rare-Events Sampling"
 Cohesion: 0.18
@@ -3466,16 +3486,16 @@ Cohesion: 0.18
 Nodes (11): Checklist, Composition with neighboring skills, Diagnostics, Expert Agents, Julia ecosystem, Method selection, Minimal pattern — JAX cloning for SCGF, Minimal pattern — OPS two-state TPS (+3 more)
 
 ### Community 271 - "Signal Processing"
-Cohesion: 0.14
-Nodes (14): Digital Filter Design, Expert Agent, FFT Analysis, Filter Type Reference, Resampling and Interpolation, Signal Processing, Signal Processing Checklist, Spectral Estimation Methods (+6 more)
+Cohesion: 0.08
+Nodes (25): Digital Filter Design, Expert Agent, FFT Analysis, Filter Type Reference, Resampling and Interpolation, Signal Processing, Signal Processing Checklist, Spectral Estimation Methods (+17 more)
 
 ### Community 272 - "MD Trajectory Analysis"
 Cohesion: 0.18
 Nodes (11): Bayesian A/B Testing, Best Practices, Causal Inference Methods, Checklist, Common Pitfalls, Expert Agent, Hypothesis Testing Framework, Multiple Testing Correction (+3 more)
 
 ### Community 273 - "Julia Web Development"
-Cohesion: 0.18
-Nodes (11): [Active Matter](../active-matter/SKILL.md), [Advanced Simulations](../advanced-simulations/SKILL.md), Core Skills, [Extreme Value Statistics](../extreme-value-statistics/SKILL.md), [Glass & Collective Dynamics](../glass-and-collective-dynamics/SKILL.md), [Multiscale Modeling](../multiscale-modeling/SKILL.md), [Non-Equilibrium Theory](../non-equilibrium-theory/SKILL.md), [Physical Learning Systems](../physical-learning-systems/SKILL.md) (+3 more)
+Cohesion: 0.12
+Nodes (16): [Active Matter](../active-matter/SKILL.md), [Advanced Simulations](../advanced-simulations/SKILL.md), Checklist, Core Skills, Expert Agent, [Extreme Value Statistics](../extreme-value-statistics/SKILL.md), [Glass & Collective Dynamics](../glass-and-collective-dynamics/SKILL.md), [Multiscale Modeling](../multiscale-modeling/SKILL.md) (+8 more)
 
 ### Community 274 - "Iterative Test Execution & Auto-Fix"
 Cohesion: 0.18
@@ -3546,8 +3566,8 @@ Cohesion: 0.20
 Nodes (10): Advanced Test Patterns, Aqua.jl Quality Checks, Checklist, CI Integration (GitHub Actions), Expert Agent, JET.jl Static Analysis, Julia Testing Patterns, Quality Checks (+2 more)
 
 ### Community 292 - "Model Optimization & Deployment"
-Cohesion: 0.09
-Nodes (18): Expert Agent, Federated Learning, Production Checklist, Checklist, Expert Agent, ML Deployment, Routing Decision Tree, Skill Selection Table (+10 more)
+Cohesion: 0.18
+Nodes (10): Best Practices, Common Pitfalls, Deployment Checklist, Expert Agent, Framework Conversion, Hardware Optimization, Model Optimization & Deployment, Optimization Techniques (+2 more)
 
 ### Community 293 - "Documenting a Julia Package with Documenter.jl"
 Cohesion: 0.20
@@ -3557,9 +3577,9 @@ Nodes (10): Documenting a Julia Package with Documenter.jl, Pitfalls, Security, 
 Cohesion: 0.20
 Nodes (10): Embeddings and Similarity, Expert Agent, Hugging Face Text Classification, Named Entity Recognition, NLP Fundamentals, NLP Pipeline Checklist, POS Tagging and Dependency Parsing, Sentiment Analysis (+2 more)
 
-### Community 295 - "enzyme_kinetics.py"
-Cohesion: 0.22
-Nodes (4): competitive_inh_fit(), competitive_inhibition(), hill_equation(), michaelis_menten()
+### Community 295 - "science-suite/hooks/session_end.py"
+Cohesion: 0.28
+Nodes (3): get_recent_commits(), get_uncommitted_files(), main()
 
 ### Community 296 - "rank_ideas.py"
 Cohesion: 0.15
@@ -3593,9 +3613,9 @@ Nodes (7): DVC for Data Versioning, Experiment Comparison, Experiment Tracking, 
 Cohesion: 0.12
 Nodes (23): card_ids(), check(), _check_pass_a(), _check_pass_b(), one(), field(), fields(), _foundational_problems() (+15 more)
 
-### Community 305 - "os"
-Cohesion: 0.07
-Nodes (12): detect_stack(), get_current_head(), main(), read_progress_file(), has_uncommitted_changes(), main(), get_recent_commits(), get_uncommitted_files() (+4 more)
+### Community 305 - "science-suite/hooks/session_start.py"
+Cohesion: 0.28
+Nodes (3): detect_compute_env(), main(), read_progress_file()
 
 ### Community 306 - "Test Automation"
 Cohesion: 0.22
@@ -3625,9 +3645,9 @@ Nodes (8): 3× threshold: when to override, Example for Rheo-XPCS at APS 8-ID-I 
 Cohesion: 0.14
 Nodes (13): 1. Instrument capability map, 2. Pre-registered metrics, 3. Controls, 4. Power analysis, 5. Design-of-experiments matrix, 6. Multimodal sequencing (when applicable), 7. Risk register, 8. Timeline and resources (+5 more)
 
-### Community 313 - "load_plugin_json"
-Cohesion: 0.18
-Nodes (4): load_plugin_json(), TestCommandRegistration, TestSubSkillReachability, TestVersionSync
+### Community 313 - "concept_extractor.py"
+Cohesion: 0.28
+Nodes (3): extract_candidates(), extract_prose(), main()
 
 ### Community 314 - "Harmonic Response & Time-Temperature Superposition"
 Cohesion: 0.22
@@ -3646,7 +3666,7 @@ Cohesion: 0.22
 Nodes (9): Choosing a workload, Optional: SnoopCompile.jl, Pitfalls, Reducing Julia TTFL and TTFX with PrecompileTools.jl, Step 1: Measure first, Step 2: Add a PrecompileTools workload, Step 3: Fix invalidations when TTFL does not improve, Step 4: Verify (+1 more)
 
 ### Community 319 - "importlib_util"
-Cohesion: 0.18
+Cohesion: 0.10
 Nodes (14): check_block(), _check_live(), _fields(), _live_module(), main(), test_block_only_in_comment_or_fence_does_not_count(), test_duplicate_block_heading_flagged(), test_duplicate_field_flagged() (+6 more)
 
 ### Community 320 - "mortality.py"
@@ -3673,9 +3693,9 @@ Nodes (4): _run(), test_published_convergence_command_runs(), test_published_lim
 Cohesion: 0.29
 Nodes (4): check(), main(), _run(), steps()
 
-### Community 326 - "numpyro"
-Cohesion: 0.08
-Nodes (21): dawid_skene(), get_data(), hierarchical_dawid_skene(), item_difficulty(), logistic_random_effects(), mace(), main(), multinomial() (+13 more)
+### Community 326 - "analyze_activations.py"
+Cohesion: 0.07
+Nodes (10): ActivationHook, analyze_activation_statistics(), diagnose_activation_pathologies(), main(), print_activation_report(), register_activation_hooks(), compute_gradient_stats(), diagnose_gradient_pathology() (+2 more)
 
 ### Community 327 - "example_multi_device_scaling"
 Cohesion: 0.32
@@ -3773,13 +3793,17 @@ Nodes (3): Lead skills, Where `SKILL.md` wins, Which skill
 Cohesion: 0.25
 Nodes (8): Allocation profiling, Pitfalls, Profiling Julia Performance, Step 1: Profile to find hot code, Step 2: Type instability with JET.jl, Step 3: Prove allocation-freedom with AllocCheck.jl, Step 4: Fix the root cause, Step 5: Re-measure and guard
 
-### Community 354 - "bayesian-inference/SKILL.md"
-Cohesion: 0.27
-Nodes (4): Julia Pro Agent, Nonlinear Dynamics Expert Agent, Statistical Physicist Agent, Bayesian PINN Skill
+### Community 355 - "bayesian-inference/SKILL.md"
+Cohesion: 0.16
+Nodes (10): Julia Pro Agent, Nonlinear Dynamics Expert Agent, Statistical Physicist Agent, Bayesian PINN Skill, ADVI Pattern, Checklist, Expert Agents, Variational Inference (+2 more)
 
-### Community 355 - "Turing.jl Model Design"
-Cohesion: 0.12
-Nodes (14): Basic Model, Checklist, Composition with neighboring skills, Embedding a DiffEq solve, Embedding a Lux neural network, Expert Agents, Hierarchical Model, Turing.jl Model Design (+6 more)
+### Community 356 - "numerical-prototype"
+Cohesion: 0.15
+Nodes (13): 1. Load inputs and choose the language, 3. Run the three validation passes, 4. Emit the predicted observable, 5. Reconcile code against formalism, 6. Write `T3_prototype.md`, feed back, lint, Failure modes worth naming, Fan-out (Claude Code multi-agent), Handoff (+5 more)
+
+### Community 357 - "Turing.jl Model Design"
+Cohesion: 0.15
+Nodes (11): Checklist, init_params(), Basic Model, Best Practices, Checklist, Composition with neighboring skills, Embedding a DiffEq solve, Embedding a Lux neural network (+3 more)
 
 ### Community 358 - "_check_formatting"
 Cohesion: 0.29
@@ -3842,7 +3866,7 @@ Cohesion: 0.29
 Nodes (7): Best Practices, Checklist, Common Pitfalls, Deep Learning Experimentation, Directory Structure, Experiment Tracking, Expert Agent
 
 ### Community 374 - "dimensional_audit.py"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (7): Common Pitfalls, Delegation, DMA & Rheology, Dynamic Mechanical Analysis (DMA), Expert Agent, Rheology, Workflow: From Raw Data to Constitutive Model
 
 ### Community 375 - "Mathematical Foundations of Correlation Functions"
@@ -3850,7 +3874,7 @@ Cohesion: 0.33
 Nodes (6): Checklist, Expert Agent, Fourier, Laplace & Wavelet, Mathematical Foundations of Correlation Functions, Transforms
 
 ### Community 376 - "plugin_directives.py"
-Cohesion: 0.24
+Cohesion: 0.21
 Nodes (4): AgentDirective, BasePluginDirective, CommandDirective, SkillDirective
 
 ### Community 377 - "demo_with_blackjax"
@@ -3868,10 +3892,6 @@ Nodes (6): 1. Quality Impact, 2. Security Posture, 3. Test Coverage, 4. Performa
 ### Community 380 - "Chain-of-Thought Decision Framework"
 Cohesion: 0.33
 Nodes (6): Chain-of-Thought Decision Framework, Step 1: System decomposition, Step 2: Technology Selection, Step 3: API Design, Step 4: AI Architecture (if applicable), Step 5: Observability & Operations
-
-### Community 381 - "Physical Systems & Correlation Functions"
-Cohesion: 0.33
-Nodes (6): Best Practices, Checklist, Composition with neighboring skills, Domain Selection, Expert Agent, Physical Systems & Correlation Functions
 
 ### Community 382 - "Best Practices"
 Cohesion: 0.33
@@ -3905,17 +3925,13 @@ Nodes (7): 1. Structural Typing (Protocols), 2. Generics and TypeVars, 3. Strict
 Cohesion: 0.24
 Nodes (4): get_head(), get_recent_commits(), get_uncommitted_files(), main()
 
-### Community 390 - "Julia Interoperability Patterns"
-Cohesion: 0.29
-Nodes (6): Best Practices, Checklist, Expert Agent, Julia Interoperability Patterns, PythonCall.jl (Python), RCall.jl (R)
-
 ### Community 391 - "Testing a Julia Package"
 Cohesion: 0.33
 Nodes (6): Optional: parallel test files, Optional: workspace (compat `julia >= "1.12"` only), Run tests, Scientific test content, Test project (any Julia), Testing a Julia Package
 
-### Community 392 - "nlsq"
-Cohesion: 0.04
-Nodes (22): example_1_max_iterations(), exponential(), example_2_auto_recovery(), example_3_diagnostic_analysis(), example_4_comparison(), four_parameter_logistic(), inhibition_model(), buffer_capacity() (+14 more)
+### Community 392 - "enzyme_kinetics.py"
+Cohesion: 0.22
+Nodes (4): competitive_inh_fit(), competitive_inhibition(), hill_equation(), michaelis_menten()
 
 ### Community 393 - "review-pr.md"
 Cohesion: 0.40
@@ -3933,21 +3949,17 @@ Nodes (6): Infrastructure as Code (Terraform), Module Structure, Terraform Best 
 Cohesion: 0.33
 Nodes (6): Accessibility Checker, Automated Scripts, Master Orchestrator, Performance Profiler, Security Scanner, Test Runner
 
-### Community 398 - "test_dev_suite_integrity.py"
-Cohesion: 0.33
-Nodes (6): Operations, Performance, Production Readiness, Security, Testing, Validation Checklist
-
 ### Community 399 - "Stage 9: Adversarial review and refinement"
 Cohesion: 0.17
 Nodes (11): Bottleneck route, Clusters, Decision, Fatal flaws, Kill switch, Loop-backs, Narrative, Premortem (+3 more)
 
-### Community 400 - "test_science_suite_integrity.py"
+### Community 400 - "dev-hub/SKILL.md"
 Cohesion: 0.18
 Nodes (6): Checklist, Dev Suite (dev-hub), Expert Agents, Hub Skills, Routing Decision Tree, Routing Table
 
 ### Community 401 - "numpy"
-Cohesion: 0.04
-Nodes (51): generate_batch_size_scaling(), generate_memory_optimization_chart(), generate_optimizer_comparison(), generate_speedup_chart(), generate_training_progress(), main(), setup_plot_style(), demo_comparison() (+43 more)
+Cohesion: 0.03
+Nodes (36): benchmark_comparison(), exponential_decay_jax(), exponential_decay_numpy(), example_1_max_iterations(), exponential(), example_2_auto_recovery(), example_3_diagnostic_analysis(), example_4_comparison() (+28 more)
 
 ### Community 402 - "Four invariants you enforce"
 Cohesion: 0.33
@@ -3974,20 +3986,20 @@ Cohesion: 0.33
 Nodes (6): Automation Tools, Basic CI Workflow, Checklist, Documentation Deployment, Expert Agent, Julia CI/CD Patterns
 
 ### Community 408 - "callbacks_demo.py"
-Cohesion: 0.12
-Nodes (9): BestParameterTracker, example1_progress_bar(), example2_iteration_logging(), example3_early_stopping(), example4_callback_chain(), example5_custom_callback(), exponential_decay(), generate_sample_data() (+1 more)
+Cohesion: 0.19
+Nodes (8): example1_progress_bar(), example2_iteration_logging(), example3_early_stopping(), example4_callback_chain(), example5_custom_callback(), exponential_decay(), generate_sample_data(), main()
 
 ### Community 409 - "Physical Learning Systems"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (7): Contrastive Hebbian Learning & Energy-Based Models, Coupled Learning, Delegation, Expert Agent, Physical Learning Systems, Plasticity & Memory in Disordered Materials, Scope Boundary
 
 ### Community 411 - "Graph Theory"
 Cohesion: 0.33
 Nodes (5): Checklist, Common pitfalls, Composition with neighboring skills, DSPy Basics, Expert Agents
 
-### Community 412 - "concept_extractor.py"
-Cohesion: 0.28
-Nodes (3): extract_candidates(), extract_prose(), main()
+### Community 412 - "pytest"
+Cohesion: 0.10
+Nodes (14): _normalize_component_entry(), _normalize_component_list(), _read_frontmatter(), load_frontmatter(), test_agent_frontmatter_validity(), test_agents_exist(), test_skill_frontmatter_validity(), test_julia_prototype_skeleton_self_test_runs() (+6 more)
 
 ### Community 413 - "Dispatch templates"
 Cohesion: 0.20
@@ -4013,13 +4025,13 @@ Nodes (5): API Reference Example, Reference Documentation for Numpyro Core Maste
 Cohesion: 0.33
 Nodes (6): Checklist, Common Fixes, Expert Agent, Julia Performance Tuning, Optimization Workflow, Profiling Tools
 
-### Community 420 - "Linear Algebra Essentials"
-Cohesion: 0.50
-Nodes (4): Einstein Notation, Forward Pass, Gradient Flow Analysis, Linear Algebra Essentials
+### Community 420 - "convergence_study.py"
+Cohesion: 0.38
+Nodes (3): _cli(), ConvergenceResult, run_convergence()
 
 ### Community 421 - "pathlib"
-Cohesion: 0.06
-Nodes (10): analyze_ecosystem(), extract_domains(), parse_frontmatter(), run_all_tests(), TestPluginReview, TestMetadataValidator, import_from_path(), TestCompareTrainingRuns (+2 more)
+Cohesion: 0.07
+Nodes (9): analyze_ecosystem(), extract_domains(), parse_frontmatter(), run_all_tests(), TestPluginReview, TestMetadataValidator, import_from_path(), TestCompareTrainingRuns (+1 more)
 
 ### Community 422 - "Merge All Branches"
 Cohesion: 0.50
@@ -4049,6 +4061,10 @@ Nodes (4): Checklist, Examples, Run Experiment, Workflow
 Cohesion: 0.40
 Nodes (4): PySINDy and Symbolic Regression — Full Code Reference, PySINDy (Python), Related Python Packages, Symbolic Regression (Julia)
 
+### Community 431 - "Routing: backend selection, failover and degraded modes"
+Cohesion: 0.25
+Nodes (7): Availability states, Configuration, Failover, Routing: backend selection, failover and degraded modes, Selection order, Slots and backends, What each outcome lets you claim
+
 ### Community 432 - "Scientific Communication"
 Cohesion: 0.40
 Nodes (4): Canonical Lux training loop, Custom Message Passing, Lux Training Loop, Custom Message Passing, and Molecular GNN — Full Reference, Molecular Property Prediction
@@ -4061,9 +4077,13 @@ Nodes (5): Calculus and Backpropagation - Complete Reference, Chain Rule, Multiv
 Cohesion: 0.40
 Nodes (5): Adam, Convergence Rates, Loss Landscape, Momentum Methods, Optimization Theory
 
+### Community 435 - "herdr-flow: Plan → Build → Review → Ship on Herdr GUI"
+Cohesion: 0.25
+Nodes (7): Ground rules, herdr-flow: Plan → Build → Review → Ship on Herdr GUI, Red flags, Stage 1: Plan, Stage 2: Build, Stage 3: The review-fix loop (kind `plan` or `code`), Stage 4: Ship
+
 ### Community 436 - "bayesian_workflow_template.py"
 Cohesion: 0.16
-Nodes (9): check_diagnostics(), extract_results(), load_data(), main(), model(), plot_traces(), posterior_predictive_check(), prior_predictive_check() (+1 more)
+Nodes (10): check_diagnostics(), extract_results(), load_data(), main(), model(), plot_traces(), posterior_predictive_check(), prior_predictive_check() (+2 more)
 
 ### Community 437 - "Core Skills"
 Cohesion: 0.22
@@ -4085,9 +4105,9 @@ Nodes (4): Approval Gates, Azure Multi-Approver, GitHub Actions Environment, Git
 Cohesion: 0.50
 Nodes (4): Blue-Green, Canary (Argo Rollouts), Deployment Strategies, Rolling
 
-### Community 442 - "Julia Mastery"
-Cohesion: 0.25
-Nodes (8): 1. Multiple Dispatch & Type System, 2. Performance Optimization, 3. The SciML Ecosystem, 4. Julia Development Workflow, Checklist, Expert Agent, Julia Mastery, Routing Decision Tree
+### Community 442 - "PrototypeSkeleton"
+Cohesion: 0.33
+Nodes (9): extract_observable(), integrate!(), Params, _self_test(), State, step!(), PrototypeSkeleton, PrototypeSkeleton (+1 more)
 
 ### Community 443 - "01_basic_fault_tolerance.py"
 Cohesion: 0.50
@@ -4101,9 +4121,9 @@ Nodes (8): 1. Build a three-layer search plan, 2. Steelman every paper, 3. Build
 Cohesion: 0.50
 Nodes (4): CLI UX Design (POSIX, GoReleaser/Cargo Dist), Concurrency Primitives (Mutex/RWLock/Atomics/Lock-Free), Systems & CLI Engineering Skill, Memory Management (Arena/Pool Allocators)
 
-### Community 446 - "Core Skills"
-Cohesion: 0.22
-Nodes (9): [Active Matter](../active-matter/SKILL.md), Core Skills, [Correlation Analysis](../correlation-analysis/SKILL.md), [Correlation Computational Methods](../correlation-computational-methods/SKILL.md), [Correlation Experimental Data](../correlation-experimental-data/SKILL.md), [Correlation Math Foundations](../correlation-math-foundations/SKILL.md), [Correlation Physical Systems](../correlation-physical-systems/SKILL.md), [Non-Equilibrium Theory](../non-equilibrium-theory/SKILL.md) (+1 more)
+### Community 446 - "colloidal_dynamics"
+Cohesion: 0.36
+Nodes (6): colloidal_dynamics(), compute_forces(), force_on_i(), pair_force(), drift(), soft_repulsion_force()
 
 ### Community 447 - "Section 1: Agent Restructuring"
 Cohesion: 0.50
@@ -4189,21 +4209,25 @@ Nodes (3): 1. `bayesian_workflow_template.py`, 2. `hierarchical_model_template.p
 Cohesion: 0.67
 Nodes (3): Customization Checklist, For a New Project, 🚀 Quick Start
 
-### Community 478 - "Julia Visualization Patterns"
-Cohesion: 0.29
-Nodes (7): Backend Selection, Best Practices, Checklist, Expert Agent, Julia Visualization Patterns, Makie.jl, Plots.jl
+### Community 478 - "Loss Curves"
+Cohesion: 0.40
+Nodes (5): Loss Curves, Overfitting (train↓, val↑), Plateaus, Spikes, Underfitting (both high)
 
-### Community 508 - "Graph Theory"
-Cohesion: 0.33
-Nodes (5): Application-Specific Delegation, Core Concepts, Expert Agents, Graph Theory, Spectral Graph Theory Quick Reference
+### Community 508 - "run_parallel_chains"
+Cohesion: 0.20
+Nodes (6): parallel_tempering_step(), run_parallel_chains(), run_single_chain(), step(), run_pmap_chains(), run_chain_on_device()
 
 ### Community 711 - "Selection: [idea slug]"
 Cohesion: 0.29
 Nodes (6): Hard rejection, Portfolio, Score notes, Scores, Selection: [idea slug], Weakest assumption
 
-### Community 714 - "Extreme Value Statistics"
-Cohesion: 0.40
-Nodes (4): Checklist, Composition with neighboring skills, Expert Agents, Extreme Value Statistics
+### Community 713 - "dimensional_audit.py"
+Cohesion: 0.38
+Nodes (3): extract_equations(), format_annotation(), main()
+
+### Community 715 - "neural_ode_surrogate"
+Cohesion: 0.27
+Nodes (7): neural_ode_surrogate(), solve_neural_ode(), surrogate_log_prob(), log_prob(), train_surrogate(), loss_fn(), step()
 
 ### Community 2367 - "01 Knowledge primitives"
 Cohesion: 0.40
@@ -4217,49 +4241,117 @@ Nodes (4): 02 Relationship map, Anomalies and tensions, Directions, Relations
 Cohesion: 0.40
 Nodes (4): 03 Candidate ideas, C1: <short title>, C2: <short title>, Portfolio note
 
-### Community 2370 - "Optimization.jl Patterns"
-Cohesion: 0.33
-Nodes (6): Algorithms, Checklist, Expert Agent, Optimization.jl Patterns, Optimization.jl vs JuMP.jl, Parameter Estimation Pattern
+### Community 2370 - "titration_curves.py"
+Cohesion: 0.20
+Nodes (4): buffer_capacity(), diprotic_titration(), monoprotic_titration(), simplified_titration()
 
 ### Community 2371 - "Primitive categories and idea operations"
 Cohesion: 0.50
 Nodes (3): Primitive categories and idea operations, Stage 1: the eight categories, Stage 3: the ten operations
 
-### Community 2372 - "Modern SciML Components"
-Cohesion: 0.33
-Nodes (6): DataDrivenDiffEq.jl (Equation Discovery), Lux.jl (Neural Networks), Modern SciML Components, SciMLSensitivity.jl (Gradient Through Solvers), UncertaintyQuantification.jl, Universal Differential Equations (UDEs)
+### Community 2372 - "Julia-first code architecture rules"
+Cohesion: 0.22
+Nodes (8): Bridging to the Python validation harness, Core rules, Julia-first code architecture rules, Package layout, Reconciling code against the formalism, Testing, Which environment, Why these rules
 
-### Community 2375 - "Loss Curves"
-Cohesion: 0.40
-Nodes (5): Loss Curves, Overfitting (train↓, val↑), Plateaus, Spikes, Underfitting (both high)
+### Community 2375 - "demonstrate_donation"
+Cohesion: 0.29
+Nodes (4): configurable_network(), demonstrate_donation(), good_static_layers(), inplace_update()
 
-### Community 2383 - "argparse"
-Cohesion: 0.05
-Nodes (25): extract_equations(), format_annotation(), main(), bayesian_linear_model(), example_bayesian_inference(), mle_loss(), mle_step(), generate_synthetic_data() (+17 more)
+### Community 2377 - "spectroscopy_peaks.py"
+Cohesion: 0.32
+Nodes (3): gaussian(), lorentzian(), multi_peak_model()
+
+### Community 2383 - "Julia Interoperability Patterns"
+Cohesion: 0.29
+Nodes (6): Best Practices, Checklist, Expert Agent, Julia Interoperability Patterns, PythonCall.jl (Python), RCall.jl (R)
+
+### Community 2384 - "Calculus for Backpropagation"
+Cohesion: 0.50
+Nodes (4): Calculus for Backpropagation, Chain Rule, Hessian-Vector Product, VJP vs JVP
 
 ### Community 2385 - "Creating a Julia App"
 Cohesion: 0.50
 Nodes (4): Creating a Julia App, Entry-point conventions, Installing and running, MCP servers
 
+### Community 2386 - "science-hub/SKILL.md"
+Cohesion: 0.29
+Nodes (6): Checklist, Expert Agents, Hub Skills, Routing Decision Tree, Routing Table, Science Suite (science-hub)
+
+### Community 2387 - "Failure modes of reviewer terminals under `hc`"
+Cohesion: 0.40
+Nodes (4): Classify a reviewer that did not finish, Failure modes of reviewer terminals under `hc`, Not yet verified against live tools, Why the design is what it is
+
+### Community 2388 - "Julia Visualization Patterns"
+Cohesion: 0.29
+Nodes (7): Backend Selection, Best Practices, Checklist, Expert Agent, Julia Visualization Patterns, Makie.jl, Plots.jl
+
+### Community 2389 - "Validation Checklist"
+Cohesion: 0.33
+Nodes (6): Operations, Performance, Production Readiness, Security, Testing, Validation Checklist
+
+### Community 2411 - "Python/Julia Ecosystem Selection"
+Cohesion: 0.33
+Nodes (5): Checklist, Expert Agent, Performance, Python/Julia Ecosystem Selection, Toolchain
+
+### Community 2413 - "Graph Theory"
+Cohesion: 0.33
+Nodes (5): Application-Specific Delegation, Core Concepts, Expert Agents, Graph Theory, Spectral Graph Theory Quick Reference
+
+### Community 2415 - "Optimization.jl Patterns"
+Cohesion: 0.33
+Nodes (6): Algorithms, Checklist, Expert Agent, Optimization.jl Patterns, Optimization.jl vs JuMP.jl, Parameter Estimation Pattern
+
+### Community 2416 - "Modern SciML Components"
+Cohesion: 0.33
+Nodes (6): DataDrivenDiffEq.jl (Equation Discovery), Lux.jl (Neural Networks), Modern SciML Components, SciMLSensitivity.jl (Gradient Through Solvers), UncertaintyQuantification.jl, Universal Differential Equations (UDEs)
+
+### Community 2419 - "implicit_adjoint_example"
+Cohesion: 0.60
+Nodes (4): implicit_adjoint_example(), loss(), simulate(), stiff_vector_field()
+
+### Community 2420 - "2. GPU Acceleration (Cross-Platform)"
+Cohesion: 0.40
+Nodes (5): 2. GPU Acceleration (Cross-Platform), Framework Selection, Implementation Examples, Julia (CUDA.jl), Python (CuPy & Numba)
+
+### Community 2421 - "stiff_chemical_kinetics"
+Cohesion: 0.67
+Nodes (3): stiff_chemical_kinetics(), log_prob(), robertson_ode()
+
+### Community 2423 - "Solver Selection"
+Cohesion: 0.50
+Nodes (4): ODE, Optimization, PDE, Solver Selection
+
+### Community 2426 - "Core Skills"
+Cohesion: 0.50
+Nodes (4): Core Skills, [Ecosystem Selection](../ecosystem-selection/SKILL.md), [GPU Acceleration](../gpu-acceleration/SKILL.md), [Numerical Methods Implementation](../numerical-methods-implementation/SKILL.md)
+
+### Community 2429 - "Molecular Dynamics (MD)"
+Cohesion: 0.67
+Nodes (3): Differentiable MD (JAX-MD), Molecular Dynamics (MD), Traditional Engines
+
+### Community 2430 - "6. Multi-Threading & Distributed Computing"
+Cohesion: 0.67
+Nodes (3): 6. Multi-Threading & Distributed Computing, Distributed Memory (Multi-Machine), Shared Memory (Multi-Threading)
+
 ## Knowledge Gaps
-- **1901 isolated node(s):** `Domain 5: Modern SciML Stack (Lux.jl + SciMLSensitivity)`, `Domain 7: Data-Driven Modeling (DataDrivenDiffEq.jl)`, `Examples`, `Lux.jl — Explicit Parameterization`, `Model Definition & Inference` (+1896 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6603 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **1957 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1907 isolated node(s):** `HERDR_FLOW_ROOT`, `HERDR_FLOW_CONFIG`, `HC_TERMINAL_ID`, `FAKE`, `GIT_CONFIG_GLOBAL` (+1902 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6630 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **1963 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `main()` connect `numpy` to `doe_generator.py`, `numpyro_distributions`, `nlsq`, `os`, `json`, `sensor_calibration.py`, `time`, `callbacks_demo.py`, `cfd_taylor_green.py`, `concept_extractor.py`, `formalism_code_reconcile.py`, `bayesian_workflow_template.py`, `Pre-Implementation Review`, `numpyro`, `dais_demo.py`, `Secrets Management Skill`, `vqe_hydrogen.py`, `argparse`, `jax_numpy`, `Neural Architecture Patterns`, `hierarchical_model_template.py`, `pinn_heat_equation.py`, `analyze_activations.py`, `lint_file`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+- **Why does `main()` connect `main` to `doe_generator.py`, `numpyro_distributions`, `os`, `json`, `sensor_calibration.py`, `time`, `numpy`, `numpyro_infer`, `callbacks_demo.py`, `formalism_code_reconcile.py`, `bayesian_workflow_template.py`, `concept_extractor.py`, `jax`, `Pre-Implementation Review`, `hmm.py`, `dimensional_audit.py`, `numpyro_distributions`, `Secrets Management Skill`, `vqe_hydrogen.py`, `jax_numpy`, `Neural Architecture Patterns`, `hierarchical_model_template.py`, `cfd_taylor_green.py`, `analyze_activations.py`, `lint_file`?**
+  _High betweenness centrality (0.142) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Domain 5: Modern SciML Stack (Lux.jl + SciMLSensitivity)`, `Domain 7: Data-Driven Modeling (DataDrivenDiffEq.jl)`, `Examples` to the rest of the system?**
-  _1901 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `doe_generator.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.11576354679802955 - nodes in this community are weakly interconnected._
-- **Why does `MCMC Diagnostics` connect `Neural Architecture Patterns` to `numpy`?**
-  _High betweenness centrality (0.122) - this node is a cross-community bridge._
+- **What connects `HERDR_FLOW_ROOT`, `HERDR_FLOW_CONFIG`, `HC_TERMINAL_ID` to the rest of the system?**
+  _1907 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `lint_command_file` be split into smaller, more focused modules?**
   _Cohesion score 0.07490079365079365 - nodes in this community are weakly interconnected._
+- **Why does `MCMC Diagnostics` connect `Neural Architecture Patterns` to `main`?**
+  _High betweenness centrality (0.134) - this node is a cross-community bridge._
 - **Should `numpyro_distributions` be split into smaller, more focused modules?**
-  _Cohesion score 0.06663141195134849 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06887755102040816 - nodes in this community are weakly interconnected._
+- **Why does `2. Build the minimal implementation` connect `prototype_skeleton.py` to `numerical-prototype`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._

@@ -4,6 +4,15 @@ Changelog
 v4.1.0 (2026-12-12)
 -------------------
 
+**dev-suite: new herdr-flow skill for Herdr GUI.** Request-to-PR delivery, registered
+as a hub: a cross-model reviewed plan, a worktree build by the Claude lead,
+review-fix loops by Codex plus ``agy`` or OMP (picked by model family, quota and
+availability, with one failover per round) that run until every agent signs off
+(cap 20 rounds), and a draft pull request or GitLab merge request, then reviewed
+with ``/dev-suite:review-pr``. ``flow.sh``
+enforces the round caps and the ship gate and writes lost review coverage into the PR
+body. Tested offline with fake CLIs only.
+
 **dev-suite: new three-brain-gui skill for Herdr GUI.** ``three-brain-tui`` is the
 Herdr TUI skill for supercomputers. On a laptop or desktop, Claude leads and Codex
 and Antigravity (``agy``) audit a frozen diff read-only through ``hc``. The two
