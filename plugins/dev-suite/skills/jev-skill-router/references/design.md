@@ -68,6 +68,7 @@ What it showed:
 - **`fit` is therefore weak evidence here.** 0.25 is the smallest change that helped on the tuning half. The set contains no case where Jev chose a wrong skill, so nothing measured shows what the fit gate still protects against.
 - **Scores move between runs.** Five intents run twice differed by 0.03 to 0.08 per score, so read a threshold to the nearest 0.05 and expect outcomes near a threshold to flip.
 - **Near-duplicate skills split the probability.** With five code-review skills installed, the best one got 0.54 and the request stayed `REVIEW` (`low_confidence`). That is the remaining main cause of misses; `--exclude` the duplicates not wanted.
+- **Excluding the duplicates fixes that request and little else.** A second run of all 60 intents with four of the five code-review skills excluded (`calibration-raw-exclude.jsonl`, 107 skills, thresholds unchanged) scored 48 of 60 against 47. The code-review request went from probability 0.54 (`REVIEW`) to 0.79 (`ROUTE`). Two unrelated requests also changed outcome, one each way, which is the run-to-run variation above. The remaining misses are hub and sub-hub pairs splitting the probability, `need` under 0.55 on science requests, and `needs_review` over 0.60.
 
 Limits: one catalogue, one model version, 60 intents labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 

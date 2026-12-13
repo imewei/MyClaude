@@ -1,9 +1,9 @@
 # Graph Report - MyClaude  (2026-12-13)
 
 ## Corpus Check
-- 608 files · ~524,759 words
+- 608 files · ~524,854 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .jsonl 1, .tex 1)
+- Unclassified: 9 file(s) not represented in the graph (top: (none) 6, .jsonl 2, .tex 1)
 
 ## Summary
 - 9967 nodes · 12234 edges · 2419 communities (480 shown, 1939 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b3402b9d`
+- Built from commit: `6b8953a8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -4376,7 +4376,7 @@ Nodes (15): example_quick_prototyping(), fast_grad_fn(), loss_fn(), manual_batch
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `main` to `doe_generator.py`, `dais_demo.py`, `hierarchical_model_template.py`, `enzyme_kinetics.py`, `argparse`, `Json`, `numpyro_distributions`, `result_enhancements_demo.py`, `dimensional_audit.py`, `callbacks_demo.py`, `bnn.py`, `formalism_code_reconcile.py`, `bayesian_workflow_template.py`, `concept_extractor.py`, `numpy`, `jax`, `Pre-Implementation Review`, `numpyro`, `Secrets Management Skill`, `vqe_hydrogen.py`, `jax_numpy`, `Neural Architecture Patterns`, `analyze_activations.py`, `lint_file`, `time`, `sensor_calibration.py`?**
-  _High betweenness centrality (0.141) - this node is a cross-community bridge._
+  _High betweenness centrality (0.129) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PrototypeSkeleton`, `Domain 5: Modern SciML Stack (Lux.jl + SciMLSensitivity)`, `Domain 7: Data-Driven Modeling (DataDrivenDiffEq.jl)` to the rest of the system?**
@@ -4384,7 +4384,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `doe_generator.py` be split into smaller, more focused modules?**
   _Cohesion score 0.11576354679802955 - nodes in this community are weakly interconnected._
 - **Why does `MCMC Diagnostics` connect `Neural Architecture Patterns` to `main`?**
-  _High betweenness centrality (0.137) - this node is a cross-community bridge._
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **Should `lint_command_file` be split into smaller, more focused modules?**
   _Cohesion score 0.07490079365079365 - nodes in this community are weakly interconnected._
 - **Should `dais_demo.py` be split into smaller, more focused modules?**
