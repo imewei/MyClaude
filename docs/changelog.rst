@@ -7,7 +7,8 @@ v4.1.0 (2026-12-12)
 **dev-suite: new three-brain-gui skill for Herdr GUI.** ``three-brain-tui`` is the
 Herdr TUI skill for supercomputers. On a laptop or desktop, Claude leads and Codex
 and Antigravity (``agy``) audit a frozen diff read-only through ``hc``. The two
-skills share no files.
+skills share no files. Both re-review after fixes: up to 3 rounds for review and
+verification, up to 10 for debugging.
 
 **dev-suite: three-brain rebuilt for Herdr TUI and HPC, and renamed
 three-brain-tui.** ``/dev-suite:three-brain`` no longer exists. OMP replaces Agy.

@@ -93,14 +93,7 @@ hc run --bg --name "tb-codex-$HC_TERMINAL_ID" --label owner=three-brain-gui --cw
   env "PATH=$PATH" codex --no-daemon --sandbox read-only --ask-for-approval never "${OFF[@]}" "${MCP[@]}" -c 'web_search="disabled"' --no-alt-screen "$(cat "$RUN/codex.md")"
 ```
 
-When dispatching only one auditor, drop the other's lines, including its prompt file from the check. Every part of those lines is load-bearing:
-
-- `env "PATH=$PATH"`: `hc` starts programs with its own login environment, which may not find `codex` or `node`.
-- `--no-daemon`: without it Codex runs its commands outside `hc`.
-- `--disable hooks`: a trusted Codex hook runs outside the read-only sandbox, and a new or changed one stops the launch at a trust question.
-- `--disable apps` and `plugins`, `web_search="disabled"`, and `mcp_servers.<name>.enabled=false`: connectors (GitHub, Google Drive and others can write), web search and MCP servers all run outside the sandbox. Overriding the whole `mcp_servers` table does not remove them. If Codex rejects a feature name, check `codex features list`.
-- `--settings`: the user's saved `agy` settings may auto-approve everything. Deny rules hold in every mode and these apply to this session only. `--mode plan` and `--sandbox` are not substitutes.
-- The task goes on the launch line, because a send to a booting agent can be dropped.
+When dispatching only one auditor, drop the other's lines, including its prompt file from the check. Every flag is load-bearing: read `references/launch-flags.md` before changing a launch line, or when one is rejected.
 
 **Known limit:** Codex keeps its own thread, worktree and subagent tools, which these flags do not remove. The prompt forbids them and the fingerprint reports new branches and worktrees, but state the limit in the report.
 
@@ -150,10 +143,46 @@ A finding is a hypothesis, not an instruction.
 1. Merge duplicates by root cause. Agreement between both auditors raises priority but proves nothing.
 2. Check every finding yourself against the code, spec and plan, with a reproduction or test where one is possible.
 3. Label each **confirmed**, **rejected** (with the reason) or **unverified** (with what is missing). Write the list to `$RUN/verdicts.md`.
-4. For a conflict or an important finding you cannot settle, send each auditor the other's claim (Template D, with the next `<n>`). One round, then decide or ask the user.
+4. For a conflict or an important finding you cannot settle, send each auditor the other's claim (Template D, with the next `<n>`). One pass, then decide or ask the user.
 5. In Review and Verify, fix confirmed findings within the task's scope. In Debug, fix the root cause once it is reproduced. Re-run the gate.
 
-After fixes, run another audit round only if the user asks or a CRITICAL fix changed the design.
+### Repeat until clean
+
+Review, Verify and Debug run in **rounds**; the first dispatch is round 1. Cross-analysis fixes nothing, so it has one round. The cross-examination in step 4 is a single pass inside a round, not a new round.
+
+| Mode | Start another round when | Clean when | Limit |
+|---|---|---|---|
+| Review, Verify | the round confirmed a CRITICAL or HIGH finding | a round confirms none (fix its MEDIUM and LOW ones, rerun the tests, finish) | 3 rounds |
+| Debug | the failure still occurs, or the round confirmed any bug | the failing command and the tests pass and the round confirmed no bug: zero bugs | 10 rounds |
+
+To start another round:
+
+1. After step 5's fixes, keep the last round's files, then freeze again (section 3): stage by name, rerun the tests, and take `review.diff` against the same BASE.
+
+   ```bash
+   RUN=<run directory>
+   mkdir -p "$RUN/round-<r>" && for f in "$RUN"/*; do if [ -f "$f" ]; then cp -p "$f" "$RUN/round-<r>/"; fi; done
+   ```
+
+2. Write Template E over each auditor's prompt file, under the next `<n>`. Keep the same `$RUN` and the same terminals: `agy` can read no other run folder.
+3. Take a new `tree.before`, send each auditor `Read <its prompt file> and follow it.`, then collect and compare as before.
+4. Check the findings as in steps 1-4 and add them to `$RUN/verdicts.md` under the round number.
+
+```bash
+RUN=<run directory>
+[ -s "$RUN/codex.md" ] && hc send --wait "tb-codex-$HC_TERMINAL_ID" "Read $RUN/codex.md and follow it." --timeout 100
+```
+
+The same for `agy` with `agy.md`, in its own call.
+
+Stop, and say which of these ended the loop:
+
+- **Clean**, as defined above.
+- **Limit reached.** Change nothing more: list the open and disputed findings, say that the last fixes were not reviewed, and ask the user.
+- **No auditor replied.** That is not a clean round. With one auditor missing, continue with the other and say that coverage was lost.
+- **The tree changed** while an auditor was working.
+
+Only confirmed findings about the target (the failure, the change and what the fixes touched) start a round. Report unrelated, unverified and repeated rejected ones without acting on them.
 
 ## 7. Clean up and report
 
@@ -180,6 +209,7 @@ Auditors: codex <answered | failed>; agy <answered | failed>
 <findings with verdicts>
 ## Result
 confirmed and fixed: N · rejected: N (reasons) · unverified: N
+Rounds: <r> of <limit>; ended: clean | limit | no reply | tree changed; open: <findings or none>
 Tests: <command, exit code>   Run files: <RUN path>
 Secrets: excluded from the diff and prompt only; read-only does not confine reading, so the auditors could open other files on this machine
 ```
@@ -188,4 +218,4 @@ If an auditor failed or was skipped, say so. Never write a review section for a 
 
 ## When to route without being asked
 
-Once this skill is loaded, announce in one line and dispatch `codex` when active work touches authentication, billing, migrations, deployment, permissions or secrets (describe secret changes in prose; never name those files to an auditor), or when the same command or bug has failed twice after an attempted fix (Debug mode).
+Once this skill is loaded, announce in one line and dispatch `codex` when active work touches authentication, billing, migrations, deployment, permissions or secrets (describe secret changes in prose; never name those files to an auditor), or when the same command or bug has failed twice after an attempted fix (Debug mode; say in the announcement that it can run up to 10 rounds).

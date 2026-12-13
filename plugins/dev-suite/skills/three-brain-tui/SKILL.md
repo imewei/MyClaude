@@ -111,10 +111,39 @@ A finding is a hypothesis, not an instruction.
 1. Merge duplicates by root cause. Agreement between both auditors raises priority but proves nothing.
 2. Check every finding yourself against the code, spec and plan, with a reproduction or test where one is possible (on the cluster, through the scheduler).
 3. Label each **confirmed**, **rejected** (with the reason) or **unverified** (with what is missing). Write the list to `$RUN/verdicts.md`.
-4. For a conflict or an important finding you cannot settle, run one cross-examination round: send each auditor the other's claim (Template D, with the next `<n>`). One round, then decide.
+4. For a conflict or an important finding you cannot settle, run one cross-examination pass: send each auditor the other's claim (Template D, with the next `<n>`). One pass, then decide.
 5. In Review and Verify, fix confirmed findings within the task's scope. In Debug, fix the root cause once it is reproduced. Re-run the gate.
 
-After fixes, run another audit round only if the user asks or a CRITICAL fix changed the design.
+### Repeat until clean
+
+Review, Verify and Debug run in **rounds**; the first dispatch is round 1. Cross-analysis fixes nothing, so it has one round. The cross-examination in step 4 is a single pass inside a round, not a new round.
+
+| Mode | Start another round when | Clean when | Limit |
+|---|---|---|---|
+| Review, Verify | the round confirmed a CRITICAL or HIGH finding | a round confirms none (fix its MEDIUM and LOW ones, rerun the tests, finish) | 3 rounds |
+| Debug | the failure still occurs, or the round confirmed any bug | the failing command and the tests pass and the round confirmed no bug: zero bugs | 10 rounds |
+
+To start another round:
+
+1. After step 5's fixes, keep the last round's files, then freeze again (section 3): stage by name, rerun the tests, and take `review.diff` against the same BASE.
+
+   ```bash
+   RUN=<run directory>
+   mkdir -p "$RUN/round-<r>" && for f in "$RUN"/*; do if [ -f "$f" ]; then cp -p "$f" "$RUN/round-<r>/"; fi; done
+   ```
+
+2. Write Template E over each auditor's prompt file, under the next `<n>`. Keep the same `$RUN` and the same panes.
+3. Take a new `tree.before`, run the Dispatch block of `references/herdr-transport.md` again, then collect and compare as before.
+4. Check the findings as in steps 1-4 and add them to `$RUN/verdicts.md` under the round number.
+
+Stop, and say which of these ended the loop:
+
+- **Clean**, as defined above.
+- **Limit reached.** Change nothing more: list the open and disputed findings, say that the last fixes were not reviewed, and ask the user.
+- **No auditor replied.** That is not a clean round. With one auditor missing, continue with the other and say that coverage was lost.
+- **The tree changed** while an auditor was working.
+
+Only confirmed findings about the target (the failure, the change and what the fixes touched) start a round. Report unrelated, unverified and repeated rejected ones without acting on them.
 
 ## 6. Clean up and report
 
@@ -129,6 +158,7 @@ Auditors: codex <answered | failed>; omp <answered | failed>
 <findings with verdicts>
 ## Result
 confirmed and fixed: N · rejected: N (reasons) · unverified: N
+Rounds: <r> of <limit>; ended: clean | limit | no reply | tree changed; open: <findings or none>
 Tests: <command, job id, exit code>   Run files: <RUN path>
 Not enforced: <launch restrictions that could not be applied, or none>
 Secrets: excluded from the diff and prompt only; read-only does not confine reading, so the auditors could open other files
@@ -138,4 +168,4 @@ If an auditor failed or was skipped, say so. Never write a review section for a 
 
 ## When to route without being asked
 
-Once this skill is loaded, announce in one line and dispatch `codex` when active work touches authentication, billing, migrations, deployment, permissions or secrets (describe secret changes in prose; never name those files to a pane), or when the same command or bug has failed twice after an attempted fix (Debug mode).
+Once this skill is loaded, announce in one line and dispatch `codex` when active work touches authentication, billing, migrations, deployment, permissions or secrets (describe secret changes in prose; never name those files to a pane), or when the same command or bug has failed twice after an attempted fix (Debug mode; say in the announcement that it can run up to 10 rounds).

@@ -71,7 +71,7 @@ agy: trace module boundaries, contracts, configuration and callers.
 
 For Cross-analysis without a failure, replace the Symptom lines with the question and its evidence, and ask for a position, the evidence for it, and what would change it.
 
-## Template D: Cross-examination (one round)
+## Template D: Cross-examination (one pass)
 
 Send with `hc send --wait` to the auditor that did not make the claim.
 
@@ -79,5 +79,22 @@ Send with `hc send --wait` to the auditor that did not make the claim.
 Another reviewer claims: "<finding, verbatim>"
 Try to refute it from the code. Start your reply with one line holding the words BEGIN,
 FINDINGS and the number <n>, joined by underscores. Answer CONFIRMED, REFUTED or UNCERTAIN with file:line evidence.
+End your reply with one line holding the words END, FINDINGS and the number <n>, joined by underscores.
+```
+
+## Template E: Re-review (round 2 and later)
+
+Sent to an auditor that already has the common block and its lens. A fresh auditor, replacing a lost or full one, gets the common block, lens and mode block instead.
+
+```text
+The change was updated after your last reply. The same rules apply: strictly READ-ONLY.
+Read <RUN>/review.diff and <RUN>/test.log again; both were rewritten.
+Fixed since then: <one line per fix, or "nothing">
+Rejected, with the reason: <one line per rejected finding, or "nothing">
+Still failing: <command and <RUN>/failure.log, or "nothing">
+Check that each fix works and broke nothing, and look for bugs that remain. If something is still
+failing, give up to 3 new root-cause hypotheses; already tried: <attempts and results>.
+Do not repeat a rejected finding without new evidence. Use the same one-line findings format.
+Start your reply with one line holding the words BEGIN, FINDINGS and the number <n>, joined by underscores.
 End your reply with one line holding the words END, FINDINGS and the number <n>, joined by underscores.
 ```
