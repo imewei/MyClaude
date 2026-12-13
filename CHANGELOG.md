@@ -9,6 +9,11 @@
 - science-suite session start probes Julia with `julia --version` (about 20 ms) instead of starting the runtime (about 250 ms).
 - Not measured: whether triggering changed. No prompt eval was run.
 
+### dev-suite: `jev-skill-router` thresholds calibrated
+- `need` 0.70 -> 0.55, `review` 0.50 -> 0.60, `fit` 0.65 -> 0.25, tuned by the new `scripts/calibrate.py` on the tuning half of 60 labelled intents (111-skill catalogue, `jev-1.14.0`).
+- Held-out half: 17 -> 21 of 30 correct, with no wrong or needless route before or after. Stage 1 kept an acceptable skill for all 38 routable intents.
+- Scores vary by 0.03 to 0.08 between runs; near-duplicate skills still cause `REVIEW`. Labels were written by the skill's author. Details in `references/design.md`.
+
 ### dev-suite: new `jev-skill-router` skill
 - Advisory skill selection through TypeSafe Jev, a decision model, registered as a hub and routed from `dev-hub`. `scripts/route.py` lists the skills the current agent can load (enabled plugins, project and user skills, minus any the model cannot invoke), asks Jev to rank them in parallel batches, checks a short list closely, and returns `ROUTE`, `NO_SKILL`, `REVIEW` or `UNAVAILABLE`.
 - A failed or malformed reply is `UNAVAILABLE`, never "no skill". A request that looks like it holds a secret is not sent. A suggestion grants no permission and waives no workflow gate.

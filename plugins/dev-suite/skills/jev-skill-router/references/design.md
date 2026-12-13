@@ -42,9 +42,41 @@ Evaluated in this order on the verify request:
 | the chosen skill's fit < 0.65 | `REVIEW` | `poor_candidate_fit` |
 | otherwise | `ROUTE` | `confident_match` |
 
-The question wording, the order of the gates and all seven thresholds come from one source, jev-agent-skill-router policy 1.1, because a threshold only means something with the wording it was tuned on. **They are uncalibrated here.** That project tuned them on `jev-1.13.0` with 24 synthetic skills, batches of 8 and descriptions only; this skill uses batches of 120, adds body excerpts in the verify request, and ranks a real catalog. Expect the conservative settings to return `REVIEW` often. Each threshold is a flag (`--confidence`, `--probability`, `--margin`, `--need`, `--no-skill`, `--review`, `--fit`), as are `--batch` and `--shortlist`.
+The question wording, the order of the gates and the starting thresholds come from one source, jev-agent-skill-router policy 1.1, because a threshold only means something with the wording it was tuned on. Each threshold is a flag (`--confidence`, `--probability`, `--margin`, `--need`, `--no-skill`, `--review`, `--fit`), as are `--batch` and `--shortlist`.
 
-To calibrate: write 50 or more requests with the outcome each should get (a named skill, no skill, or review), including near-neighbour skills and plain questions; split them into a tuning half and a held-out half before changing anything; change one threshold at a time on the tuning half; report the held-out half once. Measure wrong loads and needless loads separately, and count `UNAVAILABLE` replies instead of dropping them. Routing accuracy is a proxy: what matters is whether the task gets done correctly.
+## Calibration
+
+Three defaults were retuned on 2026-12-13 with `scripts/calibrate.py`; the other four are unchanged.
+
+| Threshold | Policy 1.1 | Now |
+|---|---|---|
+| `need` | 0.70 | 0.55 |
+| `review` | 0.50 | 0.60 |
+| `fit` | 0.65 | 0.25 |
+
+Setup: 60 synthetic intents (`calibration-set.json`: 38 that should route, each with a set of acceptable skills; 12 plain questions; 10 unclear or uncovered requests), split 30/30 into tuning and held-out halves before any request. One live route each on `jev-1.14.0` over a 111-skill catalogue (`calibration-raw.jsonl`: ids and scores only). Tuning replayed the saved replies offline, one threshold at a time, on the tuning half; a wrong or needless `ROUTE` cost three times a missed one.
+
+| | Correct, before | Correct, after | Wrong or needless routes |
+|---|---|---|---|
+| Tuning half (30) | 18 | 26 | 0 before, 0 after |
+| Held-out half (30) | 17 | 21 | 0 before, 0 after |
+
+What it showed:
+
+- **Stage 1 kept an acceptable skill in the shortlist for all 38 routable intents.** Batches of 120 with a shortlist of 3 lost none.
+- **The choice was never wrong; the gates rejected correct choices.** Every miss before tuning was a `REVIEW` on a skill in the acceptable set. The fit score was the main cause: correct choices scored from 0.16 to 0.96, and hub skills, whose excerpt is a routing table, scored lowest.
+- **`fit` is therefore weak evidence here.** 0.25 is the smallest change that helped on the tuning half. The set contains no case where Jev chose a wrong skill, so nothing measured shows what the fit gate still protects against.
+- **Scores move between runs.** Five intents run twice differed by 0.03 to 0.08 per score, so read a threshold to the nearest 0.05 and expect outcomes near a threshold to flip.
+- **Near-duplicate skills split the probability.** With five code-review skills installed, the best one got 0.54 and the request stayed `REVIEW` (`low_confidence`). That is the remaining main cause of misses; `--exclude` the duplicates not wanted.
+
+Limits: one catalogue, one model version, 60 intents labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
+
+```bash
+python3 scripts/calibrate.py collect   # live: two requests per intent, skips intents already recorded
+python3 scripts/calibrate.py sweep     # offline: tune on one half, report both
+```
+
+Delete `calibration-raw.jsonl` first to collect afresh. Edit `calibration-set.json` for another catalogue: an intent whose acceptable skills are not installed cannot be graded fairly.
 
 ## Which skills are eligible
 
@@ -78,7 +110,7 @@ Neither result has been reproduced with this skill, on Claude Code, or on this c
 
 ## Not verified
 
-- Anything beyond one live call. That call returned `REVIEW` (`poor_candidate_fit`): the obvious skill had probability 1.0 but fit 0.58, under the 0.65 threshold. It also showed that Jev puts nearly all of a batch's probability on one option, so the second and third shortlist places were ties broken by id order, not real runners-up.
+- Routing quality beyond the 60-intent calibration above, and any case where Jev's first choice is wrong.
 - Whether `jev-latest` behaves like the model the thresholds were tuned on.
 - Latency and cost on a real catalog.
 - Codex, agy and OMP skill folders, and whether a bare name is what each of those agents loads by.
