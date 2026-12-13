@@ -1,4 +1,4 @@
-"""Run the three-brain-tui and three-brain-gui shell self-checks under `make verify` and CI."""
+"""Run the three-brain-tui, three-brain-gui and herdr-flow shell self-checks under `make verify` and CI."""
 
 import subprocess
 import sys
@@ -10,6 +10,7 @@ SKILLS = Path(__file__).parents[2] / "plugins/dev-suite/skills"
 CHECKS = [
     "three-brain-tui/scripts/test-tree-fingerprint.sh",
     "three-brain-gui/scripts/test-tree-fingerprint.sh",
+    "herdr-flow/scripts/test-flow.sh",
 ]
 
 

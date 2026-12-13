@@ -34,6 +34,7 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [data-and-security](../data-and-security/SKILL.md) — Databases, SQL optimization, secrets management, auth patterns
 - [dev-workflows](../dev-workflows/SKILL.md) — Git workflow, documentation, debugging, Airflow pipelines
 - [three-brain-tui](../three-brain-tui/SKILL.md) — Claude leads; Codex and OMP audit read-only in Herdr TUI panes on supercomputers (review, verify, debug, cross-analysis)
+- [herdr-flow](../herdr-flow/SKILL.md) — Plan-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, bounded review by Codex plus agy or OMP, draft pull request
 - [three-brain-gui](../three-brain-gui/SKILL.md) — Claude leads; Codex and Antigravity (agy) audit read-only in Herdr GUI terminals on a laptop or desktop (same four modes)
 
 ## Routing Decision Tree
@@ -70,6 +71,10 @@ What is the primary concern?
 |   Triggers: second opinion, ask codex, ask agy, ask antigravity, cross-check, "use all three"
 |   --> dev-suite:three-brain-gui
 |
++-- Take a change from plan to draft PR with cross-model review (Herdr GUI)?
+|   Triggers: herdr flow, multi-agent workflow, plan-build-review-ship
+|   --> dev-suite:herdr-flow
+|
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to software-architect for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
@@ -86,6 +91,7 @@ What is the primary concern?
 | Prometheus, Grafana, tracing, SLOs, oncall | dev-suite:observability-and-sre |
 | SQL, database design, migrations, Redis, caching, Elasticsearch, vector search, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
 | Git branching, docs, debugging, Airflow | dev-suite:dev-workflows |
+| Herdr flow, plan-build-review-ship, multi-agent workflow from request to draft PR (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:herdr-flow |
 | Second opinion, ask codex, ask omp, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr TUI, `HERDR_ENV=1`) | dev-suite:three-brain-tui |
 | Second opinion, ask codex, ask agy, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:three-brain-gui |
 

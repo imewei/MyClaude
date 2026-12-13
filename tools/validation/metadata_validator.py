@@ -573,6 +573,7 @@ class MetadataValidator:
     _TIER2_STANDALONE_WHITELIST: ClassVar[set[str]] = {
         "three-brain-tui",      # dev-suite: Codex + OMP read-only audit in Herdr TUI
         "three-brain-gui",  # dev-suite: Codex + agy read-only audit in Herdr GUI
+        "herdr-flow",  # dev-suite: plan-to-PR multi-agent delivery in Herdr GUI
         "scientific-review",  # research-suite: peer-review deliverable
         "research-spark",     # research-suite: hub for the 9-stage pipeline; stage skills are unregistered sub-skills
     }

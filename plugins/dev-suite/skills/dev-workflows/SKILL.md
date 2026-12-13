@@ -1,6 +1,6 @@
 ---
 name: dev-workflows
-description: Meta-orchestrator for development workflows and tooling. Routes to Git workflow, documentation standards, data pipeline orchestration (Airflow), and systematic debugging skills. Use when managing Git branches and commits, maintaining documentation workflow standards, orchestrating data pipelines with Airflow, or systematically debugging runtime issues. For writing scientific software docs or tutorials, use documentation-expert or /docs.
+description: Meta-orchestrator for development workflows and tooling. Routes to Git workflow, documentation standards, data pipeline orchestration (Airflow), and systematic debugging skills. Use when managing Git branches and commits, maintaining documentation workflow standards, orchestrating data pipelines with Airflow, systematically debugging runtime issues, or taking a change from plan to draft pull request with cross-model review in Herdr GUI. For writing scientific software docs or tutorials, use documentation-expert or /docs.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -40,6 +40,9 @@ Three-agent work in Herdr TUI: Claude implements and arbitrates, Codex and OMP a
 ### [Three-Brain GUI](../three-brain-gui/SKILL.md)
 The same four modes in Herdr GUI on a laptop or desktop: Codex and Antigravity (agy) audit read-only through `hc`.
 
+### [Herdr Flow](../herdr-flow/SKILL.md)
+Request-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, bounded review rounds by Codex plus agy or OMP (quota-aware, with failover), draft pull request.
+
 ### [Config GC](../config-gc/SKILL.md)
 Human-in-the-loop garbage collection for `~/.claude` itself — stale skills, memory, hooks, permissions, MCP servers, and caches. Periodic maintenance of the Claude Code setup, not the project.
 
@@ -66,6 +69,9 @@ What is the workflow concern?
 +-- Second opinion / ask codex / ask agy / three-agent review or debug (Herdr GUI)?
 |   --> dev-suite:three-brain-gui
 |
++-- Plan, build, review and open a PR with several agents (Herdr GUI)?
+|   --> dev-suite:herdr-flow
+|
 +-- Clean up / audit ~/.claude itself (skills, hooks, permissions, caches)?
 |   --> dev-suite:config-gc
 |
@@ -84,6 +90,7 @@ What is the workflow concern?
 | Debugger, pdb, breakpoint, root cause                 | dev-suite:debugging-toolkit               |
 | Codex, OMP, second opinion, cross-check, all three, three-agent review or debug (Herdr TUI) | dev-suite:three-brain-tui |
 | Codex, agy, Antigravity, second opinion, cross-check, all three, three-agent review or debug (Herdr GUI) | dev-suite:three-brain-gui |
+| Plan-build-review-ship, multi-agent workflow, cross-model plan review, worktree build, draft PR delivery (Herdr GUI) | dev-suite:herdr-flow |
 
 ## Checklist
 
