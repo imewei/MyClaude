@@ -60,10 +60,10 @@ umask 077; mkdir -p "${SCRATCH:-$HOME/.cache}/three-brain-tui"; mktemp -d "${SCR
 
 - **Frozen** means `git diff --quiet -- <paths of the change>` succeeds and no untracked file belongs to the change. Stage the change's files by name. Commit only if the user asked. Leave unrelated edits alone: never stage or stash them; mention them in the report, since tests and auditors see the working tree.
 - **BASE** is `HEAD` for uncommitted work, or the merge-base with the target branch for a branch.
-- In Review and Verify, run the tests (below) **before** taking the diff, and wait for a scheduler job to return. A test run that rewrites a tracked file would otherwise leave the auditors reading a stale diff.
+- Before every diff, run the tests (below) into `$RUN/test.log` and, in Debug, the failing command into `$RUN/failure.log`, and wait for a scheduler job to return. A run that rewrites a tracked file after the diff would leave the auditors a stale one.
 
 ```bash
-RUN=<run directory> BASE=<base sha>
+RUN="<run directory>" BASE=<base sha>
 git diff --quiet -- <paths of the change> || { echo "not frozen (did the tests rewrite a file?): stage it and rerun the tests"; exit 1; }
 EXCLUDE=(); for p in '.env*' '*.env' 'secrets/**' 'secrets.y*ml' 'secrets.toml' 'secrets.json' 'secrets.ini' \
   '*credential*' '*credential*/**' '.netrc' 'id_rsa*' 'id_ed25519*' '*.pem' '*.key' '*.p12' '*.pfx'; do
@@ -92,14 +92,14 @@ With a scheduler and no allocation, submit the project's job script with a block
 3. Snapshot the tree, then prompt both at once (`<skill-dir>` is this skill's base directory):
 
 ```bash
-RUN=<run directory>
+RUN="<run directory>"
 bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.before"
 ```
 
 If the script exits non-zero, stop: without a fingerprint there is no check. Edit nothing until both auditors settle. Then confirm the tree did not move:
 
 ```bash
-RUN=<run directory>
+RUN="<run directory>"
 bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
 diff "$RUN/tree.before" "$RUN/tree.after" > "$RUN/tree.diff"; echo "diff exit=$?"; wc -l < "$RUN/tree.diff"
 ```
@@ -127,10 +127,10 @@ Review, Verify and Debug run in **rounds**; the first dispatch is round 1. Cross
 
 To start another round:
 
-1. After step 5's fixes, keep the last round's files, then freeze again (section 3): stage by name, rerun the tests, and take `review.diff` against the same BASE.
+1. After step 5's fixes, keep the last round's files, then freeze again (section 3): stage by name, rerun into `test.log` (Debug: `failure.log` too), and take `review.diff` against the same BASE.
 
    ```bash
-   RUN=<run directory>
+   RUN="<run directory>"
    mkdir -p "$RUN/round-<r>" && for f in "$RUN"/*; do if [ -f "$f" ]; then cp -p "$f" "$RUN/round-<r>/"; fi; done
    ```
 
@@ -141,9 +141,9 @@ To start another round:
 Stop, and say which of these ended the loop:
 
 - **Clean**, as defined above.
-- **Limit reached.** Change nothing more: list the open and disputed findings, say that the last fixes were not reviewed, and ask the user.
+- **Limit reached.** Step 5 still runs in the last round; then change nothing more: list what is open or disputed, say the last fixes were not reviewed, and ask the user.
 - **No auditor replied.** That is not a clean round. With one auditor missing, continue with the other and say that coverage was lost.
-- **The tree changed** while an auditor was working.
+- **Tree check failed:** an auditor wrote to the tree, or a change during the round has no explanation.
 
 Only confirmed findings about the target (the failure, the change and what the fixes touched) start a round. Report unrelated, unverified and repeated rejected ones without acting on them.
 
@@ -160,7 +160,7 @@ Auditors: codex <answered | failed>; omp <answered | failed>
 <findings with verdicts>
 ## Result
 confirmed and fixed: N · rejected: N (reasons) · unverified: N
-Rounds: <r> of <limit>; ended: clean | limit | no reply | tree changed; open: <findings or none>
+Rounds: <r> of <limit>; ended: clean | limit | no reply | tree check failed; open: <findings or none>
 Tests: <command, job id, exit code>   Run files: <RUN path>
 Not enforced: <launch restrictions that could not be applied, or none>
 Secrets: excluded from the diff and prompt only; read-only does not confine reading, so the auditors could open other files

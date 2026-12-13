@@ -1,6 +1,6 @@
 # Lead skills
 
-For code targets, the lead (Claude) adds its own pass by loading a skill with the Skill tool. The auditors cannot use these. `superpowers` and `mattpocock-skills` are separate plugins: use a skill only if it is in the available-skills list, otherwise follow `SKILL.md` alone and name the missing one in the report.
+For code targets, the lead (Claude) adds its own pass by loading a skill with the Skill tool. The auditors cannot use these. `superpowers` and `mattpocock-skills` are separate plugins: use a skill only if it is in the available-skills list, and name any missing one in the report. Without `mattpocock-skills:code-review`, use `dev-suite:code-review`, spec or not; for any other missing skill, follow `SKILL.md` alone.
 
 ## Which skill
 
@@ -12,7 +12,7 @@ For code targets, the lead (Claude) adds its own pass by loading a skill with th
 | Debug, also when flaky, hard to reproduce or a performance regression | add `mattpocock-skills:diagnosing-bugs` |
 | Debug, also for NaN/inf, JAX tracing, Julia dispatch, shape or numerical failures | add `dev-suite:smart-debug` |
 
-Give either review skill `$RUN/review.diff` as the change to review. Their own diff commands miss part of it: one sees only uncommitted changes, the other only commits.
+Give either review skill `$RUN/review.diff` as the change to review, **in place of its own diff step**: on a committed branch `dev-suite:code-review` would stop with "Nothing to review", and `mattpocock-skills:code-review` sees only commits.
 
 ## Where `SKILL.md` wins
 
