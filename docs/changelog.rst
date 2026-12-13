@@ -4,7 +4,13 @@ Changelog
 v4.1.0 (2026-12-12)
 -------------------
 
-**dev-suite: three-brain rebuilt for Herdr TUI and HPC.** OMP replaces Agy.
+**dev-suite: new three-brain-gui skill for Herdr GUI.** ``three-brain-tui`` is the
+Herdr TUI skill for supercomputers. On a laptop or desktop, Claude leads and Codex
+and Antigravity (``agy``) audit a frozen diff read-only through ``hc``. The two
+skills share no files.
+
+**dev-suite: three-brain rebuilt for Herdr TUI and HPC, and renamed
+three-brain-tui.** ``/dev-suite:three-brain`` no longer exists. OMP replaces Agy.
 Claude leads; Codex and OMP audit a frozen diff read-only for review,
 verification, debugging and cross-analysis, with scheduler jobs for tests on a
 cluster. Team mode and Agy's multimodal and long-context routes are removed.
@@ -14,6 +20,8 @@ cleanup is scoped to the lead session, and the ``subagent_stop.py``
 fabricated-review check is removed.
 A second review pass untruncated the tree comparison and hardened agent
 discovery; ``make lint`` now fails when ``ruff`` does.
+Spawned auditors also start with Codex hooks, connectors, web search and MCP
+servers off and OMP's MCP servers narrowed; this has not been run on a cluster.
 
 **research-suite: research-spark rebuilt as a 9-stage pipeline behind one hub**
 

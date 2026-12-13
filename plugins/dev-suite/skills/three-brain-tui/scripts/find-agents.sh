@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Resolve one Herdr agent handle per kind, scoped to a working directory.
 #
-# Why this is a script and not inline instructions: every three-brain invocation
+# Why this is a script and not inline instructions: every three-brain-tui invocation
 # needs the same selection, and it has three edge cases that are easy to get
 # wrong when rewritten from memory — prefix-vs-equality on cwd, a null `name`
 # on a user-started agent, and the caller's own pane appearing in the list.

@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Print a fingerprint of the worktree. Run before dispatching the auditors and
 # again after they settle: any difference means something was written.
-# Not covered: .git, nested repositories, anything outside the worktree.
+# Not covered: the rest of .git, nested repositories, anything outside the worktree.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 # Fail before printing anything: two equally incomplete snapshots would compare equal.
 stat -c %s . >/dev/null 2>&1 || { echo "tree-fingerprint: GNU stat is required" >&2; exit 1; }
 
 git rev-parse HEAD
+# Branches and worktrees live in .git, which the file checks below never see.
+git for-each-ref
+git worktree list --porcelain
 git --no-optional-locks status --porcelain
 git diff HEAD | git hash-object --stdin
 git diff --cached | git hash-object --stdin

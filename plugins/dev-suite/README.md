@@ -7,7 +7,7 @@ suite for zero-friction cross-concern agent delegation.
 ## Overview
 
 Dev Suite covers the complete software development lifecycle with 12 specialized agents
-(2 opus, 8 sonnet, 2 haiku), 14 registered slash commands, and 9 hub skills routing to
+(2 opus, 8 sonnet, 2 haiku), 14 registered slash commands, and 10 hub skills routing to
 36 sub-skills. From architecture design through CI/CD to production debugging, every
 engineering workflow is covered. Agents delegate across specializations automatically —
 software-architect delegates to quality-specialist for security audits, sre-expert hands
@@ -79,7 +79,7 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 | `/test-generate` | Generate comprehensive test suites |
 | `/workflow-automate` | Automate repeatable engineering workflows |
 
-## Skills (9 hubs → 36 sub-skills)
+## Skills (10 hubs → 36 sub-skills)
 
 Covers the complete SDLC:
 
@@ -91,6 +91,8 @@ Covers the complete SDLC:
 - **Quality**: Code review, debugging toolkit, test automation, E2E testing, validation,
   accessibility (WCAG), mobile testing
 - **Documentation**: Standards and best practices
+- **Multi-agent review**: `three-brain-tui` (Herdr TUI on supercomputers: Codex + OMP) and
+  `three-brain-gui` (Herdr GUI on a laptop or desktop: Codex + Antigravity)
 
 ## Hooks (7 events)
 

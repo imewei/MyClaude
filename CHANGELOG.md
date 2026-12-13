@@ -2,9 +2,14 @@
 
 ## v4.1.0 (2026-12-12)
 
-### dev-suite: `three-brain` rebuilt for Herdr TUI and HPC
+### dev-suite: new `three-brain-gui` skill for Herdr GUI
+- Separate from `three-brain-tui`, which stays the Herdr TUI skill for supercomputers. For a laptop or desktop: Claude leads; Codex (correctness) and Antigravity `agy` (structure and contracts) audit a frozen diff through `hc`.
+- Auditors are fresh child terminals started read-only (`codex --no-daemon --sandbox read-only` with hooks, connectors, plugins, web search and MCP servers switched off; `agy` with per-session deny rules for writes, commands, MCP and URLs). The skill shares no files with `three-brain-tui`.
+
+### dev-suite: `three-brain-tui` rebuilt for Herdr TUI and HPC
+- Renamed from `three-brain`: `/dev-suite:three-brain` no longer exists.
 - OMP replaces Agy. Claude leads; Codex (correctness) and OMP (structure and contracts) audit a frozen diff in Review, Verify, Debug and Cross-analysis modes.
-- Spawned auditors start restricted (`codex --sandbox read-only`; OMP's built-in tools limited to `read,grep,glob`), and a tree fingerprint checks every run.
+- Spawned auditors start restricted (`codex --no-daemon --sandbox read-only` with hooks, connectors, plugins, web search and MCP servers switched off; OMP's built-in tools limited to `read,grep,glob`, plus `--only-mcp` and `--no-lsp` where the installed version has them), and a tree fingerprint, now including branches and worktrees, checks every run. Tests run before the diff is taken. These launch restrictions have not been run on a cluster.
 - Cluster rules: scheduler jobs for tests, run files on a shared filesystem, no `/tmp` hand-offs.
 - Removed: Team mode (dev and content teams) and Agy's multimodal and long-context routes.
 - Fixed: `find-agents.sh` reported 0 agents when stdin was not a terminal, which could start duplicate panes.
@@ -20,7 +25,7 @@
 ### Fixes
 - Ruff SIM102 in `science-suite/.../nlsq-core-mastery/scripts/diagnose_optimization.py`, which had kept the CI lint job red.
 - `make lint` ignored a `ruff` failure when `mypy` passed, so `make verify` could report success on code CI rejects. The fallback used without `uv` had the same fault.
-- `three-brain`, from a second review: the tree comparison is no longer truncated; the fingerprint refuses to run without GNU `stat`; discovery handles backslashes and bounds path resolution; `JOB_ID` counts only on Grid Engine; the pane record is tab-separated; pytest runs both shell self-checks.
+- `three-brain-tui`, from a second review: the tree comparison is no longer truncated; the fingerprint refuses to run without GNU `stat`; discovery handles backslashes and bounds path resolution; `JOB_ID` counts only on Grid Engine; the pane record is tab-separated; pytest runs both shell self-checks.
 - `docs/integration-map.rst` and the scientific-workflows guide described the old research-spark layout and stale sub-skill counts; the `pyproject.toml` description counts are corrected.
 
 ## v4.0.6 (2026-10-13)

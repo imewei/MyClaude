@@ -8,6 +8,7 @@ Only the lead session runs `herdr` commands. Do not delegate them to subagents, 
 
 ```bash
 command -v codex; command -v omp
+codex --help | grep -c -- --no-daemon   # 0: this Codex is too old for the launch line below
 test -f "${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}/extensions/herdr-omp-agent-state.ts" && echo "omp integration ok"
 ```
 
@@ -46,12 +47,37 @@ An adopted pane may be in the middle of unrelated work. Read its last lines befo
 One new pane per agent. Take each pane id from `.result.pane.pane_id`; never guess ids.
 
 ```bash
-herdr pane split --current --direction right --cwd "$PWD" --no-focus
-herdr agent start codex-<slug>-<HHMMSS> --kind codex --pane <pane1> -- --sandbox read-only --ask-for-approval never --no-alt-screen
-
-herdr pane split --current --direction down --cwd "$PWD" --no-focus
-herdr agent start omp-<slug>-<HHMMSS> --kind omp --pane <pane2> -- --tools=read,grep,glob
+herdr pane split --current --direction right --cwd "$PWD" --no-focus   # Codex pane
+herdr pane split --current --direction down --cwd "$PWD" --no-focus    # OMP pane
 ```
+
+Record each pane (below), then start the agents. Codex's connectors, hooks, web search and MCP servers run outside its sandbox, so switch them off. The arrays do not survive between Bash calls, so run this block in one call:
+
+```bash
+list=$(codex features list) || { echo "cannot list features: Codex not started"; exit 1; }
+have=$(awk '{print $1}' <<<"$list"); OFF=()
+for f in hooks apps plugins browser_use browser_use_external computer_use in_app_browser image_generation; do
+  if grep -qx "$f" <<<"$have"; then OFF+=(--disable "$f"); else echo "not a feature here: $f"; fi
+done
+json=$(codex mcp list --json) || { echo "cannot list MCP servers: Codex not started"; exit 1; }
+MCP=()
+for s in $(jq -r '.[].name' <<<"$json"); do
+  case $s in *[!A-Za-z0-9_-]*) echo "unsafe MCP server name: $s"; exit 1;; esac
+  MCP+=(-c "mcp_servers.$s.enabled=false")
+done
+herdr agent start codex-<slug>-<HHMMSS> --kind codex --pane <pane1> -- --no-daemon --sandbox read-only --ask-for-approval never --no-alt-screen "${OFF[@]}" "${MCP[@]}" -c web_search=disabled
+```
+
+For OMP, check which of these flags the installed version has, and pass only those it prints:
+
+```bash
+omp --help | grep -oE -- '--(only-mcp|no-lsp)' | sort -u
+herdr agent start omp-<slug>-<HHMMSS> --kind omp --pane <pane2> -- --tools=read,grep,glob --only-mcp=three-brain-tui-none --no-lsp
+```
+
+`--only-mcp` loads only the named servers, so a name that matches none should load none. This has not been confirmed on a cluster: check it on first use.
+
+Herdr does not document how it passes the arguments after `--`, so keep every one free of spaces and quotes. A restriction that cannot be applied (feature missing, flag rejected) goes in the report. Never relaunch with fewer restrictions without telling the user.
 
 - Names must match `[a-z][a-z0-9_-]{0,31}` and be unique on the server, so keep `<slug>` lowercase and at most 19 characters; the time suffix keeps a second lead's agents distinct.
 - Right after each split, and before `agent start`, record the pane so that a failed start does not leak it. The record lives in the git directory, so it survives between rounds without touching the worktree:
@@ -61,7 +87,10 @@ herdr agent start omp-<slug>-<HHMMSS> --kind omp --pane <pane2> -- --tools=read,
     >> "$(git rev-parse --git-dir)/three-brain-panes"
   ```
 
-- `--no-alt-screen` keeps Codex's scrollback readable. `--tools` limits OMP's built-in tools to reading, so it has no shell to run `git` and the diff is prepared as a file. MCP or extension tools configured for OMP may still load (not verified), so for OMP the tree fingerprint is the check, within the limits `SKILL.md` section 4 lists. Do not add `--no-tools`: it also drops the extension Herdr reads OMP's state through.
+- `--no-alt-screen` keeps Codex's scrollback readable. `--no-daemon` stops Codex from using a shared background server, so the launch flags apply to this pane.
+- `--disable hooks` also turns off Herdr's own Codex hook. Herdr's docs say that hook only records the session identity and that Codex's state is read from the screen; not confirmed in a live run.
+- `--tools` limits OMP's built-in tools to reading, so it has no shell to run `git` and the diff is prepared as a file.
+- **Known limits:** OMP extensions and custom tools may still load. Do not add `--no-tools` or `--no-extensions`: Herdr reads OMP's state through an extension. Codex keeps its own thread, worktree and subagent tools. The prompt forbids their use and the tree fingerprint is the check, within the limits `SKILL.md` section 4 lists.
 - An adopted pane has whatever permissions the user gave it. For it, read-only is only an instruction, and the tree snapshot is the check.
 - If Codex's sandbox fails to start (possible on older cluster kernels), do not switch to `danger-full-access`. Tell the user and ask.
 - `agent_not_ready` usually means a startup dialog (login, directory trust). Read the pane and show the user.
@@ -90,7 +119,7 @@ Always pass `--timeout`; `agent wait` otherwise waits forever. A settled state i
 herdr agent read <target> --source recent-unwrapped --lines 400
 ```
 
-A complete reply ends with the line `END <run-id>`. If it is missing, the reply is unfinished or truncated. Once the agent is idle, ask for the findings again in pages ("repeat findings 1-5 only, then END <run-id>"). Do not ask a read-only agent to write its reply to a file. Save what you read to `$RUN/<agent>.reply.md`.
+A complete reply holds both `BEGIN <run-id>` and `END <run-id>`. No end line: unfinished. No begin line: the top is cut off, so read more lines. An idle agent with neither may have hit a quota or login error: read the pane. Once the agent is idle, ask for the findings again in pages ("repeat findings 1-5 only, then END <run-id>"). Do not ask a read-only agent to write its reply to a file. Save what you read to `$RUN/<agent>.reply.md`.
 
 Retry a weak answer by narrowing the question, not by restarting the pane. After two failed retries, report that auditor as failed.
 

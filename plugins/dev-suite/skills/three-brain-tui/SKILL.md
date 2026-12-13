@@ -1,11 +1,11 @@
 ---
-name: three-brain
+name: three-brain-tui
 description: |
-  This skill should be used inside the Herdr TUI (`HERDR_ENV=1`), typically on an HPC cluster, to orchestrate three agents: Claude Code (lead), Codex and OMP (read-only auditors). Use it for multi-agent code review, implementation verification, root-cause debugging and cross-analysis: "ask codex", "ask omp", "second opinion", "cross-check", "use all three", "verify this against the spec", a high-risk change (auth, billing, migrations, secrets, infra), or the same bug failing twice. Do NOT use when `HC_TERMINAL_ID` is set (that is the Herdr GUI, driven by `hc`), or for ordinary Q&A and simple edits.
+  This skill should be used inside the Herdr TUI (`HERDR_ENV=1`), typically on a supercomputer or HPC cluster, to orchestrate three agents: Claude Code (lead), Codex and OMP (read-only auditors). Use it for multi-agent code review, implementation verification, root-cause debugging and cross-analysis: "ask codex", "ask omp", "second opinion", "cross-check", "use all three", "verify this against the spec", a high-risk change (auth, billing, migrations, secrets, infra), or the same bug failing twice. Do NOT use when `HC_TERMINAL_ID` is set (that is the Herdr GUI on a laptop or desktop: use three-brain-gui), or for ordinary Q&A and simple edits.
 compatibility: Herdr TUI (https://herdr.dev/tui/docs/) with `herdr`, `jq`, `git`, `codex` and `omp` on PATH.
 ---
 
-# Three-Brain: Claude + Codex + OMP on Herdr TUI
+# Three-Brain TUI: Claude + Codex + OMP on Herdr TUI
 
 The current Claude session leads: it implements, gates, dispatches, verifies and fixes. Codex and OMP audit the same frozen change from two different angles and never edit it.
 
@@ -23,7 +23,7 @@ The lenses differ so that the two auditors do not return the same generic feedba
 [ "${HERDR_ENV:-}" = 1 ] && [ -z "${HC_TERMINAL_ID:-}" ] && command -v herdr && command -v jq && command -v git
 ```
 
-If this fails, say which condition failed and stop. `HC_TERMINAL_ID` means Herdr GUI, and no `HERDR_ENV` means a plain terminal; neither is this skill's job. Never call `hc` from here, and never fall back to running `codex exec` or `omp -p` directly.
+If this fails, say which condition failed and stop. `HC_TERMINAL_ID` means Herdr GUI (use `three-brain-gui` when `HERDR_ENV` is unset), and no `HERDR_ENV` means a plain terminal; neither is this skill's job. Never call `hc` from here, and never fall back to running `codex exec` or `omp -p` directly.
 
 Read `references/herdr-transport.md` before the first `herdr` command. It has the discovery, spawn, dispatch, read and cleanup commands, and the cluster pitfalls.
 
@@ -53,11 +53,12 @@ Read `references/herdr-transport.md` before the first `herdr` command. It has th
 Run from the repository root. Create a private run directory **outside the worktree on a shared filesystem**, and reuse its literal path afterwards (shell variables do not survive between Bash calls):
 
 ```bash
-umask 077; RUN="${SCRATCH:-$HOME/.cache}/three-brain/$(basename "$PWD")-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$RUN"; echo "$RUN"
+umask 077; RUN="${SCRATCH:-$HOME/.cache}/three-brain-tui/$(basename "$PWD")-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$RUN"; echo "$RUN"
 ```
 
 - **Frozen** means `git diff --quiet -- <paths of the change>` succeeds and no untracked file belongs to the change. Stage the change's files by name. Commit only if the user asked. Leave unrelated edits alone: never stage or stash them; mention them in the report, since tests and auditors see the working tree.
 - **BASE** is `HEAD` for uncommitted work, or the merge-base with the target branch for a branch.
+- In Review and Verify, run the tests (below) **before** taking the diff, and wait for a scheduler job to return. A test run that rewrites a tracked file would otherwise leave the auditors reading a stale diff.
 
 ```bash
 EXCLUDE=(); for p in '.env*' '*.env' 'secrets/**' 'secrets.y*ml' 'secrets.toml' 'secrets.json' 'secrets.ini' \
@@ -94,10 +95,10 @@ If the script exits non-zero, stop: without a fingerprint there is no check. Edi
 
 ```bash
 bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
-diff "$RUN/tree.before" "$RUN/tree.after" > "$RUN/tree.diff"; wc -l < "$RUN/tree.diff"
+diff "$RUN/tree.before" "$RUN/tree.after" > "$RUN/tree.diff"; echo "diff exit=$?"; wc -l < "$RUN/tree.diff"
 ```
 
-`0` means nothing changed. Otherwise read all of `$RUN/tree.diff`, in parts if it is long: every line must be accounted for before continuing (a scheduler log appearing is one thing, an edited source file is another). The fingerprint covers tracked, untracked and ignored files, but not `.git`, nested repositories or anything outside the worktree. Report an auditor write to the user; do not revert it silently.
+Nothing changed only if `diff` exits 0 with 0 lines. Any other exit than 0 or 1, or `FINGERPRINT FAILED`, means the check did not run; say so. On exit 1, read all of `$RUN/tree.diff`, in parts if it is long: every line must be accounted for before continuing (a scheduler log appearing is one thing, an edited source file is another). The fingerprint covers tracked, untracked and ignored files, branches and the worktree list, but not the rest of `.git`, nested repositories or anything outside the worktree. Take both snapshots the same way (both inside the Bash sandbox, or both outside): the sandbox adds placeholder dotfiles. Report an auditor write to the user; do not revert it silently.
 
 ## 5. Cross-analyze and verify
 
@@ -116,7 +117,7 @@ After fixes, run another audit round only if the user asks or a CRITICAL fix cha
 Close only panes this lead session started (see the transport reference). Leave the user's panes running.
 
 ```text
-[three-brain] <mode> of <target> (BASE..HEAD or staged)
+[three-brain-tui] <mode> of <target> (BASE..HEAD or staged)
 Auditors: codex <started restricted | adopted> <answered | failed>; omp <...>
 ## Codex Code Review
 <findings with verdicts>
@@ -125,6 +126,8 @@ Auditors: codex <started restricted | adopted> <answered | failed>; omp <...>
 ## Result
 confirmed and fixed: N · rejected: N (reasons) · unverified: N
 Tests: <command, job id, exit code>   Run files: <RUN path>
+Not enforced: <launch restrictions that could not be applied, or none>
+Secrets: excluded from the diff and prompt only; the auditors could still read the worktree
 ```
 
 If an auditor failed or was skipped, say so. Never write a review section for a model that did not answer, and never stand in for it yourself without labelling the section `[Claude Fallback]`.
