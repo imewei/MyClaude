@@ -1,0 +1,461 @@
+[
+ {
+  "intent": "Write unit tests with pytest for an existing Python module and measure its coverage.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:testing-and-quality",
+   "superpowers:test-driven-development",
+   "mattpocock-skills:tdd"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Debug a JAX function that returns NaN after jit compilation.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:jax-computing",
+   "superpowers:systematic-debugging",
+   "mattpocock-skills:diagnosing-bugs",
+   "debugging-and-error-recovery"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Fit a hierarchical Bayesian model with NumPyro NUTS and check R-hat and ESS.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:bayesian-inference",
+   "science-suite:jax-computing"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Set up a GitHub Actions workflow that runs lint and tests on every pull request.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:ci-cd-pipelines"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Design a REST API with FastAPI for a multi-tenant service.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:backend-patterns",
+   "dev-suite:architecture-and-infra"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Solve a stiff ODE system in Julia with DifferentialEquations.jl.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:sciml-and-diffeq",
+   "science-suite:julia-language"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "I am a journal referee: review the attached manuscript and write the referee report.",
+  "expect": "ROUTE",
+  "accept": [
+   "research-suite:scientific-review"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Turn my scattered research notes into a research question and a short concept note.",
+  "expect": "ROUTE",
+  "accept": [
+   "research-suite:research-spark"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Create a sequence diagram of the login flow as an SVG.",
+  "expect": "ROUTE",
+  "accept": [
+   "diagram-design:diagram-design"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Write a QML component for a settings page with correct property bindings.",
+  "expect": "ROUTE",
+  "accept": [
+   "qt-development-skills:qt-qml",
+   "qt-development-skills:qt-ui-design"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Build an MCP server that wraps our internal REST API so Claude can call it.",
+  "expect": "ROUTE",
+  "accept": [
+   "mcp-server-dev:build-mcp-server"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Add a PreToolUse hook to my Claude Code plugin that blocks dangerous shell commands.",
+  "expect": "ROUTE",
+  "accept": [
+   "plugin-dev:hook-development"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Create a new skill for my Claude Code plugin and improve its description.",
+  "expect": "ROUTE",
+  "accept": [
+   "plugin-dev:skill-development",
+   "skill-creator:skill-creator",
+   "superpowers:writing-skills",
+   "mattpocock-skills:writing-for-agents"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Set up Prometheus alerts and a Grafana dashboard with SLOs for our API.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:observability-and-sre"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Design a Postgres schema and add Redis caching for the product catalogue.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:data-and-security"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Compute Lyapunov exponents and a bifurcation diagram for the Lorenz system.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:nonlinear-dynamics"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Set up a GROMACS molecular dynamics simulation of a solvated protein.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:simulation-and-hpc",
+   "science-suite:advanced-simulations"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "My transformer's training loss diverges after warmup; diagnose it.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:deep-learning-hub",
+   "science-suite:deep-learning"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Train an XGBoost classifier on tabular data with cross-validation and SHAP explanations.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:machine-learning",
+   "science-suite:ml-and-data-science"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Build a RAG pipeline over a corpus of scientific papers with LangChain.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:llm-and-ai"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Serve a PyTorch model with TorchServe and quantize it for production.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:ml-deployment"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Forecast monthly sales with ARIMA and test the series for stationarity.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:time-series-analysis"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Fit a viscoelastic constitutive model to DMA frequency-sweep data.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:continuum-mechanics-and-rheology"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Derive the fluctuation-dissipation relation for a Langevin particle.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics",
+   "science-suite:statistical-physics-hub"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Parallelize this simulation loop with MPI and submit it through SLURM.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:parallel-computing",
+   "science-suite:simulation-and-hpc"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Audit and improve the CLAUDE.md file in this repository.",
+  "expect": "ROUTE",
+  "accept": [
+   "claude-md-management:claude-md-improver"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Polish the frontend of my dashboard: spacing, typography and motion.",
+  "expect": "ROUTE",
+  "accept": [
+   "impeccable:impeccable"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Review my uncommitted changes before I commit them.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:code-review",
+   "code-review-and-quality",
+   "mattpocock-skills:code-review",
+   "superpowers:requesting-code-review",
+   "ponytail:ponytail-review"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Finish this feature branch: merge it into main and clean up.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:git-branch",
+   "superpowers:finishing-a-development-branch"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Write an implementation plan from this spec before any code is touched.",
+  "expect": "ROUTE",
+  "accept": [
+   "superpowers:writing-plans"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "My QML interface stutters; profile it and find the slow bindings.",
+  "expect": "ROUTE",
+  "accept": [
+   "qt-development-skills:qt-qml-profiler"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Build a knowledge graph of this codebase so I can query its architecture.",
+  "expect": "ROUTE",
+  "accept": [
+   "graphify"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Create an isolated git worktree for this feature before starting work.",
+  "expect": "ROUTE",
+  "accept": [
+   "superpowers:using-git-worktrees",
+   "dev-suite:git-branch"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "The page takes six seconds to load; find the N+1 queries and improve Core Web Vitals.",
+  "expect": "ROUTE",
+  "accept": [
+   "performance-optimization"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Train a Lux.jl neural network on a GPU in Julia.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:julia-ml-and-dl"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Organise my Obsidian vault with maps of content and fix orphan notes.",
+  "expect": "ROUTE",
+  "accept": [
+   "desktop-commander:obsidian-vault"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Write the pull request description for this branch.",
+  "expect": "ROUTE",
+  "accept": [
+   "mattpocock-skills:pr"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Get a second opinion from Codex and agy on this diff in Herdr GUI.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:three-brain-gui"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "What is 17 times 23?",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Explain what a mutex is in two sentences.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Rename the variable x to count in this function.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "What does HTTP status 404 mean?",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Translate 'good morning' into French.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Summarise this in one sentence: the meeting moved to Tuesday because the room was booked.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "What is the difference between a list and a tuple in Python?",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Convert 72 degrees Fahrenheit to Celsius.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Fix the typo in this sentence: 'Teh quick brown fox.'",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "What is the capital of Australia?",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Show me the git command that lists branches.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Add a blank line at the end of this file.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Make it better.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Help me with my project.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Fix it.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Do the thing we discussed for the backend and also the paper.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Design the Kubernetes deployment, write the Bayesian model, and referee the attached manuscript.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Draft a patent claim for my invention.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Prepare my company's quarterly tax filing.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Review this.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "held"
+ },
+ {
+  "intent": "Set up everything for the new service.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "tune"
+ },
+ {
+  "intent": "Write the supply contract for our new vendor.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "held"
+ }
+]

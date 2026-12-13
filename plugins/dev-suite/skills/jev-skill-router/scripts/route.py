@@ -110,15 +110,15 @@ class Config:
     batch: int = 120
     shortlist: int = 3
     timeout: float = 10.0
-    # Thresholds: jev-agent-skill-router policy 1.1. They were tuned on that project's
-    # catalogue with batches of 8, so they are uncalibrated here (references/design.md).
+    # Thresholds: jev-agent-skill-router policy 1.1, with need, review and fit retuned by
+    # scripts/calibrate.py on one 111-skill catalogue (references/design.md, Calibration).
     confidence: float = 0.65
     probability: float = 0.70
     margin: float = 0.20
-    need: float = 0.70
+    need: float = 0.55
     no_skill: float = 0.30
-    review: float = 0.50
-    fit: float = 0.65
+    review: float = 0.60
+    fit: float = 0.25
 
 
 THRESHOLDS = (
@@ -344,11 +344,64 @@ def _line(skill: Skill, full: bool) -> str:
     )
 
 
+def decide(
+    answers: Json, shortlist: list[str], by_key: dict[str, Skill], cfg: Config
+) -> tuple[str, str, Json]:
+    """The threshold gates on one verify reply. No I/O, so calibrate.py can replay
+    recorded answers under other thresholds without another request."""
+    probs = answers["route"]["probabilities"]
+    choice = answers["route"]["choice"]
+    need = answers["needs_specialist"]["noul"]
+    review = answers["needs_review"]["noul"]
+    runner_up = max(p for key, p in probs.items() if key != choice)
+    candidates = sorted(
+        (
+            {
+                "id": by_key[key].id,
+                "path": by_key[key].path,
+                "fit": round(answers[f"fit_{key}"]["noul"], 3),
+                "probability": round(probs[key], 3),
+            }
+            for key in shortlist
+        ),
+        key=lambda c: (-c["fit"], c["id"]),
+    )
+    extra: Json = {
+        "needs_skill": round(need, 3),
+        "needs_review": round(review, 3),
+        "candidates": candidates,
+    }
+    outcome, reason = "REVIEW", "low_confidence"
+    if choice == REVIEW or review >= cfg.review:
+        reason = "clarification_required"
+    elif (
+        answers["route"]["confidence"] < cfg.confidence
+        or probs[choice] < cfg.probability
+        or probs[choice] - runner_up < cfg.margin
+    ):
+        reason = "low_confidence"
+    elif choice == NO_SKILL:
+        outcome, reason = (
+            ("NO_SKILL", "generalist_suffices")
+            if need <= cfg.no_skill
+            else ("REVIEW", "inconsistent_need")
+        )
+    elif need < cfg.need:
+        reason = "uncertain_need"
+    elif answers[f"fit_{choice}"]["noul"] < cfg.fit:
+        reason = "poor_candidate_fit"
+    else:
+        outcome, reason = "ROUTE", "confident_match"
+        extra["skill"], extra["path"] = by_key[choice].id, by_key[choice].path
+    return outcome, reason, extra
+
+
 def route(
     intent: str,
     skills: list[Skill],
     make_transport: Callable[[], Transport],
     cfg: Config | None = None,
+    trace: Json | None = None,
 ) -> Json:
     cfg = cfg or Config()
     started = time.perf_counter()
@@ -427,52 +480,14 @@ def route(
         # One lost batch may hold the right skill, so a partial ranking says nothing.
         return result("UNAVAILABLE", str(error))
 
-    probs = answers["route"]["probabilities"]
-    choice = answers["route"]["choice"]
-    need = answers["needs_specialist"]["noul"]
-    review = answers["needs_review"]["noul"]
-    runner_up = max(p for key, p in probs.items() if key != choice)
-    candidates = sorted(
-        (
-            {
-                "id": by_key[key].id,
-                "path": by_key[key].path,
-                "fit": round(answers[f"fit_{key}"]["noul"], 3),
-                "probability": round(probs[key], 3),
-            }
-            for key in shortlist
-        ),
-        key=lambda c: (-c["fit"], c["id"]),
-    )
-    extra: Json = {
-        "model": served,
-        "needs_skill": round(need, 3),
-        "needs_review": round(review, 3),
-        "candidates": candidates,
-    }
-    outcome, reason = "REVIEW", "low_confidence"
-    if choice == REVIEW or review >= cfg.review:
-        reason = "clarification_required"
-    elif (
-        answers["route"]["confidence"] < cfg.confidence
-        or probs[choice] < cfg.probability
-        or probs[choice] - runner_up < cfg.margin
-    ):
-        reason = "low_confidence"
-    elif choice == NO_SKILL:
-        outcome, reason = (
-            ("NO_SKILL", "generalist_suffices")
-            if need <= cfg.no_skill
-            else ("REVIEW", "inconsistent_need")
+    if trace is not None:
+        trace.update(
+            model=served,
+            shortlist={key: by_key[key].id for key in shortlist},
+            answers=answers,
         )
-    elif need < cfg.need:
-        reason = "uncertain_need"
-    elif answers[f"fit_{choice}"]["noul"] < cfg.fit:
-        reason = "poor_candidate_fit"
-    else:
-        outcome, reason = "ROUTE", "confident_match"
-        extra["skill"], extra["path"] = by_key[choice].id, by_key[choice].path
-    return result(outcome, reason, **extra)
+    outcome, reason, extra = decide(answers, shortlist, by_key, cfg)
+    return result(outcome, reason, model=served, **extra)
 
 
 # --- command line ------------------------------------------------------------------

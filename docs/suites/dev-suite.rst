@@ -153,7 +153,8 @@ Advisory skill selection through TypeSafe Jev, a decision model. ``scripts/route
 lists the skills the current agent can load, asks Jev to rank them in batches, checks a
 short list closely, and returns one of ``ROUTE``, ``NO_SKILL``, ``REVIEW`` or
 ``UNAVAILABLE``. It needs a ``TYPESAFE_API_KEY``; without one, normal skill selection
-continues. Thresholds are uncalibrated.
+continues. Three thresholds were retuned on a 60-intent labelled set for one
+111-skill catalogue (``references/design.md``).
 
 Hub: git-branch (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^

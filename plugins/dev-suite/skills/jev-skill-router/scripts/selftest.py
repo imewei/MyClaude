@@ -340,6 +340,36 @@ def main() -> int:
             ]
             == ["delta"],
         )
+        import calibrate as c
+
+        rec = {
+            "outcome": "REVIEW",
+            "shortlist": {"c0": "alpha"},
+            "answers": {
+                "route": {
+                    "choice": "c0",
+                    "confidence": 0.9,
+                    "probabilities": {"c0": 0.9, r.NO_SKILL: 0.05, r.REVIEW: 0.05},
+                },
+                "needs_specialist": {"noul": 0.9},
+                "needs_review": {"noul": 0.1},
+                "fit_c0": {"noul": 0.4},
+            },
+        }
+        item = {"expect": "ROUTE", "accept": ["alpha"]}
+        strict, loose = r.Config(fit=0.5), r.Config(fit=0.3)
+        check(
+            "calibration replay follows the fit threshold",
+            c.replay(rec, strict) == ("REVIEW", None)
+            and c.replay(rec, loose) == ("ROUTE", "alpha"),
+        )
+        check(
+            "calibration grades a route outside the accept set as wrong",
+            c.grade(item, "ROUTE", "alpha") == "correct"
+            and c.grade(item, "ROUTE", "beta") == "wrong_route"
+            and c.grade({"expect": "NO_SKILL", "accept": []}, "ROUTE", "alpha")
+            == "needless_route",
+        )
     finally:
         os.chdir(here)
 
