@@ -1,17 +1,17 @@
 # Graph Report - MyClaude  (2026-12-13)
 
 ## Corpus Check
-- 608 files · ~524,854 words
+- 608 files · ~525,051 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 6, .jsonl 2, .tex 1)
 
 ## Summary
-- 9967 nodes · 12234 edges · 2419 communities (480 shown, 1939 thin omitted)
+- 9967 nodes · 12234 edges · 2418 communities (479 shown, 1939 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 380 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6b8953a8`
+- Built from commit: `4541ec6e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2328,7 +2328,6 @@
 - 02 Relationship map
 - Variational Inference
 - stack_across_files.py
-- plan
 - Optimization.jl Patterns
 - Loss Curves
 - BestParameterTracker
@@ -2445,7 +2444,7 @@
 - **Research-Spark Style Enforcement System** — plugins_research_suite_skills_research_commons_style_writing_constraints_style_lint_script, plugins_research_suite_skills_research_commons_style_writing_constraints_writing_constraints, plugins_research_suite_skills_research_commons_style_citation_style_venue_override, plugins_research_suite_skills_research_commons_style_figure_standards_venue_overrides [INFERRED 0.85]
 - **Julia Ecosystem Standards** — plugins_science_suite_skills_package_development_workflow_skill_julia_package_development, plugins_science_suite_skills_package_management_skill_julia_package_management, plugins_science_suite_skills_performance_tuning_skill_julia_performance_tuning [INFERRED 0.90]
 
-## Communities (2419 total, 1939 thin omitted)
+## Communities (2418 total, 1939 thin omitted)
 
 ### Community 0 - "doe_generator.py"
 Cohesion: 0.12
@@ -2476,8 +2475,8 @@ Cohesion: 0.07
 Nodes (9): _frontmatter(), _plugin_json(), TestAgentRepurposing, TestDescriptionTrimming, TestInfrastructure, TestManifests, TestModelTiers, TestResearchSuiteCommands (+1 more)
 
 ### Community 7 - "h5_to_zarr.py"
-Cohesion: 0.12
-Nodes (17): blocks(), brief(), collect(), convert_file(), copy_attrs(), copy_blocks(), dim_names(), inspect_file() (+9 more)
+Cohesion: 0.10
+Nodes (19): blocks(), brief(), collect(), convert_file(), copy_attrs(), copy_blocks(), dim_names(), inspect_file() (+11 more)
 
 ### Community 8 - "science-suite/hooks/_hook_io.py"
 Cohesion: 0.06
@@ -3608,8 +3607,8 @@ Cohesion: 0.20
 Nodes (10): Checklist, Deployment, Expert Agent, Framework Selection, Genie.jl MVC Pattern, Genie.jl REST API, HTTP.jl Server, JSON Handling (+2 more)
 
 ### Community 303 - "route.py"
-Cohesion: 0.15
-Nodes (13): ask(), build_catalog(), claude_sources(), decide(), _line(), _load(), main(), read_skill() (+5 more)
+Cohesion: 0.14
+Nodes (14): ask(), build_catalog(), claude_sources(), decide(), _line(), _load(), main(), _prob() (+6 more)
 
 ### Community 304 - "landscape_check.py"
 Cohesion: 0.12
@@ -4279,10 +4278,6 @@ Nodes (6): ADVI Pattern, Checklist, Expert Agents, Variational Inference, VI vs 
 Cohesion: 0.43
 Nodes (3): blocks(), main(), sort_key()
 
-### Community 2371 - "plan"
-Cohesion: 0.33
-Nodes (3): _prob(), pick_chunks(), plan()
-
 ### Community 2372 - "Optimization.jl Patterns"
 Cohesion: 0.33
 Nodes (6): Algorithms, Checklist, Expert Agent, Optimization.jl Patterns, Optimization.jl vs JuMP.jl, Parameter Estimation Pattern
@@ -4376,7 +4371,7 @@ Nodes (15): example_quick_prototyping(), fast_grad_fn(), loss_fn(), manual_batch
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `main` to `doe_generator.py`, `dais_demo.py`, `hierarchical_model_template.py`, `enzyme_kinetics.py`, `argparse`, `Json`, `numpyro_distributions`, `result_enhancements_demo.py`, `dimensional_audit.py`, `callbacks_demo.py`, `bnn.py`, `formalism_code_reconcile.py`, `bayesian_workflow_template.py`, `concept_extractor.py`, `numpy`, `jax`, `Pre-Implementation Review`, `numpyro`, `Secrets Management Skill`, `vqe_hydrogen.py`, `jax_numpy`, `Neural Architecture Patterns`, `analyze_activations.py`, `lint_file`, `time`, `sensor_calibration.py`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+  _High betweenness centrality (0.141) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PrototypeSkeleton`, `Domain 5: Modern SciML Stack (Lux.jl + SciMLSensitivity)`, `Domain 7: Data-Driven Modeling (DataDrivenDiffEq.jl)` to the rest of the system?**
@@ -4384,7 +4379,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `doe_generator.py` be split into smaller, more focused modules?**
   _Cohesion score 0.11576354679802955 - nodes in this community are weakly interconnected._
 - **Why does `MCMC Diagnostics` connect `Neural Architecture Patterns` to `main`?**
-  _High betweenness centrality (0.126) - this node is a cross-community bridge._
+  _High betweenness centrality (0.131) - this node is a cross-community bridge._
 - **Should `lint_command_file` be split into smaller, more focused modules?**
   _Cohesion score 0.07490079365079365 - nodes in this community are weakly interconnected._
 - **Should `dais_demo.py` be split into smaller, more focused modules?**
