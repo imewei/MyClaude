@@ -50,5 +50,5 @@ Modernize legacy codebases with the Strangler Fig pattern.
 Related
 -------
 
-- :doc:`/suites/dev-suite` — Full dev-suite reference (13 hubs → 35 sub-skills)
+- :doc:`/suites/dev-suite` — Full dev-suite reference (14 hubs → 35 sub-skills)
 - :doc:`/glossary` — Hub Skill, Sub-Skill, and Routing Decision Tree definitions

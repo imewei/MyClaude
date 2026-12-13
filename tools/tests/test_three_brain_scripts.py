@@ -1,4 +1,4 @@
-"""Run the three-brain-tui, three-brain-gui and herdr-flow shell self-checks under `make verify` and CI."""
+"""Run the dev-suite skill self-checks (three-brain-tui, three-brain-gui, herdr-flow, jev-skill-router) under `make verify` and CI."""
 
 import subprocess
 import sys
@@ -11,6 +11,7 @@ CHECKS = [
     "three-brain-tui/scripts/test-tree-fingerprint.sh",
     "three-brain-gui/scripts/test-tree-fingerprint.sh",
     "herdr-flow/scripts/test-flow.sh",
+    "jev-skill-router/scripts/selftest.py",
 ]
 
 
@@ -18,7 +19,7 @@ CHECKS = [
 @pytest.mark.parametrize("check", CHECKS)
 def test_three_brain_self_check(check):
     result = subprocess.run(
-        ["bash", str(SKILLS / check)],
+        [sys.executable if check.endswith(".py") else "bash", str(SKILLS / check)],
         capture_output=True,
         text=True,
         timeout=120,

@@ -574,6 +574,7 @@ class MetadataValidator:
         "three-brain-tui",      # dev-suite: Codex + OMP read-only audit in Herdr TUI
         "three-brain-gui",  # dev-suite: Codex + agy read-only audit in Herdr GUI
         "herdr-flow",  # dev-suite: plan-to-PR multi-agent delivery in Herdr GUI
+        "jev-skill-router",  # dev-suite: advisory skill selection through TypeSafe Jev
         "git-branch",  # dev-suite: branch lifecycle, one reference file per action
         "code-review",  # dev-suite: local/PR review, one reference file per mode
         "scientific-review",  # research-suite: peer-review deliverable

@@ -1,0 +1,96 @@
+# Design, defaults and limits
+
+Read this before changing thresholds or batch sizes, measuring accuracy, or automating the router.
+
+## The Jev API as used here
+
+Checked against `https://api.typesafe.ai/openapi.json` on 2026-12-13. One live `route` call was made on 2026-12-13 (109 skills, 2 requests, 424 ms, answered by `jev-1.14.0`); both replies passed validation.
+
+- `POST https://api.typesafe.ai/v1/systemone`, header `Authorization: Bearer $TYPESAFE_API_KEY`.
+- Body: `model`, `state` (here `{"request": "<intent>"}`), `questions` (an object keyed by names of our choosing).
+- A **Choice** question is `{"type": "choice", "instructions": ..., "criteria": {option: description}}`, with at most 255 options. Its answer has `choice`, `confidence` and `probabilities` (one per option, summing to 1).
+- A **Noul** question is `{"type": "noul", "instructions": ...}`. Its answer has `noul`, a probability from 0 to 1 that the statement holds.
+- Questions in one request are answered independently, so a question that depends on an earlier answer needs a second request. That is why there are two round trips.
+- Input tokens are billed; the docs say output tokens are free. The spec documents no rate limit, payload limit or maximum number of questions.
+- `GET /v1/models` lists model names and needs the key. The default here is `jev-latest`; pin one with `--model` or `TYPESAFE_MODEL` when results must be reproducible. The reply's `model` field says which model answered.
+
+## Pipeline
+
+| Step | Where | What happens |
+|---|---|---|
+| Gate | local | Empty or pure-acknowledgement text is `NO_SKILL`. Text over 2,000 characters, or matching a credential pattern, is `UNAVAILABLE` and nothing is sent. |
+| Catalog | local | Eligible skills are listed and sorted by id. Each gets an opaque option key (`c0`, `c1`, ...), so ids with punctuation or duplicate names cannot collide. |
+| Rank | Jev, one request per batch of 120, in parallel | A Choice over the batch plus a "no match" option. The top 3 of each batch are kept. Skipped when the catalog has 3 skills or fewer. |
+| Verify | Jev, one request | A Choice over the shortlist plus "no skill" and "review", two Nouls (is a specialist workflow needed, is clarification needed), and one fit Noul per candidate. Candidates are shown with their full description and the first 700 characters of the skill body. |
+| Decide | local | The policy below. |
+
+Choice probabilities only compare inside one request, so batches are never merged into one global ranking: each batch keeps its own best, and the fit Nouls, which are absolute, compare candidates across batches.
+
+Requests per routed call: `ceil(eligible / 120) + 1`.
+
+## Decision policy and thresholds
+
+Evaluated in this order on the verify request:
+
+| Condition | Outcome | `reason` |
+|---|---|---|
+| choice is "review", or `needs_review` ≥ 0.50 | `REVIEW` | `clarification_required` |
+| confidence < 0.65, or top probability < 0.70, or lead over the runner-up < 0.20 | `REVIEW` | `low_confidence` |
+| choice is "no skill" and `needs_skill` ≤ 0.30 | `NO_SKILL` | `generalist_suffices` |
+| choice is "no skill" and `needs_skill` > 0.30 | `REVIEW` | `inconsistent_need` |
+| `needs_skill` < 0.70 | `REVIEW` | `uncertain_need` |
+| the chosen skill's fit < 0.65 | `REVIEW` | `poor_candidate_fit` |
+| otherwise | `ROUTE` | `confident_match` |
+
+The question wording, the order of the gates and all seven thresholds come from one source, jev-agent-skill-router policy 1.1, because a threshold only means something with the wording it was tuned on. **They are uncalibrated here.** That project tuned them on `jev-1.13.0` with 24 synthetic skills, batches of 8 and descriptions only; this skill uses batches of 120, adds body excerpts in the verify request, and ranks a real catalog. Expect the conservative settings to return `REVIEW` often. Each threshold is a flag (`--confidence`, `--probability`, `--margin`, `--need`, `--no-skill`, `--review`, `--fit`), as are `--batch` and `--shortlist`.
+
+To calibrate: write 50 or more requests with the outcome each should get (a named skill, no skill, or review), including near-neighbour skills and plain questions; split them into a tuning half and a held-out half before changing anything; change one threshold at a time on the tuning half; report the held-out half once. Measure wrong loads and needless loads separately, and count `UNAVAILABLE` replies instead of dropping them. Routing accuracy is a proxy: what matters is whether the task gets done correctly.
+
+## Which skills are eligible
+
+Default (Claude Code):
+
+- Plugins listed in `installed_plugins.json` whose key is `true` under `enabledPlugins` in the user or project settings. A plugin missing from `enabledPlugins` is left out. Skills come from the plugin's `skills/` folder and any `skills` paths in its manifest that stay inside the plugin. The plugin cache is not scanned directly, because it also holds old versions.
+- Project skills (`.claude/skills`) and user skills (`$CLAUDE_CONFIG_DIR` or `~/.claude`, then `skills`).
+
+Left out: skills with `disable-model-invocation: true`, skills with no description, a second copy of the same file reached through a symlink, a second skill with an id already taken, this skill, `using-superpowers`, `find-skills`, and anything named in `--exclude` or `--loaded`. Slash commands are not skills and are not ranked.
+
+Skills built into the agent itself have no `SKILL.md` on disk, so they are never ranked: the router cannot suggest them, and a `NO_SKILL` reply does not cover them. The id is the frontmatter `name` under the plugin prefix; on the machine this was written on it equals the folder name for all 109 eligible skills, so which of the two the loader uses is untested.
+
+The frontmatter reader handles plain, quoted, folded and block (`|`, `>`) scalars. It is not a YAML parser; a description written some other way reads as empty and the skill is left out, which `catalog` will show.
+
+## What leaves the machine
+
+To TypeSafe, per routed call: the intent; the id and first 300 characters of the description of every eligible skill; and, for the shortlist only, the full description and the first 700 characters of the body. An excerpt matching a credential pattern is dropped. Nothing else is sent, nothing is logged, and nothing is cached.
+
+The credential patterns are a backstop, not a guarantee: they catch common key formats and `password: ...` style assignments. Writing a clean intent (SKILL.md section 2) is the real control. Redirects are refused so the API key cannot be forwarded to another host.
+
+## Relation to multi-agent workflows
+
+Skill routing answers "which procedure applies". It does not choose an agent, a model, a tool or a workflow, and it does not read quota state. A workflow such as `herdr-flow` keeps its own gates: a route, a declined route or an unavailable router changes none of them.
+
+## Published evidence, with its limits
+
+- TypeSafe's skill-suggestion cookbook (452 requests, a 194-skill Hermes catalog, `jev-1.14.0`, agent `claude-haiku-4-5`): wrong skill loads fell from 15.7% to 7.9% and needless loads from 14.0% to 5.2%. It uses different questions and thresholds from this skill, and the published numbers are replayed from a cache.
+- jev-agent-skill-router: 68 of 72 synthetic requests correct against 51 of 72 for a lexical baseline. Its README calls these exploratory, reused-data results, because the questions were revised after inspecting an earlier full run.
+
+Neither result has been reproduced with this skill, on Claude Code, or on this catalog.
+
+## Not verified
+
+- Anything beyond one live call. That call returned `REVIEW` (`poor_candidate_fit`): the obvious skill had probability 1.0 but fit 0.58, under the 0.65 threshold. It also showed that Jev puts nearly all of a batch's probability on one option, so the second and third shortlist places were ties broken by id order, not real runners-up.
+- Whether `jev-latest` behaves like the model the thresholds were tuned on.
+- Latency and cost on a real catalog.
+- Codex, agy and OMP skill folders, and whether a bare name is what each of those agents loads by.
+- Whether a plugin absent from `enabledPlugins` can still be active in some Claude Code versions (it would be missing from the catalog, never wrongly suggested).
+
+## Deliberately left out
+
+Each of these is in the design notes this skill started from, and none is needed for on-demand use. Add one when a measurement asks for it.
+
+- A hook that routes every turn. A skill that must be selected cannot be the universal selector; that needs a `UserPromptSubmit` hook and a latency budget.
+- A decision cache and a feedback store (which suggestions were loaded or declined).
+- Recursive batch reduction for catalogs beyond a few hundred skills, and lexical or embedding pre-filters.
+- A config file, per-agent adapters and JSON schemas. Flags and `--roots` cover it.
+- Routing of agents, models or tools.
+- The OpenRouter fallback in the draft script: none of the four sources documents one.

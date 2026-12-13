@@ -12,6 +12,12 @@ hubs); ``code-review`` merges the command with the former sub-skill of the same 
 ``/replicate`` and ``/paper-implement`` name cross-suite agents in full. The science-suite
 session start probes Julia with ``julia --version``. Triggering was not re-measured.
 
+**dev-suite: new jev-skill-router skill.** Advisory skill selection through TypeSafe
+Jev, registered as a hub. ``route.py`` ranks the skills the current agent can load and
+returns ``ROUTE``, ``NO_SKILL``, ``REVIEW`` or ``UNAVAILABLE``; a failed reply is never
+read as "no skill". Needs a ``TYPESAFE_API_KEY``. Thresholds are uncalibrated; tested
+offline, plus one live request.
+
 **dev-suite: new herdr-flow skill for Herdr GUI.** Request-to-PR delivery, registered
 as a hub: a cross-model reviewed plan, a worktree build by the Claude lead,
 review-fix loops by Codex plus ``agy`` or OMP (picked by model family, quota and
