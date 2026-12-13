@@ -58,7 +58,7 @@ f round a plan; ok "a second round cannot open over an open one" '[ $rc = 1 ]'
 f dispatch a
 ok "dispatch starts both as labelled bg children" '[ $rc = 0 ] && [ "$(grep -c "^run --bg --name hf-.*--label owner=herdr-flow --label run=a" $FAKE/hc.args)" = 2 ]'
 ok "codex is launched read-only, no daemon, MCP off" 'grep "name hf-codex-t9" $FAKE/hc.args | grep -q -- "--no-daemon --sandbox read-only --ask-for-approval never.*mcp_servers.gh.enabled=false"'
-ok "agy is launched with deny rules" 'grep "name hf-agy-t9" $FAKE/hc.args | grep -q "write_file"'
+ok "agy is launched with deny rules and a pinned Gemini model" 'grep "name hf-agy-t9" $FAKE/hc.args | grep "write_file" | grep -q -- "agy --model gemini-"'
 ok "reviewers get paths, not the plan text" 'grep -q "$R/plan.md" $R/prompt-plan1-secondary.md && ! grep -rq SECRET-PLAN-TEXT $FAKE/hc.args'
 ok "the prompt never spells the literal marker" '! grep -q "BEGIN_FINDINGS_" $R/prompt-plan1-adaptive.md'
 printf 'BEGIN_FINDINGS_plan1\n[major] half a rev' > "$FAKE/screen.hf-codex-t9"

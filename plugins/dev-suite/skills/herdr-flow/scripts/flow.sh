@@ -32,6 +32,7 @@ ADAPTIVE="${HERDR_FLOW_ADAPTIVE:-agy omp}"           # preference order; one nam
 DISABLE=" ${HERDR_FLOW_DISABLE:-} "
 LOW="${HERDR_FLOW_QUOTA_LOW:-20}"                    # percent remaining
 AGY_POOL="${HERDR_FLOW_AGY_POOL:-Gemini}"            # which `agy usage` rows count
+AGY_MODEL="${HERDR_FLOW_AGY_MODEL:-gemini-4-neon-high}"   # pinned: agy's saved default may be a Claude model, the author's family
 MAX_FAILOVERS=1                                      # per round
 READ_LINES="${HERDR_FLOW_READ_LINES:-400}"
 FAIL_STATES="QUOTA_EXHAUSTED RATE_LIMITED AUTH_REQUIRED UNAVAILABLE"
@@ -163,7 +164,7 @@ launch() { # $1 backend, $2 prompt file. Flags: see three-brain-gui/references/l
       done
       cmd+=("$(cat "$p")");;
     agy)
-      cmd=(agy --add-dir "$RUN" --settings '{"agentMode":"","toolPermission":"request-review","allowNonWorkspaceAccess":false,"permissions":{"deny":["write_file(*)","command(*)","unsandboxed(*)","mcp(*)","read_url(*)","execute_url(*)","download_url(*)"]}}' -i "$(cat "$p")");;
+      cmd=(agy --model "$AGY_MODEL" --add-dir "$RUN" --settings '{"agentMode":"","toolPermission":"request-review","allowNonWorkspaceAccess":false,"permissions":{"deny":["write_file(*)","command(*)","unsandboxed(*)","mcp(*)","read_url(*)","execute_url(*)","download_url(*)"]}}' -i "$(cat "$p")");;
     omp) # not yet run under hc: confirm the first launch on screen
       cmd=(omp "--tools=read,grep,glob" --no-lsp --only-mcp=herdr-flow-none --add-dir "$RUN" "$(cat "$p")");;
   esac
@@ -190,7 +191,7 @@ freeze() { # $1 kind; prints the frozen id
   fi
   local wt base head p all sent skipped; wt=$(st .worktree); base=$(st .base_sha)
   [ -d "$wt" ] || die "no worktree" "flow.sh worktree $SLUG"
-  [ -z "$(git -C "$wt" status --porcelain)" ] || die "uncommitted changes in $wt" "commit them: reviewers get the committed diff"
+  [ -z "$(git -C "$wt" status --porcelain)" ] || die "uncommitted or untracked files in $wt: $(git -C "$wt" status --porcelain | head -n 5 | tr '\n' ' ')" "commit them (reviewers get the committed diff), or add test caches and build output to .gitignore"
   head=$(git -C "$wt" rev-parse HEAD); [ "$head" != "$base" ] || die "no commits on $(st .branch) yet"
   local ex=(); for p in '.env*' '*.env' 'secrets/**' 'secrets.y*ml' 'secrets.toml' 'secrets.json' 'secrets.ini' \
     '*credential*' '*credential*/**' '.netrc' 'id_rsa*' 'id_ed25519*' '*.pem' '*.key' '*.p12' '*.pfx'; do ex+=(":(exclude,glob,icase)**/$p"); done
@@ -378,6 +379,7 @@ cmd_ship() {
   head=$(deliverable) || exit 1; wt=$(st .worktree); branch=$(st .branch)
   [ "$head" = "$(st '[.rulings[]|select(.kind=="code")]|last|.frozen')" ] || die "HEAD has commits the reviewers never signed off" "flow.sh round $SLUG code"
   fg=$(forge) || exit 1; write_body "$head"
+  git -C "$wt" remote get-url origin >/dev/null 2>&1 || die "the repository has no 'origin' remote: nothing to push to" "add one, or deliver the branch $branch by hand"
   base_branch=$(st .base); base_branch=${base_branch#origin/}
   git -C "$wt" push -u origin "$branch" >&2 || die "push failed" "the Bash sandbox hides git credentials: rerun this command outside it"
   if [ "$fg" = github ]; then
