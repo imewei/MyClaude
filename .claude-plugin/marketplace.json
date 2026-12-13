@@ -68,6 +68,7 @@
         "./skills/three-brain-tui",
         "./skills/three-brain-gui",
         "./skills/herdr-flow",
+        "./skills/jev-skill-router",
         "./skills/architecture-and-infra",
         "./skills/backend-patterns",
         "./skills/ci-cd-pipelines",

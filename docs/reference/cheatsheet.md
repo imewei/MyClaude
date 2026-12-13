@@ -1,6 +1,6 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **21 Registered Commands** | **37 Hub Skills** (routing to 176 sub-skills; 213 SKILL.md on disk)
+**3 Suites** | **27 Agents** | **21 Registered Commands** | **38 Hub Skills** (routing to 176 sub-skills; 214 SKILL.md on disk)
 **Version:** 4.1.0
 
 ---
@@ -25,7 +25,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 |-----------|-------|---------|
 | Agents | 12 | 2 opus, 8 sonnet, 2 haiku (6 original + 6 `/review-pr` fan-out agents adopted from `ecc`) |
 | Commands | 14 registered | `/docs`, `/double-check`, `/eng-feature-dev`, `/fix-commit-errors`, `/modernize`, `/run-all-tests`, `/smart-debug`, `/test-generate`, `/workflow-automate`, `/review-pr`, `/code-review`, `/commit`, `/refactor-clean`, `/git-branch` (finish/clean/rollback/worktree) |
-| Skills | 11 hubs → 36 sub | dev-hub, three-brain-tui, three-brain-gui, herdr-flow, architecture-and-infra, backend-patterns, ci-cd-pipelines, data-and-security, dev-workflows (includes `config-gc`, adopted from `ecc`), observability-and-sre, testing-and-quality |
+| Skills | 12 hubs → 36 sub | dev-hub, three-brain-tui, three-brain-gui, herdr-flow, jev-skill-router, architecture-and-infra, backend-patterns, ci-cd-pipelines, data-and-security, dev-workflows (includes `config-gc`, adopted from `ecc`), observability-and-sre, testing-and-quality |
 | Hooks | 7 events | SessionStart, UserPromptSubmit, PostToolUse, SubagentStop, TaskCompleted, SessionEnd, StopFailure |
 
 ### 2. Research Suite (`research-suite`)

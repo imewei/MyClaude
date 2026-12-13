@@ -1,7 +1,7 @@
 Dev Suite
 =========
 
-Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 11 hubs routing to 36 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
+Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 12 hubs routing to 36 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
 **Version:** 4.1.0 | **12 Agents** | **14 Registered Commands** | **11 Hubs → 36 Sub-skills** | **7 Hook Events**
 
@@ -116,15 +116,16 @@ Registered Commands
 Hub Skills
 ----------
 
-Skills use a hub architecture: 11 hub skills route to 36 specialized sub-skills.
+Skills use a hub architecture: 12 hub skills route to 36 specialized sub-skills.
 
 Hub: dev-hub (top-level router)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Entry-point router for the whole suite. Dispatches to the 10 domain hubs below
+Entry-point router for the whole suite. Dispatches to the 11 domain hubs below
 (``architecture-and-infra``, ``backend-patterns``, ``ci-cd-pipelines``,
 ``data-and-security``, ``dev-workflows``, ``observability-and-sre``,
-``testing-and-quality``, ``three-brain-tui``, ``three-brain-gui``, ``herdr-flow``).
+``testing-and-quality``, ``three-brain-tui``, ``three-brain-gui``, ``herdr-flow``,
+``jev-skill-router``).
 
 Hub: three-brain-tui (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -150,6 +151,15 @@ the Claude lead in a git worktree, bounded review rounds by Codex plus ``agy`` o
 OMP (picked by model family, quota and availability, with one failover per round),
 and a draft pull request. ``scripts/flow.sh`` enforces the round caps and the ship
 gate. Also reachable from ``dev-workflows``.
+
+Hub: jev-skill-router (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Advisory skill selection through TypeSafe Jev, a decision model. ``scripts/route.py``
+lists the skills the current agent can load, asks Jev to rank them in batches, checks a
+short list closely, and returns one of ``ROUTE``, ``NO_SKILL``, ``REVIEW`` or
+``UNAVAILABLE``. It needs a ``TYPESAFE_API_KEY``; without one, normal skill selection
+continues. Thresholds are uncalibrated.
 
 Hub: backend-patterns (3 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

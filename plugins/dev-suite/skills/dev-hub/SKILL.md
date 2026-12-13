@@ -34,6 +34,7 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [data-and-security](../data-and-security/SKILL.md) — Databases, SQL optimization, secrets management, auth patterns
 - [dev-workflows](../dev-workflows/SKILL.md) — Git workflow, documentation, debugging, Airflow pipelines
 - [three-brain-tui](../three-brain-tui/SKILL.md) — Claude leads; Codex and OMP audit read-only in Herdr TUI panes on supercomputers (review, verify, debug, cross-analysis)
+- [jev-skill-router](../jev-skill-router/SKILL.md) — Pick which installed skill fits a task, if any, by asking TypeSafe Jev to rank the catalog; advisory, with no-skill and unsure outcomes
 - [herdr-flow](../herdr-flow/SKILL.md) — Plan-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, bounded review by Codex plus agy or OMP, draft pull request
 - [three-brain-gui](../three-brain-gui/SKILL.md) — Claude leads; Codex and Antigravity (agy) audit read-only in Herdr GUI terminals on a laptop or desktop (same four modes)
 
@@ -75,6 +76,10 @@ What is the primary concern?
 |   Triggers: herdr flow, multi-agent workflow, plan-build-review-ship
 |   --> dev-suite:herdr-flow
 |
++-- Unsure which installed skill fits a task, or asked to route skills with Jev?
+|   Triggers: which skill should I use, route to a skill, pick a skill with Jev
+|   --> dev-suite:jev-skill-router
+|
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to software-architect for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
@@ -91,6 +96,7 @@ What is the primary concern?
 | Prometheus, Grafana, tracing, SLOs, oncall | dev-suite:observability-and-sre |
 | SQL, database design, migrations, Redis, caching, Elasticsearch, vector search, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
 | Git branching, docs, debugging, Airflow | dev-suite:dev-workflows |
+| Which skill fits, route this to a skill, suggest a skill, Jev skill routing | dev-suite:jev-skill-router |
 | Herdr flow, plan-build-review-ship, multi-agent workflow from request to draft PR (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:herdr-flow |
 | Second opinion, ask codex, ask omp, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr TUI, `HERDR_ENV=1`) | dev-suite:three-brain-tui |
 | Second opinion, ask codex, ask agy, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:three-brain-gui |

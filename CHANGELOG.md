@@ -2,6 +2,12 @@
 
 ## v4.1.0 (2026-12-12)
 
+### dev-suite: new `jev-skill-router` skill
+- Advisory skill selection through TypeSafe Jev, a decision model, registered as a hub and routed from `dev-hub`. `scripts/route.py` lists the skills the current agent can load (enabled plugins, project and user skills, minus any the model cannot invoke), asks Jev to rank them in parallel batches, checks a short list closely, and returns `ROUTE`, `NO_SKILL`, `REVIEW` or `UNAVAILABLE`.
+- A failed or malformed reply is `UNAVAILABLE`, never "no skill". A request that looks like it holds a secret is not sent. A suggestion grants no permission and waives no workflow gate.
+- Standard library only; needs a `TYPESAFE_API_KEY`. Question wording and thresholds are adapted from jev-agent-skill-router (MIT) and are uncalibrated for this catalog.
+- Tested offline with a fake transport (`scripts/selftest.py`), plus one live request that confirmed the request and reply shapes.
+
 ### dev-suite: new `herdr-flow` skill for Herdr GUI
 - Request-to-PR delivery, registered as a hub and also routed from `dev-hub` and `dev-workflows`: a cross-model reviewed plan, a build by the Claude lead in a git worktree, review-fix loops that run until Claude, Codex and the third reviewer all sign off (cap 20 rounds), and a draft GitHub pull request or GitLab merge request, which is then reviewed with `/dev-suite:review-pr`. It never merges.
 - Four backends, three slots: Codex reviews for correctness; the structure reviewer is Antigravity `agy` or OMP, picked each round by model family, measured quota (`agy usage`) and availability, with one failover per round. A substitute reviews from scratch.
