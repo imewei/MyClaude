@@ -43,7 +43,7 @@ Scientific research workflows: peer review, idea-to-plan refinement, and methodo
 
 ---
 
-## Science Suite (`science-suite`) — 12 Agents
+## Science Suite (`science-suite`) — 13 Agents
 
 Scientific computing, HPC, physics simulations, ML/DL, and nonlinear dynamics. `research-expert` moved to `research-suite` in v3.4.0. In v4.0.2, `jax-pro`, `julia-pro`, `pinn-engineer`, and `ml-expert` run at sonnet (implementation agents); theory agents stay at opus.
 
