@@ -149,6 +149,7 @@ f rule a clean; ok "a moved target cannot be ruled clean" '[ $rc = 1 ]'
 (cd "$W" && git reset -q --hard HEAD~1); reply agy code1; f collect a agy; f rule a clean
 ok "a void round stays void when the target is put back" '[ $rc = 1 ] && [ "$(state .open a)" = true ]'
 f rule a blocking; f ship a "feat: a"; ok "ship refuses a blocking ruling" '[ $rc = 1 ] && [ ! -e $FAKE/gh.args ]'
+chmod a-w "$R/diff.patch"; f round a code; ok "a patch that cannot be written does not pass for this round's" '[ $rc = 1 ] && [ "$(state .open a)" = false ]'; chmod u+w "$R/diff.patch"
 f round a code; f dispatch a; reply codex code2; reply agy code2; f collect a codex; f collect a agy; f rule a clean
 echo "## Summary" > "$R/pr-body.md"
 f ship a "feat: a"; ok "ship refuses without a test run" '[ $rc = 1 ]'
@@ -156,8 +157,10 @@ f tested a false; ok "a failing test run is recorded as failing" '[ $rc = 1 ]'; 
 echo dirty > "$W/b.py"; f tested a true
 ok "tested refuses files that are not in the commit" '[ $rc = 1 ] && grep -q "uncommitted or untracked" $T/err && [ "$(state .tested.rc a)" = 1 ]'; rm "$W/b.py"
 f tested a test "a b" = "a b"; ok "tested keeps argument boundaries" '[ $rc = 0 ]'
-f tested a "git commit -q --allow-empty -m sneak"; ok "a test run that moves HEAD is not recorded" '[ $rc = 1 ] && grep -q "moved" $T/err'; (cd "$W" && git reset -q --hard HEAD~1)
-f tested a "echo changed >> a.py"; ok "a test run that changes tracked files is not recorded" '[ $rc = 1 ] && grep -q "changed or left files" $T/err && [ "$(state .tested a)" = null ]'; (cd "$W" && git checkout -q a.py)
+git -C "$W" config status.showUntrackedFiles no; echo junk > "$W/junk.txt"; f tested a true
+ok "tested sees untracked files even when git is set to hide them" '[ $rc = 1 ] && grep -q "uncommitted or untracked" $T/err'; rm "$W/junk.txt"; git -C "$W" config --unset status.showUntrackedFiles
+f tested a true; f tested a "git commit -q --allow-empty -m sneak"; ok "a test run that moves HEAD is not recorded and clears the older pass" '[ $rc = 1 ] && grep -q "moved" $T/err && [ "$(state .tested a)" = null ]'; (cd "$W" && git reset -q --hard HEAD~1)
+f tested a true; f tested a "echo changed >> a.py"; ok "a test run that changes tracked files is not recorded" '[ $rc = 1 ] && grep -q "changed or left files" $T/err && [ "$(state .tested a)" = null ]'; (cd "$W" && git checkout -q a.py)
 f tested a true; (cd "$W" && echo z >> a.py && git commit -qam "minor fix")
 f tested a true; f ship a "feat: a"; ok "ship refuses commits the reviewers never signed off" '[ $rc = 1 ] && grep -q "never signed off" $T/err'
 f round a code; f dispatch a; reply codex code3; reply agy code3; f collect a codex; f collect a agy; f rule a clean

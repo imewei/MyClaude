@@ -188,6 +188,8 @@ cmd_init() {
   echo "$RUN"
 }
 
+# what is uncommitted or untracked; a git failure or a setting that hides untracked files never reads as clean
+tree_state() { git -C "$1" status --porcelain --untracked-files=normal || echo "?? git status failed in $1"; }
 plan_id() { sha256sum "$RUN/request.md" "$RUN/plan.md" | cut -d' ' -f1 | sha256sum | cut -d' ' -f1; }   # the prompts ask about both files
 
 freeze() { # $1 kind; prints the frozen id
@@ -197,12 +199,13 @@ freeze() { # $1 kind; prints the frozen id
   fi
   local wt base head p all sent skipped; wt=$(st .worktree); base=$(st .base_sha)
   [ -d "$wt" ] || die "no worktree" "flow.sh worktree $SLUG"
-  [ -z "$(git -C "$wt" status --porcelain)" ] || die "uncommitted or untracked files in $wt: $(git -C "$wt" status --porcelain | head -n 5 | tr '\n' ' ')" "commit them (reviewers get the committed diff), or add test caches and build output to .gitignore"
+  [ -z "$(tree_state "$wt")" ] || die "uncommitted or untracked files in $wt: $(tree_state "$wt" | head -n 5 | tr '\n' ' ')" "commit them (reviewers get the committed diff), or add test caches and build output to .gitignore"
   head=$(git -C "$wt" rev-parse HEAD); [ "$head" != "$base" ] || die "no commits on $(st .branch) yet"
   local ex=(); for p in '.env*' '*.env' 'secrets/**' 'secrets.y*ml' 'secrets.toml' 'secrets.json' 'secrets.ini' \
     '*credential*' '*credential*/**' '.netrc' 'id_rsa*' 'id_ed25519*' '*.pem' '*.key' '*.p12' '*.pfx'; do ex+=(":(exclude,glob,icase)**/$p"); done
-  git -C "$wt" diff "$base...$head" -- . "${ex[@]}" > "$RUN/diff.patch"
-  all=$(git -C "$wt" diff --name-only "$base...$head" | sort); sent=$(git -C "$wt" diff --name-only "$base...$head" -- . "${ex[@]}" | sort)
+  git -C "$wt" diff "$base...$head" -- . "${ex[@]}" > "$RUN/diff.patch" || die "cannot write $RUN/diff.patch: an older patch must not pass for this round's"
+  all=$(git -C "$wt" diff --name-only "$base...$head") && sent=$(git -C "$wt" diff --name-only "$base...$head" -- . "${ex[@]}") || die "cannot list the changed files"
+  all=$(sort <<<"$all"); sent=$(sort <<<"$sent")
   skipped=$(comm -23 <(echo "$all") <(echo "$sent") | tr '\n' ' ')
   [ -s "$RUN/diff.patch" ] || die "the diff is empty after secret-file exclusions: nothing to send"
   [ -n "${skipped// /}" ] && event "not reviewed (secret-like names, kept from providers): $skipped" true
@@ -246,7 +249,7 @@ cmd_dispatch() {
 check_frozen() {
   local now
   if [ "$(st .kind)" = plan ]; then now=$(plan_id)
-  else now=$(git -C "$(st .worktree)" rev-parse HEAD); [ -z "$(git -C "$(st .worktree)" status --porcelain)" ] || now="$now+dirty"; fi
+  else now=$(git -C "$(st .worktree)" rev-parse HEAD); [ -z "$(tree_state "$(st .worktree)")" ] || now="$now+dirty"; fi
   [ "$now" = "$(st .frozen)" ]
 }
 
@@ -353,12 +356,12 @@ cmd_worktree() {
 cmd_tested() {
   load "${1:-}"; shift; [ $# -gt 0 ] || die "give the test command" "flow.sh tested $SLUG uv run pytest"
   local wt rc h0; wt=$(st .worktree); [ -d "$wt" ] || die "no worktree"; h0=$(git -C "$wt" rev-parse HEAD)
-  [ -z "$(git -C "$wt" status --porcelain)" ] || die "uncommitted or untracked files in $wt: the tests would not run on the commit that ships" "commit them, or add test caches and build output to .gitignore"
+  [ -z "$(tree_state "$wt")" ] || die "uncommitted or untracked files in $wt: the tests would not run on the commit that ships" "commit them, or add test caches and build output to .gitignore"
   # one argument is a shell line; several are run as given
   (cd "$wt" && if [ $# -eq 1 ]; then bash -c "$1"; else "$@"; fi) > "$RUN/test.log" 2>&1; rc=$?
   # a run that cannot be tied to one commit also clears an older pass
   [ "$(git -C "$wt" rev-parse HEAD)" = "$h0" ] || { upd '.tested=null'; die "HEAD moved during the test run: the result belongs to no commit" "rerun flow.sh tested $SLUG <test command>"; }
-  [ -z "$(git -C "$wt" status --porcelain)" ] || { upd '.tested=null'; die "the test run changed or left files in $wt: the result belongs to no commit" "make the tests leave the tree alone, or add their output to .gitignore"; }
+  [ -z "$(tree_state "$wt")" ] || { upd '.tested=null'; die "the test run changed or left files in $wt: the result belongs to no commit" "make the tests leave the tree alone, or add their output to .gitignore"; }
   upd --argjson rc "$rc" --arg h "$h0" --arg c "$*" '.tested={rc:$rc, head:$h, cmd:$c}'
   tail -n 5 "$RUN/test.log"; log "tests exited $rc (full log: $RUN/test.log)"; return "$rc"
 }
@@ -374,7 +377,7 @@ forge() { # github or gitlab, from THREE_BRAIN_FLOW_FORGE or the origin URL
 deliverable() { # shared gates for ship and push; prints HEAD
   local wt head; wt=$(st .worktree); [ -d "$wt" ] || die "no worktree"
   [ "$(st .open)" = true ] && die "a review round is still open"
-  [ -z "$(git -C "$wt" status --porcelain)" ] || die "uncommitted changes in $wt"
+  [ -z "$(tree_state "$wt")" ] || die "uncommitted changes in $wt"
   # ship and push send the branch, so the checked HEAD must be that branch
   [ "$(git -C "$wt" symbolic-ref -q --short HEAD)" = "$(st .branch)" ] || die "the worktree is not on $(st .branch)" "git -C $wt switch $(st .branch)"
   head=$(git -C "$wt" rev-parse HEAD)
