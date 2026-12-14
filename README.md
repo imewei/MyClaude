@@ -61,7 +61,7 @@ Two further models sit outside the alias set:
 | `@julia-ml-hpc` | Science | sonnet | Julia ML, Lux.jl, distributed/GPU computing |
 | `@python-pro` | Science | sonnet | Python systems engineering, performance |
 
-See [complete agent list](docs/reference/agents.md) for all 26 agents.
+See [complete agent list](docs/reference/agents.md) for all 27 agents.
 
 ## Installation
 

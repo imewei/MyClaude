@@ -1,9 +1,9 @@
 Scientific Computing Suite
 ==========================
 
-High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 126 sub-skills.
+High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 128 sub-skills.
 
-**Version:** 4.1.0 | **13 Agents** | **4 Registered Commands** | **23 Hubs → 126 Sub-skills** | **5 Hook Events**
+**Version:** 4.1.0 | **13 Agents** | **4 Registered Commands** | **21 Hubs → 128 Sub-skills** | **5 Hook Events**
 
 .. note::
 

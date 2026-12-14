@@ -105,7 +105,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 
 ## Resources
 
-- [Agent Reference](agents.md) — All 26 agents with model tiers and delegation patterns
+- [Agent Reference](agents.md) — All 27 agents with model tiers and delegation patterns
 - [Commands Reference](commands.md) — 19 registered commands
 - [Integration Map](../integration-map.rst) — Suite dependencies, MCP server roles, skill coverage
 - [Glossary](../glossary.rst) — Hub Skill, Sub-Skill, Routing Decision Tree
