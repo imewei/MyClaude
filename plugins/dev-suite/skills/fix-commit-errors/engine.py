@@ -194,7 +194,10 @@ class IterativeFixEngine:
                     fixes_applied.append(error_analysis.suggested_fix)
                     applied_error_types.append(error_analysis.error_type)
                     errors_fixed += 1
-                    print("✓ Fix applied successfully\n")
+                    if result is FixResult.PARTIAL:
+                        print("~ Fix applied partially — errors may remain\n")
+                    else:
+                        print("✓ Fix applied successfully\n")
                 else:
                     if result is FixResult.ERRORED:
                         errored += 1
@@ -273,16 +276,24 @@ class IterativeFixEngine:
                 status == "success",
             )
 
+            if status == "unknown":
+                # The lookup failed, so the outcome is not known: claim nothing
+                # and teach the knowledge base nothing.
+                print(f"Could not read the status of run {new_run_id}. Check it manually.")
+                return False
+
             if status == "success":
                 if self.suppression_applied:
+                    # Not a success and not a learning signal: the green was
+                    # produced by the suppression itself.
                     print(
                         "\n⚠ CI is green, but a suppression strategy was applied "
                         "this run — green is the signal that strategy manipulates, "
                         "so it is not evidence the errors were resolved. Review "
                         "the diff manually."
                     )
-                else:
-                    print("\n✓ SUCCESS: All errors resolved!")
+                    return False
+                print("\n✓ SUCCESS: All errors resolved!")
                 self.update_knowledge_base(applied_error_types, True)
                 return True
 
@@ -802,12 +813,33 @@ class IterativeFixEngine:
     def trigger_workflow(self) -> str | None:
         """Trigger workflow and return the new run's ID.
 
-        Matches on the pushed commit's SHA rather than "most recent run" — a
-        plain `gh run list --limit 1` taken a fixed few seconds after
-        triggering can return the run that was already being analyzed if the
-        new one hasn't registered yet, silently re-analyzing stale results
-        and burning an iteration.
+        The new run is the `workflow_dispatch` run for the pushed commit that
+        was not listed before the dispatch. Matching on "most recent run" can
+        return the run already being analyzed; matching on the SHA alone can
+        return the run the push itself triggered for the same commit.
         """
+
+        def list_runs() -> list[dict]:
+            result = subprocess.run(
+                [
+                    "gh",
+                    "run",
+                    "list",
+                    "--workflow",
+                    self.workflow,
+                    "--repo",
+                    self.repo,
+                    "--limit",
+                    "10",
+                    "--json",
+                    "databaseId,headSha,event",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            return json.loads(result.stdout)
+
         try:
             head_sha = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
@@ -815,6 +847,8 @@ class IterativeFixEngine:
                 text=True,
                 check=True,
             ).stdout.strip()
+
+            seen = {r["databaseId"] for r in list_runs()}
 
             subprocess.run(
                 ["gh", "workflow", "run", self.workflow, "--repo", self.repo],
@@ -825,32 +859,19 @@ class IterativeFixEngine:
 
             deadline = time.time() + 60
             while time.time() < deadline:
-                result = subprocess.run(
-                    [
-                        "gh",
-                        "run",
-                        "list",
-                        "--workflow",
-                        self.workflow,
-                        "--repo",
-                        self.repo,
-                        "--limit",
-                        "10",
-                        "--json",
-                        "databaseId,headSha",
-                    ],
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                )
-                runs = json.loads(result.stdout)
-                matches = [r for r in runs if r.get("headSha") == head_sha]
+                matches = [
+                    r
+                    for r in list_runs()
+                    if r.get("headSha") == head_sha
+                    and r.get("event") == "workflow_dispatch"
+                    and r["databaseId"] not in seen
+                ]
                 if matches:
                     return str(matches[0]["databaseId"])
                 time.sleep(3)
 
             print(
-                f"Error triggering workflow: no run matching HEAD "
+                f"Error triggering workflow: no dispatched run for HEAD "
                 f"{head_sha[:8]} appeared within 60s"
             )
             return None
@@ -874,7 +895,9 @@ class IterativeFixEngine:
         while time.time() - start_time < timeout:
             status = self.get_run_status(run_id)
 
-            if status not in self.IN_PROGRESS_STATUSES:
+            # "unknown" is get_run_status's lookup-failure value, not a gh
+            # status: keep polling rather than treat a failed lookup as done.
+            if status != "unknown" and status not in self.IN_PROGRESS_STATUSES:
                 return True
 
             print(".", end="", flush=True)

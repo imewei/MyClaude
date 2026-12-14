@@ -409,7 +409,7 @@ class TestTerminalStatusSet:
 
     @pytest.mark.parametrize(
         "status",
-        ["timed_out", "neutral", "skipped", "action_required", "startup_failure", "unknown"],
+        ["timed_out", "neutral", "skipped", "action_required", "startup_failure"],
     )
     def test_non_legacy_terminal_statuses_stop_the_wait(
         self, repo: Path, monkeypatch: pytest.MonkeyPatch, status: str
@@ -486,3 +486,120 @@ class TestCommitPushFailurePropagates:
 
         monkeypatch.setattr(eng, "trigger_workflow", boom)
         assert eng.run("123") is False
+
+
+class TestStatusLookupFailureIsNotCompletion:
+    """A failed `gh run view` yields "unknown"; that is not a terminal status."""
+
+    def test_unknown_keeps_waiting_until_timeout(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        eng = make_engine()
+        monkeypatch.setattr(eng, "get_run_status", lambda run_id: "unknown")
+        monkeypatch.setattr(engine.time, "sleep", lambda _: None)
+        assert eng.wait_for_completion("123", timeout=0.01) is False
+
+    def test_wait_recovers_after_a_transient_lookup_failure(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        eng = make_engine()
+        statuses = iter(["unknown", "failure"])
+        monkeypatch.setattr(eng, "get_run_status", lambda run_id: next(statuses))
+        monkeypatch.setattr(engine.time, "sleep", lambda _: None)
+        assert eng.wait_for_completion("123", timeout=5) is True
+
+
+def _drive_one_iteration(
+    monkeypatch: pytest.MonkeyPatch, eng: Any, final_status: str, suppress: bool
+) -> list[tuple[list[str], bool]]:
+    """Run one loop iteration with every external step stubbed; return KB updates."""
+    updates: list[tuple[list[str], bool]] = []
+
+    def apply(err: Any) -> Any:
+        eng.suppression_applied = suppress
+        return engine.FixResult.PARTIAL if suppress else engine.FixResult.SUCCESS
+
+    monkeypatch.setattr(
+        eng,
+        "analyze_run",
+        lambda run_id: [
+            {"type": "npm_eresolve", "pattern": "p", "match": "m", "context": ""}
+        ],
+    )
+    monkeypatch.setattr(eng, "apply_fix", apply)
+    monkeypatch.setattr(eng, "commit_fixes", lambda fixes, it: True)
+    monkeypatch.setattr(eng, "trigger_workflow", lambda: "999")
+    monkeypatch.setattr(eng, "wait_for_completion", lambda run_id, timeout=600: True)
+    monkeypatch.setattr(eng, "get_run_status", lambda run_id: final_status)
+    monkeypatch.setattr(
+        eng, "update_knowledge_base", lambda types, ok: updates.append((types, ok))
+    )
+    return updates
+
+
+class TestSuppressedGreenIsNotSuccess:
+    """A green rerun after a suppression fix must not be claimed or learned as success."""
+
+    def test_green_after_suppression_returns_false_and_teaches_nothing(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        eng = make_engine(auto_commit=True, max_iterations=1)
+        updates = _drive_one_iteration(monkeypatch, eng, "success", suppress=True)
+        assert eng.run("123") is False
+        assert updates == []
+
+    def test_green_without_suppression_is_still_success(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        eng = make_engine(auto_commit=True, max_iterations=1)
+        updates = _drive_one_iteration(monkeypatch, eng, "success", suppress=False)
+        assert eng.run("123") is True
+        assert updates == [(["npm_eresolve"], True)]
+
+    def test_unreadable_final_status_is_not_recorded_as_a_failed_fix(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        eng = make_engine(auto_commit=True, max_iterations=1)
+        updates = _drive_one_iteration(monkeypatch, eng, "unknown", suppress=False)
+        assert eng.run("123") is False
+        assert updates == []
+
+
+class TestTriggerMatchesTheDispatchedRun:
+    """The new run is the workflow_dispatch run that did not exist before dispatch."""
+
+    SHA = "a" * 40
+
+    def _fake_gh(self, monkeypatch: pytest.MonkeyPatch, after: list[dict]) -> None:
+        before = [{"databaseId": 1, "headSha": self.SHA, "event": "push"}]
+        lists = iter([before, after])
+
+        class Result:
+            def __init__(self, stdout: str) -> None:
+                self.stdout = stdout
+
+        def run(cmd: list[str], **kwargs: Any) -> Any:
+            if cmd[:2] == ["git", "rev-parse"]:
+                return Result(self.SHA + "\n")
+            if cmd[:3] == ["gh", "run", "list"]:
+                assert "databaseId,headSha,event" in cmd
+                return Result(engine.json.dumps(next(lists)))
+            if cmd[:3] == ["gh", "workflow", "run"]:
+                return Result("")
+            raise AssertionError(f"unexpected subprocess call: {cmd}")
+
+        monkeypatch.setattr(engine.subprocess, "run", run)
+        monkeypatch.setattr(engine.time, "sleep", lambda _: None)
+
+    def test_push_triggered_run_for_the_same_commit_is_not_taken(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._fake_gh(
+            monkeypatch,
+            [
+                {"databaseId": 1, "headSha": self.SHA, "event": "push"},
+                {"databaseId": 3, "headSha": self.SHA, "event": "push"},
+                {"databaseId": 2, "headSha": self.SHA, "event": "workflow_dispatch"},
+            ],
+        )
+        assert make_engine().trigger_workflow() == "2"

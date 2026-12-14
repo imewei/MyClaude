@@ -18,11 +18,12 @@ shape, not a simplified re-derivation:
    called `gh run view` to read the logs.
 4. Applied fixes are committed and pushed; a push failure aborts the
    iteration rather than triggering CI against unpushed code.
-5. A new run is triggered and the first listed run with the pushed commit's
-   SHA is taken (not "most recent run" — that can return the run already
-   being analyzed). Known limits: a push-triggered run for the same commit can
-   be picked instead of the dispatched one, and a failed status lookup returns
-   `unknown`, which the waiter treats as finished.
+5. A new run is triggered and identified as the `workflow_dispatch` run for
+   the pushed commit that was not listed before the dispatch (not "most
+   recent run", and not a run the push itself started). The wait ends on any
+   terminal status; a failed status lookup (`unknown`) keeps polling until
+   the timeout, and an unreadable final status ends the run as not successful
+   without touching the knowledge base.
 6. Iterates up to `--max-iterations`. The knowledge base is updated once the
    rerun reaches status evaluation; an iteration that stops earlier (commit or
    push failure, workflow not started, wait timed out) records nothing.
@@ -48,9 +49,10 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/engine.py "$RUN_ID" \
 # 1. Analyze errors from failed run (aborts, not "zero errors", if the fetch itself fails)
 # 2. Print the plan; apply fixes only if --auto-commit was passed
 # 3. Commit and push (aborts the iteration on push failure)
-# 4. Trigger new workflow; take the first run with the pushed commit SHA
-# 5. Wait until the status is no longer in progress (a failed lookup counts as finished)
-# 6. Repeat until a green rerun (its logs are not parsed again) or max iterations;
+# 4. Trigger new workflow; take the new workflow_dispatch run for the pushed commit SHA
+# 5. Wait for a terminal status (a failed status lookup keeps polling)
+# 6. Repeat until a green rerun (its logs are not parsed again; green after a
+#    suppression fix exits non-zero and is not learned) or max iterations;
 #    stops early when nothing is actionable or a commit, dispatch or wait fails
 # 7. Learn from outcomes, keyed by error type
 ```
