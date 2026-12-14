@@ -744,13 +744,14 @@ def _frontmatter(path: Path) -> str:
     return path.read_text(encoding="utf-8").split("---")[1]
 
 
-def test_only_four_research_skills_are_registered():
+def test_only_five_research_skills_are_registered():
     skills = json.loads((SUITE / ".claude-plugin" / "plugin.json").read_text())["skills"]
     assert skills == [
         "./skills/research-hub",
         "./skills/research-spark",
         "./skills/scientific-review",
         "./skills/daily-research-journal",
+        "./skills/lit-review",
     ]
 
 

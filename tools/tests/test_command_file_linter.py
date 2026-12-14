@@ -329,6 +329,21 @@ class TestRouteTargets:
             if issue.rule == "route-target-unresolved"
         ]
 
+    # Workflow skills that were commands: keep them under the same structural lint.
+    MIGRATED = (
+        "dev-suite/skills/docs",
+        "dev-suite/skills/eng-feature-dev",
+        "dev-suite/skills/fix-commit-errors",
+        "science-suite/skills/md-sim",
+        "science-suite/skills/benchmark",
+        "research-suite/skills/lit-review",
+    )
+
+    @pytest.mark.parametrize("skill", MIGRATED)
+    def test_migrated_workflow_skill_passes_the_command_lint(self, skill):
+        issues = lint_command_file(self.PLUGINS / skill / "SKILL.md")
+        assert [f"{i.rule}: {i.message}" for i in issues if i.severity == "error"] == []
+
     def test_live_commands_have_resolvable_routes(self):
         offenders = [
             f"{cmd.name}: {issue.message}"
@@ -338,10 +353,10 @@ class TestRouteTargets:
         assert offenders == []
 
     def test_demoted_hub_in_route_is_flagged(self, tmp_path):
-        src = self.PLUGINS / "research-suite" / "commands" / "lit-review.md"
+        src = self.PLUGINS / "science-suite" / "commands" / "run-experiment.md"
         broken = src.read_text().replace(
-            "via `research-suite:research-hub` \u2192 `research-practice`",
-            "via `research-suite:research-practice`",
+            "via `science-suite:ml-and-data-science` \u2192 `experiment-tracking`",
+            "via `science-suite:experiment-tracking`",
         )
         # Must live under plugins/ so the linter can find the suite manifests.
         scratch = src.parent / "_route_check_fixture.md"

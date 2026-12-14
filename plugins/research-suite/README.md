@@ -17,7 +17,7 @@ All three prioritize domain rigor, adversarial critique, and explicit handoffs o
 
 research-spark and research-practice are skill-driven — just describe the task and
 the matching skill auto-triggers. Paper reproduction and literature review also have
-dedicated commands (`/paper-implement`, `/replicate`, `/lit-review`) for explicit,
+dedicated commands (`/paper-implement`, `/replicate`) and a workflow skill (`/lit-review`) for explicit,
 direct invocation instead of relying on skill auto-trigger.
 
 A research-spark project is ready to turn into a concept note only when `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` exits 0.
@@ -56,8 +56,10 @@ pipeline is done at Stage 9 (a literature-informed concept note) unless you ask 
 | Command | Purpose |
 |---------|---------|
 | `/paper-implement` | Implement a paper's core method in JAX or Julia — parse equations, scaffold the algorithm, wire up a minimal experiment, run smoke validation |
-| `/lit-review` | Structured literature review — topic scan, claim extraction, evidence synthesis, gap identification; output as summary, table, or annotated bibliography |
 | `/replicate` | End-to-end replication pipeline — fetch paper, extract claims, implement in JAX or Julia, validate outputs against reported numbers within tolerance |
+
+`/lit-review` is a workflow skill, typed the same way: structured literature review (topic scan, claim extraction,
+evidence synthesis, gap identification), output as summary, table, or annotated bibliography.
 
 The legacy `/paper-review` command was removed because `scientific-review`
 auto-triggers on "review this paper" phrasings and produces a strictly better
@@ -191,10 +193,10 @@ After installation, restart Claude Code for changes to take effect.
   covers the broader research lifecycle (design, reproduce, assess, write, synthesize).
   All three require the same mental discipline — adversarial critique, explicit
   falsifiability, artifact-gated handoffs.
-- **Two agents, three commands.** The `research-expert` agent handles multi-step
+- **Two agents, two commands, one workflow skill.** The `research-expert` agent handles multi-step
   research delegations; `research-spark-orchestrator` drives the pipeline (9-stage pipeline + optional theory and prototype tracks).
-  Paper reproduction (`/paper-implement`, `/replicate`, `/lit-review`) is
-  command-driven for explicit invocation — everything else is skill-driven. The old
+  Paper reproduction (`/paper-implement`, `/replicate`) is
+  command-driven for explicit invocation and `/lit-review` is a workflow skill — everything else is skill-driven. The old
   `/paper-review` command was removed because `scientific-review` auto-triggers on
   "review this paper" phrasings and produces a strictly better deliverable (.docx
   with journal-specific adaptation, Six-Lens analysis, Confidential Comments to

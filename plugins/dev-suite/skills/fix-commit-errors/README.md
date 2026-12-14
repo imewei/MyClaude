@@ -1,4 +1,7 @@
-# Iterative Error Resolution Skill
+# Fix Commit Errors: Iterative Error Resolution Engine
+
+> For people, not for triage: this engine commits and pushes. Run it only through the user-typed `/fix-commit-errors`
+> command or by hand. Models doing CI triage read `references/error-patterns.md` and nothing else here.
 
 Comprehensive framework for automatically fixing CI/CD errors through iterative analysis, intelligent fix application, and validation loops until zero errors are achieved.
 
@@ -32,13 +35,13 @@ You can also call the engine directly:
 
 ```bash
 # Basic usage
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/iterative-error-resolution/engine.py \
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/engine.py \
   12345678 \
   --repo owner/repo \
   --workflow "CI"
 
 # With custom max iterations
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/iterative-error-resolution/engine.py \
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/engine.py \
   12345678 \
   --repo owner/repo \
   --workflow "CI" \
@@ -397,7 +400,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Auto-fix errors
         run: |
-          python3 ${CLAUDE_PLUGIN_ROOT}/skills/iterative-error-resolution/engine.py \
+          python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/engine.py \
             ${{ github.event.workflow_run.id }} \
             --repo ${{ github.repository }} \
             --workflow "CI" \

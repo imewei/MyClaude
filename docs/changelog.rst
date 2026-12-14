@@ -12,6 +12,13 @@ hubs); ``code-review`` merges the command with the former sub-skill of the same 
 ``/replicate`` and ``/paper-implement`` name cross-suite agents in full. The science-suite
 session start probes Julia with ``julia --version``. Triggering was not re-measured.
 
+**Routing: six more commands become skills.** ``/docs``, ``/eng-feature-dev``, ``/fix-commit-errors``,
+``/md-sim``, ``/benchmark`` and ``/lit-review`` are skills, typed the same way (19 -> 13 registered commands,
+40 -> 46 registered skills). ``fix-commit-errors`` absorbs the ``iterative-error-resolution`` sub-skill and its
+engine; ``/commit`` and ``/fix-commit-errors`` are user-invoked only. ``/eng-feature-dev`` is rewritten as a
+scientific workflow. Commands name the Read path of the sub-skill they route to, and hubs list their workflow
+commands. No prompt eval was run.
+
 **research-suite: new daily-research-journal skill.** A slash-only skill that catches up on
 journal RSS feeds in NetNewsWire, screens new articles against 40 research topics, and files
 evidence-graded paper notes plus a dated digest into an Obsidian vault (39 -> 40 registered

@@ -1,6 +1,6 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **19 Registered Commands** | **40 Hub Skills** (routing to 177 sub-skills; 217 SKILL.md on disk)
+**3 Suites** | **27 Agents** | **13 Registered Commands** | **46 Registered Skills** (routing to 176 sub-skills; 222 SKILL.md on disk)
 **Version:** 4.1.0
 
 ---
@@ -24,8 +24,8 @@ plugin.json → hub skill → routing decision tree → sub-skill
 | Component | Count | Details |
 |-----------|-------|---------|
 | Agents | 12 | 2 opus, 8 sonnet, 2 haiku (6 original + 6 `/review-pr` fan-out agents adopted from `ecc`) |
-| Commands | 12 registered | `/docs`, `/double-check`, `/eng-feature-dev`, `/fix-commit-errors`, `/modernize`, `/run-all-tests`, `/smart-debug`, `/test-generate`, `/workflow-automate`, `/review-pr`, `/commit`, `/refactor-clean` |
-| Skills | 15 hubs → 35 sub | dev-hub, two-brain-tui, two-brain-gui, three-brain-flow, two-brain-flow, jev-skill-router, git-branch (`/git-branch`: finish/clean/rollback/worktree), code-review (`/code-review`), architecture-and-infra, backend-patterns, ci-cd-pipelines, data-and-security, dev-workflows (includes `config-gc`, adopted from `ecc`), observability-and-sre, testing-and-quality |
+| Commands | 9 registered | `/double-check`, `/modernize`, `/run-all-tests`, `/smart-debug`, `/test-generate`, `/workflow-automate`, `/review-pr`, `/commit`, `/refactor-clean` |
+| Skills | 18 registered → 34 sub | docs (`/docs`), eng-feature-dev (`/eng-feature-dev`), fix-commit-errors (`/fix-commit-errors`, user-invoked), dev-hub, two-brain-tui, two-brain-gui, three-brain-flow, two-brain-flow, jev-skill-router, git-branch (`/git-branch`: finish/clean/rollback/worktree), code-review (`/code-review`), architecture-and-infra, backend-patterns, ci-cd-pipelines, data-and-security, dev-workflows (includes `config-gc`, adopted from `ecc`), observability-and-sre, testing-and-quality |
 | Hooks | 7 events | SessionStart, UserPromptSubmit, PostToolUse, SubagentStop, TaskCompleted, SessionEnd, StopFailure |
 
 ### 2. Research Suite (`research-suite`)
@@ -35,8 +35,8 @@ plugin.json → hub skill → routing decision tree → sub-skill
 | Component | Count | Details |
 |-----------|-------|---------|
 | Agents | 2 | research-expert (opus), research-spark-orchestrator (opus) |
-| Commands | 3 registered | `/lit-review`, `/paper-implement`, `/replicate` |
-| Skills | 4 hubs → 14 sub | research-hub, research-spark, scientific-review, daily-research-journal (slash-only) (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
+| Commands | 2 registered | `/paper-implement`, `/replicate` |
+| Skills | 5 registered → 14 sub | lit-review (`/lit-review`), research-hub, research-spark, scientific-review, daily-research-journal (slash-only) (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
 | Hooks | 4 events | SessionStart (artifact-resume), PostToolUse (scientific-review deliverable check), SubagentStop (research-spark artifact check), TaskCompleted (audit log) |
 
 ### 3. Science Suite (`science-suite`)
@@ -45,9 +45,9 @@ plugin.json → hub skill → routing decision tree → sub-skill
 
 | Component | Count | Details |
 |-----------|-------|---------|
-| Agents | 12 | 4 opus, 7 sonnet, 1 haiku |
-| Commands | 4 registered | `/md-sim`, `/benchmark`, `/analyze-data`, `/run-experiment` |
-| Skills | 21 hubs → 128 sub | science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, deep-learning-hub, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, statistical-physics-hub, time-series-analysis |
+| Agents | 13 | 4 opus, 9 sonnet |
+| Commands | 2 registered | `/analyze-data`, `/run-experiment` |
+| Skills | 23 registered → 128 sub | md-sim (`/md-sim`), benchmark (`/benchmark`), science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, deep-learning-hub, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, statistical-physics-hub, time-series-analysis |
 | Hooks | 5 events | SessionStart, UserPromptSubmit, PostToolUse, SessionEnd, SubagentStop |
 
 **Total hook events across all suites:** 16
@@ -106,7 +106,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 ## Resources
 
 - [Agent Reference](agents.md) — All 27 agents with model tiers and delegation patterns
-- [Commands Reference](commands.md) — 19 registered commands
+- [Commands Reference](commands.md) — 13 registered commands
 - [Integration Map](../integration-map.rst) — Suite dependencies, MCP server roles, skill coverage
 - [Glossary](../glossary.rst) — Hub Skill, Sub-Skill, Routing Decision Tree
 - [GitHub Repository](https://github.com/imewei/MyClaude)

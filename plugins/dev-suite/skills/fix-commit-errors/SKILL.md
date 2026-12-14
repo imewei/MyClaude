@@ -1,5 +1,6 @@
 ---
 name: fix-commit-errors
+disable-model-invocation: true
 description: Automatically analyzes GitHub Actions failures, identifies root causes, applies intelligent solutions, validates, and reruns workflows with adaptive learning.
 allowed-tools: Bash(gh:*), Bash(git:*), Bash(npm:*), Bash(yarn:*), Bash(uv:*), Bash(cargo:*), Bash(go:*), Bash(python3:*), Read, Edit, ScheduleWakeup
 argument-hint: "[workflow-id|commit-sha|pr-number] [--auto-fix] [--learn] [--mode=quick-fix|standard|comprehensive]"
@@ -7,7 +8,10 @@ argument-hint: "[workflow-id|commit-sha|pr-number] [--auto-fix] [--learn] [--mod
 
 # Intelligent GitHub Actions Failure Resolution
 
-Routes to `automation-engineer` via `dev-suite:ci-cd-pipelines` → `iterative-error-resolution`.
+Routes to `automation-engineer` via `dev-suite:ci-cd-pipelines`. User-invoked only: it commits and pushes.
+Error categories, fix patterns, and the knowledge-base format are in `references/error-patterns.md`; read it before
+Phase 2. The engine's loop, its safety gate, and the run checklist are in `references/engine-loop.md`; read it before
+Phase 4.
 
 $ARGUMENTS
 
@@ -63,7 +67,7 @@ Run the engine directly — it plans, applies, commits, pushes, triggers a new
 workflow run, and waits for completion, repeating up to `--max-iterations`:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/iterative-error-resolution/engine.py "$RUN_ID" \
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/engine.py "$RUN_ID" \
   --repo "$REPO" \
   --workflow "$WORKFLOW" \
   --max-iterations 5 \

@@ -8,6 +8,8 @@ allowed-tools: [Bash, Read, Edit, Task, ScheduleWakeup]
 # Iterative Test Execution & Auto-Fix
 
 Routes to `quality-specialist` via `dev-suite:testing-and-quality` → `test-automation`.
+That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/test-automation/SKILL.md`.
+`quality-specialist` reviews and diagnoses; it does not author. Make the edits in this session, then send it the result to review.
 
 $ARGUMENTS
 

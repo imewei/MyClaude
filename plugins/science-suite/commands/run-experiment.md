@@ -8,6 +8,7 @@ allowed-tools: ["Read", "Write", "Bash", "Glob"]
 # Run Experiment
 
 Routes to `ml-expert` via `science-suite:ml-and-data-science` → `experiment-tracking`.
+That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/experiment-tracking/SKILL.md`.
 
 **Arguments:** $ARGUMENTS
 

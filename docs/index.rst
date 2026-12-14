@@ -2,7 +2,7 @@ Claude Code Plugin Marketplace
 ==============================
 
 Welcome to the documentation for the Claude Code Plugin Marketplace v4.1.0.
-This system uses a hub-skill architecture across 3 focused suites: 27 agents, 19 registered commands, and 40 registered hub skills routing to 177 sub-skills (216 SKILL.md files total on disk).
+This system uses a hub-skill architecture across 3 focused suites: 27 agents, 13 registered commands, and 46 registered skills (hubs and workflow skills) routing to 176 sub-skills (222 SKILL.md files total on disk).
 
 .. toctree::
    :maxdepth: 2

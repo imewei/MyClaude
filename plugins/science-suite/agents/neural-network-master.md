@@ -2,13 +2,12 @@
 name: neural-network-master
 description: Use this agent for deep learning architecture and training theory. Typical triggers include choosing or designing an architecture such as a Transformer, CNN, GNN, or diffusion model, diagnosing a training failure like divergence or collapse, deriving or debugging a loss function, and reasoning about the mathematics behind a model. Framework-specific implementation routes to jax-pro or julia-ml-hpc, classical ML to ml-expert.
 model: opus
-color: magenta
+color: purple
 effort: high
 memory: project
 maxTurns: 50
 tools: Read, Write, Edit, Bash, Grep, Glob, EnterPlanMode, ExitPlanMode
 background: true
-permissionMode: acceptEdits
 ---
 
 # Neural Network Master

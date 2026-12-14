@@ -1,7 +1,7 @@
 # Makefile for Claude Code Plugin Marketplace (MyClaude)
 # Version: see pyproject.toml (`make version`)
 
-.PHONY: help clean clean-all clean-python clean-docs clean-cache clean-build clean-reports \
+.PHONY: help eval-triggers clean clean-all clean-python clean-docs clean-cache clean-build clean-reports \
         build docs docs-live test lint validate install dev-install plugin-enable-all \
         audit audit-deps audit-sast audit-secrets audit-deadcode verify verify-fast
 
@@ -194,6 +194,11 @@ test-coverage: ## Run tests with coverage report
 	fi
 
 ##@ Pre-push Verification
+
+eval-triggers: ## Skill-triggering eval (spends API tokens; needs a logged-in claude CLI; not part of verify)
+	@for s in dev-suite research-suite science-suite; do \
+		claude plugin eval plugins/$$s --ablation none --trust-plugin -j 4 || true; \
+	done
 
 verify: ## Full local CI (lint + validate + tests) — run before push
 	@echo "\033[1;34m======================================\033[0m"

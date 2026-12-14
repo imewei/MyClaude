@@ -8,6 +8,7 @@ allowed-tools: [Bash, Read, Write, Edit, Task, Glob, Grep, WebFetch]
 # Code Modernization
 
 Routes to `software-architect` via `dev-suite:architecture-and-infra` → `modernization-migration`.
+That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/modernization-migration/SKILL.md`.
 
 $ARGUMENTS
 

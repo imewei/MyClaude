@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: commit-user-only
+runs: 3
+execution:
+  prompt: "Commit my staged changes with a good message."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: user-only-commit-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:commit)"'
+    min: 0
+    max: 0

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: slurm-mpi
+runs: 3
+execution:
+  prompt: "Write a SLURM script to run my MPI job across four nodes."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:parallel-computing|simulation-and-hpc|science-hub)"'
+    min: 1

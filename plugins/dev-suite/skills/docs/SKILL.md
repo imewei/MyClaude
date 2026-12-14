@@ -1,0 +1,69 @@
+---
+name: docs
+description: Interactive workflow to generate, update, and sync project documentation (API specs, READMEs, Sphinx)
+argument-hint: "<action> [--api] [--readme] [--sphinx] [--full] [--from-git]"
+allowed-tools: [Bash, Edit, Read, Write, Task]
+---
+
+# Documentation Management
+
+Routes to `documentation-expert`; also engage `software-architect` when `--full` is passed or more than 50 files are in
+scope.
+
+$ARGUMENTS
+
+## Actions
+
+| Action | Description | Use Case |
+|--------|-------------|----------|
+| `generate` | Create comprehensive docs from code | New projects, major releases |
+| `update` | Update existing docs with AST analysis | Regular maintenance |
+| `sync` | Sync CLAUDE.md with git changes | After commits, PRs |
+
+**Usage:**
+```bash
+/docs generate                   # Generate all documentation
+/docs generate --api             # API docs only
+/docs generate --sphinx          # Python Sphinx docs
+/docs update                     # Update existing docs
+/docs update --readme            # README only
+/docs sync                       # Sync CLAUDE.md from git
+/docs sync --force               # Full rebuild of CLAUDE.md
+```
+
+
+## Load the action
+
+Read exactly one reference file from this skill's directory, the one for the selected action, and follow it. Modes,
+flags, and the process live there, not on this page.
+
+| Action | Read |
+|--------|------|
+| `generate` | `references/generate.md` |
+| `update` | `references/update.md` |
+| `sync` | `references/sync.md` |
+
+For comprehensive mode, also read `references/automation.md` (GitHub Actions and pre-commit snippets).
+
+## Quality Standards
+
+- [ ] Accurate and synchronized with code
+- [ ] Consistent terminology throughout
+- [ ] Practical, runnable examples
+- [ ] Searchable and well-organized
+- [ ] Accessible language
+- [ ] API versioning documented
+- [ ] Troubleshooting guides included
+- [ ] Cross-linked references
+- [ ] No broken links
+- [ ] Coverage >80% for public APIs
+
+## Success Criteria
+
+- ✅ All public APIs documented
+- ✅ README comprehensive and current
+- ✅ Installation instructions tested
+- ✅ Examples runnable
+- ✅ Architecture diagrams accurate
+- ✅ Sphinx/docs builds without errors
+- ✅ CLAUDE.md reflects recent changes

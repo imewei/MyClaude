@@ -206,3 +206,6 @@ agent-os/
 !plugins/*/skills/
 !.claude-plugin/
 !.claude-plugin/marketplace.json
+
+# claude plugin eval output (make eval-triggers)
+plugins/*/evals/results/

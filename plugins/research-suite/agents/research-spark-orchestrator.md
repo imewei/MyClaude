@@ -2,7 +2,7 @@
 name: research-spark-orchestrator
 description: Use this agent to drive the research-spark pipeline, turning the user's sparse or disconnected research notes into a literature-informed concept note through nine stages (decompose, relationship map, candidate ideas, two-pass literature, ranking, argument, architecture, minimum viable evidence, adversarial review), with optional theory and prototype tracks. Also for resuming a project or re-running a named stage ("re-run the ranking", "review the plan again"). It owns the artifact contract and project state file. One-off methodology help goes to `research-expert`, and peer review of others' manuscripts to the `scientific-review` skill.
 model: opus
-color: magenta
+color: purple
 effort: high
 memory: project
 maxTurns: 60

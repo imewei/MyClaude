@@ -1,9 +1,9 @@
 Dev Suite
 =========
 
-Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 15 hubs routing to 35 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
+Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 18 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
-**Version:** 4.1.0 | **12 Agents** | **12 Registered Commands** | **15 Hubs → 35 Sub-skills** | **7 Hook Events**
+**Version:** 4.1.0 | **12 Agents** | **9 Registered Commands** | **18 Registered Skills → 34 Sub-skills** | **7 Hook Events**
 
 Agents
 ------
@@ -71,6 +71,10 @@ Agents
 Registered Commands
 -------------------
 
+``/docs``, ``/eng-feature-dev`` and ``/fix-commit-errors`` are typed the same way but are workflow skills since
+v4.1.0 (a skill directory can carry reference files and scripts). ``/commit`` and ``/fix-commit-errors`` are
+user-invoked only.
+
 .. command:: /commit
    :description: Intelligent git commit with automated analysis, quality validation, and atomic commit enforcement.
 
@@ -110,7 +114,7 @@ Registered Commands
 Hub Skills
 ----------
 
-Skills use a hub architecture: 15 hub skills route to 35 specialized sub-skills.
+Skills use a hub architecture: 18 registered skills (hubs and workflow skills) route to 34 specialized sub-skills.
 
 Hub: dev-hub (top-level router)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -215,7 +219,7 @@ Test automation, patterns, E2E, validation, and code review.
 - ``comprehensive-validation`` — Schema validation, data integrity, runtime assertions
 - ``code-review`` (registered hub) — Structured review checklists, PR feedback standards
 
-Hub: ci-cd-pipelines (5 sub-skills)
+Hub: ci-cd-pipelines (4 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 GitHub Actions, GitLab CI, deployment strategies, security scanning, error resolution.
@@ -224,7 +228,9 @@ GitHub Actions, GitLab CI, deployment strategies, security scanning, error resol
 - ``gitlab-ci-patterns`` — DAG pipelines, runners, artifact management
 - ``deployment-pipeline-design`` — Blue/green, canary, rolling deployments
 - ``security-ci-template`` — SAST, dependency scanning, SBOM generation
-- ``iterative-error-resolution`` — CI/CD pipeline failure diagnosis
+
+Also linked: the diagnostic reference of ``fix-commit-errors`` (error categories and fix patterns). The
+``/fix-commit-errors`` workflow itself is a registered, user-invoked skill, not a sub-skill of this hub.
 
 Hub: observability-and-sre (5 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

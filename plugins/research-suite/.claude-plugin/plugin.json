@@ -48,13 +48,13 @@
   ],
   "commands": [
     "./commands/paper-implement.md",
-    "./commands/lit-review.md",
     "./commands/replicate.md"
   ],
   "skills": [
     "./skills/research-hub",
     "./skills/research-spark",
     "./skills/scientific-review",
-    "./skills/daily-research-journal"
+    "./skills/daily-research-journal",
+    "./skills/lit-review"
   ]
 }

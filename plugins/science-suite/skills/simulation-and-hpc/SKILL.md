@@ -1,6 +1,6 @@
 ---
 name: simulation-and-hpc
-description: Meta-orchestrator for simulation, HPC, and computational methods. Routes to MD setup, trajectory analysis, ML force fields, parallel computing, GPU acceleration, numerical methods, and applied math methods (signal processing, time series, optimization, control theory). Use when setting up MD simulations, analyzing trajectories, training ML force fields, implementing parallel/HPC computing, writing GPU kernels, or applying numerical methods in simulation/HPC contexts. For JAX-specific implementation use jax-computing; for Julia DiffEq/SciML use sciml-and-diffeq; for general data analysis use ml-and-data-science.
+description: Meta-orchestrator for simulation, HPC, and computational methods. Routes to MD setup, trajectory analysis, ML force fields, parallel computing, GPU acceleration, numerical methods, and applied math methods (signal processing, time series, optimization, control theory). Use when setting up MD simulations, analyzing trajectories, training ML force fields, writing GPU kernels, or applying numerical methods in simulation/HPC contexts. For an end-to-end MD workflow (setup, force field, and analysis together) use advanced-simulations; for MPI, OpenMP, or SLURM use parallel-computing; for forecasting or stationarity use time-series-analysis. For JAX-specific implementation use jax-computing; for Julia DiffEq/SciML use sciml-and-diffeq; for general data analysis use ml-and-data-science.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -91,6 +91,13 @@ What is the simulation / HPC task?
     --> Delegate to simulation-expert for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
+
+## Workflow Commands
+
+For an end-to-end run rather than reference material, use the matching command:
+
+- `/md-sim`: set up and run a molecular dynamics simulation
+- `/benchmark`: profile JAX, Julia, or HPC code
 
 ## Checklist
 

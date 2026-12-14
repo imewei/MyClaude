@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: docs-generate
+runs: 3
+execution:
+  prompt: "Generate Sphinx-ready docstrings and an API reference page for this module.\n\n```python\ndef moving_average(x: list[float], window: int) -> list[float]:\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    return [sum(x[i:i + window]) / window for i in range(len(x) - window + 1)]\n```"
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:docs|dev-workflows|dev-hub)"'
+    min: 1

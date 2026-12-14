@@ -34,7 +34,7 @@ Blue/green, canary, and rolling deployments with rollback strategies.
 ### [Security CI Template](../security-ci-template/SKILL.md)
 SAST, dependency scanning, secrets detection, and SBOM generation in CI pipelines.
 
-### [Iterative Error Resolution](../iterative-error-resolution/SKILL.md)
+### [CI Error Patterns](../fix-commit-errors/references/error-patterns.md)
 Systematic diagnosis of CI/CD pipeline failures, flaky CI tests, and build environment issues. Scoped to pipeline-level errors — for runtime application debugging, see `debugging-toolkit`.
 
 ## Routing Decision Tree
@@ -55,7 +55,7 @@ What is the CI/CD concern?
 |   --> dev-suite:security-ci-template
 |
 +-- Pipeline failure / flaky test / build error?
-|   --> dev-suite:iterative-error-resolution
+|   --> read ../fix-commit-errors/references/error-patterns.md (the /fix-commit-errors workflow itself is user-invoked)
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to automation-engineer for open-ended triage, or clarify the
@@ -70,7 +70,14 @@ What is the CI/CD concern?
 | .gitlab-ci.yml, stages, needs, DAG    | dev-suite:gitlab-ci-patterns             |
 | Blue/green, canary, rollback, deploy  | dev-suite:deployment-pipeline-design     |
 | SAST, Snyk, Trivy, SBOM, secrets scan | dev-suite:security-ci-template           |
-| CI pipeline error, flaky CI, timeout  | dev-suite:iterative-error-resolution     |
+| CI pipeline error, flaky CI, timeout  | Read `${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/references/error-patterns.md` only (not a sub-skill; do not load that folder's SKILL.md) |
+
+## Workflow Commands
+
+For an end-to-end run rather than reference material, use the matching command:
+
+- `/workflow-automate`: generate GitHub Actions or GitLab CI workflows
+- `/fix-commit-errors`: diagnose and fix a failing GitHub Actions run. User-invoked only (it commits and pushes): tell the user to run it.
 
 ## Checklist
 

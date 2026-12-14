@@ -8,6 +8,10 @@ allowed-tools: [Read, Bash, Edit, Task, Monitor]
 # AI-Assisted Debugging (Scientific)
 
 Routes to `quality-specialist` via `dev-suite:dev-workflows` → `debugging-toolkit`.
+That sub-skill covers scientific-computing failures only (NaN/inf, JAX tracing, Julia type stability) and is slash-only,
+so the Skill tool will not load it: for those failures read `${CLAUDE_PLUGIN_ROOT}/skills/debugging-toolkit/SKILL.md`.
+For any other bug, follow `superpowers:systematic-debugging` if it is installed.
+`quality-specialist` reviews and diagnoses; it does not author. Make the edits in this session, then send it the result to review.
 
 > **SEE ALSO:** For general software bugs (null pointer, timeout, auth failures, race conditions), use
 > `superpowers:systematic-debugging` — it enforces structured pre-fix root-cause discipline.

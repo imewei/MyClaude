@@ -1,7 +1,7 @@
 Integration Map
 ===============
 
-How the 3 MyClaude suites (27 agents, 40 registered hub skills routing to 177 sub-skills) connect to each other and to external tools.
+How the 3 MyClaude suites (27 agents, 46 registered skills (hubs and workflow skills) routing to 176 sub-skills) connect to each other and to external tools.
 
 Suite Dependencies
 ------------------
@@ -15,9 +15,9 @@ Suite Dependencies
    * - **dev-suite**
      - Internal: the 6 original agents cross-delegate freely; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run only as that command's parallel passes, not standalone, and defer to ``quality-specialist`` for general-purpose review. MCP: GitHub.
    * - **research-suite**
-     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 3 registered hub skills (``research-spark``, ``research-hub``, ``scientific-review``) route to 14 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, and the ``_research-commons`` resource hub). MCP: Context7 for journal guideline lookups.
+     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 5 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``) route to 14 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, and the ``_research-commons`` resource hub). MCP: Context7 for journal guideline lookups.
    * - **science-suite**
-     - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 23 hub skills route to 126 sub-skills. MCP: Context7.
+     - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 23 registered skills route to 128 sub-skills. MCP: Context7.
 
 MCP Server Roles
 ----------------
@@ -65,7 +65,7 @@ Intra-Suite Delegation Patterns
 Skill Coverage
 ~~~~~~~~~~~~~~
 
-All 40 registered hub skills route to 177 sub-skills with 100% Expert Agent coverage:
+All 46 registered skills (hubs and workflow skills) route to 176 sub-skills with 100% Expert Agent coverage:
 
 .. list-table::
    :header-rows: 1
@@ -78,17 +78,17 @@ All 40 registered hub skills route to 177 sub-skills with 100% Expert Agent cove
      - Coverage
    * - dev-suite
      - 12
-     - 15
-     - 35
+     - 18
+     - 34
      - 100% — mapped across 6 domain agents + 6 ``/review-pr`` fan-out agents
    * - research-suite
      - 2
-     - 4
+     - 5
      - 14
      - 100% — scientific-review and daily-research-journal standalone + research-spark pipeline + research-practice (reached via research-hub)
    * - science-suite
      - 13
-     - 21
+     - 23
      - 128
      - 100% — including Julia ML/HPC and nonlinear dynamics hubs
 

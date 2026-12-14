@@ -7,7 +7,9 @@ allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, CronCreate, ScheduleW
 
 # Workflow Automation
 
-Routes to `automation-engineer` via `dev-suite:ci-cd-pipelines` → `github-actions-templates`.
+Routes to `automation-engineer` via `dev-suite:ci-cd-pipelines` → `github-actions-templates` or `gitlab-ci-patterns`, by platform.
+Both sub-skills are slash-only, so the Skill tool will not load them: read `${CLAUDE_PLUGIN_ROOT}/skills/github-actions-templates/SKILL.md`
+for GitHub, `${CLAUDE_PLUGIN_ROOT}/skills/gitlab-ci-patterns/SKILL.md` for GitLab, and both when the target is both.
 
 $ARGUMENTS
 

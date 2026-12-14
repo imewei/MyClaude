@@ -783,7 +783,7 @@ class IterativeFixEngine:
         message += "Applied fixes:\n"
         for fix in fixes:
             message += f"- {fix}\n"
-        message += "\n🤖 Generated with iterative-error-resolution"
+        message += "\n🤖 Generated with fix-commit-errors"
 
         try:
             # Stage only tracked modified files, not untracked files

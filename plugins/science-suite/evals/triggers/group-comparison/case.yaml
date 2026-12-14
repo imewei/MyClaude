@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: group-comparison
+runs: 3
+execution:
+  prompt: "Compare the WT and KO groups (n=8 each, one continuous readout) with the right statistical test and make a figure."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:analyze-data|ml-and-data-science|science-hub)"'
+    min: 1

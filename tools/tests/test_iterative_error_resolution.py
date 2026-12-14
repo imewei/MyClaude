@@ -16,7 +16,7 @@ ENGINE_PATH = (
     / "plugins"
     / "dev-suite"
     / "skills"
-    / "iterative-error-resolution"
+    / "fix-commit-errors"
     / "engine.py"
 )
 

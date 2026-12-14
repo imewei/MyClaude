@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: xgboost
+runs: 3
+execution:
+  prompt: "Train an XGBoost classifier on a tabular CSV with cross-validation and tune the hyperparameters."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:machine-learning|ml-and-data-science|science-hub)"'
+    min: 1
