@@ -70,7 +70,15 @@ What it showed:
 - **Near-duplicate skills split the probability.** With five code-review skills installed, the best one got 0.54 and the request stayed `REVIEW` (`low_confidence`). That is the remaining main cause of misses; `--exclude` the duplicates not wanted.
 - **Excluding the duplicates fixes that request and little else.** A second run of all 60 intents with four of the five code-review skills excluded (`calibration-raw-exclude.jsonl`, 107 skills, thresholds unchanged) scored 48 of 60 against 47. The code-review request went from probability 0.54 (`REVIEW`) to 0.79 (`ROUTE`). Two unrelated requests also changed outcome, one each way, which is the run-to-run variation above. That exclusion is now the default (see Which skills are eligible). The remaining misses are hub and sub-hub pairs splitting the probability, `need` under 0.55 on science requests, and `needs_review` over 0.60.
 
-Limits: one catalogue, one model version, 60 intents labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
+Re-measured on 2026-12-13, after `two-brain-flow` was added and `herdr-flow` became `three-brain-flow`. `calibration-raw.jsonl` now holds this run: 64 intents (the 60 above plus four that ask for one of the two flow skills), 108 skills, thresholds unchanged. The numbers above come from the earlier run, which is in git history; `calibration-raw-exclude.jsonl` is still that earlier run with the skill id renamed in place.
+
+- **Result:** 26 of 32 correct on the tuning half and 22 of 32 on the held-out half, with no wrong or needless `ROUTE`. The shortlist held an acceptable skill for all 42 routable intents.
+- **The two flows were not confused.** All four new intents chose the right flow, at 0.92 to 0.99. Two were `REVIEW` on the first run because `needs_review` was exactly 0.60, and `ROUTE` when repeated (0.55 and 0.48).
+- **First wrong first choice in the set.** "Get a second opinion from Codex and agy on this diff in Herdr GUI" chose `three-brain-flow` (0.64, and 0.60 when repeated) over the labelled `two-brain-gui`, which it chose at 0.98 in the earlier run. The confidence gate held it at `REVIEW`. The request names `agy`, which no installed review skill uses, so the label is debatable.
+- **Ten intents were run twice** (run 1 in the file). Scores differed by up to 0.12 and two outcomes changed, both the `needs_review` cases above.
+- **A sweep on this run proposes `review` 0.65 and `fit` 0.20** (two more correct on the tuning half, one on the held-out half). That is within the run-to-run variation, so the defaults were left alone.
+
+Limits: one catalogue, one model version, 60 intents (64 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 
 ```bash
 python3 scripts/calibrate.py collect   # live: two requests per intent, skips intents already recorded
