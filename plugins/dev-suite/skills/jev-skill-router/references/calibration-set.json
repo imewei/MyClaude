@@ -457,5 +457,37 @@
   "expect": "REVIEW",
   "accept": [],
   "split": "held"
+ },
+ {
+  "intent": "In Herdr GUI, plan, build and ship this feature with Claude and Codex only, no agy or OMP, and open a draft pull request.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:two-brain-flow"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Take this fix from request to pull request in Herdr GUI with Codex as the only reviewer of the plan and the code.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:two-brain-flow"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Run the multi-agent plan, build, review, ship workflow in Herdr GUI with Codex and agy reviewing, then open a draft pull request.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:three-brain-flow"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Plan, build and ship this change in Herdr GUI with cross-model review by Codex plus OMP, with failover if one of them is out of quota.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:three-brain-flow"
+  ],
+  "split": "held"
  }
 ]
