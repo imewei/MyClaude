@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -35,7 +36,6 @@ from generate_templates import PROFILES, ROOT, USER_TARGETS, render, render_user
 
 TOOLS = {"canonical": "agent-standards/AGENTS.md", "claude": "claude/CLAUDE.md", "codex": "codex/AGENTS.md",
          "antigravity": "antigravity/AGENTS.md", "omp": "omp/AGENTS.md"}
-IMPORT_LINE = f"@~/{USER_TARGETS['agent-standards/AGENTS.md']}"
 OLD_COPY = ("Policy: agent-standards-user", "Policy: scientific-agent-standards", "# Claude Code integration")
 LIMITS = {"antigravity": 24_000, "codex": 32_768}  # bytes each tool reads from one file
 
@@ -127,9 +127,8 @@ def created_by_installer(home: Path, dest: Path) -> bool:
 
 
 def imports_canonical(text: str) -> bool:
-    """Any spelling of the path counts (@~/..., @../..., absolute)."""
-    return any(line.strip().startswith("@") and line.strip().endswith(USER_TARGETS["agent-standards/AGENTS.md"])
-               for line in text.splitlines())
+    """Any spelling of the path counts (@~/..., @../..., absolute), anywhere in a line."""
+    return re.search(r"@\S*" + re.escape(USER_TARGETS["agent-standards/AGENTS.md"]), text) is not None
 
 
 def decide(t: Target, current: str | None, version: str, remove: bool, home: Path) -> tuple[str, str | None, str]:
@@ -199,9 +198,8 @@ def preflight(targets: list[Target], home: Path, remove: bool):
             except blocks.MarkerError as exc:
                 errors.append(f"{dest}: {exc}; fix the markers by hand")
                 continue
-            if current is not None and action != "convert" and any(
-                    line.startswith(OLD_COPY) or line.strip() == IMPORT_LINE
-                    for line in blocks.outside(current).splitlines()):
+            mine = blocks.outside(current) if current is not None and action != "convert" else ""
+            if imports_canonical(mine) or any(line.startswith(OLD_COPY) for line in mine.splitlines()):
                 warnings.append(f"{dest} contains an older copy of the standards outside a block; remove those lines by hand")
             size = len(text.encode()) if text else 0
             if not remove and t.limit and size > t.limit:
@@ -297,8 +295,8 @@ def apply(plan: list[dict], home: Path) -> int:
         if entries:
             record = {"stamp": stamp, "version": (ROOT / "VERSION").read_text().strip(), "entries": entries}
             atomic_write(base / "installs" / f"{stamp}.json", json.dumps(record, indent=2).encode())
-    except Exception as exc:  # noqa: BLE001 - any failure must roll back what was written
-        print(f"error: {exc}\nrolling back this run's changes")
+    except (Exception, KeyboardInterrupt) as exc:  # noqa: BLE001 - any failure, Ctrl-C included, must roll back what was written
+        print(f"error: {exc or type(exc).__name__}\nrolling back this run's changes")
         for _, p in restore(entries):
             print("ROLLBACK PROBLEM:", p)
         return 3

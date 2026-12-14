@@ -155,7 +155,7 @@ Limits worth knowing: Bash rules match the command text Claude writes, so `git -
 | JAX/Diffrax probes | 23 passing in the locked environment |
 | Julia CPU probes executed | **Open** |
 | Julia GPU probes executed | **Open** (needs a CUDA machine) |
-| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, 59 tests |
+| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, 62 tests |
 | Instruction loading verified (Claude Code, Codex, AGY, OMP) | **Open** (`tests/agent-loading/`) |
 | Consequential permissions | **Partial**: Claude Code starter configuration provided; coverage and runtime behavior unverified; Codex/AGY/OMP not configured |
 | Jev and Herdr integration tested | **Open** |

@@ -251,14 +251,15 @@ Removing and rolling back
   that holds nothing else, is deleted. A file that was yours keeps your content.
 - At the user level, ``--remove`` without ``--only`` also checks the OMP file.
 - The shared ``~/.config/agent-standards/AGENTS.md`` is deleted when ``~/.claude/CLAUDE.md`` no
-  longer has an ``@`` import line ending in ``.config/agent-standards/AGENTS.md``. Only that one file is checked: if you import the shared file from
+  longer has an ``@`` import of ``.config/agent-standards/AGENTS.md``, in any spelling. Only that one file is checked: if you import the shared file from
   somewhere else, remove that import yourself.
 - Each ``--apply`` run that changes something prints a stamp. ``rollback <stamp>`` puts back the files as they were
   before that run, including after a ``--remove``. Records are in
   ``~/.config/agent-standards/installs/``, backups in ``~/.config/agent-standards/backups/``.
-- Rollback leaves alone any file you edited or deleted after that run, and reports it. The
-  same holds if a run fails partway: a file you changed while it ran is reported, not
-  overwritten. Once you
+- Rollback leaves alone any file you edited or deleted after that run, and reports it. 
+- If an ``--apply`` run fails partway (or you press Ctrl-C), it undoes its own changes at once
+  and prints no stamp, so there is nothing to roll back. A file you changed while it ran is
+  reported and left as it is; its earlier content is in the backups folder. Once you
   have dealt with those files, the same ``rollback`` command can be run again.
 
 How the two levels combine

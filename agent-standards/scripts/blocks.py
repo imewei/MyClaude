@@ -6,9 +6,9 @@ outside the block, except that put_block ends the user's last line with a newlin
 import re
 
 END = "<!-- agent-standards:end -->"
-_BEGIN = re.compile(r"^<!-- agent-standards:begin (\S+) (\S+) -->[ \t]*\r?$", re.MULTILINE)
-_END = re.compile(rf"^{re.escape(END)}[ \t]*\r?$", re.MULTILINE)
-_ANY = re.compile(r"^<!-- agent-standards:(?:begin|end)\b", re.MULTILINE)  # a line that means to be a marker
+_BEGIN = re.compile(r"^[ \t]*<!-- agent-standards:begin (\S+) (\S+) -->[ \t]*\r?$", re.MULTILINE)
+_END = re.compile(rf"^[ \t]*{re.escape(END)}[ \t]*\r?$", re.MULTILINE)
+_ANY = re.compile(r"^[ \t]*<!-- agent-standards:(?:begin|end)\b", re.MULTILINE)  # a line that means to be a marker
 
 
 class MarkerError(ValueError):

@@ -79,3 +79,8 @@ def test_malformed_markers_raise(bad):
 def test_markers_with_trailing_spaces_are_found():
     text = b.put_block("top\n", "user", "1", BODY).replace(" -->\n", " -->  \n")
     assert b.find_block(text)[2:] == ("user", "1")
+
+
+def test_indented_markers_are_found():
+    text = b.put_block("top\n", "user", "1", BODY).replace("<!-- agent", "  <!-- agent")
+    assert b.find_block(text)[2:] == ("user", "1") and b.drop_block(text) == "top\n"

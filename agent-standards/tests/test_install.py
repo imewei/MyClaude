@@ -405,3 +405,26 @@ def test_project_claude_file_with_an_older_adapter_warns(home, tmp_path_factory,
     (repo / "CLAUDE.md").write_text(gen.render("python-jax")["CLAUDE.md"] + "\nmy notes\n")
     run(home, "project", str(repo), "--profile", "python-jax")
     assert "older copy" in capsys.readouterr().out
+
+
+def test_ctrl_c_midway_rolls_back_every_change(home, monkeypatch):
+    (home / ".claude").mkdir(); (home / CLAUDE).write_text("original claude\n")
+    before = snapshot(home)
+    real, calls = inst.atomic_write, []
+
+    def interrupted(dest, data):
+        calls.append(dest)
+        if len(calls) == 3:
+            raise KeyboardInterrupt
+        real(dest, data)
+
+    monkeypatch.setattr(inst, "atomic_write", interrupted)
+    assert run(home, "user", "--apply") == 3
+    assert {p: b for p, b in snapshot(home).items() if "backups" not in p.parts} == before
+
+
+def test_inline_or_relative_import_counts_everywhere(home, capsys):
+    assert inst.imports_canonical("See @~/.config/agent-standards/AGENTS.md for my policy.\n")
+    (home / ".claude").mkdir(); (home / CLAUDE).write_text("@../.config/agent-standards/AGENTS.md\n")
+    run(home, "user", "--only", "claude")
+    assert "older copy" in capsys.readouterr().out
