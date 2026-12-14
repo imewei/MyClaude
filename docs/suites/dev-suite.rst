@@ -118,24 +118,24 @@ Hub: dev-hub (top-level router)
 Entry-point router for the whole suite. Dispatches to the 11 domain hubs below
 (``architecture-and-infra``, ``backend-patterns``, ``ci-cd-pipelines``,
 ``data-and-security``, ``dev-workflows``, ``observability-and-sre``,
-``testing-and-quality``, ``three-brain-tui``, ``three-brain-gui``, ``herdr-flow``,
+``testing-and-quality``, ``two-brain-tui``, ``two-brain-gui``, ``herdr-flow``,
 ``jev-skill-router``).
 
-Hub: three-brain-tui (leaf hub)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: two-brain-tui (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Three-agent work inside Herdr TUI, including on HPC clusters: Claude implements
-and arbitrates while Codex and OMP audit the same frozen change read-only, for
+Two-agent work inside Herdr TUI, including on HPC clusters: Claude implements
+and arbitrates while Codex audits the same frozen change read-only, for
 review, verification, debugging and cross-analysis. It does not run in the
 Herdr GUI. Also reachable from ``dev-workflows``.
 
-Hub: three-brain-gui (leaf hub)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: two-brain-gui (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The same four modes inside Herdr GUI on a laptop or desktop: Claude implements
-and arbitrates while Codex and Antigravity (``agy``) audit read-only through
+and arbitrates while Codex audits read-only through
 ``hc``. It does not run under the Herdr TUI and shares no files with
-``three-brain-tui``. Also reachable from ``dev-workflows``.
+``two-brain-tui``. Also reachable from ``dev-workflows``.
 
 Hub: herdr-flow (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -244,7 +244,7 @@ Hub: dev-workflows (4 sub-skills + 2 hubs)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Git, documentation, Airflow pipelines, and debugging. Also routes to the
-``three-brain-tui`` and ``three-brain-gui`` hubs.
+``two-brain-tui`` and ``two-brain-gui`` hubs.
 
 - ``git-workflow`` — Branch strategies, commit conventions, conflict resolution
 - ``documentation-standards`` — README structure, API docs, ADRs

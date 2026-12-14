@@ -92,8 +92,8 @@ Covers the complete SDLC:
 - **Quality**: Code review, debugging toolkit, test automation, E2E testing, validation,
   accessibility (WCAG), mobile testing
 - **Documentation**: Standards and best practices
-- **Multi-agent review**: `three-brain-tui` (Herdr TUI on supercomputers: Codex + OMP) and
-  `three-brain-gui` (Herdr GUI on a laptop or desktop: Codex + Antigravity)
+- **Cross-model review**: `two-brain-tui` (Herdr TUI on supercomputers) and
+  `two-brain-gui` (Herdr GUI on a laptop or desktop): Claude leads, Codex audits read-only
 - **Multi-agent delivery**: `herdr-flow` (Herdr GUI: reviewed plan, worktree build, bounded
   review by Codex plus agy or OMP, draft PR)
 - **Skill routing**: `jev-skill-router` (asks TypeSafe Jev which installed skill fits a task,

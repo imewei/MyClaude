@@ -148,7 +148,7 @@ write_prompt() { # $1 slot. Paths, not pastes; the same contract goes to a subst
   echo "$f"
 }
 
-launch() { # $1 backend, $2 prompt file. Flags: see three-brain-gui/references/launch-flags.md
+launch() { # $1 backend, $2 prompt file. Flags: codex in two-brain-gui/references/launch-flags.md, agy in references/failure-modes.md
   local b=$1 p=$2 name cwd json s; need_hc; name=$(term "$b"); drop_terminal "$name"
   cwd=$(st .worktree); { [ "$(st .kind)" = plan ] || [ -z "$cwd" ]; } && cwd=$(st .repo)
   local cmd=()

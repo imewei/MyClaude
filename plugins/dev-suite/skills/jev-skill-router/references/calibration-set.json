@@ -322,7 +322,7 @@
   "intent": "Get a second opinion from Codex and agy on this diff in Herdr GUI.",
   "expect": "ROUTE",
   "accept": [
-   "dev-suite:three-brain-gui"
+   "dev-suite:two-brain-gui"
   ],
   "split": "held"
  },

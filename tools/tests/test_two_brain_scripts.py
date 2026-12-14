@@ -1,4 +1,4 @@
-"""Run the dev-suite skill self-checks (three-brain-tui, three-brain-gui, herdr-flow, jev-skill-router) under `make verify` and CI."""
+"""Run the dev-suite skill self-checks (two-brain-tui, two-brain-gui, herdr-flow, jev-skill-router) under `make verify` and CI."""
 
 import subprocess
 import sys
@@ -8,8 +8,8 @@ import pytest
 
 SKILLS = Path(__file__).parents[2] / "plugins/dev-suite/skills"
 CHECKS = [
-    "three-brain-tui/scripts/test-tree-fingerprint.sh",
-    "three-brain-gui/scripts/test-tree-fingerprint.sh",
+    "two-brain-tui/scripts/test-tree-fingerprint.sh",
+    "two-brain-gui/scripts/test-tree-fingerprint.sh",
     "herdr-flow/scripts/test-flow.sh",
     "jev-skill-router/scripts/selftest.py",
 ]
@@ -17,7 +17,7 @@ CHECKS = [
 
 @pytest.mark.skipif(sys.platform != "linux", reason="the self-checks assume GNU tools")
 @pytest.mark.parametrize("check", CHECKS)
-def test_three_brain_self_check(check):
+def test_dev_suite_self_check(check):
     result = subprocess.run(
         [sys.executable if check.endswith(".py") else "bash", str(SKILLS / check)],
         capture_output=True,

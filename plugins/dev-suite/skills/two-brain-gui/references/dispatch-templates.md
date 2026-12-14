@@ -1,6 +1,6 @@
 # Dispatch templates
 
-Build each auditor's prompt file as **Common block + its Lens + one Mode block**, with every `<...>` filled in. Omit a line that has no value (no spec, no plan) instead of inventing one.
+Build the prompt file as **Common block + Lens + one Mode block**, with every `<...>` filled in. Omit a line that has no value (no spec, no plan) instead of inventing one.
 
 The start and end markers are spelled out in words on purpose: the prompt is echoed on the auditor's screen, so a literal marker there would look like a reply. `<n>` is 1 in the first prompt to a terminal and goes up by one for each follow-up, so an old reply cannot pass for a new one.
 
@@ -27,21 +27,14 @@ Report only what you can point to in the code. If you find nothing, say so and l
 End your reply with one line holding the words END, FINDINGS and the number <n>, joined by underscores.
 ```
 
-## Lens: codex
+## Lens
 
 ```text
-Your lens is correctness: algorithmic and numerical accuracy (precision, dtype, stability,
+Cover two lenses. Correctness: algorithmic and numerical accuracy (precision, dtype, stability,
 seeds, units), boundary conditions, failure modes and error handling, regression risk, and
-missing test coverage. Leave API design and module structure to the other reviewer.
-```
-
-## Lens: agy
-
-```text
-Your lens is structure and contracts: type and state invariants, illegal states, API and
-interface contracts, callers and cross-module boundaries, configuration and environment
-assumptions, plan-to-code parity, and dead or unowned state. Leave numerics and edge-case
-inputs to the other reviewer.
+missing test coverage. Structure and contracts: type and state invariants, illegal states, API
+and interface contracts, callers and cross-module boundaries, configuration and environment
+assumptions, plan-to-code parity, and dead or unowned state.
 ```
 
 ## Mode A: Review
@@ -55,6 +48,7 @@ Review the diff and the code it touches against the spec and plan.
 ```text
 For each requirement below, answer MET, NOT MET or CANNOT TELL with file:line evidence and the
 test that proves it, or state that no test does. Then report findings in the format above.
+Verdicts and findings both go between the two marker lines.
 <numbered requirements>
 ```
 
@@ -65,18 +59,18 @@ Symptom: <what fails>
 Command: <command>    Log: <RUN>/failure.log
 Already tried: <attempts and results>
 Rank up to 3 root-cause hypotheses. For each give file:line evidence, the observation that would
-disprove it, and a minimal reproduction. codex: trace execution paths and state mutations.
-agy: trace module boundaries, contracts, configuration and callers.
+disprove it, and a minimal reproduction. Trace execution paths and state mutations, then module boundaries,
+contracts, configuration and callers.
 ```
 
 For Cross-analysis without a failure, replace the Symptom lines with the question and its evidence, and ask for a position, the evidence for it, and what would change it.
 
-## Template D: Cross-examination (one pass)
+## Template D: Challenge (one pass)
 
-Send with `hc send --wait` to the auditor that did not make the claim.
+Send with `hc send --wait`. The claim is one of Codex's own that you can neither confirm nor reject, or one from your lead pass that it did not report.
 
 ```text
-Another reviewer claims: "<finding, verbatim>"
+A reviewer claims: "<finding, verbatim>"
 Try to refute it from the code. Start your reply with one line holding the words BEGIN,
 FINDINGS and the number <n>, joined by underscores. Answer CONFIRMED, REFUTED or UNCERTAIN with file:line evidence.
 End your reply with one line holding the words END, FINDINGS and the number <n>, joined by underscores.
@@ -84,7 +78,7 @@ End your reply with one line holding the words END, FINDINGS and the number <n>,
 
 ## Template E: Re-review (round 2 and later)
 
-Sent to an auditor that already has the common block and its lens. A fresh auditor, replacing a lost or full one, gets the common block, lens and mode block instead.
+Sent to a Codex that already has the common block and lens. A fresh one, started when the user asks to continue after a lost or full one, gets the common block, lens and mode block instead.
 
 ```text
 The change was updated after your last reply. The same rules apply: strictly READ-ONLY.
