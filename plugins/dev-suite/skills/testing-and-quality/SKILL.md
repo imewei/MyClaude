@@ -44,7 +44,7 @@ What is the quality concern?
 +-- Test strategy / pyramid / page objects / CI quality gates?
 |   --> dev-suite:test-automation
 |
-+-- Framework choice and config (pytest, Jest, Vitest) / fixtures / mocks?
++-- Writing unit or edge-case tests / framework choice and config (pytest, Jest, Vitest) / fixtures / mocks?
 |   --> dev-suite:testing-patterns
 |
 +-- Browser / full-stack / API end-to-end tests?
@@ -66,7 +66,7 @@ What is the quality concern?
 | Trigger                              | Sub-skill                    |
 |--------------------------------------|------------------------------|
 | Test strategy, pyramid, quality gates | dev-suite:test-automation              |
-| pytest, Jest, Vitest config, fixtures, mocks | dev-suite:testing-patterns             |
+| Unit and edge-case tests, pytest, Jest, Vitest config, fixtures, mocks | dev-suite:testing-patterns             |
 | Playwright, Cypress, E2E, browser    | dev-suite:e2e-testing-patterns         |
 | OWASP scan, coverage target, WCAG, deploy readiness | dev-suite:comprehensive-validation     |
 | PR review, lint, code standards      | dev-suite:code-review                  |

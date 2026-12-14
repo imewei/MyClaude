@@ -1,6 +1,6 @@
 ---
 name: sciml-and-diffeq
-description: Meta-orchestrator for Scientific Machine Learning and differential equations in Julia. Routes to SciML ecosystem, DiffEq solvers, ModelingToolkit, optimization, neural PDE, reaction networks, JuMP, SINDy equation discovery, bifurcation analysis, and Bayesian UDE skills. Use when solving ODEs/PDEs/SDEs in Julia, using ModelingToolkit, fitting models with Optimization.jl, building neural PDEs, modeling chemical reactions, discovering equations from data, computing bifurcation diagrams, or fitting Bayesian neural ODEs.
+description: Meta-orchestrator for Scientific Machine Learning and differential equations in Julia. Routes to SciML ecosystem, DiffEq solvers, ModelingToolkit, optimization, neural PDE, reaction networks, JuMP, SINDy equation discovery, bifurcation analysis, and Bayesian UDE skills. Use when solving ODEs or PDEs in Julia, choosing an SDE/DAE/DDE package, using ModelingToolkit, training universal or neural ODEs with adjoint sensitivities, fitting models with Optimization.jl, building neural PDEs, modeling chemical reactions, discovering equations from data, computing bifurcation diagrams, or fitting Bayesian neural ODEs.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -28,7 +28,7 @@ Overview of the SciML organization: packages, interoperability, and when to use 
 Lux.jl explicit-parameter neural networks, SciMLSensitivity.jl adjoint/forward sensitivity, Universal Differential Equations (UDEs), UncertaintyQuantification.jl, DeepEquilibriumNetworks.jl. Use for neural-physics hybrids and AD-through-solvers. (Frozen at 78% budget — do not add new content; create a sibling skill instead.)
 
 ### [Differential Equations](../differential-equations/SKILL.md)
-ODE/SDE/DAE/DDE solvers: solver selection, stiffness detection, and error control.
+ODE solvers: solver selection, stiffness detection, and error control (SDE/DAE/DDE: package map in SciML Ecosystem).
 
 ### [Modeling Toolkit](../modeling-toolkit/SKILL.md)
 ModelingToolkit.jl: symbolic-numeric modeling, structural simplification, and code generation.

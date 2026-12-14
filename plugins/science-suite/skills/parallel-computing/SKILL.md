@@ -1,6 +1,6 @@
 ---
 name: parallel-computing
-description: Implement high-performance parallel computing across CPUs and GPUs using Python (CUDA/CuPy) and Julia (CUDA.jl/Distributed.jl). Design parallel strategies with MPI (distributed memory), OpenMP (shared memory), hybrid MPI+OpenMP, SLURM scheduling, Dask/Dagger.jl workflows, and load balancing. Master multi-threading, distributed systems, and kernel optimization. Use when the user needs to speed up scientific code, submit HPC cluster jobs, write CUDA kernels, parallelize loops, or scale computations across multiple nodes, even if they just say "this is too slow" or "how do I use the GPU."
+description: Implement high-performance parallel computing across CPUs and GPUs using Python (CUDA/CuPy) and Julia (CUDA.jl/Distributed.jl). Design parallel strategies with MPI (distributed memory), OpenMP (shared memory), hybrid MPI+OpenMP, SLURM scheduling, Dask/Dagger.jl workflows, and load balancing. Master multi-threading, distributed systems, and kernel optimization. Use when the user needs to speed up scientific code, submit HPC cluster jobs, write CUDA kernels, parallelize loops, or scale computations across multiple nodes, even if they just say "this is too slow" or "how do I use the GPU." To measure where the time goes first use benchmark; for JIT or vmap speedups use jax-computing; for Julia type-stability or allocation fixes use julia-language.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -48,11 +48,20 @@ What is the primary parallel computing concern?
 +-- Choosing the right framework or language (Python vs Julia)?
 |   --> science-suite:ecosystem-selection
 |
++-- Julia multi-node (Distributed.jl / MPI.jl)?
+|   --> science-suite:julia-hpc-distributed
+|
++-- Julia custom GPU kernels (CUDA.jl / KernelAbstractions.jl)?
+|   --> science-suite:julia-gpu-kernels
+|
 +-- GPU acceleration with CUDA, CuPy, or CUDA.jl?
 |   --> science-suite:gpu-acceleration
 |
 +-- High-performance ODE / PDE / linear-system solvers?
 |   --> science-suite:numerical-methods-implementation
+|
++-- MPI / OpenMP / hybrid / SLURM / Dask / load balancing?
+|   --> stay in this skill (sections below)
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to jax-pro (Python/JAX), julia-pro (Julia), or

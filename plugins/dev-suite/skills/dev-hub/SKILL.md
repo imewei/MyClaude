@@ -67,7 +67,7 @@ What is the primary concern?
 +-- Plan or build a scientific-computing feature (JAX, Julia SciML, neural ODE)?
 |   --> dev-suite:eng-feature-dev
 |
-+-- Generate or update a project's docs set?
++-- Generate or update docs for a module or a project?
 |   --> dev-suite:docs
 |
 +-- Second agent on a review, verification, or hard bug (Herdr TUI)?
@@ -106,7 +106,7 @@ What is the primary concern?
 | Prometheus, Grafana, tracing, SLOs, oncall | dev-suite:observability-and-sre |
 | SQL, database design, migrations, Redis, caching, Elasticsearch, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
 | Git branching, documentation standards, debugging, Airflow, config cleanup | dev-suite:dev-workflows |
-| Generate or update a project's docs | dev-suite:docs |
+| Generate or update docs for a module or project | dev-suite:docs |
 | Plan or build a scientific-computing feature | dev-suite:eng-feature-dev |
 | Which skill fits, route this to a skill, suggest a skill, Jev skill routing | dev-suite:jev-skill-router |
 | Three-brain flow, herdr flow, plan-build-review-ship, multi-agent workflow from request to draft PR (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:three-brain-flow |

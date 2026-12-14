@@ -1,6 +1,6 @@
 ---
 name: jax-computing
-description: Meta-orchestrator for JAX scientific computing. Routes to core JAX, optimization, Bayesian inference, differential equations, and physics application skills. Use when writing JAX code, optimizing JIT compilation, implementing Bayesian models with NumPyro, solving ODEs with Diffrax, or running physics simulations.
+description: Meta-orchestrator for JAX scientific computing. Routes to core JAX, optimization, JAX-side NumPyro performance, differential equations, and physics application skills. Use when writing JAX code, debugging JIT, vmap, or pmap behavior, writing custom gradients, fitting with Optax or NLSQ, solving ODEs with Diffrax, running JAX-MD or lattice physics simulations, or making NumPyro sampling fast on GPU. For Bayesian model design, priors, or MCMC diagnostics use bayesian-inference.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

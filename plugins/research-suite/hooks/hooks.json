@@ -1,5 +1,5 @@
 {
-  "description": "Research-suite hooks for research-spark stage-artifact verification (filesystem-checked, SubagentStop), scientific-review deliverable completeness (PostToolUse on Write), and session initialization.",
+  "description": "Research-suite hooks for research-spark stage-artifact verification (filesystem-checked, SubagentStop), scientific-review deliverable completeness (PostToolUse on Write|Bash), research-spark completion logging with advisory context (TaskCompleted), and session initialization.",
   "hooks": {
     "SubagentStop": [
       {

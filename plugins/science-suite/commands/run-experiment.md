@@ -8,7 +8,7 @@ allowed-tools: ["Read", "Write", "Bash", "Glob"]
 # Run Experiment
 
 Routes to `ml-expert` via `science-suite:ml-and-data-science` → `experiment-tracking` for provenance and logging.
-Pick the expert for the experiment's domain first (`neural-network-master` for deep learning, `julia-pro` for Bayesian UDE and SciML, `ml-expert` for classical ML).
+Read that sub-skill for logging only; choose the working agent by domain (`neural-network-master` for deep learning, `julia-pro` for Julia SciML, `jax-pro` for JAX Bayesian UDE work, `ml-expert` for classical ML).
 That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/experiment-tracking/SKILL.md`.
 
 **Arguments:** $ARGUMENTS

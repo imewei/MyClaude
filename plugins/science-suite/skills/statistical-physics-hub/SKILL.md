@@ -1,6 +1,6 @@
 ---
 name: statistical-physics-hub
-description: Meta-orchestrator for statistical physics and soft matter. Routes to equilibrium/non-equilibrium theory, stochastic dynamics, active matter, multiscale modeling, MD workflow design, rare-events sampling, and extreme-value-statistics skills. Use when modeling equilibrium/non-equilibrium systems, simulating stochastic dynamics, studying active matter, implementing multiscale methods, running advanced MD simulations, computing rare-event rates, or fitting extreme-value distributions to tail data (GEV/GPD/Hill/POT). For partition functions, phase transitions, or fluctuation-dissipation derivations use statistical-physics.
+description: Meta-orchestrator for statistical physics and soft matter. Routes to equilibrium/non-equilibrium theory, stochastic dynamics, active matter, multiscale modeling, MD workflow design, rare-events sampling, and extreme-value statistics skills. Use when modeling equilibrium/non-equilibrium systems, simulating stochastic dynamics, studying active matter, implementing multiscale methods, running advanced MD simulations, computing rare-event rates, or fitting extreme-value distributions to tail data (GEV/GPD/Hill/POT). For partition functions, phase transitions, or fluctuation-dissipation derivations use statistical-physics.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -105,7 +105,7 @@ What is the statistical physics task?
 | Fluctuation theorems, entropy production | `science-suite:non-equilibrium-theory` |
 | Active particles, MIPS, flocking | `science-suite:active-matter` |
 | Coarse-graining, EFT | `science-suite:multiscale-modeling` |
-| Umbrella sampling, free-energy biasing and reweighting (replica exchange: `statistical-physics`) | `science-suite:rare-events-sampling` |
+| Umbrella sampling, free-energy biasing and reweighting: method selection and tool pointers only (replica exchange: `statistical-physics`) | `science-suite:rare-events-sampling` |
 | FFS / TIS / WE / cloning / rare events / SOC / avalanche | `science-suite:rare-events-sampling` |
 | GEV / GPD / Hill / POT / tail-index / return level | `science-suite:extreme-value-statistics` |
 | Glass transition, jamming, aging, percolation | `science-suite:glass-and-collective-dynamics` |

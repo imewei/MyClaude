@@ -1,7 +1,7 @@
 ---
 name: research-hub
 description: >-
-  Top-level router for scientific research workflows. Use for: reviewing or critiquing a manuscript/paper/peer review/referee report/journal submission/novelty assessment/statistical claims/data integrity; refining a rough research idea through structured stages (research spark, falsifiable claim, theory scaffold, experiment design, premortem); open-ended research methodology questions — "how should I design this study", "is this paper trustworthy", "reproduce this result", "help me write this up", power analysis/DoE/hypothesis planning/CONSORT/STROBE/PRISMA/meta-analysis/GRADE/IMRaD/literature synthesis; reproducing or implementing a published paper (/replicate, /paper-implement).
+  Router for research methodology questions that no dedicated skill owns, such as designing a study before data collection (power analysis, sample size, DoE, pre-registration), judging whether an existing paper or grant is trustworthy without writing a referee report (CONSORT/STROBE, p-hacking, HARKing), planning how to turn a published paper into code, structuring a manuscript or report (IMRaD), and PRISMA systematic reviews, meta-analysis or GRADE. Triggers include "how should I design this study", "is this paper trustworthy", "help me write this up". Also the fallback when a research request is ambiguous. Go direct for a referee report (scientific-review), developing the user's own idea (research-spark), a topic literature review (lit-review), to implement a paper's method (/paper-implement) or to check its reported numbers (/replicate).
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -26,6 +26,7 @@ Meta-router. Identifies the user's research task and delegates to the correct sp
 
 - [**scientific-review**](../scientific-review/SKILL.md) — Formal peer review of *other people's* manuscripts; produces a .docx referee report with Confidential Comments to Editor.
 - [**research-spark**](../research-spark/SKILL.md) — Nine-stage artifact-gated pipeline (decompose → map → candidates → literature → ranking → argument → architecture → evidence → adversarial review) that turns *your own* sparse notes into a research concept note. Single entry for the whole pipeline or any one stage.
+- [**lit-review**](../lit-review/SKILL.md) — Structured literature review of a topic: claims, synthesis, gaps.
 - [**research-practice**](../research-practice/SKILL.md) — Methodology hub: study design, paper reproduction, quality assessment, scientific writing, evidence synthesis.
 
 ## Routing Decision Tree
@@ -44,7 +45,7 @@ Whose manuscript / whose idea?
 |       |
 |       +-- Design a study before data collection      → research-suite:research-methodology
 |       +-- Evaluate an existing paper / grant         → research-suite:research-quality-assessment
-|       +-- Reproduce a published paper in code        → research-suite:research-paper-implementation
+|       +-- Plan a paper reproduction (to run it: /paper-implement or /replicate) → research-suite:research-paper-implementation
 |       +-- Draft a manuscript / report / poster       → research-suite:scientific-communication
 |       +-- Systematic review / meta-analysis / GRADE  → research-suite:evidence-synthesis
 |
@@ -65,7 +66,7 @@ Whose manuscript / whose idea?
 |---|---|
 | Peer review, referee report, review someone's paper, journal submission; critique manuscript or assess preprint when the deliverable is a referee-style review; novelty, statistical-claim or data-integrity checks when they are part of a formal referee report (to audit an existing paper without a referee report, use `research-quality-assessment` via `research-practice`) | `research-suite:scientific-review` |
 | Refine my idea, fundable plan, research spark pipeline, continue project, resume stage, back to X work, redo stage N, premortem the plan, novelty or literature check on my idea, rank my ideas, specific aims, minimum viable evidence | `research-suite:research-spark` |
-| Study design, reproduce paper, write manuscript, evidence synthesis, "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis | `research-suite:research-practice` |
+| Study design, planning a paper reproduction (to run one: `/paper-implement` or `/replicate`), write manuscript, evidence synthesis, "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis | `research-suite:research-practice` |
 | Literature review or survey of a topic, "what does the literature say on X", annotated bibliography | `research-suite:lit-review` |
 | Catch up on journal feeds, new-papers digest | user-invoked only: tell the user to run `/research-suite:daily-research-journal` |
 
