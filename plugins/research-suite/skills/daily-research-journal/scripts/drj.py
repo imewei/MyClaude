@@ -22,10 +22,11 @@ from __future__ import annotations
 import argparse
 import contextlib
 import fcntl
+import hashlib
 import json
 import os
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -100,6 +101,14 @@ def load_state() -> dict[str, Any]:
 @contextlib.contextmanager
 def locked() -> Iterator[None]:
     """One writer at a time on this machine. It does not see another device editing the vault."""
+    if config_path().is_file():
+        vault = json.loads(config_path().read_text(encoding="utf-8")).get("vault")
+        if vault and state_dir().resolve().is_relative_to(
+            Path(vault).expanduser().resolve()
+        ):
+            raise Stop(
+                f"the state folder {state_dir()} is inside the vault: move DRJ_STATE_DIR out of it"
+            )
     state_dir().mkdir(parents=True, exist_ok=True)
     with open(state_dir() / "lock", "w", encoding="utf-8") as handle:
         try:
@@ -305,7 +314,11 @@ def cmd_fetch(args: argparse.Namespace) -> None:
         raise Stop(
             "no approved journal feeds: discovery mode only (feeds discover, then feeds set). Nothing is scanned."
         )
-    run_id = moment.strftime("%Y%m%dT%H%M%S")
+    # UTC: local time repeats an hour when daylight saving ends
+    stamp = moment.astimezone(UTC)
+    while (state_dir() / "runs" / f"{stamp:%Y%m%dT%H%M%S}").exists():
+        stamp += timedelta(seconds=1)  # an earlier run's folder is never written over
+    run_id = f"{stamp:%Y%m%dT%H%M%S}"
     rdir = state_dir() / "runs" / run_id
     (rdir / "raw").mkdir(parents=True, exist_ok=True)
     (rdir / "drafts").mkdir(exist_ok=True)
@@ -318,6 +331,8 @@ def cmd_fetch(args: argparse.Namespace) -> None:
     if args.from_dir:
         for n, path in enumerate(sorted(Path(args.from_dir).glob("*.json"))):
             data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+            if "records" in data:  # the same shape check as a live call
+                nnw.parse_records(json.dumps(data["records"]))
             kind = "searches" if "query" in data else "feeds"
             if kind == "feeds" and data.get("feed_url") not in feeds:
                 raise Stop(f"{path.name}: feed_url is not an approved feed")
@@ -381,16 +396,21 @@ def cmd_fetch(args: argparse.Namespace) -> None:
 # --- screen ----------------------------------------------------------------------------------
 
 
-def reconcile(state: dict[str, Any], vault: Path, engine: vt.Engine) -> int:
+def reconcile(state: dict[str, Any], filed: Callable[[str, str], bool]) -> int:
     """The source ledger is the record of what is filed: pending items found there are committed."""
-    ledger, fixed = vt.ledger_ids(vault), 0
+    fixed = 0
     for item in state["items"].values():
-        if (
-            item["status"] == "pending"
-            and engine.source_id(*nnw.locator(item["key"], item["url"])) in ledger
-        ):
+        if item["status"] == "pending" and filed(item["key"], item["url"]):
             item["status"], fixed = "committed", fixed + 1
     return fixed
+
+
+def is_revision(rec: dict[str, Any], old: dict[str, Any] | None) -> bool:
+    """A later preprint version than any recorded for this item (none recorded counts as v1)."""
+    if old is None or not rec["arxiv_version"]:
+        return False
+    have = [int(v[1:]) for v in old.get("versions", [])]
+    return int(rec["arxiv_version"][1:]) > max(have, default=1)
 
 
 def cmd_screen(_: argparse.Namespace) -> None:
@@ -406,8 +426,8 @@ def cmd_screen(_: argparse.Namespace) -> None:
     )
     by_url, by_name = feeds_by(cfg, "url"), feeds_by(cfg, "name")
     items: dict[str, dict[str, Any]] = state["items"]
-    ledger = vt.ledger_ids(vault)
-    reconciled = reconcile(state, vault, engine)
+    filed = vt.filed_check(engine, vt.ledger_sources(vault))
+    reconciled = reconcile(state, filed)
     titles = {
         i["title_key"]: k
         for k, i in items.items()
@@ -423,9 +443,11 @@ def cmd_screen(_: argparse.Namespace) -> None:
             "outside_allowlist",
             "malformed",
             "new_versions",
+            "failed_searches",
         ),
         0,
     )
+    revised: list[str] = run.get("revised", [])
     explore: list[dict[str, Any]] = []
     coverage = []
     today = moment.date()
@@ -436,12 +458,15 @@ def cmd_screen(_: argparse.Namespace) -> None:
         if key in items:
             old = items[key]
             old["nnw_ids"] = sorted(set(old["nnw_ids"]) | set(rec["nnw_ids"]))
-            if rec["arxiv_version"] and rec["arxiv_version"] not in old.setdefault(
-                "versions", []
-            ):
-                old["versions"].append(rec["arxiv_version"])
+            if is_revision(rec, old):
+                old.setdefault("versions", []).append(rec["arxiv_version"])
                 old["new_version"] = rec["arxiv_version"]
                 counts["new_versions"] += 1
+                if old["status"] == "committed":  # pending ones are listed by `read`
+                    page = old.get("page") or "no page recorded"
+                    revised.append(
+                        f"new_version\t{rec['arxiv_version']}\t{key}\t{old['title']}\t{page}"
+                    )
             counts["duplicate"] += 1
             return
         rec |= {
@@ -455,7 +480,7 @@ def cmd_screen(_: argparse.Namespace) -> None:
             "evidence": None,
             "versions": [rec["arxiv_version"]] if rec["arxiv_version"] else [],
         }
-        if engine.source_id(*nnw.locator(key, rec["url"])) in ledger:
+        if filed(key, rec["url"]):
             items[key] = rec | {"status": "committed"}
             counts["in_vault"] += 1
             return
@@ -470,6 +495,9 @@ def cmd_screen(_: argparse.Namespace) -> None:
             rec["possible_duplicate_of"] = (
                 other  # same title, different identity: kept apart for review
             )
+        if not rec["cls"] and rec["malformed"] and rec["nnw_ids"]:
+            # its id is marked seen, so read it now: the cut-off text may hold the topic
+            rec["cls"], rec["recover"] = "uncertain", True
         if rec["cls"]:
             items[key] = rec
             titles.setdefault(rec["title_key"], key)
@@ -514,7 +542,7 @@ def cmd_screen(_: argparse.Namespace) -> None:
         fresh = 0
         for rec in records:
             ids = rec["nnw_ids"]
-            if ids and ids[0] in seen:
+            if ids and ids[0] in seen and not is_revision(rec, items.get(rec["key"])):
                 continue
             fresh += 1
             cutoff = today - timedelta(days=int(cfg["initial_lookback_days"]))
@@ -543,8 +571,14 @@ def cmd_screen(_: argparse.Namespace) -> None:
                 "latest": fstate["latest_published"],
             }
         )
+    search_failures: list[str] = []
     for name in run["searches"]:
         data = json.loads((rdir / "raw" / name).read_text(encoding="utf-8"))
+        if "error" in data:
+            counts["failed_searches"] += 1
+            search_failures.append(
+                f"SEARCH_FAILED   {data['query']}  {data['error'][:200]}"
+            )
         for raw in data.get("records", []):
             feed = by_name.get(str(raw.get("feed", "")))
             if not feed:
@@ -552,8 +586,9 @@ def cmd_screen(_: argparse.Namespace) -> None:
                 continue
             rec = nnw.normalize(raw, feed["url"])
             seen_ids = state["feeds"].get(feed["url"], {}).get("seen", [])
-            if rec["key"] not in items and not (
-                rec["nnw_ids"] and rec["nnw_ids"][0] in seen_ids
+            screened = bool(rec["nnw_ids"]) and rec["nnw_ids"][0] in seen_ids
+            if is_revision(rec, items.get(rec["key"])) or (
+                rec["key"] not in items and not screened
             ):
                 consider(rec, feed["tier"], True)
 
@@ -594,6 +629,7 @@ def cmd_screen(_: argparse.Namespace) -> None:
         "to_read": picked,
         "seed": seed,
         "reconciled": reconciled,
+        "revised": revised,
     }
     run["deferred"] = len(waiting) - sum(1 for i in waiting if i["key"] in picked)
     save_json(rdir / "run.json", run)
@@ -606,6 +642,8 @@ def cmd_screen(_: argparse.Namespace) -> None:
                 ensure_ascii=False,
             )
         )
+    for line in [*search_failures, *revised]:
+        print(line)
     print("counts: " + json.dumps(counts))
     by_class = {c: sum(1 for k in picked if items[k]["cls"] == c) for c in tp.CLASSES}
     print(
@@ -630,7 +668,8 @@ def cmd_read(args: argparse.Namespace) -> None:
         else SKILL / "references" / "topics.tsv"
     )
     items: dict[str, dict[str, Any]] = state["items"]
-    ledger = vt.ledger_ids(vault)
+    filed = vt.filed_check(engine, vt.ledger_sources(vault))
+    known: list[str] = []
     (rdir / "content").mkdir(exist_ok=True)
     supplied = {}
     if args.from_dir:
@@ -646,7 +685,7 @@ def cmd_read(args: argparse.Namespace) -> None:
     dropped: list[dict[str, Any]] = []
     with contextlib.ExitStack() as stack:
         c = None if args.from_dir or not todo else stack.enter_context(client(cfg))
-        for n, key in enumerate(todo):
+        for key in todo:
             item = items[key]
             article: dict[str, Any] = {}
             aid = None
@@ -667,7 +706,8 @@ def cmd_read(args: argparse.Namespace) -> None:
                     item["read_error"] = (
                         f"{str(e)[:160]}; any content is the feed's own summary from the list call"
                     )
-            if not article and not item["summary"]:
+            # a cut record's summary is too little to judge it by: keep it for another attempt
+            if not article and (item.get("recover") or not item["summary"]):
                 unread.append(item)
                 continue  # stays pending; three failed attempts take it out of the read queue
             if item["problems"]:  # recover what the list record lost
@@ -690,8 +730,14 @@ def cmd_read(args: argparse.Namespace) -> None:
                         False,
                         True,
                     )
+            if item.get("recover") and item["malformed"]:
+                item["read_error"] = "the article came back without usable fields"
+                unread.append(item)
+                continue
             item["authors"] = str(article.get("authors") or "")[:300]
-            text = nnw.article_text(article) or item["summary"]
+            text = nnw.article_text(article) or nnw.article_text(
+                {"summary": item["summary"]}
+            )
             ids = nnw.identify(aid or "", item["url"], text[:5000])
             better = f"doi:{ids['doi']}" if ids["doi"] else None
             if (
@@ -700,14 +746,17 @@ def cmd_read(args: argparse.Namespace) -> None:
                 and key.split(":")[0] in ("url", "title", "pii")
             ):
                 del items[key]
-                if (
-                    better in items
-                    or engine.source_id(*nnw.locator(better, item["url"])) in ledger
-                ):
+                if better in items or filed(better, item["url"]):
+                    known.append(f"filed\t{better}\t{item['title']}")
                     continue  # the same publication is already tracked or filed under its DOI
                 item["key"], item["doi"], key = better, ids["doi"], better
                 items[key] = item
-            content = rdir / "content" / f"{n:03d}.txt"
+            # named after the publication, so a later `read` cannot reuse another paper's file
+            content = (
+                rdir
+                / "content"
+                / f"{hashlib.sha256(key.encode()).hexdigest()[:16]}.txt"
+            )
             content.write_text(text + "\n", encoding="utf-8")
             item["content"], item["evidence"] = (
                 str(content),
@@ -716,20 +765,21 @@ def cmd_read(args: argparse.Namespace) -> None:
             item["topics_title"] = tp.match(topics, item["match_title"])
             item["topics_body"] = tp.match(topics, text)
             was = item["cls"]
-            item["cls"] = (
-                tp.classify(
-                    item["topics_title"],
-                    item["topics_body"],
-                    item["tier"],
-                    item["from_search"],
-                )
-                or was
+            found = tp.classify(
+                item["topics_title"],
+                item["topics_body"],
+                item["tier"],
+                item["from_search"],
             )
+            item["cls"] = found or was
             item["score"] = tp.score(
                 topics, item["topics_title"], item["topics_body"], item["tier"]
             )
-            if was == "explore" and item["cls"] == "explore":
-                item["status"], item["dismissed"] = "dismissed", "explore-no-match"
+            if not found and (was == "explore" or item.get("recover")):
+                reason = (
+                    "explore-no-match" if was == "explore" else "recovered-no-match"
+                )
+                item["status"], item["dismissed"] = "dismissed", reason
                 dropped.append(item)
                 continue
             page = f"{cfg['paper_folder']}/{vt.page_name(item['title'], key)}.md"
@@ -767,11 +817,13 @@ def cmd_read(args: argparse.Namespace) -> None:
         )
     for i in unread:  # nothing retrieved: a reading-queue line at most
         print(
-            f"unread\tE0\t{i['score']:.1f}\t{i['cls']}\t\t{i['key']}\n\ttitle: {i['title']}\n\tfeed: {i['feed']}"
+            f"unread\tE0\t{i['score']:.1f}\t{i['cls']}\t\t{i['key']}\n\ttitle: {i['title']}\n\tfeed: {i['feed']}  url: {i['url'] or 'none'}"
             f"\n\tnote: {json.dumps({'read_error': i.get('read_error', 'no article id'), 'attempts': f'{i["attempts"]} of 3'})}"
         )
     for i in dropped:
-        print(f"dropped\texploratory pick, no topic in its text\t{i['title']}")
+        print(f"dropped\tno topic in its text\t{i['title']}")
+    for line in [*known, *run.get("revised", [])]:
+        print(line)
     late = [
         i
         for i in items.values()
@@ -788,7 +840,8 @@ def cmd_read(args: argparse.Namespace) -> None:
     print(
         f"read budget {cfg['max_article_reads_per_run']}: {len(todo)} read attempt(s) in this call; "
         f"{len(ready)} with content ({notes} 'note' rows, {len(ready) - notes} 'queue' rows), "
-        f"{len(unread)} unread, {len(dropped)} dropped by the helper; "
+        f"{len(unread)} unread, {len(dropped)} dropped by the helper, "
+        f"{sum(1 for k in todo if k in items and items[k].get('recovered'))} recovered; "
         f"{len(late)} over budget ('deferred' rows, read in a later run). Drafts go in {rdir / 'drafts'}"
     )
 
@@ -850,6 +903,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
             {
                 "key": item["key"],
                 "title": item["title"],
+                "url": item["url"],
                 "page": item["page"],
                 "note": note,
                 "kind": kind,
@@ -864,7 +918,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
             "the drafts are not ready, nothing was built:\n  - "
             + "\n  - ".join(problems)
         )
-    operation_id = f"drj-{moment.strftime('%Y%m%dT%H%M%S')}"
+    operation_id = f"drj-{moment.astimezone(UTC).strftime('%Y%m%dT%H%M%S')}"
     try:
         bundle = vt.build_bundle(
             vault,

@@ -10,6 +10,7 @@ the same pipeline runs against the real engine and its workflow gates.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -859,8 +860,545 @@ def pipeline(tmp: Path) -> None:
     )
 
 
+FEED = "https://x.org/feed.xml"
+
+
+def record(rid: str, title: str, url: str, **extra: str) -> dict[str, str]:
+    return {"id": rid, "title": title, "url": url, "feed": "F", **extra}
+
+
+class Scratch:
+    """One approved feed on a scratch vault, driven through saved tool results."""
+
+    def __init__(self, tmp: Path, **settings: Any) -> None:
+        self.tmp, self.n = tmp, 0
+        self.vault = tmp / "v" / "vault"
+        make_vault(self.vault)
+        self.env = {
+            **os.environ,
+            "DRJ_CONFIG_DIR": str(tmp / "config"),
+            "DRJ_STATE_DIR": str(tmp / "state"),
+            "DRJ_NOW": "2026-12-14T09:00:00-06:00",
+        }
+        (tmp / "config").mkdir()
+        (tmp / "config" / "config.json").write_text(
+            json.dumps(
+                {
+                    "vault": str(self.vault),
+                    "engine_root": ENGINE,
+                    "timezone": "America/Chicago",
+                    "feeds": [{"name": "F", "url": FEED, "tier": "A", "enabled": True}],
+                    **settings,
+                }
+            )
+        )
+
+    def drj(self, *args: str, **env: str) -> tuple[int, str]:
+        p = subprocess.run(
+            [sys.executable, str(HERE / "drj.py"), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+            env={**self.env, **env},
+        )
+        return p.returncode, p.stdout + p.stderr
+
+    def saved(self, files: list[dict[str, Any]]) -> str:
+        self.n += 1
+        folder = self.tmp / f"saved{self.n}"
+        folder.mkdir()
+        for i, data in enumerate(files):
+            (folder / f"{i}.json").write_text(json.dumps(data))
+        return str(folder)
+
+    def scan(self, *records: dict[str, str]) -> str:
+        data = {"feed_url": FEED, "records": list(records)}
+        out = self.drj("fetch", "--from-dir", self.saved([data]))[1]
+        return out + self.drj("screen")[1]
+
+    def read(self, **texts: str) -> str:
+        files = [{"id": k, "article": {"text": v}} for k, v in texts.items()]
+        return self.drj("read", "--from-dir", self.saved(files))[1]
+
+    def items(self) -> dict[str, Any]:
+        path = self.tmp / "state" / "state.json"
+        return dict(json.loads(path.read_text(encoding="utf-8"))["items"])
+
+    def ledger(self, locator: str) -> None:
+        path = self.vault / vt.SOURCE_LEDGER
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["sources"]["src-other-tool"] = {
+            "origin": {"kind": "url", "locator": locator},
+            "content_kind": "document",
+            "title": "Filed by another tool",
+            "authority": "primary",
+            "content_sha256": None,
+            "ingested_at": "2026-12-01",
+            "retrieved_at": "2026-12-01",
+            "refresh_due": None,
+            "review_status": "unreviewed",
+            "independence_key": None,
+            "pages": [],
+            "supersedes": None,
+        }
+        path.write_text(json.dumps(data))
+
+
+AGING = "Directed aging in polymer networks under cyclic shear"
+GELS = "Dynamic heterogeneity in colloidal gels near arrest"
+PUBLISHER_DOI = "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00001"
+
+
+def regressions_unit() -> None:
+    def doi(text: str, url: str = "https://x.org/paper") -> str | None:
+        return nnw.identify("", url, text)["doi"]
+
+    check(
+        "a DOI cited in the text is not the article's identity",
+        doi("Data are at https://doi.org/10.5281/zenodo.1234567. See doi:10.1/x.")
+        is None,
+    )
+    nature = (
+        "<p>Nature, Published online: 12 December 2026; "
+        '<a href="u">doi:10.1038/s41586-026-00002-2</a></p><p>Abstract.</p>'
+    )
+    rsc = "<div><b>DOI</b>: 10.1039/D5SM00001A, Paper</div>"
+    for name, raw, want in (
+        ("Nature", nature, "10.1038/s41586-026-00002-2"),
+        ("RSC", rsc, "10.1039/d5sm00001a"),
+    ):
+        check(
+            f"the publisher's own labelled DOI is read ({name}, raw and as text)",
+            [doi(raw), doi(nnw.html_text(raw))] == [want, want],
+            [doi(raw), doi(nnw.html_text(raw))],
+        )
+    cut = [nnw.normalize(record(i, "Effects of", ""), FEED)["key"] for i in "ab"]
+    check("equal titles without a URL stay two items", cut[0] != cut[1], cut)
+    html = nnw.html_text("<p>10<sup>3</sup> Pa and T<sub>g</sub></p><p>Next</p>")
+    check(
+        "exponents and subscripts survive HTML extraction",
+        html == "10^(3) Pa and T_(g)\nNext",
+        repr(html),
+    )
+
+    def problems(body: str) -> list[str]:
+        return vt.check_note(note("T", "session", None, body), "session")
+
+    check(
+        "an empty section is refused",
+        bool(problems("## Research question\n\n## Methods\n\nx")),
+    )
+    check(
+        "a heading over a deeper heading is not empty",
+        problems("## Mechanisms\n\n### Evidence\n\nx") == [],
+    )
+    check(
+        "the user's journal reflection may stay empty",
+        problems("## Journal reflection\n\n## Coverage\n\nx") == [],
+    )
+    check(
+        "nothing the user wrote under the journal reflection is refused",
+        problems("## Journal reflection\n\n### Tomorrow\n\n## Coverage\n\nx") == [],
+    )
+    check(
+        "a template title left in place is refused",
+        bool(
+            vt.check_note(
+                note("T", "source", body="# Paper title"), "source", "abstract"
+            )
+        ),
+    )
+    check(
+        "template prose left in place is refused",
+        bool(problems("Only themes with new evidence today.")),
+    )
+
+    started: list[Any] = []
+    real_popen = nnw.subprocess.Popen
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        started.append(real_popen(*args, **kwargs))
+        return started[-1]
+
+    nnw.subprocess.Popen = spy  # type: ignore[assignment,misc]
+    try:
+        noisy = "import time; print('not json', flush=True); time.sleep(30)"
+        nnw.NnwClient([sys.executable, "-c", noisy], timeout=10)
+    except nnw.NnwError:
+        pass
+    finally:
+        nnw.subprocess.Popen = real_popen  # type: ignore[misc]
+    check(
+        "a failed handshake leaves no server process",
+        bool(started) and started[0].poll() is not None,
+    )
+    for p in started:
+        p.kill()
+
+
+def regressions_review() -> None:
+    deep = (
+        "Abstract. "
+        + "word " * 100
+        + "\nData availability\nDOI: 10.5281/zenodo.1234567"
+    )
+    check(
+        "a labelled DOI deep in the body is not the article's identity",
+        nnw.identify("", "https://x.org/paper", deep)["doi"] is None,
+    )
+    engine, url = vt.Engine(ENGINE), "https://x.org/paper/42"
+    sources = {
+        engine.source_id("url", url): {"origin": {"kind": "url", "locator": url}}
+    }
+    check(
+        "a paper filed under a plain URL is recognised once it has a DOI",
+        vt.filed_check(engine, sources)("doi:10.1234/x", url),
+    )
+    check(
+        "a record without an id keeps the title key it had before",
+        nnw.normalize({"title": "Cut title", "feed": "F"}, FEED)["key"]
+        == "title:" + hashlib.sha256(f"cut title\0{FEED}".encode()).hexdigest()[:20],
+    )
+    markup = "<p>10<sup>3</sup> Pa</p>"
+    check(
+        "an HTML summary is reduced to text like the body",
+        nnw.article_text({"summary": markup, "html": markup}) == "10^(3) Pa",
+        nnw.article_text({"summary": markup, "html": markup}),
+    )
+    check(
+        "a section holding only an HTML comment is empty",
+        bool(
+            vt.check_note(
+                note("T", "session", None, "## A\n\n<!-- TODO -->\n\n## B\n\nx"),
+                "session",
+            )
+        ),
+    )
+
+
+def regressions_second_review() -> None:
+    edge = "x" * 380 + "\nDOI: 10.1234/abcdefghij"
+    got = nnw.identify("", "https://x.org/paper", edge)["doi"]
+    check("the header limit never cuts a DOI short", got == "10.1234/abcdefghij", got)
+    old = (
+        "## Journal reflection\n\nThe user's own reflections and decisions. Carry this "
+        "section over unchanged on a second run.\n\n## Coverage\n\nx"
+    )
+    check(
+        "a carried-over reflection is accepted as it stands",
+        vt.check_note(note("T", "session", None, old), "session") == [],
+        vt.check_note(note("T", "session", None, old), "session"),
+    )
+
+
+def regressions_third_review() -> None:
+    fenced = (
+        "## Journal reflection\n\n```\n## Example\n- Feeds scheduled:\n```\n\n## C\n\nx"
+    )
+    check(
+        "a heading inside a code block does not end the reflection",
+        vt.check_note(note("T", "session", None, fenced), "session") == [],
+    )
+    check(
+        "a section holding only a code block is not empty",
+        vt.check_note(note("T", "session", None, "## A\n\n```\nx = 1\n```"), "session")
+        == [],
+    )
+
+
+def regressions(tmp: Path) -> None:
+    def new(name: str, **settings: Any) -> Scratch:
+        (tmp / name).mkdir()
+        return Scratch(tmp / name, **settings)
+
+    s = new("overwrite")
+    s.scan(record("a", AGING, "https://x.org/a"), record("b", GELS, "https://x.org/b"))
+    s.read(a="ALPHA " * 60)
+    s.read(b="BRAVO " * 60)
+    held = {
+        i["url"]: Path(i["content"]).read_text(encoding="utf-8")[:5]
+        for i in s.items().values()
+        if i.get("content")
+    }
+    check(
+        "a second read never overwrites another paper's text",
+        held == {"https://x.org/a": "ALPHA", "https://x.org/b": "BRAVO"},
+        held,
+    )
+
+    s = new("filed")
+    s.ledger(PUBLISHER_DOI)
+    s.scan(record("a", AGING, "https://doi.org/10.1021/acs.macromol.6c00001"))
+    check(
+        "a paper filed under its publisher URL is not filed again",
+        [i["status"] for i in s.items().values()] == ["committed"],
+        s.items(),
+    )
+    s = new("promoted")
+    s.ledger(PUBLISHER_DOI)
+    s.scan(record("c", AGING, "https://x.org/c"))
+    out = s.read(c="DOI: 10.1021/acs.macromol.6c00001\n" + "text " * 60)
+    check(
+        "a read that finds an already filed DOI says so",
+        "filed\t" in out and not s.items(),
+        out,
+    )
+
+    s = new("revision")
+    v1 = "oai:arXiv.org:2612.00001v1"
+    s.scan(record(v1, AGING, "https://arxiv.org/abs/2612.00001v1"))
+    path = s.tmp / "state" / "state.json"
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["items"]["arxiv:2612.00001"]["status"] = "committed"
+    path.write_text(json.dumps(state))
+    v2 = v1.replace("v1", "v2")
+    out = s.scan(record(v2, AGING, "https://arxiv.org/abs/2612.00001v2"))
+    check(
+        "a new version of a filed paper is named",
+        "new_version\tv2\tarxiv:2612.00001" in out,
+        out,
+    )
+
+    s = new("search")
+    feed = {"feed_url": FEED, "records": []}
+    failed = {"query": "memory kernel", "error": "timed out"}
+    s.drj("fetch", "--from-dir", s.saved([feed, failed]))
+    out = s.drj("screen")[1]
+    check(
+        "a failed search is reported",
+        "SEARCH_FAILED" in out and "memory kernel" in out,
+        out,
+    )
+
+    s = new("cut", max_article_reads_per_run=1)
+    s.scan(
+        record("a", AGING, "https://x.org/a"),
+        {"id": "z", "title": "A study of the", "url": "", "feed": ""},
+    )
+    check(
+        "a cut record with no topic in what is left is kept to be read",
+        any(
+            "z" in i["nnw_ids"] and i["status"] == "pending" for i in s.items().values()
+        ),
+        s.items(),
+    )
+
+    s = new("unretrieved")
+    s.scan(
+        {"id": "z", "title": "A study of the", "url": "", "feed": "", "summary": "Hi."}
+    )
+    out = s.read()
+    check(
+        "a cut record whose article could not be read is not dismissed",
+        [i["status"] for i in s.items().values()] == ["pending"],
+        out,
+    )
+
+    s = new("title-only")
+    s.scan({"id": "z", "title": "A study of the", "url": "", "feed": ""})
+    article = {"id": "z", "article": {"title": "A study of the"}}
+    out_cut = s.drj("read", "--from-dir", s.saved([article]))[1]
+    check(
+        "a reply that recovers nothing does not dismiss a cut record",
+        [i["status"] for i in s.items().values()] == ["pending"],
+        s.items(),
+    )
+    check(
+        "and its row does not blame a missing id",
+        "no article id" not in out_cut,
+        out_cut,
+    )
+    check(
+        "and the record stays readable in a later run",
+        [i["evidence"] for i in s.items().values()] == [None],
+        s.items(),
+    )
+
+    s = new("fallback-markup")
+    s.scan(record("a", AGING, "https://x.org/a", summary="<p>10<sup>3</sup> Pa</p>"))
+    s.read()
+    kept_text = [
+        Path(i["content"]).read_text(encoding="utf-8") for i in s.items().values()
+    ]
+    check(
+        "the list summary is reduced to text too",
+        kept_text == ["10^(3) Pa\n"],
+        kept_text,
+    )
+
+    s = new("search-revision")
+    s.scan(record(v1, AGING, "https://arxiv.org/abs/2612.00001v1"))
+    path = s.tmp / "state" / "state.json"
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["items"]["arxiv:2612.00001"]["status"] = "committed"
+    path.write_text(json.dumps(state))
+    hit = {
+        "query": "aging",
+        "records": [record(v2, AGING, "https://arxiv.org/abs/2612.00001v2")],
+    }
+    s.drj("fetch", "--from-dir", s.saved([{"feed_url": FEED, "records": []}, hit]))
+    out = s.drj("screen")[1]
+    check(
+        "a revision found only by search is named",
+        "new_version\tv2\tarxiv:2612.00001" in out,
+        out,
+    )
+
+    for name, first, later, expected in (
+        ("same-id-revision", "v1", "v2", True),
+        ("older-version", "v3", "v2", False),
+    ):
+        s = new(name)
+        s.scan(record("same", AGING, f"https://arxiv.org/abs/2612.00001{first}"))
+        path = s.tmp / "state" / "state.json"
+        state = json.loads(path.read_text(encoding="utf-8"))
+        state["items"]["arxiv:2612.00001"]["status"] = "committed"
+        path.write_text(json.dumps(state))
+        out = s.scan(record("same", AGING, f"https://arxiv.org/abs/2612.00001{later}"))
+        check(
+            f"a revision is named only when the version rises ({name})",
+            ("new_version\t" in out) == expected,
+            out,
+        )
+
+    s = new("report-fields")
+    s.scan(
+        record("a", AGING, "https://x.org/a"),
+        {"id": "c", "title": GELS, "url": "", "feed": ""},
+    )
+    full = {"title": GELS, "url": "https://x.org/c", "feed": "F", "text": "t " * 150}
+    out = s.drj("read", "--from-dir", s.saved([{"id": "c", "article": full}]))[1]
+    check(
+        "an unread row carries its URL for the reading queue",
+        "url: https://x.org/a" in out.split("unread\t")[-1],
+        out,
+    )
+    check("read counts the records it recovered", "1 recovered" in out, out)
+
+    s = new("same-clock")
+    saved = s.saved([{"feed_url": FEED, "records": []}])
+    ids = [s.drj("fetch", "--from-dir", saved)[1].split(":")[0] for _ in "ab"]
+    check("a run folder is never reused", ids[0] != ids[1], ids)
+
+    s = new("rows")
+    bad = {"feed_url": FEED, "records": [record("a", AGING, "https://x.org/a"), None]}
+    rc, out = s.drj("fetch", "--from-dir", s.saved([bad]))
+    check(
+        "a saved result with a non-object row is refused",
+        rc == 1 and "Traceback" not in out,
+        out,
+    )
+
+    s = new("fallback")
+    empty = s.saved([{"feed_url": FEED, "records": []}])
+    ids = [
+        s.drj("fetch", "--from-dir", empty, DRJ_NOW=f"2026-11-01T01:30:00{z}")[1].split(
+            ":"
+        )[0]
+        for z in ("-05:00", "-06:00")
+    ]
+    check("the repeated DST hour gives two run ids", ids[0] != ids[1], ids)
+
+    s = new("inside")
+    inside = s.vault / "state"
+    rc, out = s.drj("fetch", DRJ_STATE_DIR=str(inside))
+    check(
+        "a state folder inside the vault is refused and not created",
+        rc == 1 and "inside the vault" in out and not inside.exists(),
+        out,
+    )
+
+    s = new("snapshot")
+    target = s.vault / vt.SOURCE_LEDGER
+    used = target.read_bytes()
+
+    class SyncingEngine(vt.Engine):
+        def source_id(self, kind: str, loc: str) -> str:
+            s.ledger("https://x.org/synced-from-another-device")
+            return "src-new"
+
+    paper = {
+        "key": "url:https://x.org/a",
+        "title": "T",
+        "page": "wiki/sources/T.md",
+        "note": "n",
+        "kind": "url",
+        "locator": "https://x.org/a",
+        "capture": "c",
+    }
+    bundle = vt.build_bundle(
+        s.vault,
+        SyncingEngine(ENGINE),
+        operation_id="op",
+        utc_date="2026-12-14",
+        local_date="2026-12-14",
+        papers=[paper],
+        digest_page="wiki/sessions/D.md",
+        digest_text="[[wiki/sources/T]]",
+        hot_text=None,
+    )
+    other = vt.Engine(ENGINE).source_id("url", "https://x.org/a")
+    entry = {"origin": {"kind": "url", "locator": "https://x.org/a"}}
+    target.write_text(json.dumps({"sources": {other: entry}}))  # filed by another tool
+    refused = ""
+    try:
+        vt.build_bundle(
+            s.vault,
+            vt.Engine(ENGINE),
+            operation_id="op",
+            utc_date="2026-12-14",
+            local_date="2026-12-14",
+            papers=[
+                paper
+                | {"key": "doi:10.1234/x", "url": "https://x.org/a"}
+                | {"locator": "https://doi.org/10.1234/x"}
+            ],
+            digest_page="wiki/sessions/D.md",
+            digest_text="[[wiki/sources/T]]",
+            hot_text=None,
+        )
+    except vt.VaultError as e:
+        refused = str(e)
+    check(
+        "plan refuses a paper another tool filed under its URL",
+        "already in the source ledger" in refused,
+        refused,
+    )
+    target.write_text(json.dumps({"sources": {}}))
+    twins = [
+        paper | {"key": "doi:10.1234/x", "locator": "https://doi.org/10.1234/x"},
+        paper | {"page": "wiki/sources/U.md"},
+    ]
+    refused = ""
+    try:
+        vt.build_bundle(
+            s.vault,
+            vt.Engine(ENGINE),
+            operation_id="op",
+            utc_date="2026-12-14",
+            local_date="2026-12-14",
+            papers=[p | {"url": "https://x.org/a"} for p in twins],
+            digest_page="wiki/sessions/D.md",
+            digest_text="[[wiki/sources/T]] [[wiki/sources/U]]",
+            hot_text=None,
+        )
+    except vt.VaultError as e:
+        refused = str(e)
+    check("two papers of one plan cannot share a URL", "same URL" in refused, refused)
+    check(
+        "the expected hash belongs to the bytes the new content was built from",
+        bundle["expected_hashes"][vt.SOURCE_LEDGER] == hashlib.sha256(used).hexdigest(),
+    )
+
+
 def main() -> int:
     unit()
+    regressions_unit()
+    regressions_review()
+    regressions_second_review()
+    regressions_third_review()
+    with tempfile.TemporaryDirectory() as tmp:
+        regressions(Path(tmp))
     with tempfile.TemporaryDirectory() as tmp:
         pipeline(Path(tmp))
     print(

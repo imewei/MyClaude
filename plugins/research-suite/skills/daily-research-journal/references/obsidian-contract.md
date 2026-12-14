@@ -21,7 +21,8 @@ the approval hash that inspect returned. One bundle carries everything the run f
 
 A day with a digest but no new paper is a `save` operation: an ingest must change a ledger.
 
-Every write names the SHA-256 the target had when the bundle was built (or that it was absent). If the
+Every write names the SHA-256 the target had when the bundle was built (or that it was absent). Each
+file is read once, so the new content and the expected hash come from the same bytes. If the
 vault moved in between, the engine exits 75 and writes nothing: build the plan again.
 
 ## Identity in the source ledger
@@ -30,6 +31,9 @@ The ledger key is the engine's own `stable_source_id(kind, locator, sha)`, impor
 engine. The locator is `https://doi.org/<doi, lower case>` when there is a DOI, else the arXiv abstract
 URL without a version, else the article's own https URL, else a `manual` record. The DOI is lower-cased
 because the key is case-sensitive: an ASAP item and its Current Issue twin must land on one key.
+
+A record another tool filed under a publisher URL counts too: the DOI or arXiv id inside each ledger
+locator is matched.
 
 The ledger is the record of what is filed. The helper's own state is checked against it at every
 `screen`, so a run that died after the vault write and before the state write corrects itself.
@@ -47,7 +51,8 @@ and the hot cache exist and read. Failing that, every run command refuses before
 - Not checked by the engine, so the helper checks it: the page `type`, the `status` vocabulary (`seed`,
   `active`, `developing`, `mature`, `evergreen`, `answered`, `provisional`, `contested`, `superseded`,
   `deprecated`, `archived`), the required properties (`title`, `type`, `status`, `created`, `updated`,
-  `tags`), and the evidence level against what was retrieved.
+  `tags`), and the evidence level against what was retrieved. It also refuses template lines left
+  unchanged and empty sections; the user's "Journal reflection" is exempt.
 - `storage_valid` in the inspect report is always true; a storage problem shows as exit 2 or 75.
 
 ## Tested, and not

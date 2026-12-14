@@ -80,23 +80,26 @@ here, however the request is worded: "do whatever it takes" is not approval of a
    search phrases. The results go to files, not into this conversation: 200 records a feed would not fit.
 2. **Screen.** `drj.py screen` repairs and identifies each record, matches all 40 topics on the title,
    drops what is already in the vault or already queued, and picks which articles to read within the
-   budget. Relay the coverage line of every feed that is not `OBSERVED`.
+   budget. Relay the coverage line of every feed that is not `OBSERVED`, and every `SEARCH_FAILED` line.
 3. **Read.** `drj.py read` retrieves each picked article, recovers records the list call broke, grades
    the evidence and prints the shortlist (redirect it to a file in the run folder if your tool output is
    shortened). `note` rows have an abstract and may get a paper note. `queue` rows have metadata only.
-   `unread` rows could not be retrieved at all: reading queue at most. The helper tries each up to three
+   `unread` rows could not be retrieved, or came back as broken as the list record: reading queue at most (leave a plainly off-topic one out). The helper tries each up to three
    times, and every `read` call counts as one, so do not repeat `read` to retry. `deferred` rows matched
    a topic but fell outside the read budget: they are read in a later run. Name the relevant ones in the
    digest's reading queue as not yet read, and tell the user if the budget looks too small for their feeds.
    Each row carries the `url`, `doi` and `authors` the helper could establish; use those, and leave a
-   field empty when the row says none. `dropped` rows are exploratory picks whose text matched no topic; the helper dismissed them.
+   field empty when the row says none. `dropped` rows matched no topic in their text (exploratory picks, or cut
+   records read to recover them); the helper dismissed them. A `filed` line is an article whose DOI, found
+   on reading, is already filed or tracked.
    A `read_error` on a row that still has a `content` file means that content is the feed's own summary.
 4. **Judge.** Read the `content` file of each `note` row (they are abstracts, so this is cheap). Keep what
    bears on the user's research; the strongest signal is a concept topic together with a material or a
    method. Drop the rest with `drj.py dismiss <key> --reason "<why>"`. A row with `possible_duplicate_of`
    has the same title as another item under a different identity (often a preprint and its journal
-   version): keep both and link them, do not merge. A `new_version` is a revised preprint of a work
-   already filed: mention it in the digest instead of writing a second note.
+   version): keep both and link them, do not merge. A `new_version` line (from `screen` and
+   `read`) is a revised preprint of a work already filed: mention it in the digest instead of writing a
+   second note.
 5. **Draft.** In the run's `drafts/` folder (the path `read` printed) write one note for each kept paper
    from `assets/paper.md` and one digest from `assets/digest.md`. Link every paper from the digest by the
    `page` path the shortlist gave, without `.md`, as `[[wiki/sources/Title|short label]]`: the engine
@@ -105,7 +108,10 @@ here, however the request is worded: "do whatever it takes" is not approval of a
    user's "Journal reflection" above all: the new file replaces the old one. Read that digest again
    right before `plan`, and if it differs from what you carried over (a sync landed meanwhile), carry
    the change over too: `plan` takes the vault file as it is at plan time as the one to replace. On a first run leave that
-   section empty for the user. In a note, `source_type` is `journal-article` or `preprint` and `topic_ids`
+   section empty for the user (keep its heading, delete the template's sentence).
+   Replace every template line and delete each heading you have nothing for: `plan` refuses leftover
+   template text and empty sections. Where a labelled line has no value, write `none`. Set each paper's
+   priority by `references/evidence-policy.md`. In a note, `source_type` is `journal-article` or `preprint` and `topic_ids`
    holds the row's topics (empty for a search-only hit). Keep a paper's title as the publisher wrote it; the `page` path is already
    made safe. `published` is the feed's date: if the text gives another date, quote it as the text's, unverified.
    A reading-queue line has no page to link: give the title, the journal and the plain URL.
@@ -160,7 +166,7 @@ Not established: <what this run cannot say, e.g. whether a saturated or stale fe
 
 The numbers come from the helper: a `FAILED` feed was due but not retrieved, and "not fully covered" is
 `none` when every feed is `OBSERVED`; "Articles" are the `counts` line of `screen` (append its other
-counts that are not zero); "Read" is the
+counts that are not zero; "recovered" is in the last line of `read`); "Read" is the
 last line of `read`; "dismissed" gives yours and the helper's `dropped` separately.
 
 When a command refused and the run stopped, report this instead:
@@ -185,7 +191,8 @@ To continue: <what the user has to decide or do>
 
 ## Reference files
 
-- `references/evidence-policy.md`: what each evidence level lets you write. Read before drafting.
+- `references/evidence-policy.md`: what each evidence level lets you write, how to set priority, and when
+  a cross-paper statement is allowed. Read before drafting.
 - `references/netnewswire-contract.md`: what the server's tools return, how records break, the fallback
   when the helper cannot start the server. Read when a record or a retrieval looks wrong.
 - `references/obsidian-contract.md`: what the engine requires of an ingest and what was tested. Read when
