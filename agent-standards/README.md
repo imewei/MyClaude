@@ -41,6 +41,8 @@ julia --project=tests/julia -e 'using Pkg; Pkg.instantiate()'   # first time; co
 julia --project=tests/julia tests/julia/runtests.jl
 ```
 
+From the repository root, `make test` (and so `make verify` and CI) runs the validator and the installer, block and validator tests; it skips the JAX and Julia probes, which need this folder's own environment.
+
 ### Project level
 
 ```bash
@@ -93,7 +95,7 @@ The installer checks everything before writing anything: generated files must ma
 
 Warnings cover other global rule files that load alongside the installed ones, an older copy of the standards left outside the block (remove it by hand), and a file that would exceed its tool's size limit.
 
-When writing, it backs up each file it changes to `~/.config/agent-standards/backups/<stamp>/` and verifies the backup, replaces each file atomically, and reads every file back. If any step fails, it restores everything that run touched. A successful run leaves a record in `~/.config/agent-standards/installs/`, for user and project installs alike. `rollback <stamp>` uses that record to undo the run, but leaves alone any file edited or deleted since, and can be rerun once those are sorted out.
+When writing, it backs up each file it changes to `~/.config/agent-standards/backups/<stamp>/` and verifies the backup, replaces each file atomically, and reads every file back. If any step fails, or you press Ctrl-C, it restores everything that run touched. A successful run leaves a record in `~/.config/agent-standards/installs/`, for user and project installs alike. `rollback <stamp>` uses that record to undo the run, but leaves alone any file edited or deleted since, and can be rerun once those are sorted out.
 
 ### How the layers combine
 

@@ -115,7 +115,8 @@ The dry run lists one line per file with what would happen: ``create``, ``add bl
      - The full user-level text. This location is unverified, so it is installed only with
        ``--include-omp`` or ``--only omp``.
 
-``--only claude`` also installs the shared file, because the Claude block imports it.
+``--only`` takes any of ``canonical`` (the shared file), ``claude``, ``codex``, ``antigravity``
+and ``omp``. ``--only claude`` also installs the shared file, because the Claude block imports it.
 
 After the install, an existing ``~/.claude/CLAUDE.md`` looks like this:
 
@@ -251,16 +252,39 @@ Removing and rolling back
   that holds nothing else, is deleted. A file that was yours keeps your content.
 - At the user level, ``--remove`` without ``--only`` also checks the OMP file.
 - The shared ``~/.config/agent-standards/AGENTS.md`` is deleted when ``~/.claude/CLAUDE.md`` no
-  longer has an ``@`` import of ``.config/agent-standards/AGENTS.md``, in any spelling. Only that one file is checked: if you import the shared file from
-  somewhere else, remove that import yourself.
-- Each ``--apply`` run that changes something prints a stamp. ``rollback <stamp>`` puts back the files as they were
-  before that run, including after a ``--remove``. Records are in
+  longer has an ``@`` import of ``.config/agent-standards/AGENTS.md``, in any spelling. Only
+  that one file is checked: if you import the shared file from somewhere else, remove that
+  import yourself.
+- Each ``--apply`` run that changes something prints a stamp. ``rollback <stamp>`` puts back
+  the files as they were before that run, including after a ``--remove``. Records are in
   ``~/.config/agent-standards/installs/``, backups in ``~/.config/agent-standards/backups/``.
-- Rollback leaves alone any file you edited or deleted after that run, and reports it. 
+- Rollback leaves alone any file you edited or deleted after that run, and reports it. Once you
+  have dealt with those files, the same ``rollback`` command can be run again: it handles only
+  the files it left alone.
 - If an ``--apply`` run fails partway (or you press Ctrl-C), it undoes its own changes at once
   and prints no stamp, so there is nothing to roll back. A file you changed while it ran is
-  reported and left as it is; its earlier content is in the backups folder. Once you
-  have dealt with those files, the same ``rollback`` command can be run again.
+  reported and left as it is; its earlier content is in the backups folder.
+
+Exit codes
+----------
+
+For scripts that call the installer:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Code
+     - Meaning
+   * - 0
+     - Done, nothing to change, or a dry run that found no errors
+   * - 1
+     - Nothing written: a preflight error, an unknown rollback stamp, or a rollback that left
+       files alone
+   * - 2
+     - Nothing written: a blocking finding without ``--force``, or a command line the
+       installer could not parse
+   * - 3
+     - A write failed or was interrupted, and the run undid its own changes
 
 How the two levels combine
 --------------------------
