@@ -32,3 +32,33 @@ html_title = "Claude Code Plugins"
 # Multi-version configuration
 smv_tag_whitelist = r"^v\d+\.\d+\.\d+$"
 smv_branch_whitelist = r"^main$"
+
+# Options for LaTeX output: keep table cells and long inline literals inside the text block
+latex_elements = {
+    # hyperref flags Sphinx's own footnote patch to longtable on every build; nothing here can change it
+    "passoptionstopackages": r"""
+\RequirePackage{silence}
+\WarningFilter{latex}{Command \LT@p@ftntext}
+""",
+    "preamble": r"""
+\usepackage{etoolbox}
+\makeatletter
+\AtBeginDocument{%
+  \def\NC@rewrite@T{\NC@find L}% ragged-right tabulary columns instead of justified
+  \setlength{\tymin}{60pt}% no column narrower than its longest word
+}
+\makeatother
+% table cells: smaller type, and ragged right (set at each cell paragraph, without touching \\)
+\AtBeginDocument{\let\sphinxAtStartParOrig\sphinxAtStartPar}
+\newcommand*{\sphinxraggedcells}{%
+  \def\sphinxAtStartPar{\sphinxAtStartParOrig\rightskip=0pt plus 1fil\relax}}
+\AtBeginEnvironment{tabulary}{\footnotesize\sphinxraggedcells}
+\AtBeginEnvironment{tabular}{\sphinxraggedcells}
+\AtBeginEnvironment{longtable}{\sphinxraggedcells}
+\setlength{\emergencystretch}{3em}
+% names like research-spark-orchestrator may wrap after a hyphen inside inline literals
+\renewcommand*{\sphinxhyphenininlineliteral}[1]{-\allowbreak}
+% ragged-right body text: paragraphs full of unbreakable literals cannot be justified cleanly
+\AtBeginDocument{\raggedright}
+""",
+}
