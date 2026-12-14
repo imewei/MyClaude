@@ -1,7 +1,7 @@
 # Graph Report - MyClaude  (2026-12-13)
 
 ## Corpus Check
-- 616 files · ~546,360 words
+- 616 files · ~546,764 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 6, .jsonl 2, .tex 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `78a132ed`
+- Built from commit: `bcfded5a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -4360,7 +4360,7 @@ Cohesion: 0.07
 Nodes (17): example_quick_prototyping(), fast_grad_fn(), loss_fn(), manual_batch_loss(), model_fn(), main(), multi_scale_model(), benchmark_mcmc_vi() (+9 more)
 
 ## Knowledge Gaps
-- **1913 isolated node(s):** `THREE_BRAIN_FLOW_ROOT`, `THREE_BRAIN_FLOW_CONFIG`, `HC_TERMINAL_ID`, `FAKE`, `GIT_CONFIG_GLOBAL` (+1908 more)
+- **1913 isolated node(s):** `Domain 5: Modern SciML Stack (Lux.jl + SciMLSensitivity)`, `Domain 7: Data-Driven Modeling (DataDrivenDiffEq.jl)`, `Examples`, `Lux.jl — Explicit Parameterization`, `Model Definition & Inference` (+1908 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6722 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1945 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -4368,16 +4368,16 @@ Nodes (17): example_quick_prototyping(), fast_grad_fn(), loss_fn(), manual_batch
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `main` to `argparse`, `numpy`, `hmm.py`, `jax_numpy`, `argparse`, `Json`, `result_enhancements_demo.py`, `MCMC Diagnostics`, `callbacks_demo.py`, `formalism_code_reconcile.py`, `matplotlib_pyplot`, `Pre-Implementation Review`, `gaussian_shells.py`, `sensor_calibration.py`, `numpyro_distributions`, `Secrets Management Skill`, `vqe_hydrogen.py`, `concept_extractor.py`, `sys`, `analyze_activations.py`, `doe_generator.py`, `lint_file`, `time`?**
-  _High betweenness centrality (0.144) - this node is a cross-community bridge._
+  _High betweenness centrality (0.149) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `THREE_BRAIN_FLOW_ROOT`, `THREE_BRAIN_FLOW_CONFIG`, `HC_TERMINAL_ID` to the rest of the system?**
+- **What connects `Domain 5: Modern SciML Stack (Lux.jl + SciMLSensitivity)`, `Domain 7: Data-Driven Modeling (DataDrivenDiffEq.jl)`, `Examples` to the rest of the system?**
   _1913 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `lint_command_file` be split into smaller, more focused modules?**
   _Cohesion score 0.07490079365079365 - nodes in this community are weakly interconnected._
 - **Why does `MCMC Diagnostics` connect `MCMC Diagnostics` to `main`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+  _High betweenness centrality (0.139) - this node is a cross-community bridge._
 - **Should `argparse` be split into smaller, more focused modules?**
   _Cohesion score 0.08377896613190731 - nodes in this community are weakly interconnected._
-- **Why does `Nonlinear Dynamics` connect `Modern SciML Stack` to `nonlinear-dynamics/SKILL.md`, `Global Constraints`, `Core Julia Patterns`, `Advanced ML Systems`, `Equation Discovery`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Should `test_cross_suite_invariants.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.09146341463414634 - nodes in this community are weakly interconnected._
