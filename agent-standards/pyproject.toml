@@ -1,0 +1,20 @@
+# Reference environment for the executable evidence (tests/). The pins are the versions
+# EVIDENCE.md records; uv.lock fixes the full dependency tree on every platform.
+#   uv run pytest tests        # installer, validator, and JAX/Diffrax probes
+[project]
+name = "agent-standards-evidence"
+version = "1.0.0rc3"
+requires-python = ">=3.12"
+dependencies = [
+    "pytest==9.1.1",
+    "jax==0.12.1",
+    "jaxlib==0.12.1",
+    "diffrax==0.7.2",
+    "equinox==0.13.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
