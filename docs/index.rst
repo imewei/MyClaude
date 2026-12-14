@@ -36,6 +36,7 @@ This system uses a hub-skill architecture across 3 focused suites: 27 agents, 19
    guides/infrastructure-workflows
    guides/integration-patterns
    guides/skill-routing
+   guides/agent-standards
 
 Indices and tables
 ==================

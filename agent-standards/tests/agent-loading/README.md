@@ -16,7 +16,7 @@ Do not test against your live configuration. Use a scratch git repository plus a
 - **Codex:** `CODEX_HOME=/tmp/agent-test/codex codex`
 - **Antigravity and OMP:** no documented equivalent was found. Test under a separate macOS user account, or back up `~/.gemini` and `~/.omp` first.
 
-Install the user level into the isolated location with `python scripts/install_user_level.py --apply --home /tmp/agent-test/home`, then copy or link the files the harness expects. For Codex, `CODEX_HOME` already points the installer at the right place.
+Install the user level into the isolated location with `python scripts/install.py user --apply --home /tmp/agent-test/home`, then copy or link the files the harness expects. For Codex, `CODEX_HOME` already points the installer at the right place.
 
 ## Markers
 

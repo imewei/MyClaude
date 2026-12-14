@@ -96,6 +96,10 @@ Ask Claude: "@research-expert design a power analysis for this experiment"
 /dev-suite:fix-commit-errors
 ```
 
+## Agent Standards
+
+`agent-standards/` is a standalone package, separate from the plugins: written rules for coding agents plus an installer that adds them to your user-level and project-level `CLAUDE.md` / `AGENTS.md` files as a marked block, keeping your own content. See the [installation and setup guide](docs/guides/agent-standards.rst).
+
 ## Documentation
 
 - **[Full Documentation](https://myclaude.readthedocs.io/en/latest/)**

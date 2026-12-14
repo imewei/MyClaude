@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The installer is now `scripts/install.py` with `user`, `project` and `rollback` subcommands; `install_user_level.py` is gone.
+- Rules are installed as a managed block inside each file, so existing content is kept. Only `~/.config/agent-standards/AGENTS.md` is still written whole.
+- New project-level install: `install.py project <repo> --profile <name>`.
+- New `--remove`, which deletes only the block.
+- Backups moved from beside each file to `~/.config/agent-standards/backups/<stamp>/`.
+- Rollback compares bytes, leaves a file deleted since the install alone, and can be rerun after a partial rollback. A failed record write now rolls the run back.
+
 ## 1.0.0-rc.3 — 2026-12-13
 
 Responds to the RC2 technical review. Every finding was checked before acting. Probes were rerun where a claim was testable; the rest were checked against official documentation.

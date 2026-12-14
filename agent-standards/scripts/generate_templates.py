@@ -45,7 +45,7 @@ Policy: agent-standards-user {version}
 
 Keywords: **MUST** / **MUST NOT** are mandatory. **SHOULD** / **SHOULD NOT** are strong defaults; a deviation needs a stated reason. **MAY** is optional.
 """
-# Generated user-level file -> where install_user_level.py puts it (relative to the home directory).
+# Generated user-level file -> where install.py puts it (relative to the home directory).
 USER_TARGETS = {
     "agent-standards/AGENTS.md": ".config/agent-standards/AGENTS.md",
     "claude/CLAUDE.md": ".claude/CLAUDE.md",

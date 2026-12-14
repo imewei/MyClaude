@@ -12,6 +12,11 @@ hubs); ``code-review`` merges the command with the former sub-skill of the same 
 ``/replicate`` and ``/paper-implement`` name cross-suite agents in full. The science-suite
 session start probes Julia with ``julia --version``. Triggering was not re-measured.
 
+**Agent standards package.** New ``agent-standards/`` folder, separate from the plugins:
+written rules for coding agents and an installer (``scripts/install.py``) that adds them to
+user-level and project-level ``CLAUDE.md`` / ``AGENTS.md`` files as a marked block, keeping
+existing content, with ``--remove`` and ``rollback``. See :doc:`guides/agent-standards`.
+
 **dev-suite: jev-skill-router thresholds calibrated.** ``need``, ``review`` and ``fit``
 retuned with ``scripts/calibrate.py`` on 60 labelled intents (held-out half: 17 -> 21 of 30
 correct, no wrong or needless route). One catalogue, one model version.

@@ -1,6 +1,8 @@
 # scientific-agent-standards
 
-Versioned, test-backed instruction policy for coding agents working on Julia SciML and Python JAX scientific code. One source generates the `AGENTS.md` / `CLAUDE.md` files you copy into repositories.
+Versioned, test-backed instruction policy for coding agents working on Julia SciML and Python JAX scientific code. One source generates the rule text, and `scripts/install.py` adds it to your user-level and project-level `AGENTS.md` / `CLAUDE.md` files as a marked block that leaves your own content alone.
+
+Step-by-step installation and setup: [`docs/guides/agent-standards.rst`](../docs/guides/agent-standards.rst).
 
 Current version: see `VERSION` (1.0.0-rc.3). Not 1.0 yet; see "Release status" below.
 
@@ -14,11 +16,11 @@ Current version: see `VERSION` (1.0.0-rc.3). Not 1.0 yet; see "Release status" b
 | `adapters/claude-settings.json` | Starter Claude Code permission rules for the riskiest git and GitHub operations (see Enforcement) |
 | `generated/<profile>/` | Deployable `AGENTS.md` + `CLAUDE.md`. Never edit by hand |
 | `user/` | User-level policy (`core.md`) and Claude, Codex, and Antigravity adapters |
-| `scripts/` | `generate_templates.py`, `validate_templates.py`, `install_user_level.py` |
+| `scripts/` | `generate_templates.py`, `validate_templates.py`, `install.py` (user and project installer), `blocks.py` (the managed block) |
 | `tests/jax/` | `test_jax_core.py` (needs only JAX) and `test_diffrax.py`: probes for JX rules |
 | `tests/julia/` | `Project.toml`, `runtests.jl` (CPU), and `gpu.jl` (loaded only with a working CUDA device): probes for JL rules, written, not yet run |
 | `tests/fixtures/decay.toml` | One reference problem read by both the Julia and the JAX probes (MX-03) |
-| `tests/test_install.py`, `tests/test_validator.py` | Installer tests in a throwaway home directory; validator tests that each break a copy of the repository |
+| `tests/test_install.py`, `tests/test_blocks.py`, `tests/test_validator.py` | Installer tests in a throwaway home directory and repository; managed-block tests; validator tests that each break a copy of the repository |
 | `tests/agent-loading/` | Manual discovery, precedence, and compliance tests for each harness |
 | `pyproject.toml`, `uv.lock` | Pinned Python environment that reproduces the recorded evidence |
 | `EVIDENCE.md` | Rule → basis → exact reference → probe → status |
@@ -39,7 +41,15 @@ julia --project=tests/julia -e 'using Pkg; Pkg.instantiate()'   # first time; co
 julia --project=tests/julia tests/julia/runtests.jl
 ```
 
-Deploy: copy `generated/<profile>/AGENTS.md` and `CLAUDE.md` to the repository root. For Claude Code, merge `adapters/claude-settings.json` into the repository's `.claude/settings.json`.
+### Project level
+
+```bash
+python scripts/install.py project <repo> --profile python-jax           # dry run
+python scripts/install.py project <repo> --profile python-jax --apply   # julia-sciml | python-jax | mixed-julia-jax
+python scripts/install.py project <repo> --remove --apply               # take the blocks out
+```
+
+This adds a marked block to `<repo>/AGENTS.md` (the full rule text for the profile) and to `<repo>/CLAUDE.md` (`@AGENTS.md` plus the Claude lines). Existing content in either file is kept; a missing file is created. Installing another profile replaces the block. For Claude Code, also merge `adapters/claude-settings.json` into the repository's `.claude/settings.json` by hand.
 
 ## Harness loading
 
@@ -58,7 +68,7 @@ There are no Codex, AGY, or OMP adapter files on purpose: an empty adapter is a 
 
 Project files say how a repository must be built. The user level (`user/`) says how agents work everywhere: evidence and honesty, risk-scaled autonomy, git authorization, trust boundaries, and multi-agent conduct. It holds no language or numerical rules (the validator rejects terms like Julia or JAX there), and it stays within a budget of about 2,000 tokens because it loads in every session.
 
-| Generated file | Installed to | How the tool reads it |
+| Generated file | Installed into | How the tool reads it |
 |---|---|---|
 | `generated/user/agent-standards/AGENTS.md` | `~/.config/agent-standards/AGENTS.md` | Canonical copy; Claude imports it |
 | `generated/user/claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | `@~/.config/...` import plus Claude lines. User-level imports load without an approval prompt |
@@ -67,20 +77,23 @@ Project files say how a repository must be built. The user level (`user/`) says 
 | `generated/user/omp/AGENTS.md` | `~/.omp/agent/AGENTS.md` | Location unverified; installed only with `--include-omp` |
 
 ```bash
-python scripts/install_user_level.py                          # dry run
-python scripts/install_user_level.py --apply                  # install (OMP excluded)
-python scripts/install_user_level.py --apply --only codex     # subset; 'claude' also installs the canonical file
-python scripts/install_user_level.py --rollback <stamp>       # undo an install
+python scripts/install.py user                          # dry run
+python scripts/install.py user --apply                  # install (OMP excluded)
+python scripts/install.py user --apply --only codex     # subset; 'claude' also installs the canonical file
+python scripts/install.py user --remove --apply         # take the blocks out (OMP included)
+python scripts/install.py rollback <stamp>              # undo one run
 ```
 
-The installer checks everything before writing anything: generated files must match `user/`, destinations must be writable, and conflicts are reported up front. Blocking findings stop the install unless you pass `--force`:
+Each file gets the rules as a managed block between `<!-- agent-standards:begin user <version> -->` and `<!-- agent-standards:end -->`. An existing file keeps everything outside the block, byte for byte (a file with no trailing newline gains one); a missing file is created with only the block; a rerun replaces the block in place. The canonical file is the exception: the installer owns it and writes it whole.
+
+The installer checks everything before writing anything: generated files must match their sources, destinations must be readable, writable regular files with well-formed markers, and conflicts are reported up front. Blocking findings stop the install unless you pass `--force`:
 
 - a `~/.codex/AGENTS.override.md` (Codex would ignore the installed file);
 - a destination that is a symlink (installing would replace the link with a file).
 
-Warnings cover other global rule files that load alongside the installed ones, and existing files that hold personal content.
+Warnings cover other global rule files that load alongside the installed ones, an older copy of the standards left outside the block (remove it by hand), and a file that would exceed its tool's size limit.
 
-When writing, it backs up each file it replaces and verifies the backup, replaces each file atomically, and reads every file back. If any step fails, it restores everything that run touched. A successful install leaves a record in `~/.config/agent-standards/installs/`. `--rollback` uses that record to undo the install, but leaves alone any file edited since.
+When writing, it backs up each file it changes to `~/.config/agent-standards/backups/<stamp>/` and verifies the backup, replaces each file atomically, and reads every file back. If any step fails, it restores everything that run touched. A successful run leaves a record in `~/.config/agent-standards/installs/`, for user and project installs alike. `rollback <stamp>` uses that record to undo the run, but leaves alone any file edited or deleted since, and can be rerun once those are sorted out.
 
 ### How the layers combine
 
@@ -142,7 +155,7 @@ Limits worth knowing: Bash rules match the command text Claude writes, so `git -
 | JAX/Diffrax probes | 23 passing in the locked environment |
 | Julia CPU probes executed | **Open** |
 | Julia GPU probes executed | **Open** (needs a CUDA machine) |
-| Installer preflight, atomic writes, rollback | Done, 13 tests |
+| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, 52 tests |
 | Instruction loading verified (Claude Code, Codex, AGY, OMP) | **Open** (`tests/agent-loading/`) |
 | Consequential permissions | **Partial**: Claude Code starter configuration provided; coverage and runtime behavior unverified; Codex/AGY/OMP not configured |
 | Jev and Herdr integration tested | **Open** |
