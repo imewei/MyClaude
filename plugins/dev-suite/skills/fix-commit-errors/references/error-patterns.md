@@ -40,7 +40,7 @@ hand-reimplement these as one-liners.
 | `eslint_error` | Runs `npx eslint . --fix`, reads the real exit code (0=success, 1=partial, ≥2=failed) | Exit 1 means unfixable errors remain. The handler returns PARTIAL, which the loop still counts as applied, so the change is committed and pushed and only the CI rerun shows what is left |
 | `oom` | Injects `NODE_OPTIONS` into the workflow's top-level `env:` block, parsing and re-parsing the YAML to verify the edit actually landed before writing | A blind `sed -i '/env:/a...'` can append after the wrong `env:` or produce invalid YAML with no verification |
 | `timeout` | Raises `timeout-minutes` via `max(existing, 60)` — never lowers a deliberately-set higher value | A flat `sed -i 's/timeout-minutes: [0-9]*/timeout-minutes: 60/'` silently *lowers* an intentional 120 |
-| `test_failure` (snapshot) | Regenerates snapshots **only** with `--allow-suppression`, returns PARTIAL (the loop still prints "Fix applied" and counts it), and sets a flag that adds a warning when the rerun is green; the run still exits as success and the knowledge base credits it | Suppresses the failure rather than fixing it — a rewritten expectation makes the loop's own exit condition true regardless of whether the change was correct |
+| `test_failure` (snapshot) | Regenerates snapshots **only** with `--allow-suppression`, returns PARTIAL, and sets a flag: a green rerun is then reported as unresolved (the engine exits non-zero) and the knowledge base is not credited | Suppresses the failure rather than fixing it — a rewritten expectation makes the loop's own exit condition true regardless of whether the change was correct |
 
 ---
 
