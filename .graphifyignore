@@ -28,3 +28,5 @@ __pycache__
 node_modules/
 dist/
 *.generated.py
+# Exclude trigger-eval run reports (git-ignored, regenerated on every eval run)
+plugins/*/evals/results
