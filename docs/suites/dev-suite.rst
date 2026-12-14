@@ -240,16 +240,17 @@ Databases, SQL, caching, search, authentication, and secrets.
 - ``auth-implementation-patterns`` — JWT, OAuth2, RBAC/ABAC, session management
 - ``secrets-management`` — Vault, AWS Secrets Manager, Azure Key Vault
 
-Hub: dev-workflows (4 sub-skills + 2 hubs)
+Hub: dev-workflows (5 sub-skills + 3 hubs)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Git, documentation, Airflow pipelines, and debugging. Also routes to the
-``two-brain-tui`` and ``two-brain-gui`` hubs.
+``two-brain-tui``, ``two-brain-gui`` and ``herdr-flow`` hubs.
 
 - ``git-workflow`` — Branch strategies, commit conventions, conflict resolution
 - ``documentation-standards`` — README structure, API docs, ADRs
 - ``airflow-scientific-workflows`` — DAG design, task dependencies, data pipelines
 - ``debugging-toolkit`` — Systematic debugging methodology, profiler-guided diagnosis
+- ``config-gc`` — Find and remove redundant, stale or orphaned items in ``~/.claude``, confirming each deletion
 
 Hooks
 -----

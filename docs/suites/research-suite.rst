@@ -39,6 +39,8 @@ The legacy ``/paper-review`` command was removed in v3.4.0 because ``scientific-
 Stand-alone Workflows
 ---------------------
 
+The registered ``research-hub`` skill is the entry router: it sends a request to ``scientific-review``, ``research-spark`` or the methodology skills below.
+
 Two top-level skills that are complete workflows, not hubs or stage specialists:
 
 Skill: scientific-review
