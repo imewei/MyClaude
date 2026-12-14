@@ -16,7 +16,7 @@ Commands fall into two categories:
 |---------|-------------|
 | `/double-check` | Multi-dimensional validation with automated testing and security scanning |
 | `/modernize` | Legacy code migration using Strangler Fig pattern |
-| `/run-all-tests` | Iteratively run and fix all tests until zero failures; to write new tests use `/test-generate` |
+| `/run-all-tests` | Iteratively run and fix all tests until zero failures; to write scientific tests use `/test-generate` |
 | `/smart-debug` | Intelligent debugging with multi-mode execution and automated RCA |
 | `/test-generate` | Generate comprehensive test suites with scientific computing support |
 | `/workflow-automate` | Automated CI/CD workflow generation for GitHub Actions and GitLab CI |

@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Modern Julia SciML stack with Lux.jl neural networks, SciMLSensitivity.jl adjoint/forward sensitivity, Universal Differential Equations (UDEs), UncertaintyQuantification.jl, and DeepEquilibriumNetworks.jl. Use when building neural ODEs, performing sensitivity analysis, quantifying uncertainty, or combining physics with ML in Julia SciML workflows.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -91,7 +90,7 @@ UDEs combine known physics (conservation laws, established mechanistic terms) wi
 du/dt = f_known(u, p, t) + NN(u, p_nn)
 ```
 
-The neural network acts as a universal function approximator for the missing physics, while the known terms enforce structure, conservation laws, and dimensional consistency.
+The neural network acts as a universal function approximator for the missing physics, while the known terms supply structure. An unconstrained correction does not preserve conservation laws or dimensional consistency by itself: enforce them in the network's form (e.g. skew-symmetric or projected output) or verify them on the complete right-hand side.
 
 ### Basic UDE Example: Lotka-Volterra with Unknown Interaction
 
@@ -133,7 +132,7 @@ using Optimization, OptimizationOptimisers, OptimizationOptimJL
 
 # Generate or load training data
 t_data = 0.0f0:0.5f0:10.0f0
-u_data = # observed trajectory data (2 x N_timepoints)
+# Input (user-supplied, define before `loss`): u_data, a 2 x length(t_data) matrix of observed states
 
 function loss(p, _)
     sol = solve(
@@ -167,7 +166,7 @@ After training a UDE, extract symbolic equations from the trained neural network
 using DataDrivenDiffEq, DataDrivenSparse
 
 # Step 1: Generate NN predictions on a grid
-u_grid = # grid of state-space points
+# Input (user-supplied): u_grid, a 2 x N matrix of state-space points covering the trained region
 nn_predictions = [nn([u...], p_trained, st_nn)[1] for u in eachcol(u_grid)]
 
 # Step 2: Build SINDy problem
@@ -246,10 +245,18 @@ using UncertaintyQuantification
 p1 = RandomVariable(Uniform(0.8, 1.2), :k1)
 p2 = RandomVariable(Normal(1.0, 0.1), :k2)
 
+# Separate two-parameter ODE (the UDE above expects the network parameter object in p, not a 2-vector)
+function lv!(du, u, p, t)
+    du[1] = p[1] * u[1] - u[1] * u[2]
+    du[2] = -p[2] * u[2] + u[1] * u[2]
+end
+prob_lv = ODEProblem(lv!, [1.0, 1.0], (0.0, 10.0), [1.0, 1.0])
+
 # Model function (wraps ODE solve)
 function model_response(inputs)
     p = [inputs[:k1], inputs[:k2]]
-    sol = solve(remake(prob, p=p), Tsit5(), saveat=1.0)
+    sol = solve(remake(prob_lv, p=p), Tsit5(), saveat=1.0)
+    sol.t[end] ≈ prob_lv.tspan[2] || error("ODE solve stopped early: $(sol.retcode)")  # no draw from a truncated solve
     return sol[end][1]  # final state
 end
 

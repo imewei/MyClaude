@@ -40,6 +40,17 @@ counts = result[0].data.c.get_counts()  # {'00': ~512, '11': ~512}
 | Ry | `qc.ry(theta, q)` | Parameterized rotation |
 | Toffoli | `qc.ccx(c1, c2, t)` | 3-qubit AND |
 
+## Cirq Fundamentals
+
+```python
+import cirq
+
+q0, q1 = cirq.LineQubit.range(2)
+circuit = cirq.Circuit(cirq.H(q0), cirq.CNOT(q0, q1), cirq.measure(q0, q1, key="m"))
+result = cirq.Simulator().run(circuit, repetitions=1024)
+print(result.histogram(key="m"))  # Counter({0: ~512, 3: ~512}); 3 = '11'
+```
+
 ## VQE (Variational Quantum Eigensolver)
 
 ```python
@@ -130,7 +141,7 @@ noise.add_all_qubit_quantum_error(depolarizing_error(0.01, 2), ["cx"])
 | Ground state | VQE | 2N orbitals | Noise tolerant |
 | Combinatorial | QAOA | N variables | Hybrid |
 | Classification | Variational QC | log N | Kernel methods |
-| Simulation | Trotterization | N sites | Exponential speedup |
+| Simulation | Trotterization | N sites | Possible advantage over classical methods; depends on Hamiltonian, precision, observable, and classical baseline |
 | Search | Grover | log N | Quadratic speedup |
 
 ## Production Checklist

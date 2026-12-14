@@ -66,6 +66,21 @@ def calculate_groundedness(response, context):
 
 ## LLM-as-Judge
 
+> The judges below send questions and responses to a hosted provider (OpenAI). Use them only
+> when the user has approved sharing the evaluation data with that provider; otherwise point
+> `client` at a local or self-hosted judge model.
+
+```python
+import json
+from openai import OpenAI
+
+client = OpenAI()
+
+def _judge(prompt, model="gpt-4"):
+    resp = client.chat.completions.create(model=model, messages=[{"role": "user", "content": prompt}])
+    return json.loads(resp.choices[0].message.content)  # raises on non-JSON only: callers must check required keys, score ranges, and verdict labels before gating
+```
+
 ### Pointwise Scoring
 
 ```python
@@ -80,7 +95,7 @@ Response: {response}
 
 Return JSON: {{"accuracy": <1-10>, "helpfulness": <1-10>, "clarity": <1-10>}}
 """
-    return openai.chat(model="gpt-4", messages=[{"role": "user", "content": prompt}])
+    return _judge(prompt)
 ```
 
 ### Pairwise Comparison
@@ -95,7 +110,7 @@ Response B: {response_b}
 
 Which is better? Return: {{"winner": "A"|"B"|"tie", "reasoning": "..."}}
 """
-    return openai.chat(model="gpt-4", messages=[{"role": "user", "content": prompt}])
+    return _judge(prompt)
 ```
 
 
@@ -156,16 +171,23 @@ class RegressionDetector:
         self.baseline = baseline_results
         self.threshold = threshold
 
-    def check(self, new_results):
+    def check(self, new_results, lower_is_better=()):
         regressions = []
         for metric, baseline in self.baseline.items():
             new = new_results.get(metric)
-            if new and (new - baseline) / baseline < -self.threshold:
+            if new is None or not np.isfinite([new, baseline]).all():  # missing or nonfinite: reported as invalid, not skipped
+                regressions.append({"metric": metric, "baseline": baseline, "current": None, "change": None})
+                continue
+            # relative change; with a zero baseline it is an absolute change in metric units, so threshold acts as an absolute tolerance
+            change = (new - baseline) / abs(baseline) if baseline else new - baseline
+            if metric in lower_is_better:  # e.g. latency, perplexity
+                change = -change
+            if change < -self.threshold:
                 regressions.append({
                     "metric": metric,
                     "baseline": baseline,
                     "current": new,
-                    "change": (new - baseline) / baseline
+                    "change": change
                 })
         return {"has_regression": len(regressions) > 0, "regressions": regressions}
 ```

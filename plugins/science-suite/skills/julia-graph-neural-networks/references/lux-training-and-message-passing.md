@@ -57,7 +57,7 @@ end
 End-to-end example for molecular graphs:
 
 ```julia
-using GraphNeuralNetworks, Lux
+using GNNLux, Lux, Random, Statistics
 
 # Molecular GNN: atoms as nodes, bonds as edges
 mol_model = GNNChain(
@@ -80,5 +80,6 @@ mol_graph = GNNGraph(
     edata=(; bond_type=bond_types) # Bond types as edge features
 )
 
+ps, st = Lux.setup(Random.default_rng(), mol_model)
 y_pred, st = mol_model(mol_graph, mol_graph.ndata.z, ps, st)
 ```

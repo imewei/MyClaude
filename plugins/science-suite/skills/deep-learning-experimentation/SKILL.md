@@ -41,8 +41,9 @@ Systematic experiment design with hyperparameter optimization and reproducibilit
 # Optimal: steepest descent point, use 1/10 to 1/3 of max stable LR
 
 # Random search example
-learning_rate = loguniform(1e-5, 1e-2)
-dropout = uniform(0.1, 0.5)
+from scipy.stats import loguniform, uniform
+learning_rate = loguniform(1e-5, 1e-2).rvs(random_state=0)
+dropout = uniform(0.1, 0.4).rvs(random_state=1)  # uniform(loc, scale): [0.1, 0.5]
 ```
 
 ---
@@ -66,7 +67,8 @@ Full model:                    95.0% accuracy
 ```python
 # Weights & Biases
 import wandb
-wandb.init(project="my-project", config=config)
+# Offline by default; set mode="online" only when the user has opted in to sending config/metrics to hosted W&B
+wandb.init(project="my-project", config=config, mode="offline")
 wandb.log({"loss": loss, "accuracy": acc})
 
 # TensorBoard

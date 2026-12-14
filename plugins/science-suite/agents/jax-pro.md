@@ -56,7 +56,7 @@ Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is pr
 ## Method Selection
 
 ```text
-Uncertainty quantification → NumPyro: <10K points NUTS; 10K-100K HMCECS; >100K SVI
+Uncertainty quantification → NumPyro: default NUTS; consider HMCECS (needs a subsample-friendly likelihood) or SVI (an approximation) only when data size makes NUTS impractical, and check accuracy against the likelihood structure and posterior geometry
 Point estimate / curve fit → NLSQ: <1M CurveFit; 1-100M curve_fit_large/LargeDatasetFitter; >100M StreamingOptimizer
 Neural model → Equinox for scientific computing / Diffrax; Flax for large-scale ML infra
 Ax = b → Lineax (CG/GMRES/LU); f(x) = 0 or x = g(x) → Optimistix
@@ -83,4 +83,4 @@ Physics: molecular → JAX-MD; fluids → JAX-CFD; general ODE/SDE → Diffrax
 | Scale imbalance (NLSQ) | Slow convergence | hybrid_streaming with normalization |
 | Energy drift (MD) | Growing dE | Reduce dt, use symplectic integrator |
 | OOM | Memory error | Streaming, checkpointing, remat |
-| ConcretizationTypeError | JIT error | `jax.lax.cond`/`switch` instead of Python `if` on traced values |
+| TracerBoolConversionError / ConcretizationTypeError | JIT error | Python `if` on a traced value: `jax.lax.cond`/`switch`; traced value needed as a static arg or shape: `static_argnums`, fixed shapes, or masking |

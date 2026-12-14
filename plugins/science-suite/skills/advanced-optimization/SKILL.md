@@ -59,7 +59,8 @@ m.sense = "MAX"
 x = [m.add_var(var_type=BINARY) for _ in range(len(values))]
 m.objective = xsum(values[i] * x[i] for i in range(len(values)))
 m += xsum(weights[i] * x[i] for i in range(len(values))) <= capacity
-m.optimize()
+status = m.optimize()
+assert m.num_solutions > 0, status  # x[i].x is None without an incumbent; only status OPTIMAL proves optimality, report a FEASIBLE result as an incumbent with its gap
 selected = [i for i in range(len(values)) if x[i].x > 0.5]
 ```
 

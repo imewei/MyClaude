@@ -92,15 +92,19 @@ resource "aws_db_instance" "main" {
 ### GitHub Secrets
 
 ```yaml
-- run: |
-    echo "API Key: ${{ secrets.API_KEY }}"
-    echo "DB URL: ${{ secrets.DATABASE_URL }}"
+# Pass secrets through scoped env vars; never echo them or interpolate ${{ secrets.* }} into shell source
+- run: ./deploy.sh  # placeholder for your own script; it reads the variables below
+  env:
+    API_KEY: ${{ secrets.API_KEY }}
+    DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
 # Environment-specific
 deploy:
   environment: production
   steps:
-    - run: echo "${{ secrets.PROD_API_KEY }}"
+    - run: ./deploy.sh
+      env:
+        API_KEY: ${{ secrets.PROD_API_KEY }}
 ```
 
 ### GitLab CI Variables
@@ -108,7 +112,7 @@ deploy:
 ```yaml
 deploy:
   script:
-    - echo "Deploying with $API_KEY"
+    - ./deploy.sh  # reads $API_KEY from the environment; never echo it
   # Variables: Protected (protected branches only), Masked (hidden in logs)
 ```
 
@@ -144,6 +148,9 @@ spec:
 def lambda_handler(event, context):
     client = boto3.client('secretsmanager')
     new_password = generate_strong_password()
+    # Simplified: a failure between these two calls leaves the database and the secret out of step.
+    # For real rotations use the Secrets Manager rotation template (createSecret, setSecret, testSecret,
+    # finishSecret, keyed on ClientRequestToken), which stages AWSPENDING and is safe to retry.
     update_database_password(new_password)
     client.put_secret_value(
         SecretId='my-secret',
@@ -168,7 +175,7 @@ def lambda_handler(event, context):
 ```bash
 #!/bin/bash
 docker run --rm -v "$(pwd):/repo" \
-  trufflesecurity/trufflehog filesystem /repo
+  trufflesecurity/trufflehog filesystem /repo --fail  # --fail: exit nonzero (183) when findings exist
 
 if [ $? -ne 0 ]; then
   echo "Secret detected! Commit blocked."
@@ -180,8 +187,10 @@ fi
 
 ```yaml
 secret-scan:
-  image: trufflesecurity/trufflehog:latest
-  script: trufflehog filesystem .
+  image:
+    name: trufflesecurity/trufflehog:latest
+    entrypoint: [""]  # the image's own entrypoint would swallow the script
+  script: trufflehog filesystem . --fail
   allow_failure: false
 ```
 

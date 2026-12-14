@@ -6,6 +6,11 @@ and soft matter applications including Langevin dynamics and colloidal systems.
 """
 
 import diffrax
+
+# The diffusion functions below return an array shaped like y (independent noise per coordinate).
+# ControlTerm would contract that with the Brownian increment to a scalar; WeaklyDiagonalControlTerm
+# multiplies elementwise. Newer Diffrax deprecates it in favour of ControlTerm returning a
+# lineax.DiagonalLinearOperator, which needs a 1-D state.
 import jax
 import jax.numpy as jnp
 
@@ -37,7 +42,7 @@ def basic_sde_example():
 
     # Combine drift and diffusion terms
     drift_term = diffrax.ODETerm(drift)
-    diffusion_term = diffrax.ControlTerm(diffusion, brownian)
+    diffusion_term = diffrax.WeaklyDiagonalControlTerm(diffusion, brownian)
     terms = diffrax.MultiTerm(drift_term, diffusion_term)
 
     # Euler-Maruyama solver for SDEs
@@ -89,10 +94,10 @@ def reproducible_sde(seed: int, n_steps: int = 100):
 
     terms = diffrax.MultiTerm(
         diffrax.ODETerm(drift),
-        diffrax.ControlTerm(diffusion, brownian),
+        diffrax.WeaklyDiagonalControlTerm(diffusion, brownian),
     )
 
-    # Same Brownian path gives same result regardless of dt0
+    # Same key and dt0 repeat the same result; across different dt0 the path is shared but Euler results differ (they converge only as dt0 -> 0)
     solution = diffrax.diffeqsolve(
         terms,
         diffrax.Euler(),
@@ -148,7 +153,7 @@ def multi_particle_brownian(n_particles: int, dim: int = 3):
 
     terms = diffrax.MultiTerm(
         diffrax.ODETerm(drift),
-        diffrax.ControlTerm(diffusion, brownian),
+        diffrax.WeaklyDiagonalControlTerm(diffusion, brownian),
     )
 
     # Initial positions
@@ -306,7 +311,7 @@ def colloidal_dynamics(n_particles: int = 10):
 
     terms = diffrax.MultiTerm(
         diffrax.ODETerm(drift),
-        diffrax.ControlTerm(diffusion, brownian),
+        diffrax.WeaklyDiagonalControlTerm(diffusion, brownian),
     )
 
     ts = jnp.linspace(0, 50, 100)
@@ -351,7 +356,7 @@ def ensemble_sde(n_realizations: int = 100):
 
         terms = diffrax.MultiTerm(
             diffrax.ODETerm(drift),
-            diffrax.ControlTerm(diffusion, brownian),
+            diffrax.WeaklyDiagonalControlTerm(diffusion, brownian),
         )
 
         solution = diffrax.diffeqsolve(
@@ -415,7 +420,7 @@ def sde_solver_comparison():
 
         terms = diffrax.MultiTerm(
             diffrax.ODETerm(drift),
-            diffrax.ControlTerm(diffusion, brownian),
+            diffrax.WeaklyDiagonalControlTerm(diffusion, brownian),
         )
 
         solution = diffrax.diffeqsolve(

@@ -53,10 +53,10 @@ def abp_step(state, key, v0, Dt, Dr, dt):
     return (r, theta), r                               # carry, emit positions
 
 def simulate_abp(N, T, key, v0, Dt, Dr, dt, L):
-    k0, k1 = jr.split(key)
+    k0, k1, k_scan = jr.split(key, 3)                  # separate key for time stepping
     r0 = jr.uniform(k0, (N, 2), minval=0.0, maxval=L)
     theta0 = jr.uniform(k1, (N,), minval=0.0, maxval=2 * jnp.pi)
-    keys = jr.split(key, T)
+    keys = jr.split(k_scan, T)
     _, traj = jax.lax.scan(lambda s, k: abp_step(s, k, v0, Dt, Dr, dt), (r0, theta0), keys)
     return traj                                        # (T, N, 2)
 ```
@@ -74,7 +74,7 @@ def simulate_abp(N, T, key, v0, Dt, Dr, dt, L):
 
 | Condition | Pattern |
 |-----------|---------|
-| D_u ≠ D_v | Instability |
+| D_u ≠ D_v | Necessary for a Turing instability, not sufficient: needs a kinetics-stable homogeneous steady state with an unstable mode at nonzero wavenumber |
 | Specific kinetics | Spots, stripes, labyrinths |
 
 ### FitzHugh-Nagumo

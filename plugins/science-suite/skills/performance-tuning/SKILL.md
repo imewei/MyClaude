@@ -51,7 +51,7 @@ using BenchmarkTools, ProfileView
 
 | Problem | Solution |
 |---------|----------|
-| Red types in @code_warntype | Add type annotations |
+| Red types in @code_warntype | Fix the cause (unstable control flow, abstract fields, untyped globals; see `profiling-julia-performance`); annotations alone rarely help |
 | High allocations | Preallocate arrays |
 | Slow loops | @inbounds, @simd |
 | Small arrays | Use StaticArrays |

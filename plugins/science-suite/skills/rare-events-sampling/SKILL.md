@@ -26,7 +26,7 @@ Symptom-driven decision table:
 | Symptom | Right tool family |
 |---|---|
 | Direct Langevin / MD never crosses the barrier in any feasible wall-clock time | FFS, TPS / TIS / RETIS, WE |
-| You need a free-energy difference, not just a rate | BAR / Crooks / Jarzynski (see `non-equilibrium-theory`) driven by **metadynamics** or **umbrella sampling** |
+| You need a free-energy difference, not just a rate | **Umbrella sampling** windows: unbias with WHAM or MBAR (`pymbar`); **metadynamics**: its bias is time-dependent, so use a time-dependent-bias reweighting scheme (e.g. Tiwary-Parrinello) or a justified static-bias estimate. BAR / Crooks / Jarzynski (see `non-equilibrium-theory`) need work values from driven (steered / switching) protocols, not from biased equilibrium output |
 | Reaction pathway / transition-state structure is unknown | **TPS** (shooting moves) or **string method** |
 | The committor function matters | **milestoning** on a committor-aligned partition |
 | You want the SCGF `λ(k)` / rate function `I(a)` for a large-deviation observable | **cloning** / **Giardinà-Kurchan-Lecomte-Tailleur** |
@@ -100,7 +100,10 @@ scheme  = paths.OneWayShootingMoveScheme(network=network, engine=engine)
 
 # Run Metropolis in trajectory space
 storage = paths.Storage("tps.nc", mode="w")
-sampler = paths.PathSampling(storage=storage, move_scheme=scheme, sample_set=...)
+# An initial reactive trajectory (A -> B) is required, e.g. from high-T MD or steered MD
+# (`initial_trajectory` is a paths.Trajectory you supply)
+initial_conditions = scheme.initial_conditions_from_trajectories(initial_trajectory)
+sampler = paths.PathSampling(storage=storage, move_scheme=scheme, sample_set=initial_conditions)
 sampler.run(5000)                              # 5000 Metropolis steps in path space
 ```
 
@@ -113,15 +116,17 @@ def simulate_one(step_fn, x0, n_steps, key):
     keys = jr.split(key, n_steps)
     return jax.lax.scan(step_fn, x0, keys)
 
-def cloning_step(replicas, weights, s, observable):
-    # Weight replicas by exp(s * A_T) for the biased dynamics target
+def cloning_step(key, replicas, s, observable):
+    # `key`: a fresh PRNG key per call (e.g. jr.split in the caller's loop)
+    # `observable` returns the increment of A over the segment just simulated; replicas enter with equal weights (resampled every step)
     log_w = s * jax.vmap(observable)(replicas)
     w = jnp.exp(log_w - log_w.max())
     w /= w.sum()
     # Resample (multinomial cloning)
     n = replicas.shape[0]
-    idx = jr.choice(jr.PRNGKey(0), n, shape=(n,), p=w, replace=True)
-    return replicas[idx], jnp.log(jnp.mean(jnp.exp(log_w)))   # branching factor contributes to λ(s)
+    idx = jr.choice(key, n, shape=(n,), p=w, replace=True)
+    log_branch = jax.scipy.special.logsumexp(log_w) - jnp.log(n)   # log of mean(exp(log_w)), stable
+    return replicas[idx], log_branch                               # branching factor contributes to λ(s)
 ```
 
 Accumulate the branching-factor logs to estimate `λ(s) = (1/T) log⟨exp(s · A_T)⟩`, then Legendre-transform to recover the rate function `I(a)`.

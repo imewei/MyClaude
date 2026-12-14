@@ -45,7 +45,7 @@ jobs:
 
       - name: Security Scan
         run: |
-          uv uv pip install safety bandit semgrep
+          pip install safety bandit semgrep
           safety check --json
           bandit -r . -f json -o bandit-report.json
           semgrep --config auto .
@@ -62,8 +62,8 @@ jobs:
 ```yaml
 - name: Validate Lock Files
   run: |
-    uv uv pip install poetry
-    poetry check && poetry lock --check
+    pip install poetry
+    poetry check --lock  # Poetry 2 removed `poetry lock --check`
 ```
 
 ---
@@ -75,12 +75,12 @@ security_scan:
   stage: test
   image: python:3.12
   script:
-    - uv uv pip install safety bandit
+    - pip install safety bandit
     - safety check --json
-    - bandit -r . -ll
+    - bandit -r . -ll -f json -o bandit-report.json
   artifacts:
-    reports:
-      sast: bandit-report.json
+    when: always
+    paths: [bandit-report.json]  # Bandit JSON is not the GitLab SAST schema; use the Security/SAST template for reports: sast
 ```
 
 ---
@@ -89,11 +89,11 @@ security_scan:
 
 | Language | Lock File | Validation Command |
 |----------|-----------|-------------------|
-| Python (Poetry) | `poetry.lock` | `poetry lock --check` |
-| Python (pip-tools) | `requirements.txt` | `pip-compile --dry-run` |
+| Python (Poetry) | `poetry.lock` | `poetry check --lock` |
+| Python (pip-tools) | `requirements.txt` | `pip-compile requirements.in && git diff --exit-code requirements.txt` |
 | Julia | `Manifest.toml` | `Pkg.resolve(); git diff --exit-code` |
 | Node.js | `package-lock.json` | `npm ci --dry-run` |
-| Rust | `Cargo.lock` | `cargo check` |
+| Rust | `Cargo.lock` | `cargo check --locked` |
 
 ---
 

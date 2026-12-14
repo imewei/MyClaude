@@ -34,10 +34,12 @@ print(f"Duplicates: {df.duplicated().sum()}")
 
 | Pattern | Strategy | When to Use |
 |---------|----------|-------------|
-| Random, <5% | Drop rows | MCAR |
-| Random, >5% | Imputation | MAR |
-| Systematic | Domain logic | MNAR |
+| Random, <5% | Drop rows | If missingness is unrelated to the data (MCAR) |
+| Random, >5% | Imputation | If missingness is explained by observed variables (MAR) |
+| Systematic | Domain logic | If it depends on the missing value itself (MNAR) |
 | Column >50% missing | Drop column | Too sparse |
+
+The mechanism (MCAR/MAR/MNAR) depends on what predicts missingness, not on the percentage missing; Little's test can only reject MCAR and a missing-indicator model only finds observed predictors, so neither separates MAR from MNAR: justify the assumption with domain knowledge or a sensitivity analysis before choosing.
 
 ```python
 # Imputation
@@ -95,7 +97,7 @@ df['price_log'] = np.log1p(df['price'])
 | One-Hot | Nominal, low cardinality | `pd.get_dummies(df, columns=['cat'], drop_first=True)` |
 | Label | Ordinal | `LabelEncoder().fit_transform(df['size'])` |
 | Frequency | High cardinality | `df['cat'].map(df['cat'].value_counts(normalize=True))` |
-| Target | Classification | `df['cat'].map(df.groupby('cat')['target'].mean())` |
+| Target | Binary classification (0/1 target; encode multiclass per-class probabilities separately) | `df_test['cat'].map(df_train.groupby('cat')['target'].mean())` (fit on the training split only; use out-of-fold means for training rows) |
 
 ### Time Series Features
 ```python
@@ -109,9 +111,11 @@ df['is_weekend'] = df['day_of_week'].isin([5, 6]).astype(int)
 df['month_sin'] = np.sin(2 * np.pi * df['month'] / 12)
 df['month_cos'] = np.cos(2 * np.pi * df['month'] / 12)
 
-# Lag and rolling
+# Lag and rolling: sort by date, shift by the forecast horizon (1 here) so the target row is excluded;
+# with several series, group BOTH: df.groupby('id')['sales'].shift(1) and .transform(lambda s: s.shift(1).rolling(7).mean())
+df = df.sort_values('date')  # per series: sort_values(['id', 'date']) before any shift
 df['lag_1'] = df['sales'].shift(1)
-df['rolling_mean_7'] = df['sales'].rolling(7).mean()
+df['rolling_mean_7'] = df['sales'].shift(1).rolling(7).mean()
 ```
 
 ### Feature Scaling

@@ -60,22 +60,42 @@ For wide dynamic range (10⁻⁶ to 10³ s):
 
 ```python
 class MultiTauCorrelator:
-    def __init__(self, num_levels=16, channels_per_level=8):
-        self.num_levels = num_levels
-        self.m = channels_per_level
-        self.levels = [np.zeros(2*self.m) for _ in range(num_levels)]
+    """Streaming <x(t) x(t+lag)>: level 0 lags k < m, level l lags k * 2**l for m/2 <= k < m.
+    Levels l >= 1 correlate block-averaged samples (blocks of 2**l), so coarse values are not exact raw-signal correlations at those lags."""
+    def __init__(self, num_levels=16, channels_per_level=8):  # channels_per_level must be even
+        self.L, self.m = num_levels, channels_per_level
+        self.buf = [np.zeros(self.m) for _ in range(self.L)]   # newest value first
+        self.fill = [0] * self.L
+        self.pending = [None] * self.L                         # first half of a pair awaiting its partner
+        self.sums = np.zeros((self.L, self.m))
+        self.counts = np.zeros((self.L, self.m))
 
-    def add_point(self, value):
-        # Level 0: linear spacing
-        self.levels[0] = np.roll(self.levels[0], 1)
-        self.levels[0][0] = value
+    def add_point(self, value, level=0):
+        if level >= self.L:
+            return
+        b = self.buf[level]
+        b[:] = np.roll(b, 1)
+        b[0] = value
+        self.fill[level] = min(self.fill[level] + 1, self.m)
+        for k in range(0 if level == 0 else self.m // 2, self.fill[level]):
+            self.sums[level, k] += value * b[k]
+            self.counts[level, k] += 1
+        if self.pending[level] is None:
+            self.pending[level] = value
+        else:  # every second sample, promote the pair average to the next (coarser) level
+            avg = 0.5 * (self.pending[level] + value)
+            self.pending[level] = None
+            self.add_point(avg, level + 1)
 
-        # Propagate to higher levels (logarithmic spacing)
-        for level in range(1, self.num_levels):
-            if self._should_promote(level):
-                avg = (self.levels[level-1][0] + self.levels[level-1][1]) / 2
-                self.levels[level] = np.roll(self.levels[level], 1)
-                self.levels[level][0] = avg
+    def result(self):
+        """Return (lags in base samples, correlation estimates)."""
+        lags, g = [], []
+        for l in range(self.L):
+            for k in range(0 if l == 0 else self.m // 2, self.m):
+                if self.counts[l, k] > 0:
+                    lags.append(k * 2**l)
+                    g.append(self.sums[l, k] / self.counts[l, k])
+        return np.array(lags), np.array(g)
 ```
 
 **Memory**: O(m log N) instead of O(N)
@@ -86,17 +106,25 @@ class MultiTauCorrelator:
 from scipy.spatial import cKDTree
 
 def efficient_rdf(positions, box_size, rmax, dr, pbc=True):
+    if not pbc:
+        raise ValueError("pbc=False needs an edge correction for truncated shells (not implemented)")
+    positions = np.asarray(positions, dtype=float)      # cast first: integer (esp. unsigned) coordinates would wrap on subtraction
     N = len(positions)
     tree = cKDTree(positions, boxsize=box_size if pbc else None)
     pairs = tree.query_pairs(rmax, output_type='ndarray')
 
-    distances = np.linalg.norm(positions[pairs[:,0]] - positions[pairs[:,1]], axis=1)
-    hist, _ = np.histogram(distances, bins=np.arange(0, rmax, dr))
+    d = positions[pairs[:,0]] - positions[pairs[:,1]]
+    if pbc:
+        d = d - box_size * np.round(d / box_size)       # minimum image (rmax < box_size/2)
+    distances = np.linalg.norm(d, axis=1)
 
-    r = np.arange(dr/2, rmax, dr)
+    nbins = int(rmax / dr + 1e-9)                       # last shell ends at or below rmax; pairs beyond it fall outside the histogram range
+    assert nbins >= 1, "rmax must be at least dr"
+    hist, edges = np.histogram(distances, bins=nbins, range=(0, nbins * dr))
+    r = 0.5 * (edges[1:] + edges[:-1])
     rho = N / box_size**3
-    ideal = 4*np.pi * r**2 * dr * rho * N
-    return r, hist / ideal
+    shell = 4*np.pi/3 * (edges[1:]**3 - edges[:-1]**3)
+    return r, 2 * hist / (N * rho * shell)              # query_pairs lists each pair once; g(r) counts ordered pairs
 ```
 
 **Complexity**: O(N log N) vs O(N²) brute force
@@ -130,7 +158,8 @@ def jax_autocorrelation(data):
     padded = jnp.concatenate([data - jnp.mean(data), jnp.zeros(N)])
     F = jnp.fft.fft(padded)
     C = jnp.fft.ifft(jnp.abs(F)**2).real[:N]
-    C = C / (N - jnp.arange(N)) / C[0]
+    C = C / (N - jnp.arange(N))   # unbiased: divide by number of pairs at each lag
+    C = C / C[0]                  # then normalize so C(0) = 1
     return C
 
 # Batch processing

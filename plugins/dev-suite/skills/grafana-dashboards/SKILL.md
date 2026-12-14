@@ -115,20 +115,37 @@ Dashboard Hierarchy:
 
 ## Dashboard Alerts
 
-```json
-{
-  "alert": {
-    "name": "High Error Rate",
-    "conditions": [{
-      "evaluator": {"params": [5], "type": "gt"},
-      "query": {"params": ["A", "5m", "now"]},
-      "reducer": {"type": "avg"}
-    }],
-    "for": "5m",
-    "frequency": "1m",
-    "notifications": [{"uid": "slack-channel"}]
-  }
-}
+Legacy dashboard alerts (`"alert": {...}` in panel JSON) were removed in Grafana 11; use Grafana-managed alert rules (file provisioning shown; replace `<prometheus-uid>`) and route them to a `slack-channel` contact point with a child policy matching `severity=critical` inside your existing notification policy tree. Do not provision a root `policies` entry: it replaces the whole tree and its existing routes:
+
+```yaml
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: api-alerts
+    folder: Alerts
+    interval: 1m
+    rules:
+      - uid: high-error-rate
+        title: High Error Rate
+        condition: C
+        for: 5m
+        labels: { severity: critical }
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: <prometheus-uid>
+            model:
+              refId: A
+              instant: true
+              expr: ((sum(rate(http_requests_total{status=~"5.."}[5m])) or vector(0))/sum(rate(http_requests_total[5m])))*100
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [5] }
 ```
 
 ---

@@ -75,6 +75,7 @@ function portfolio_optimization(μ, Σ, target_return)
     @constraint(model, w' * μ >= target_return)
 
     optimize!(model)
+    is_solved_and_feasible(model) || error("Solve failed: $(termination_status(model))")
     return value.(w)
 end
 ```
@@ -99,6 +100,7 @@ function constrained_nlp()
     set_start_value(y, 1.0)
 
     optimize!(model)
+    is_solved_and_feasible(model) || error("Solve failed: $(termination_status(model))")
     return (x=value(x), y=value(y))
 end
 ```
@@ -120,6 +122,7 @@ function knapsack(values, weights, capacity)
     @constraint(model, sum(weights[i] * x[i] for i in 1:n) <= capacity)
 
     optimize!(model)
+    is_solved_and_feasible(model) || error("Solve failed: $(termination_status(model))")
     return [i for i in 1:n if value(x[i]) > 0.5]
 end
 ```
@@ -144,6 +147,7 @@ function solve_sequence(problems)
             set_start_value(y, results[end].y)
         end
         optimize!(model)
+        is_solved_and_feasible(model) || error("Solve failed: $(termination_status(model))")
         push!(results, (x=value(x), y=value(y)))
     end
     return results
@@ -177,7 +181,8 @@ if termination_status(model) == MOI.OPTIMAL
 elseif termination_status(model) == MOI.INFEASIBLE
     println("Problem is infeasible")
 elseif termination_status(model) == MOI.DUAL_INFEASIBLE
-    println("Problem is unbounded")
+    # Unbounded only if the primal is also feasible; confirm before reporting unboundedness
+    println("Dual infeasible (problem is unbounded if the primal is feasible)")
 else
     println("Status: ", termination_status(model))
 end

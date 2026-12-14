@@ -64,7 +64,7 @@ autocorplot(chain[:parameter])
 | Issue | Solution |
 |-------|----------|
 | R-hat > 1.1 | Run longer, reparameterize |
-| Low ESS | More samples, thin chains |
+| Low ESS | More samples or better geometry (reparameterize); thinning discards draws and does not raise ESS |
 | Divergences | Non-centered parameterization |
 | Poor mixing | Adjust step size |
 
@@ -78,10 +78,14 @@ import numpyro
 from numpyro.infer import MCMC, NUTS
 
 mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=2000, num_chains=4)
-mcmc.run(rng_key, data)
+mcmc.run(rng_key, x, obs=y)  # model(x, obs=None): the same signature is used for fitting and prediction
+
+# Posterior predictive draws (needed for az.loo_pit below)
+from numpyro.infer import Predictive
+pp = Predictive(model, mcmc.get_samples())(rng_key_pp, x, obs=None)  # same predictor rows x as the fit; obs=None so "obs" is sampled, not conditioned
 
 # Convert to ArviZ InferenceData
-idata = az.from_numpyro(mcmc)
+idata = az.from_numpyro(mcmc, posterior_predictive=pp)
 
 az.summary(idata)                 # R-hat, ESS bulk/tail, MCSE, HDI
 az.rhat(idata)                    # Target < 1.01
@@ -94,7 +98,7 @@ az.plot_energy(idata)             # HMC energy / BFMI
 **Model comparison** (PSIS-LOO / WAIC):
 ```python
 az.compare({"model_a": idata_a, "model_b": idata_b}, ic="loo")
-az.loo_pit(idata)                 # posterior-predictive uniformity check
+az.loo_pit(idata, y="obs")        # arviz 0.x keyword (arviz 1.x: var_names="obs" instead of y=); "obs" = observed site name; needs posterior_predictive above
 ```
 
 > **ArviZ v1.0 (2025) is a major-version bump**. The `az.rhat`, `az.ess`, `az.summary`, and `from_numpyro` function names are preserved but internal behavior changed — verify compatibility of pipelines written against `arviz<1.0` before upgrading.

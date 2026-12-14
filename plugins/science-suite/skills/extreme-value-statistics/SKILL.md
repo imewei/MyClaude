@@ -126,7 +126,7 @@ Two visual diagnostics drive threshold choice:
 1. **Mean residual life plot** — plot $\\mathbb{E}[X - u \\mid X > u]$ against $u$. The GPD is valid where the plot is approximately linear.
 2. **Parameter stability plot** — refit the GPD at a grid of thresholds and plot $\\xi$ and $\\sigma^*$ against $u$. Pick the lowest $u$ where both are stable.
 
-Automated selection (e.g., Northrop-Coleman score) is available in `pyextremes` but should be cross-checked against the visual diagnostics.
+`pyextremes` provides these visual diagnostics only; automated selection (e.g., the Northrop-Coleman score) needs a separate implementation and should be cross-checked against the visual diagnostics.
 
 ---
 
@@ -136,7 +136,7 @@ When the process is non-stationary (climate trends, macroeconomic regime changes
 
 $$\mu(t) = \mu_0 + \\beta_1 \\cdot t, \\quad \\sigma(t) = \exp(\\sigma_0 + \\beta_2 \\cdot t)$$
 
-Always keep $\\sigma > 0$ through a log-link; fit by joint MLE. `pyextremes` and the R `ismev` package both support this pattern. When the covariate structure is uncertain, route to `bayesian-inference` and use a NumPyro / PyMC model with a prior on the trend coefficient.
+Always keep $\\sigma > 0$ through a log-link; fit by joint MLE. The R `ismev` package supports this pattern (covariates and link functions in `gev.fit`/`gpd.fit`); `pyextremes` fits stationary parameters only, so in Python write a custom likelihood. When the covariate structure is uncertain, route to `bayesian-inference` and use a NumPyro / PyMC model with a prior on the trend coefficient.
 
 ---
 

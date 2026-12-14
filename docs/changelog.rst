@@ -75,8 +75,8 @@ them). ``/dev-suite:three-brain-gui`` and ``/dev-suite:three-brain-tui`` no long
 **dev-suite: new three-brain-gui skill for Herdr GUI.** ``three-brain-tui`` is the
 Herdr TUI skill for supercomputers. On a laptop or desktop, Claude leads and Codex
 and Antigravity (``agy``) audit a frozen diff read-only through ``hc``. The two
-skills share no files. Both re-review after fixes: up to 3 rounds for review and
-verification, up to 10 for debugging. For code, the lead adds its own review or
+skills share no files. Both re-review after fixes: up to 20 rounds for review,
+verification and debugging. For code, the lead adds its own review or
 debugging pass with existing skills when they are installed.
 
 **dev-suite: three-brain rebuilt for Herdr TUI and HPC, and renamed

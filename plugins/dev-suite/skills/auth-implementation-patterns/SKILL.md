@@ -1,7 +1,7 @@
 ---
 name: auth-implementation-patterns
 disable-model-invocation: true
-description: Master authentication patterns including JWT (access/refresh tokens), OAuth2/OpenID Connect, session-based auth, RBAC/ABAC, API keys, MFA, SSO, password hashing (bcrypt/argon2), secure cookies, and CSRF protection. Use when implementing auth systems, securing APIs, or designing access control.
+description: Master authentication patterns including JWT (access/refresh tokens), OAuth2/OpenID Connect, session-based auth, RBAC and permission checks, password hashing (bcrypt), secure cookies, and rate limiting. Use when implementing auth systems, securing APIs, or designing access control.
 ---
 
 # Authentication & Authorization Patterns
@@ -187,13 +187,16 @@ const passwordSchema = z.string()
     .regex(/[A-Z]/, 'Need uppercase')
     .regex(/[a-z]/, 'Need lowercase')
     .regex(/[0-9]/, 'Need number')
-    .regex(/[^A-Za-z0-9]/, 'Need special char');
+    .regex(/[^A-Za-z0-9]/, 'Need special char')
+    .refine(p => Buffer.byteLength(p, 'utf8') <= 72, 'Max 72 bytes (bcrypt ignores the rest)');  // last: refine() ends the string-method chain
 
 async function hashPassword(password: string) {
+    passwordSchema.parse(password);  // throws on policy or >72-byte input
     return bcrypt.hash(password, 12);
 }
 
 async function verifyPassword(password: string, hash: string) {
+    if (Buffer.byteLength(password, 'utf8') > 72) return false;  // else a shared 72-byte prefix would match
     return bcrypt.compare(password, hash);
 }
 ```
@@ -255,6 +258,6 @@ app.post('/api/auth/login', loginLimiter, loginHandler);
 - [ ] Secure cookie settings configured
 - [ ] Rate limiting on auth endpoints
 - [ ] HTTPS enforced
-- [ ] RBAC or ABAC implemented
+- [ ] RBAC implemented
 - [ ] Refresh token revocation supported
 - [ ] Security events logged

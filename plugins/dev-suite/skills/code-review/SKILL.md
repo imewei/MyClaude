@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Code review — local uncommitted changes or GitHub PR (pass PR number/URL for PR mode). For a six-agent parallel PR review use /review-pr.
+description: Use when asked to review code, either uncommitted local changes (the default) or a GitHub PR when given its number or URL. For a six-agent parallel PR review use /review-pr.
 argument-hint: "[pr-number | pr-url | blank for local review]"
 ---
 

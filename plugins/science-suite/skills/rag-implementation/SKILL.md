@@ -39,29 +39,33 @@ Retrieval-Augmented Generation for accurate, grounded LLM responses.
 ## Quick Start
 
 ```python
-from langchain.document_loaders import DirectoryLoader
-from langchain.text_splitters import RecursiveCharacterTextSplitter
-from langchain.embeddings import OpenAIEmbeddings
-from langchain.vectorstores import Chroma
-from langchain.chains import RetrievalQA
-from langchain.llms import OpenAI
+from langchain_community.document_loaders import DirectoryLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings  # local embeddings
+from langchain_chroma import Chroma
+from langchain.chains import RetrievalQA  # legacy chain: langchain<1.0 (langchain-classic in 1.x)
+from langchain_openai import OpenAI  # hosted LLM, opt-in (see step 3)
 
 # 1. Load and chunk documents
 loader = DirectoryLoader('./docs', glob="**/*.txt")
 splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-chunks = splitter.split_documents(loader.load())
+docs = loader.load()
+chunks = splitter.split_documents(docs)
 
-# 2. Create vector store
-embeddings = OpenAIEmbeddings()
+# 2. Create vector store (local embeddings: no document text leaves the machine).
+# Hosted embeddings (e.g. langchain_openai.OpenAIEmbeddings) send the text of
+# every chunk to the provider's API; use them only if the user agrees.
+embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 vectorstore = Chroma.from_documents(chunks, embeddings)
 
-# 3. Create retrieval chain
+# 3. Create retrieval chain. OpenAI() is a hosted LLM: every query and the
+# retrieved passages are sent to the provider; use a local LLM to avoid that.
 qa = RetrievalQA.from_chain_type(
     llm=OpenAI(), retriever=vectorstore.as_retriever(search_kwargs={"k": 4}),
     return_source_documents=True)
 
 # 4. Query
-result = qa({"query": "What are the main features?"})
+result = qa.invoke({"query": "What are the main features?"})
 ```
 
 ## Chunking Strategies
@@ -75,10 +79,10 @@ result = qa({"query": "What are the main features?"})
 
 ```python
 # Semantic chunking
-from langchain.text_splitters import SemanticChunker
+from langchain_experimental.text_splitter import SemanticChunker
 
 splitter = SemanticChunker(
-    embeddings=OpenAIEmbeddings(),
+    embeddings=embeddings,  # the embeddings object from the Quick Start
     breakpoint_threshold_type="percentile")
 ```
 
@@ -111,14 +115,17 @@ retriever = MultiQueryRetriever.from_llm(
 ### Parent Document
 
 ```python
-from langchain.retrievers import ParentDocumentRetriever
-from langchain.storage import InMemoryStore
+from langchain.retrievers import ParentDocumentRetriever  # legacy paths, as RetrievalQA above: langchain<1.0
+from langchain.storage import InMemoryStore  # (langchain-classic in 1.x); the Quick Start needs the same 0.x stack
 
+# Dedicated empty store for child chunks (not the index of ordinary chunks above)
+child_store = Chroma(collection_name="children", embedding_function=embeddings)
 retriever = ParentDocumentRetriever(
-    vectorstore=vectorstore,
+    vectorstore=child_store,
     docstore=InMemoryStore(),
     child_splitter=RecursiveCharacterTextSplitter(chunk_size=400),
     parent_splitter=RecursiveCharacterTextSplitter(chunk_size=2000))
+retriever.add_documents(docs)  # indexes child vectors and stores parents together
 ```
 
 ## Reranking

@@ -1,12 +1,11 @@
 ---
 name: statistical-physics
-description: Comprehensive statistical physics suite covering equilibrium and non-equilibrium statistical mechanics, active matter, stochastic dynamics, and correlation analysis. Master the bridge between microscopic laws and macroscopic behavior. Use when computing partition functions, analyzing phase transitions, deriving fluctuation-dissipation relations, or modeling active matter systems. For rare events, multiscale, or extreme-value work use statistical-physics-hub.
+description: Equilibrium statistical mechanics and Monte Carlo sampling, covering ensembles, partition functions, phase transitions, critical exponents, finite-size scaling, Metropolis/cluster/Wang-Landau/replica-exchange samplers, and error analysis for correlated samples. Use when computing partition functions, analyzing phase transitions, writing a lattice Monte Carlo sampler (Ising, XY), deriving fluctuation-dissipation relations, or computing correlation functions. For Langevin or stochastic dynamics, active matter, non-equilibrium, rare events, multiscale, glasses, or extreme-value work use statistical-physics-hub.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -92,7 +91,7 @@ What is the primary statistical physics concern?
 
 | Update rule | Use for | Python production | Julia idiom |
 |-------------|---------|--------------------|-------------|
-| Metropolis-Hastings | Generic equilibrium sampling, Ising / XY / Heisenberg / lattice gauge, classical fluids | HOOMD-blue, LAMMPS (`fix sgcmc`), ESPResSo | Hand-rolled with `Random` + `StaticArrays.jl`; ~20 lines |
+| Metropolis-Hastings | Generic equilibrium sampling, Ising / XY / Heisenberg / lattice gauge, classical fluids | HOOMD-blue (HPMC), LAMMPS (`fix sgcmc`: semi-grand-canonical atom-type swaps only, not lattice models), ESPResSo | Hand-rolled with `Random` + `StaticArrays.jl`; ~20 lines |
 | Heat-bath / Glauber | Ising-like lattice models | LAMMPS, custom | Hand-rolled (deterministic transition probabilities, no accept/reject) |
 | Cluster (Wolff / Swendsen-Wang) | Critical-slowing-down systems near Tc — breaks critical-slowing bottleneck | HOOMD-blue cluster moves, custom | Hand-rolled union-find cluster build |
 | Wang-Landau | Density of states, flat histograms across energy | LAMMPS (WL via REXMC), custom | Hand-rolled; one counter + one log-g array |
@@ -140,7 +139,7 @@ function run_chain(L, β, n_sweeps; thermalize=1000, seed=0)
 end
 ```
 
-Parallel tempering across β-replicas: spin up workers with `Distributed.addprocs(N)`, run independent chains with `pmap`, and exchange configurations at Metropolis-weighted swap rates. For exact error bars on correlated-sample means, combine `OnlineStats.jl` with log-binning analysis — the `BinningAnalysis.jl` package (Carsten Bauer's group) implements this; verify its current status on GitHub before depending on it for production work.
+Parallel tempering across β-replicas: spin up workers with `Distributed.addprocs(N)`, run independent chains with `pmap`, and exchange configurations at Metropolis-weighted swap rates. For error bars on correlated-sample means, combine `OnlineStats.jl` with log-binning analysis (an estimate: needs a visible plateau and enough effectively independent blocks) — the `BinningAnalysis.jl` package (Carsten Bauer's group) implements this; verify its current status on GitHub before depending on it for production work.
 
 **When to reach outside Julia**: if the system is large enough that a single Julia thread can't keep up with the per-sweep cost, *or* if you need an MC update rule (e.g. geometric cluster moves, directed-loop, worm algorithm) that has an existing LAMMPS / HOOMD-blue implementation, delegate to the Python production path via `PythonCall.jl`. See `advanced-simulations` for the HOOMD-blue / LAMMPS / ESPResSo side of the ecosystem.
 
@@ -149,8 +148,8 @@ Parallel tempering across β-replicas: spin up workers with `Distributed.addproc
 MC samples are autocorrelated; naïve `std / sqrt(N)` underestimates the error. Tools:
 
 - **Log-binning** — `BinningAnalysis.jl` (Julia, well-known, not Context7-indexed) or hand-rolled recursive binning; the plateau in the binned variance gives the integrated autocorrelation time.
-- **Jackknife** — robust for derived quantities (ratios, susceptibilities).
-- **Bootstrap** — `scipy.stats.bootstrap` (Python), `Bootstrap.jl` (Julia).
+- **Jackknife** — block jackknife (block length above the autocorrelation time) for derived quantities (ratios, susceptibilities); ordinary jackknife on correlated samples underestimates the error.
+- **Bootstrap** — `scipy.stats.bootstrap` (Python), `Bootstrap.jl` (Julia); apply to block means or independent runs, not to raw correlated samples.
 - **Auto-correlation time** — `emcee.autocorr` (Python), or Madras-Sokal adaptive estimator hand-rolled in Julia.
 
 ## 2. Non-Equilibrium & Active Matter

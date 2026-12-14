@@ -3,10 +3,9 @@ name: time-series-analysis
 description: "Analyze and forecast time series data with statsmodels, Prophet, and neural methods including ARIMA/SARIMA, GARCH, STL decomposition, stationarity testing (ADF, KPSS, Phillips-Perron), change-point detection (PELT, BinSeg, dynamic programming via `ruptures`), anomaly detection, and deep learning forecasting (N-BEATS, TFT). Use when building forecasting models, testing stationarity, detecting change points or anomalies in regularly-sampled temporal data, or analyzing seasonal patterns. For irregular event timestamps (Hawkes, Cox, renewal), route to bayesian-inference."
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -106,12 +105,29 @@ import numpy as np
 def detect_anomalies_zscore(
     series: pd.Series, window: int = 30, threshold: float = 3.0
 ) -> pd.Series:
-    """Rolling Z-score anomaly detection."""
+    """Retrospective rolling Z-score: the centered window uses future samples and includes the tested point.
+
+    For live detection use a lagged baseline: series.rolling(window).mean().shift(1) (and .std().shift(1)).
+    """
     rolling_mean = series.rolling(window=window, center=True).mean()
     rolling_std = series.rolling(window=window, center=True).std()
     z_scores = (series - rolling_mean) / rolling_std
     return z_scores.abs() > threshold
 
+```
+
+## Change-Point Detection
+
+```python
+import numpy as np
+import ruptures as rpt
+
+def detect_change_points(signal: np.ndarray, pen: float = 10.0) -> list[int]:
+    """PELT change points; the last element is len(signal). Tune `pen` per series (larger = fewer points)."""
+    return rpt.Pelt(model="rbf", min_size=5).fit(signal).predict(pen=pen)
+
+# Binary segmentation with a known number of breakpoints:
+# rpt.Binseg(model="l2").fit(signal).predict(n_bkps=3)
 ```
 
 ## Feature Engineering for Time Series
@@ -130,8 +146,9 @@ def create_rolling_features(
     """Create rolling statistics features."""
     result = df.copy()
     for w in windows:
-        result[f"{target}_rolling_mean_{w}"] = result[target].rolling(w).mean()
-        result[f"{target}_rolling_std_{w}"] = result[target].rolling(w).std()
+        # shift(1): past values only, provided df is time-sorted within ONE series (for panel data, group by series before shifting)
+        result[f"{target}_rolling_mean_{w}"] = result[target].shift(1).rolling(w).mean()
+        result[f"{target}_rolling_std_{w}"] = result[target].shift(1).rolling(w).std()
     return result
 ```
 
@@ -231,7 +248,7 @@ Irregular event timestamps (Hawkes, Cox, renewal, spike trains)?
   → science-suite:point-processes (../point-processes/SKILL.md)
 
 Change-point detection on regularly-sampled series?
-  → This skill — ruptures / PELT / BinSeg section
+  → This skill — Change-Point Detection section (ruptures / PELT / BinSeg)
 
 Extreme-value tail analysis on time series maxima?
   → science-suite:extreme-value-statistics (../extreme-value-statistics/SKILL.md)

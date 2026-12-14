@@ -1,6 +1,6 @@
 ---
 name: smart-debug
-description: Scientific computing debugger for NaN/inf propagation, JAX JIT trace failures, Julia dispatch ambiguities, shape mismatches, numerical instability. For general software bugs, use superpowers:systematic-debugging first.
+description: Use when numerical or scientific code misbehaves, such as NaN or inf values or gradients, JAX jit/grad/vmap tracer errors, shape mismatches, Julia type instability or dispatch ambiguity, or unstable solvers. Invoke before diagnosing, even when the failing code is pasted in the message and the cause looks obvious. For any other bug use superpowers:systematic-debugging.
 argument-hint: <error-description> [--quick-triage|--standard-debug|--deep-rca] [--production]
 allowed-tools: [Read, Bash, Edit, Task, Monitor]
 ---
@@ -33,13 +33,13 @@ $ARGUMENTS
 
 ```bash
 # Quick triage of a specific error
-/smart-debug "TypeError: Cannot read property 'id' of undefined in UserService.getProfile" --quick-triage
+/smart-debug "TracerBoolConversionError in loss_fn after wrapping it in jax.jit" --quick-triage
 
-# Standard debug with production context
-/smart-debug "API latency spike on /api/orders endpoint, p99 jumped from 200ms to 3s" --standard-debug --production
+# Standard debug of a numerical failure
+/smart-debug "Loss becomes NaN after about 300 optimizer steps, only in float32" --standard-debug
 
 # Deep root cause analysis
-/smart-debug "Intermittent 502 errors under load, ~5% of requests fail" --deep-rca --production
+/smart-debug "Julia solver is 40x slower after refactor; @code_warntype shows Any in the hot loop" --deep-rca
 ```
 
 ## Workflow
@@ -79,11 +79,10 @@ Document: Immediate cause, root cause, contributing factors, evidence
 
 ### 7. Fix
 Code changes, impact, risk (Low/Med/High), test coverage needs
-🚨 **Standard-Debug exits** - root cause + fix + validation
-
 ### 8. Validation
-Run tests, load test, perf comparison, canary deploy
+Run tests, load test, perf comparison (a canary deploy only when the user asks for one)
 Success: 100% pass, no regression, error rate ↓
+🚨 **Standard-Debug exits** - root cause + fix + validation
 
 ### 9. Prevention
 Regression tests, monitoring alerts, knowledge base, runbook, coding standards

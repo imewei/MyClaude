@@ -5,9 +5,9 @@ description: >-
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them — except the registered
+> `research-suite:scientific-review`, `research-suite:research-spark` and `research-suite:lit-review`, which load normally. Load a slash-only one by
+> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -48,6 +48,9 @@ Whose manuscript / whose idea?
 |       +-- Draft a manuscript / report / poster       → research-suite:scientific-communication
 |       +-- Systematic review / meta-analysis / GRADE  → research-suite:evidence-synthesis
 |
++-- Literature review / survey of a topic?
+|   --> research-suite:lit-review
+|
 +-- Catch up on journal feeds / new papers digest?
 |   --> user-invoked only: tell the user to run /research-suite:daily-research-journal
 |
@@ -60,9 +63,11 @@ Whose manuscript / whose idea?
 
 | Trigger | Skill |
 |---|---|
-| Peer review, referee report, review someone's paper, critique manuscript, novelty assessment, statistical claims, data integrity check, journal submission, assess preprint | `research-suite:scientific-review` |
+| Peer review, referee report, review someone's paper, journal submission; critique manuscript or assess preprint when the deliverable is a referee-style review; novelty, statistical-claim or data-integrity checks when they are part of a formal referee report (to audit an existing paper without a referee report, use `research-quality-assessment` via `research-practice`) | `research-suite:scientific-review` |
 | Refine my idea, fundable plan, research spark pipeline, continue project, resume stage, back to X work, redo stage N, premortem the plan, novelty or literature check on my idea, rank my ideas, specific aims, minimum viable evidence | `research-suite:research-spark` |
-| Study design, reproduce paper, write manuscript, evidence synthesis, "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis, literature review | `research-suite:research-practice` |
+| Study design, reproduce paper, write manuscript, evidence synthesis, "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis | `research-suite:research-practice` |
+| Literature review or survey of a topic, "what does the literature say on X", annotated bibliography | `research-suite:lit-review` |
+| Catch up on journal feeds, new-papers digest | user-invoked only: tell the user to run `/research-suite:daily-research-journal` |
 
 ## Workflow Commands
 

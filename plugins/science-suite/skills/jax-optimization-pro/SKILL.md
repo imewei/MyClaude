@@ -41,9 +41,10 @@ def train_step(params, x, y, loss_history):
 Write code knowing it will be traced and compiled. Predict what is "static" (compile-time) versus "traced" (dynamic).
 
 ```python
-# Causes ConcretizationError - shape depends on traced value
-def bad_dynamic(x):
-    return jnp.zeros(x.shape[0])  # x.shape[0] is traced
+# Causes an error under jit - shape depends on a traced value
+@jax.jit
+def bad_dynamic(x, n):
+    return jnp.zeros(n)  # n is traced; x.shape[0] would be fine (shapes are static)
 
 # JAX-first: use static_argnums
 @jax.jit(static_argnums=(1,))

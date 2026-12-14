@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Graph theory foundations — spectral graph theory, graph algorithms, and network topology metrics. Use when the task requires reasoning about a graph/network structure itself (spectral properties, centrality, connectivity, community structure) rather than a specific application domain (GNNs, coupled oscillators, FEM meshes) that happens to use a graph representation.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -31,9 +30,9 @@ Consulted by multiple agents depending on the application: `neural-network-maste
 
 ## Spectral Graph Theory Quick Reference
 
-- The Laplacian `L`'s smallest eigenvalue is always 0 (with eigenvector = all-ones); the number of zero eigenvalues equals the number of connected components.
+- For an undirected graph with nonnegative edge weights (zero-weight edges do not connect vertices: count components of the positive-weight support graph; symmetric positive semidefinite `L`; a general directed `L` can have complex eigenvalues, so the ordering and counting rules below do not carry over), the combinatorial Laplacian `L = D − A` has smallest eigenvalue 0 with eigenvector all-ones (the symmetric normalized Laplacian instead has the degree-weighted zero mode D^(1/2)·1); the number of zero eigenvalues equals the number of connected components.
 - The second-smallest eigenvalue (algebraic connectivity, "Fiedler value") governs how well-connected a graph is — small values indicate near-disconnection or bottlenecks; its eigenvector (Fiedler vector) gives a natural graph bipartition for spectral clustering.
-- For coupled-oscillator networks, the Laplacian eigenvalue spectrum directly determines synchronization stability (via the master stability function) — this is the graph-theory input `nonlinear-dynamics-expert` needs for synchronization analysis.
+- For coupled-oscillator networks, the Laplacian eigenvalue spectrum supplies the network-structure input to synchronization stability, which is evaluated with the master stability function (that also needs the oscillator dynamics and coupling Jacobians) — this is the graph-theory input `nonlinear-dynamics-expert` needs for synchronization analysis.
 
 ## Application-Specific Delegation
 

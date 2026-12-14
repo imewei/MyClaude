@@ -117,18 +117,18 @@ loo_full = az.loo(idata, pointwise=True)
 print(loo_full)
 ```
 
-See `mcmc-diagnostics` for the full R-hat / ESS / PSIS-LOO workflow and `numpyro-core-mastery` for advanced NUTS tuning. If R-hat is elevated after 1000 warmup + 2000 samples, increase `target_accept_prob` to 0.95 or bump warmup to 2000.
+Pointwise PSIS-LOO treats adjacent derivative estimates as independent, although they share trajectory observations; it does not validate prediction on held-out trajectories. Validate on independent trajectories. See `mcmc-diagnostics` for the full R-hat / ESS / PSIS-LOO workflow and `numpyro-core-mastery` for advanced NUTS tuning. If R-hat is elevated after 1000 warmup + 2000 samples, increase `target_accept_prob` to 0.95 or bump warmup to 2000.
 
-### Stage 5 — Extract inclusion probabilities and credible intervals
+### Stage 5 — Extract threshold-exceedance probabilities and credible intervals
 
 ```python
 Xi_samples = samples["Xi"]                            # (8000, 10, 3)
-inclusion_prob = (jnp.abs(Xi_samples) > 0.1).mean(axis=0)   # (10, 3)
+inclusion_prob = (jnp.abs(Xi_samples) > 0.1).mean(axis=0)   # (10, 3): P(|Xi| > 0.1), a threshold-exceedance probability (the horseshoe puts no mass at exact zero)
 q05, q95 = jnp.quantile(Xi_samples, jnp.array([0.05, 0.95]), axis=0)
 # Report terms with inclusion_prob > 0.9 and their (q05, q95) credible intervals.
 ```
 
-Expected: the 7 ground-truth-active terms all flagged with `P(in) > 0.9`, credible intervals straddling sigma=10, rho=28, beta=8/3. Spurious terms should have `P(in) < 0.1`. The `0.1` threshold on `|Xi|` is a post-hoc inclusion rule — for a cleaner criterion use the projection-predictive variable-selection procedure on top of the posterior draws.
+Expected: the 7 ground-truth-active terms all flagged with `P(|Xi| > 0.1) > 0.9`, credible intervals straddling sigma=10, rho=28, beta=8/3. Spurious terms should have `P(|Xi| > 0.1) < 0.1`. The `0.1` threshold on `|Xi|` (in coefficient units) is a post-hoc inclusion rule — for a cleaner criterion use the projection-predictive variable-selection procedure on top of the posterior draws.
 
 ## Prior-sensitivity analysis
 
@@ -136,7 +136,7 @@ Sweep the `tau` scale in `dist.HalfCauchy(tau_scale)` across `[0.01, 0.1, 1.0, 1
 
 ## Julia sidebar — Turing UQ-SINDy pattern
 
-The Julia equivalent uses `DataDrivenDiffEq.jl`'s `ImplicitOptimizer` wrapped in a `Turing.@model`. A minimal sketch:
+The Julia equivalent is an explicit-regression horseshoe model in `Turing.@model` (`dXdt` conditioned on `Theta * Xi`). `DataDrivenDiffEq.jl`'s `ImplicitOptimizer` is for implicit SINDy and is not used here. A minimal sketch:
 
 ```julia
 using Turing, DataDrivenDiffEq, LinearAlgebra

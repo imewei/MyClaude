@@ -76,11 +76,22 @@ struct IsNonLinear <: LinearityStyle end
 
 # Trait definition
 LinearityStyle(::Type{<:NewtonSolver}) = IsNonLinear()
+struct LUSolver <: DirectSolver end   # linear-system solver reachable through the trait
+LinearityStyle(::Type{<:LUSolver}) = IsLinear()
 
-# Dispatch implementation
-solve(s::S, p) where S = solve(LinearityStyle(S), s, p)
-solve(::IsLinear, s, p) = # Linear solve
-solve(::IsNonLinear, s, p) = # Non-linear solve
+# Dispatch implementation (separate name: `solve(::AbstractSolver, p)` above is more
+# specific than a generic `solve(s::S, p) where S` and would shadow it)
+solve_by_style(s::S, p) where S = solve_by_style(LinearityStyle(S), s, p)
+solve_by_style(::IsLinear, s, p) = p.A \ p.b                 # one direct solve
+function solve_by_style(::IsNonLinear, s, p)                  # Newton iteration; p has f, J, x0
+    x = copy(p.x0)
+    for _ in 1:s.max_iter
+        Δ = p.J(x) \ p.f(x)
+        x -= Δ
+        maximum(abs, Δ) < s.tol && maximum(abs, p.f(x)) < s.tol && return x   # step AND residual
+    end
+    error("Newton iteration did not converge in $(s.max_iter) steps")
+end
 ```
 
 ### Function Barriers

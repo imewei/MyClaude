@@ -92,6 +92,7 @@ def get_rank(user_id: str) -> int:
 
 ```python
 import time
+import uuid
 
 def get_with_mutex(key: str, fetch_fn, ttl: int = 3600) -> dict:
     cached = client.get(key)
@@ -99,13 +100,18 @@ def get_with_mutex(key: str, fetch_fn, ttl: int = 3600) -> dict:
         return json.loads(cached)
 
     lock_key = f"lock:{key}"
-    if client.set(lock_key, "1", nx=True, ex=10):
+    token = str(uuid.uuid4())  # owner token: a slow fill must not delete another worker's lock
+    if client.set(lock_key, token, nx=True, ex=10):
         try:
             data = fetch_fn()
+            # shortcut: if fetch_fn outlives the 10s lock, this write can overwrite a newer worker's value; keep fetch_fn under the lock TTL or guard the write with the same ownership check
             client.setex(key, ttl, json.dumps(data))
             return data
         finally:
-            client.delete(lock_key)
+            # atomic compare-and-delete
+            client.eval(
+                "if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end",
+                1, lock_key, token)
     else:
         time.sleep(0.1)
         return get_with_mutex(key, fetch_fn, ttl)
@@ -118,14 +124,15 @@ def get_with_stale(key: str, fetch_fn, ttl: int = 3600, stale_ttl: int = 300):
     cached = client.get(key)
     remaining_ttl = client.ttl(key)
 
-    if cached and remaining_ttl > 0:
-        if remaining_ttl < stale_ttl:
-            # Refresh in background
-            refresh_in_background(key, fetch_fn, ttl)
+    # Hard expiry is ttl + stale_ttl: data is fresh for ttl, then served stale for stale_ttl
+    if cached:
+        if remaining_ttl <= stale_ttl:
+            # Stale: serve it, refresh in background (must write with ttl + stale_ttl)
+            refresh_in_background(key, fetch_fn, ttl + stale_ttl)
         return json.loads(cached)
 
     data = fetch_fn()
-    client.setex(key, ttl, json.dumps(data))
+    client.setex(key, ttl + stale_ttl, json.dumps(data))
     return data
 ```
 
@@ -145,7 +152,7 @@ def get_with_stale(key: str, fetch_fn, ttl: int = 3600, stale_ttl: int = 300):
 | Pattern | Mechanism | Consistency |
 |---------|-----------|-------------|
 | TTL expiry | Automatic timeout | Eventual |
-| Explicit delete | Delete on write | Strong |
+| Explicit delete | Delete on write | Eventual (a concurrent miss can re-cache old data) |
 | Event-driven | Pub/sub on data change | Near real-time |
 | Version tags | Cache key includes version | Strong |
 

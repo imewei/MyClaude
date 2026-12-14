@@ -1,6 +1,6 @@
 ---
 name: modernize
-description: Interactive workflow to migrate legacy code using Strangler Fig pattern with incremental assessment and component-by-component modernization
+description: Use when migrating or upgrading a legacy codebase or framework (Flask to FastAPI, Python 2 to 3, AngularJS to React). Assesses first, then migrates incrementally by default (strangler-fig or branch-by-abstraction); big-bang only when explicitly chosen.
 argument-hint: <action> <path> [options]
 allowed-tools: [Bash, Read, Write, Edit, Task, Glob, Grep, WebFetch]
 ---
@@ -88,10 +88,10 @@ Capture: p50/p95/p99 latency, throughput, memory, CPU
 ## Phase 3: Migration
 
 **Automated Codemods:**
-- React Class→Hooks: `npx react-codemod class-to-hooks`
+- React Class→Hooks: no official codemod exists; convert component by component (see Manual Migration)
 - Python 2→3: `2to3 -w src/`
 - Angular: `ng update`
-- Vue 2→3: `npx @vue/compat-migration`
+- Vue 2→3: add the `@vue/compat` migration build to the app and clear its warnings (it is a build alias, not a CLI)
 
 **Manual Migration (complex components):**
 1. Read original implementation

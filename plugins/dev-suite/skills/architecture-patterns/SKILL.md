@@ -70,6 +70,8 @@ class IUserRepository(ABC):
     @abstractmethod
     async def find_by_id(self, user_id: str) -> Optional[User]: pass
     @abstractmethod
+    async def find_by_email(self, email: str) -> Optional[User]: pass
+    @abstractmethod
     async def save(self, user: User) -> User: pass
 
 # use_cases/create_user.py
@@ -90,6 +92,18 @@ class PostgresUserRepository(IUserRepository):
     async def find_by_id(self, user_id: str) -> Optional[User]:
         row = await self.pool.fetchrow("SELECT * FROM users WHERE id=$1", user_id)
         return self._to_entity(row) if row else None
+
+    async def find_by_email(self, email: str) -> Optional[User]:
+        row = await self.pool.fetchrow("SELECT * FROM users WHERE email=$1", email)
+        return self._to_entity(row) if row else None
+
+    async def save(self, user: User) -> User:
+        # Needs UNIQUE(email) in the DB: find_by_email alone is racy; map the unique violation to "Email exists"
+        await self.pool.execute(
+            "INSERT INTO users (id, email, is_active) VALUES ($1, $2, $3) "
+            "ON CONFLICT (id) DO UPDATE SET email=$2, is_active=$3",
+            user.id, user.email, user.is_active)
+        return user
 ```
 
 
@@ -136,7 +150,8 @@ class Money:
     currency: str
 
     def add(self, other: "Money") -> "Money":
-        assert self.currency == other.currency
+        if self.currency != other.currency:  # not assert: stripped under python -O
+            raise ValueError("Currency mismatch")
         return Money(self.amount + other.amount, self.currency)
 
 # Entity (with identity)

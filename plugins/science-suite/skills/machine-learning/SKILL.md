@@ -1,12 +1,11 @@
 ---
 name: machine-learning
-description: Comprehensive Classical Machine Learning suite. Covers scikit-learn, XGBoost, LightGBM, and MLOps pipelines. Focuses on tabular data, feature engineering, production deployment, algorithm selection, cross-validation, hyperparameter tuning (GridSearch, Optuna), handling imbalanced data (SMOTE), model evaluation, SHAP interpretability, and deployment. Use when training classical ML models, selecting algorithms for tabular data, tuning hyperparameters, or deploying ML pipelines to production. For data wrangling, statistics, visualization, or Zarr/HDF5 use ml-and-data-science.
+description: Comprehensive Classical Machine Learning suite. Covers scikit-learn, XGBoost, LightGBM, and MLOps pipelines. Focuses on tabular data, feature engineering, algorithm selection, cross-validation, hyperparameter tuning (GridSearch, Optuna), handling imbalanced data (SMOTE), model evaluation, and SHAP interpretability. Use when training or tuning a classical model, selecting an algorithm for tabular data, handling class imbalance, or explaining predictions with SHAP. For data wrangling, statistics, visualization, or Zarr/HDF5 use ml-and-data-science; for model serving, inference optimization, or ML infrastructure use ml-deployment.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -159,12 +158,15 @@ print(f"MAE: {mean_absolute_error(y_test, y_pred):.3f}")
 
 ```python
 from imblearn.over_sampling import SMOTE
+from imblearn.pipeline import Pipeline
+from xgboost import XGBClassifier
 from sklearn.utils.class_weight import compute_class_weight
 import numpy as np
 
-# Option 1: SMOTE oversampling
-smote = SMOTE(random_state=42)
-X_resampled, y_resampled = smote.fit_resample(X_train, y_train)
+# Option 1: SMOTE oversampling, resampled inside each training fold only
+# (never resample before cross-validation, and never resample validation/test data)
+pipe = Pipeline([('smote', SMOTE(random_state=42)), ('clf', XGBClassifier(random_state=42))])
+# cross_val_score(pipe, X_train, y_train, cv=5, scoring='roc_auc'); pipe.fit(X_train, y_train)
 
 # Option 2: Class weights
 weights = compute_class_weight('balanced', classes=np.unique(y_train), y=y_train)
@@ -177,6 +179,7 @@ model = XGBClassifier(scale_pos_weight=weights[1]/weights[0])
 
 ```python
 import optuna
+from sklearn.model_selection import cross_val_score
 
 def objective(trial):
     params = {
@@ -237,6 +240,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import numpy as np
 
+# `model` here must be a fitted classifier (needs predict_proba), not the regressor above
 # Save/load
 joblib.dump(model, 'model.joblib')
 model = joblib.load('model.joblib')

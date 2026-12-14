@@ -1,6 +1,6 @@
 ---
 name: benchmark
-description: Profile JAX/Julia/HPC code — wall time, memory, GPU utilization, JIT compilation overhead — and suggest optimizations.
+description: Profile a JAX, Julia or HPC script and report wall time, memory, GPU utilization and JIT compilation overhead, then suggest optimizations. Use when asked to benchmark or profile a specific target or to find where the time or memory goes, e.g. "profile train.py" or "why is the first call slow". For parallelization strategy (MPI, OpenMP, SLURM, GPU kernels) use parallel-computing.
 argument-hint: "[--target path/to/script] [--backend jax|julia|cuda] [--profile memory|time|both]"
 allowed-tools: ["Read", "Bash", "Glob"]
 ---
@@ -17,14 +17,14 @@ Routes to `jax-pro` for JAX-on-GPU profiling, `julia-pro` / `julia-ml-hpc` for J
 ```bash
 /benchmark --target src/train.py --backend jax --profile both
 /benchmark --target scripts/simulate.jl --backend julia --profile time
-/benchmark --target src/md_kernel.cu --backend cuda --profile memory
+/benchmark --target build/md_kernel --backend cuda --profile memory   # built executable; build a .cu source first
 ```
 
 ## What This Does
 
 1. Reads `--target` file and identifies hot paths
 2. Runs profiling appropriate for `--backend`
-3. Reports wall time, peak memory, and (for JAX) JIT compile overhead vs runtime
+3. Reports wall time, peak memory, (for JAX) JIT compile overhead vs runtime, and (for GPU runs) GPU utilization from a profiler that supports the detected device (on NVIDIA, `nvidia-smi dmon -s u` during the run or an Nsight Systems trace); report when utilization cannot be measured
 4. Suggests targeted optimizations (vmap, pmap, type stability, allocation reduction)
 
 ## Backend Routing

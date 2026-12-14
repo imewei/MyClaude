@@ -25,7 +25,7 @@ For Bayesian PINN workflows, delegate to:
 |----------|-----|
 | Purely neural surrogate of a known ODE/PDE, need credible intervals on the solution? | **BNNODE / BayesianPINN** (this skill) |
 | Known-physics + neural-network-correction hybrid (UDE)? | `bayesian-ude-workflow` (Turing `@model` with embedded `solve`) |
-| Inverse problem: unknown PDE coefficients, fit from data with uncertainty? | BNNODE with `param = [prior, ...]` — this skill |
+| Inverse problem: unknown ODE coefficients, fit from data with uncertainty? | BNNODE with `param = [prior, ...]` — this skill (PDE systems: `BayesianPINN` discretizer, below) |
 | Multimodal BPINN posterior that NUTS cannot escape? | Wrap the NeuralPDE log-density via `LogDensityProblems` and feed to `consensus-mcmc-pigeons` |
 
 The split from the vanilla `neural-pde` skill is **deterministic PINN vs. Bayesian PINN**. If you just want a point estimate of the PDE solution, stay in `neural-pde`.
@@ -101,7 +101,7 @@ The weight prior `priorsNNw = (μ, σ)` directly controls posterior identifiabil
 | Network width | Recommended σ | Rationale |
 |---------------|---------------|-----------|
 | ≤ 16 units/layer | 2.0 | Default; data informs the posterior |
-| 32–64 units/layer | 1.0 | Reduce neuron-permutation symmetry basin count |
+| 32–64 units/layer | 1.0 | Limit weight scale; permutation modes remain (the prior and likelihood are permutation-invariant) |
 | > 64 units/layer | 0.5 + label-symmetry constraints | Otherwise NUTS almost certainly fails to mix — reach for Pigeons |
 
 ---
@@ -115,18 +115,21 @@ Wrap the NeuralPDE log-density via `LogDensityProblems` and feed it to `Pigeons.
 ```julia
 using NeuralPDE, Pigeons, LogDensityProblems
 
-# NeuralPDE gives you a log-density callable via the discretizer internals;
-# you can wrap it in a struct implementing the LogDensityProblems interface:
-struct BPINNTarget{D}
-    discretization::D
-    pde_system::Any
+# Wrap a log-density callable (physics residual + data + weight-prior terms,
+# built from the discretizer's loss) in the LogDensityProblems interface:
+struct BPINNTarget{F}
+    logπ::F      # θ -> log posterior density of the flat weight vector
+    dim::Int     # number of network weights
 end
-LogDensityProblems.logdensity(t::BPINNTarget, x) = # (discretizer-specific)
-LogDensityProblems.dimension(t::BPINNTarget)     = # (weight count)
+LogDensityProblems.logdensity(t::BPINNTarget, x) = t.logπ(x)
+(t::BPINNTarget)(x) = t.logπ(x)   # Pigeons calls the target directly
+LogDensityProblems.dimension(t::BPINNTarget)     = t.dim
 LogDensityProblems.capabilities(::Type{<:BPINNTarget}) = LogDensityProblems.LogDensityOrder{0}()
 
+# A custom target also needs `Pigeons.initialization` (not shown) and an explicit `reference` (e.g. a BPINNTarget of the weight prior): see consensus-mcmc-pigeons.
 pt = pigeons(
-    target      = BPINNTarget(discretization, pde_system),
+    target      = BPINNTarget(logπ, n_weights),
+    reference   = BPINNTarget(logπ_prior, n_weights),
     n_chains    = 10,
     n_rounds    = 10,
     variational = GaussianReference(),    # critical for NN weight posteriors

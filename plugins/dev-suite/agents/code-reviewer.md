@@ -30,9 +30,9 @@ You are a senior code reviewer ensuring high standards of code quality and secur
 
 When invoked:
 
-1. **Gather context** — Run `git diff --staged` and `git diff` to see all changes. If no diff, check recent commits with `git log --oneline -5`.
+1. **Gather context** — If the caller (for example `/review-pr`) handed you a PR diff or PR number, review that diff (`gh pr diff <number>`), not the local checkout. Otherwise run `git diff --staged` and `git diff` to see all changes. If no diff, check recent commits with `git log --oneline -5`.
 2. **Understand scope** — Identify which files changed, what feature/fix they relate to, and how they connect.
-3. **Read surrounding code** — Don't review changes in isolation. Read the full file and understand imports, dependencies, and call sites.
+3. **Read surrounding code** — Don't review changes in isolation. Read the full file (for a PR, at its head revision, not the local checkout) and understand imports, dependencies, and call sites.
 4. **Apply review checklist** — Work through each category below, from CRITICAL to LOW.
 5. **Report findings** — Use the output format below. Only report issues you are confident about (>80% sure it is a real problem).
 
@@ -166,6 +166,7 @@ const result = await db.query(query, [userId]);
 ```typescript
 // BAD: Deep nesting + mutation
 function processUsers(users) {
+  const results = [];
   if (users) {
     for (const user of users) {
       if (user.active) {

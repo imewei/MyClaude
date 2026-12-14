@@ -1,6 +1,6 @@
 ---
 name: lit-review
-description: Structured literature review — topic scan, claim extraction, evidence synthesis, gap identification, and output as summary, table, or annotated bibliography.
+description: Structured literature review of a topic, covering search, claim extraction, synthesis and gap identification, with output as a summary, table or annotated bibliography. Use for "review the literature on X", "what does the literature say about X", "survey the field", "annotated bibliography on X". For a novelty or prior-art check on the user's own idea use research-spark; to referee a manuscript use scientific-review.
 argument-hint: "[--topic \"query\"] [--scope narrow|broad] [--output summary|table|annotated-bib]"
 allowed-tools: ["Read", "Write", "WebSearch", "WebFetch"]
 ---
@@ -9,11 +9,9 @@ allowed-tools: ["Read", "Write", "WebSearch", "WebFetch"]
 
 > **SEE ALSO:** For a general literature search without structured claim extraction or PRISMA/GRADE synthesis, use
 > `ecc:scientific-thinking-literature-review` or `ecc:deep-research`.
-> Use this command for research-suite's structured topic-scan pipeline (claim extraction, evidence synthesis, gap
-> identification) via the `research-practice` skill.
+> Use this skill for research-suite's structured topic-scan pipeline (claim extraction, evidence synthesis, gap identification).
 
-Routes to `research-expert` via `research-suite:research-hub` → `research-practice`.
-That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/research-practice/SKILL.md`.
+Run the steps below in this session; for a large search dispatch agent `research-expert` with the topic, scope and output type. Only for `--scope broad`, also read `${CLAUDE_PLUGIN_ROOT}/skills/evidence-synthesis/SKILL.md` (slash-only, so the Skill tool will not load it).
 
 **Arguments:** $ARGUMENTS
 
@@ -43,4 +41,4 @@ That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE
 ## Reference
 
 PRISMA flow and GRADE grading apply to `--scope broad` reviews only; read
-`${CLAUDE_PLUGIN_ROOT}/skills/evidence-synthesis/SKILL.md` for the procedure. Narrow reviews use claim extraction alone.
+`${CLAUDE_PLUGIN_ROOT}/skills/evidence-synthesis/SKILL.md` for the procedure. Narrow reviews still run steps 1-4 (search, claim extraction, synthesis, gaps, formatted output) over fewer sources, without formal PRISMA/GRADE.

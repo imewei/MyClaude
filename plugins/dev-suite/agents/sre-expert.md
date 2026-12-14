@@ -41,7 +41,7 @@ reconstructing it here.
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
-Routing hubs for this domain: `observability-and-sre`, `ci-cd-pipelines`.
+Routing hubs for this domain: `observability-and-sre`.
 
 ## Delegation Strategy
 

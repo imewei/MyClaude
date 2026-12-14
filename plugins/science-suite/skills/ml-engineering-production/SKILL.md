@@ -153,7 +153,7 @@ class DataPipeline:
 ## SQL Feature Extraction
 
 ```python
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 import pandas as pd
 
 class SQLDataLoader:
@@ -162,10 +162,16 @@ class SQLDataLoader:
 
     def load_features(self, table: str, feature_cols: list[str],
                       target_col: str, start_date: str = None) -> tuple:
+        # Identifiers cannot be bound as parameters: check them against an allow-list of schema objects. isidentifier() checks syntax only and accepts reserved words (a table named `order`), so also quote with self.engine.dialect.identifier_preparer.quote(name)
+        for name in (table, target_col, *feature_cols):
+            if not name.isidentifier():
+                raise ValueError(f"Invalid SQL identifier: {name!r}")
         query = f"SELECT {', '.join(feature_cols)}, {target_col} FROM {table}"
+        params = {}
         if start_date:
-            query += f" WHERE date >= '{start_date}'"
-        df = pd.read_sql(query, self.engine)
+            query += " WHERE date >= :start_date"
+            params["start_date"] = start_date  # bound parameter, not interpolated
+        df = pd.read_sql(text(query), self.engine, params=params)
         return df[feature_cols], df[target_col]
 ```
 
@@ -179,12 +185,16 @@ class SQLDataLoader:
 
 ## Experiment Tracking
 
+> Weights, metrics, and config are sent to the W&B hosted service. Upload only when the user has
+> asked for remote tracking (use `wandb.init(mode="offline")` otherwise).
+
 ```python
+import torch
 import wandb
 
 class ExperimentTracker:
     def __init__(self, project: str, config: dict):
-        self.run = wandb.init(project=project, config=config)
+        self.run = wandb.init(project=project, config=config, mode="offline")  # "online" only when the user asked for remote tracking
 
     def log_metrics(self, metrics: dict, step: int = None):
         wandb.log(metrics, step=step)
@@ -217,6 +227,8 @@ pytest tests/test_models.py::TestModel # Specific test
 ```
 
 ## Git Workflow
+
+Run these only when the user asks for the corresponding Git operation.
 
 ```bash
 git checkout -b feature/new-feature

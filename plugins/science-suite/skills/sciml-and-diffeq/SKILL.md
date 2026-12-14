@@ -3,10 +3,9 @@ name: sciml-and-diffeq
 description: Meta-orchestrator for Scientific Machine Learning and differential equations in Julia. Routes to SciML ecosystem, DiffEq solvers, ModelingToolkit, optimization, neural PDE, reaction networks, JuMP, SINDy equation discovery, bifurcation analysis, and Bayesian UDE skills. Use when solving ODEs/PDEs/SDEs in Julia, using ModelingToolkit, fitting models with Optimization.jl, building neural PDEs, modeling chemical reactions, discovering equations from data, computing bifurcation diagrams, or fitting Bayesian neural ODEs.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -63,14 +62,11 @@ End-to-end Bayesian Universal Differential Equations: hybrid physics + neural co
 ```
 What is the SciML / DiffEq task?
 |
-+-- Which SciML package to use?
++-- Which SciML package to use, or SDE / DAE / DDE solving (package map only, no solver table)?
 |   --> science-suite:sciml-ecosystem
 |
-+-- Solve ODE / SDE / DAE / DDE?
++-- Solve an ODE?
 |   --> science-suite:differential-equations (solver selection, stiffness, error control)
-|
-+-- Which SciML component / package to use at a glance?
-|   --> science-suite:sciml-ecosystem (package map, when to use what)
 |
 +-- UDE / neural ODE / Lux.jl / SciMLSensitivity adjoint / AD-through-solver / UQ on trained models?
 |   --> science-suite:sciml-modern-stack (Lux + SciMLSensitivity + UncertaintyQuantification specifics)
@@ -79,14 +75,17 @@ What is the SciML / DiffEq task?
 +-- Symbolic modeling / structural analysis?
 |   --> science-suite:modeling-toolkit
 |
-+-- Parameter estimation / inverse problems?
-|   --> science-suite:optimization-patterns
-|
-+-- PDE with neural networks (deterministic PINNs)?
-|   --> science-suite:neural-pde
-|
 +-- Bayesian PINN (credible intervals via BNNODE / BayesianPINN)?
 |   --> science-suite:bayesian-pinn
+|
++-- Complex end-to-end NeuralPDE.jl project requiring deep domain expertise?
+|   --> [delegate to pinn-engineer agent]
+|
++-- PDE on a regular grid (MethodOfLines) or deterministic PINN / NeuralPDE.jl / physics-constrained loss?
+|   --> science-suite:neural-pde
+|
++-- Parameter estimation / inverse problems (non-PINN)?
+|   --> science-suite:optimization-patterns
 |
 +-- Chemical reaction networks?
 |   --> science-suite:catalyst-reactions
@@ -103,12 +102,6 @@ What is the SciML / DiffEq task?
 +-- Universal DE / neural ODE with posterior uncertainty?
 |   --> science-suite:bayesian-ude-workflow
 |
-+-- Deterministic PINN / NeuralPDE.jl / physics-constrained loss?
-|   --> science-suite:neural-pde
-|
-+-- Complex end-to-end NeuralPDE.jl project requiring deep domain expertise?
-|   --> [delegate to pinn-engineer agent]
-|
 +-- None of the above / concern is ambiguous?
     --> Delegate to julia-pro for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
@@ -120,7 +113,7 @@ What is the SciML / DiffEq task?
 - [ ] Check stiffness: use `AutoTsit5` or `Rodas5` for stiff systems
 - [ ] Verify ModelingToolkit structural simplification before numerical solve
 - [ ] Use `Optimization.jl` interface for solver-agnostic parameter estimation
-- [ ] Validate PINN training loss includes both data and physics residual terms
+- [ ] Validate PINN training loss includes the physics residual and boundary/initial-condition terms (hard-constrained conditions need no penalty), plus a data term only for inverse or data-assimilation problems
 - [ ] Confirm Catalyst.jl reaction networks are balanced before simulation
 - [ ] Test JuMP models with a known feasible solution before scaling up
 - [ ] Pin SciML package versions together (they co-evolve rapidly)

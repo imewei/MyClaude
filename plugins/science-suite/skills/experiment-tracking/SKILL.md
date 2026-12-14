@@ -20,6 +20,7 @@ For ML pipeline design and experiment methodology, delegate to the expert agent:
 
 ```python
 import mlflow
+import pandas as pd
 from mlflow.tracking import MlflowClient
 
 # Configure tracking server
@@ -65,18 +66,21 @@ with mlflow.start_run(run_name="baseline-v1") as run:
 ```python
 import wandb
 
+# Runs are offline by default; use mode="online" only when the user has opted in to sending
+# config and metrics to hosted W&B (confirm the entity/project first).
 def init_wandb_run(config: dict, project: str = "my-project") -> wandb.Run:
     """Initialize a W&B run with configuration."""
     run = wandb.init(
         project=project,
         config=config,
+        mode="offline",
         tags=["baseline", "v1"],
         notes="Initial baseline experiment",
     )
     return run
 
 # Training loop with W&B logging
-wandb.init(project="cv-experiment", config={"lr": 0.001, "epochs": 50})
+wandb.init(project="cv-experiment", config={"lr": 0.001, "epochs": 50}, mode="offline")
 
 for epoch in range(50):
     metrics = train_and_evaluate(model, train_loader, val_loader)

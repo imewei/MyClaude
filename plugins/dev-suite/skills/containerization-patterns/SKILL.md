@@ -22,7 +22,7 @@ can review cross-cutting infrastructure design for scientific-computing workload
 FROM python:3.12-slim AS builder
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN pip install uv && uv sync --frozen --no-dev
+RUN pip install uv && uv sync --frozen --no-dev --no-install-project  # dependencies only; source is not copied yet
 
 # Stage 2: Runtime
 FROM python:3.12-slim AS runtime
@@ -32,7 +32,7 @@ COPY src/ ./src/
 ENV PATH="/app/.venv/bin:$PATH"
 USER 1000:1000
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost:8000/health || exit 1
+HEALTHCHECK --interval=30s --timeout=3s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
 CMD ["python", "-m", "src.main"]
 ```
 

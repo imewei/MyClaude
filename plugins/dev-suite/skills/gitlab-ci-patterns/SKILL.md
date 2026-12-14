@@ -56,9 +56,11 @@ deploy:
   stage: deploy
   script: kubectl apply -f k8s/
   only: [main]
+  when: manual
   environment:
     name: production
     url: https://app.example.com
+```
 
 ## Parallelization
 
@@ -74,7 +76,6 @@ test:matrix:
   parallel:
     matrix:
       - NODE_VERSION: [18, 20]
-```
 ```
 
 ---
@@ -165,9 +166,10 @@ include:
 
 trivy-scan:
   stage: test
-  image: aquasec/trivy:latest
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]  # the image's trivy entrypoint would swallow the script
   script: trivy image --exit-code 1 --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-  allow_failure: true
 ```
 
 ---
@@ -194,7 +196,7 @@ cache:
 ```yaml
 generate-pipeline:
   stage: build
-  script: python generate_pipeline.py > child-pipeline.yml
+  script: python generate_pipeline.py > child-pipeline.yml  # your own generator script; it must print valid pipeline YAML
   artifacts:
     paths: [child-pipeline.yml]
 

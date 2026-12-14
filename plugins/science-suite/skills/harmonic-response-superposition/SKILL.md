@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Harmonic response analysis and time-temperature superposition (TTS) — complex modulus under sinusoidal loading, WLF equation, and master curve construction. Use when building a master curve from multi-temperature frequency sweeps, applying the WLF equation, or analyzing steady-state harmonic loading response.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -35,7 +34,7 @@ log(a_T) = -C1 (T - T_ref) / (C2 + T - T_ref)
 
 - `a_T`: horizontal shift factor for temperature T relative to reference temperature `T_ref`.
 - `C1`, `C2`: material-specific constants (WLF's universal-average values, C1≈17.44, C2≈51.6 K, are a starting guess only — always fit to the material's own data).
-- Shift each isothermal curve by `a_T` along the log-frequency axis; overlapping segments should collapse onto a single smooth curve if the material is thermorheologically simple.
+- Shift each isothermal curve along the log-frequency axis by `log(a_T)` (equivalently, plot against reduced frequency `ω·a_T`; `a_T < 1` for `T > T_ref` moves the curve to lower frequency); overlapping segments should collapse onto a single smooth curve if the material is thermorheologically simple.
 
 ### Validity Check
 

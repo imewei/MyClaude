@@ -3,10 +3,9 @@ name: advanced-simulations
 description: Hub for advanced simulation workflows that combine MD setup, ML force fields, multiscale modeling, trajectory analysis, and non-equilibrium transport. Use when setting up molecular dynamics, choosing or training force fields, bridging atomistic-to-mesoscale models, analyzing trajectories, or computing transport properties. For general HPC/GPU/numerical-method routing, use simulation-and-hpc.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -53,6 +52,10 @@ What is the simulation concern?
 +-- Extracting RDF/MSD/transport/mechanical observables from trajectories?
 |   --> science-suite:trajectory-analysis
 |
++-- Designing an equilibrium Green-Kubo transport study (no skill covers driven-NEMD forcing protocols)?
+|   --> science-suite:stochastic-dynamics (method), then md-simulation-setup (run setup)
+|       and trajectory-analysis (extraction)
+|
 +-- Rare-event sampling / weighted ensemble / path sampling?
 |   --> science-suite:rare-events-sampling
 |       (FFS, TIS/RETIS, WE/WESTPA, OPS, AMS, milestoning; see Section 4 here for Python reference stack)
@@ -68,8 +71,9 @@ What is the simulation concern?
 |---|---|
 | LAMMPS, GROMACS, OpenMM setup, topology, ensemble | `science-suite:md-simulation-setup` |
 | MLIP, MLFF, MACE, NequIP, ACE, active learning | `science-suite:ml-force-fields` |
-| coarse-graining, MARTINI, DPD, QM/MM, mesoscale | `science-suite:multiscale-modeling` |
+| coarse-graining, MARTINI, DPD, mesoscale | `science-suite:multiscale-modeling` |
 | trajectory post-processing, RDF, MSD, viscosity | `science-suite:trajectory-analysis` |
+| Green-Kubo (equilibrium) transport design; driven NEMD is only named there, not covered | `science-suite:stochastic-dynamics` |
 | WESTPA, weighted ensemble, TPS/TIS, rare event | `science-suite:rare-events-sampling` |
 
 ## 1. Molecular Dynamics Workflows
@@ -131,6 +135,6 @@ Use `mesa` for cloning-style rare-event sampling (agent = replica), population-l
 ## Checklist
 
 - [ ] **Cell Lists**: Optimized neighbor search for $O(N)$ scaling.
-- [ ] **Symplectic Integration**: Energy conservation drift $< 10^{-4}$.
+- [ ] **Symplectic Integration**: For NVE, report normalized energy drift (state the normalization and run length) and check it stays bounded; validate thermostat/barostat runs with ensemble-specific diagnostics, since they exchange energy.
 - [ ] **Strong/Weak Scaling**: Benchmarks for HPC efficiency.
 - [ ] **Checkpointing**: Periodic state saving for long-running jobs.

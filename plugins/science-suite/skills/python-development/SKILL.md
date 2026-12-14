@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Master modern Python systems engineering for scientific computing. Covers type-driven design, Rust extensions (PyO3), structured concurrency (TaskGroups), async patterns (async context managers, async generators, pytest-asyncio), profiling (cProfile, line_profiler, memory_profiler, py-spy, tracemalloc), robust testing (Hypothesis), and uv-based packaging. Use when architecting Python packages, writing Rust extensions with PyO3, implementing async concurrency, profiling slow Python code, or setting up property-based testing. For quantum, bioinformatics, or DSPy topics use research-and-domains.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -114,8 +113,9 @@ class AsyncDBConnection:
     async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
         await self.connection.close()
 
-async with AsyncDBConnection("postgresql://localhost") as conn:
-    result = await conn.fetch("SELECT * FROM users")
+async def query_users():
+    async with AsyncDBConnection("postgresql://localhost") as conn:
+        return await conn.fetch("SELECT * FROM users")
 ```
 
 ### Async Generator (streaming)
@@ -127,8 +127,9 @@ async def fetch_pages(url: str, max_pages: int) -> AsyncIterator[dict]:
     for page in range(1, max_pages + 1):
         yield await fetch(f"{url}?page={page}")
 
-async for page_data in fetch_pages("https://api.example.com", 10):
-    process(page_data)
+async def consume_pages():
+    async for page_data in fetch_pages("https://api.example.com", 10):
+        process(page_data)
 ```
 
 ### Testing Async Code
@@ -154,7 +155,7 @@ async def test_timeout():
 | Forgetting await | `result = async_func()` | `result = await async_func()` |
 | Blocking the loop | `time.sleep(1)` | `await asyncio.sleep(1)` |
 | Blocking CPU work inline | `heavy_calc()` in `async def` | `await asyncio.to_thread(heavy_calc)` |
-| Swallowing cancellation | bare `except Exception` | `except asyncio.CancelledError: cleanup(); raise` |
+| Swallowing cancellation | bare `except:`, `except BaseException`, or `except asyncio.CancelledError: pass` (`except Exception` does not catch it) | `except asyncio.CancelledError: cleanup(); raise` |
 | Calling async from sync | `await func()` in a sync body | `asyncio.run(func())` |
 
 ### Async Ecosystem

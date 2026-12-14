@@ -8,7 +8,9 @@ Comprehensive security and quality review of uncommitted changes.
 git diff --name-only HEAD
 ```
 
-If no changed files, stop: "Nothing to review."
+If the tree is clean but the branch has commits its base does not, review those instead:
+`git diff --name-only origin/HEAD...HEAD` (use the default branch name if `origin/HEAD` is unset; an unresolved base is an error, not an empty review: stop and report it).
+If both are empty, stop: "Nothing to review."
 
 ## Phase 2 — REVIEW
 

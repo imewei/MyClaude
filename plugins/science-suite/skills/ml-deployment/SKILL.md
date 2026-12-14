@@ -3,10 +3,9 @@ name: ml-deployment
 description: Meta-orchestrator for ML model deployment and operations. Routes to model serving, optimization, production engineering, pipelines, DevOps infrastructure, and federated learning skills. Use when deploying ML models with FastAPI/TorchServe, optimizing with quantization/pruning, building production ML systems, building MLOps pipelines, or implementing federated learning.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -38,7 +37,7 @@ End-to-end ML pipelines: Airflow, Prefect, Metaflow, and automated retraining wo
 ML infrastructure: Docker, Kubernetes, GPU provisioning, and cloud ML platforms (AWS/GCP/Azure).
 
 ### [Federated Learning](../federated-learning/SKILL.md)
-Privacy-preserving ML: federated averaging, differential privacy, secure aggregation, and PySyft.
+Privacy-preserving ML: federated averaging (Flower) and differential privacy (Opacus).
 
 ## Routing Decision Tree
 
@@ -60,8 +59,9 @@ What is the ML deployment task?
 +-- Container / Kubernetes / cloud infrastructure?
 |   --> science-suite:devops-ml-infrastructure
 |
-+-- Privacy-preserving / distributed training?
++-- Federated / privacy-preserving training across separate data owners?
 |   --> science-suite:federated-learning
+|   (shared-data DDP/FSDP distributed training: deep-learning-hub)
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to ml-expert for open-ended triage, or clarify the
@@ -77,7 +77,7 @@ What is the ML deployment task?
 | ML code quality, drift, monitoring | `science-suite:ml-engineering-production` |
 | Airflow, Prefect, retraining | `science-suite:ml-pipeline-workflow` |
 | Docker, K8s, GPU cloud | `science-suite:devops-ml-infrastructure` |
-| FedAvg, DP, secure aggregation | `science-suite:federated-learning` |
+| FedAvg, differential privacy | `science-suite:federated-learning` |
 
 ## Checklist
 

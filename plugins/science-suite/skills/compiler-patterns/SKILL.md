@@ -95,7 +95,7 @@ create_app(
     "build/MyApp",
     precompile_execution_file = "precompile.jl",
     include_lazy_artifacts = true,
-    force = true
+    # force = true,  # only if you intend to overwrite an existing build/MyApp
 )
 # Result: build/MyApp/bin/MyPackage executable
 # Ships with bundled Julia runtime and all dependencies
@@ -108,7 +108,7 @@ FROM julia:1.10 AS builder
 WORKDIR /app
 COPY . .
 RUN julia --project -e 'using Pkg; Pkg.instantiate()'
-RUN julia --project build_sysimage.jl
+RUN julia -e 'using Pkg; Pkg.add("PackageCompiler"); using PackageCompiler; create_app(".", "build"; precompile_execution_file="precompile.jl")'  # package must define julia_main
 
 FROM debian:bookworm-slim
 COPY --from=builder /app/build /app
@@ -119,7 +119,7 @@ ENTRYPOINT ["/app/bin/MyPackage"]
 
 | Issue | Cause | Fix |
 |-------|-------|-----|
-| Missing methods at runtime | Precompile script incomplete | Add the failing call path to precompile.jl |
+| Missing methods at runtime | Not a precompilation problem (workload coverage only affects latency): method not loaded or no matching dispatch | Check loaded package versions and `methods(f)` / `@which f(args...)` |
 | Large sysimage (>1 GB) | Too many packages | Minimize included packages |
 | Segfault on load | CPU target mismatch | Use `cpu_target="generic"` |
 | Slow first call despite sysimage | Method invalidations | Check with `SnoopCompile.@snoopr` |

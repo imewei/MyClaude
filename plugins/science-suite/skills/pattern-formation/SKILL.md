@@ -44,8 +44,8 @@ from jax import vmap, jit
 def dispersion(k, J, D):
     """Growth rate omega(k) for 2-component RD system."""
     M = J - D * k**2
-    eigvals = jnp.linalg.eigvalsh(M)
-    return jnp.max(eigvals)
+    eigvals = jnp.linalg.eigvals(M)  # J is nonsymmetric: general eigensolver, not eigvalsh
+    return jnp.max(eigvals.real)
 
 # Sweep over wavenumbers
 k_vals = jnp.linspace(0.0, 10.0, 500)
@@ -115,9 +115,18 @@ domains = [t in Interval(0.0, 100.0),
            x in Interval(0.0, 50.0),
            y in Interval(0.0, 50.0)]
 
+# Initial conditions and periodic boundaries (illustrative values)
+bcs = [u(0,x,y) ~ 0.1*cos(2pi*x/50)*cos(2pi*y/50),
+       v(0,x,y) ~ 0.0,
+       u(t,0,y) ~ u(t,50,y), u(t,x,0) ~ u(t,x,50),
+       v(t,0,y) ~ v(t,50,y), v(t,x,0) ~ v(t,x,50)]
+ps = [D_u, D_v, a, b, epsilon]  # symbolic parameters; their values go in initial_conditions below (ModelingToolkit 11 PDESystem)
+
 discretization = MOLFiniteDifference([x => 0.5, y => 0.5], t)
-prob = discretize(PDESystem(eqs, [...], domains, [t,x,y],
-                            [u(t,x,y), v(t,x,y)]), discretization)
+@named pdesys = PDESystem(eqs, bcs, domains, [t,x,y],
+                          [u(t,x,y), v(t,x,y)], ps;
+                          initial_conditions = Dict(D_u => 1.0, D_v => 10.0, a => 0.5, b => 0.1, epsilon => 0.1))
+prob = discretize(pdesys, discretization)
 sol = solve(prob, ROCK2(), saveat=1.0)
 ```
 
@@ -139,8 +148,9 @@ function rd_on_graph!(du, u, p, t)
     N = size(L, 1)
     U = @view u[1:N]; V = @view u[N+1:end]
     dU = @view du[1:N]; dV = @view du[N+1:end]
-    @. dU = -p.D_u * (L * U) + U - U^3 - V
-    @. dV = -p.D_v * (L * V) + p.eps * (U - p.a * V - p.b)
+    LU = L * U; LV = L * V  # matrix products outside @. (dotting would broadcast L .* U)
+    @. dU = -p.D_u * LU + U - U^3 - V
+    @. dV = -p.D_v * LV + p.eps * (U - p.a * V - p.b)
 end
 
 u0 = vcat(0.01 * randn(100), zeros(100))

@@ -28,7 +28,7 @@ addprocs([("node1", 4), ("node2", 4)];
          exeflags="--project=@.",
          tunnel=true)
 
-nworkers()  # 8
+nworkers()  # 12 (4 local + 2 nodes x 4 remote)
 ```
 
 ### @everywhere and pmap
@@ -75,7 +75,7 @@ const results = RemoteChannel(() -> Channel{Tuple{Int,Float64}}(128))
     while true
         id = take!(jobs)
         id == -1 && break
-        result = expensive_computation(id)
+        result = try expensive_computation(id) catch e; @error "job failed" id exception=e; NaN end  # always reply, or the collector waits forever; the error is logged and NaN marks the failed job
         put!(results, (id, result))
     end
 end
@@ -85,6 +85,11 @@ for w in workers()
     remote_do(worker_loop, w, jobs, results)
 end
 
+# Drain results concurrently: otherwise workers block on a full `results`,
+# `jobs` fills up, and the feeding loop below deadlocks
+# Limit: if a worker process dies before replying, this collector blocks forever (remote_do returns no handle); use remotecall futures or monitor workers to surface incomplete jobs.
+collector = @async [take!(results) for _ in 1:1000]
+
 # Feed jobs
 for i in 1:1000
     put!(jobs, i)
@@ -92,6 +97,7 @@ end
 for _ in workers()
     put!(jobs, -1)  # Poison pill
 end
+collected = fetch(collector)
 ```
 
 ## SharedArrays

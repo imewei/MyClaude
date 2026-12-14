@@ -45,13 +45,13 @@ Emit each step into `T2_formalism.tex` with a LaTeX comment giving the step numb
 
 ### 4. Known-limit checks
 
-For every core equation, switch off the new physics (or take a known limit) and verify the theory reduces to the reference result, such as a Stage 4 baseline. `python3 ${CLAUDE_PLUGIN_ROOT}/skills/theory-scaffold/scripts/limit_check.py <spec.json>` does symbolic limits via SymPy; for qualitative or dimensional limits, write the limit and target explicitly.
+For every core equation, switch off the new physics (or take a known limit) and verify the theory reduces to the reference result, such as a Stage 4 baseline. `python3 ${CLAUDE_PLUGIN_ROOT}/skills/theory-scaffold/scripts/limit_check.py <spec.json>` does symbolic right-hand limits (direction `+`) via SymPy, so for a two-sided claim check the left side by hand ($x/|x|$ passes against 1 at 0 but has no two-sided limit). With several variables in the spec's `limit` it takes iterated limits one variable at a time, which can pass although the joint limit does not exist, so for a joint-limit claim also check path dependence: a common scaling can miss it ($x^2y/(x^4+y^2)$ tends to 0 along every line through the origin but equals $1/2$ along $y=x^2$), so claim a joint limit only with an argument covering all paths. For qualitative or dimensional limits, write the limit and target explicitly.
 
 This catches sign errors, dropped terms, coefficient errors (powers of 2 or pi) and assumptions missing from step 1. If a limit fails, the error is in the derivation or an unstated assumption. Find which; do not proceed until the limit passes, because a rationalized failure propagates silently.
 
 ### 5. Dimensional analysis
 
-Identify governing dimensionless groups via Buckingham Pi. `templates/dimensional_analysis.md` has the worksheet and worked examples; `python3 ${CLAUDE_PLUGIN_ROOT}/skills/theory-scaffold/scripts/dimensional_audit.py <workspace>/artifacts/T2_formalism.tex` extracts equations from the LaTeX for an audit table. The groups say which parameters the prototype track should sweep, which experimental conditions access which regime, and whether a variable was miscounted (the Pi count equals variables minus dimensions).
+Identify governing dimensionless groups via Buckingham Pi. `templates/dimensional_analysis.md` has the worksheet and worked examples; `python3 ${CLAUDE_PLUGIN_ROOT}/skills/theory-scaffold/scripts/dimensional_audit.py <workspace>/artifacts/T2_formalism.tex` extracts equations from the LaTeX for an audit table. The groups say which parameters the prototype track should sweep, which experimental conditions access which regime, and whether a variable was miscounted (the Pi count equals variables minus the rank of the dimension matrix, which can be smaller than the number of base dimensions present).
 
 ### 6. Gray-box boundary (SciML only)
 

@@ -72,7 +72,7 @@ def loss(model, t_obs, y_obs):
         saveat=dfx.SaveAt(ts=t_obs),
         adjoint=dfx.RecursiveCheckpointAdjoint(),   # memory-bounded adjoint
     )
-    return jnp.mean((sol.ys - y_obs) ** 2)
+    return jnp.mean((sol.ys - y_obs) ** 2)   # MSE only: a least-squares warm start; add log-prior terms for a true MAP
 
 model  = NeuralCorrection(
     mlp=eqx.nn.MLP(2, 2, width_size=16, depth=2, key=jax.random.PRNGKey(0)),
@@ -122,7 +122,9 @@ def bayesian_ude(y_obs, t_obs, map_model):
     numpyro.sample("obs", dist.Normal(sol.ys, sigma), obs=y_obs)
 
 mcmc = numpyro.infer.MCMC(
-    numpyro.infer.NUTS(bayesian_ude, target_accept_prob=0.85),
+    numpyro.infer.NUTS(bayesian_ude, target_accept_prob=0.85,
+                       init_strategy=numpyro.infer.init_to_value(
+                           values={"alpha": model.alpha, "beta": model.beta})),  # fitted values; must lie strictly inside the prior support (if not, drop init_to_value and use the default initializer)
     num_warmup=500, num_samples=1500, num_chains=4, chain_method="vectorized",
 )
 mcmc.run(jax.random.PRNGKey(0), y_obs, t_obs, map_model=model)
@@ -167,7 +169,7 @@ Unlike Julia's SciMLSensitivity where `GaussAdjoint` is generally preferred, Dif
 | `RecursiveCheckpointAdjoint()` | Bounded (checkpointing) | **Default for most Bayesian UDEs** — memory-efficient and handles long time spans |
 | `BacksolveAdjoint()` | Lowest | Non-stiff only; avoid for stiff solvers and DAEs (same caveats as Julia `BacksolveAdjoint`) |
 
-JAX uses forward-mode AD via Dual numbers on `jax.grad` at low parameter counts — analogous to Julia's ForwardDiff path, but you never specify a `sensealg` for it; JAX auto-dispatches.
+`jax.grad` is always reverse mode (through the adjoint chosen above). Forward mode needs an explicit transform such as `jax.jacfwd` or `jax.jvp`, which suits low parameter counts — analogous to Julia's ForwardDiff path; there is no `sensealg` argument. `RecursiveCheckpointAdjoint` does not support forward mode: solve with `dfx.DirectAdjoint()` or `dfx.ForwardMode()` for those transforms.
 
 ---
 

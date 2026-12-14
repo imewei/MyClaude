@@ -145,7 +145,7 @@ critical_params = np.array(jl.seval("[bp.param for bp in br.specialpoint]"))
 # Step 2: JAX dense sweep around each critical point
 @jax.jit
 def simulate(mu):
-    x = jnp.zeros(2)
+    x = jnp.array([0.1, 1.0])  # nonzero start (x=0 is a fixed point for every mu); x0 > 0 samples only the positive branch, start from -0.1 as well to recover the negative one
     for _ in range(1000):
         dx = jnp.array([mu * x[0] - x[0]**3, -x[1]])
         x = x + 0.01 * dx
@@ -155,6 +155,7 @@ def simulate(mu):
 for mu_c in critical_params:
     mu_range = jnp.linspace(mu_c - 0.1, mu_c + 0.1, 1000)
     results = jax.vmap(simulate)(mu_range)  # GPU-parallel
+    # Caution: these are fixed-time (t = 10) transients, not equilibria; near mu = 0 or mu < 0 they decay slowly and can look like a positive branch. Check the residual |mu*x - x^3| before plotting branch values.
 ```
 
 ### Pattern 2: JAX GPU Simulation + Julia Dynamical Analysis
@@ -186,8 +187,12 @@ jl.seval("using DynamicalSystems")
 jl.traj = traj_np
 
 lyapunov_exp = float(jl.seval("""
-ds = DeterministicIteratedMap(lorenz_rule, traj[1, :])
-lyapunov(ds, 10000)
+function network_step(x, p, n)  # same update rule as the JAX simulation (dt = 0.01)
+    N = length(x)
+    return [x[i] + 0.01 * (-sin(x[i]) + 0.5 * sum(sin(x[i] - x[j]) for j in 1:N) / N) for i in 1:N]
+end
+ds = DeterministicIteratedMap(network_step, traj[1, :], nothing)
+lyapunov(ds, 10000)  # per map iteration; divide by dt = 0.01 for a rate per simulation-time unit
 """))
 
 corr_dim = float(jl.seval("""
@@ -197,7 +202,7 @@ correlationdimension(StateSpaceSet(traj'), 2:12)
 
 ### Pattern 3: Julia Symbolic Model + JAX GPU Training
 
-Julia ModelingToolkit defines a symbolic model, exports equations, and JAX trains on GPU.
+Julia ModelingToolkit defines a symbolic model; its equations are transcribed by hand into a JAX function (no automatic MTK-to-JAX export here), and JAX trains on GPU.
 
 ```julia
 # Step 1: Julia - symbolic model definition
@@ -212,8 +217,8 @@ eqs = [
     D(y) ~ delta*x*y - gamma*y
 ]
 
-# Export as callable for Python side
-# ModelingToolkit can generate optimized numerical functions
+# Python side transcribes `eqs` (parameter order: alpha, beta, gamma, delta);
+# keep the two in sync, e.g. by printing `equations(sys)` after structural simplification.
 ```
 
 ```python
@@ -222,6 +227,15 @@ import jax
 import jax.numpy as jnp
 from jax import grad, jit
 import optax
+import diffrax
+
+def solve_ode(f, y0, ts, params):
+    term = diffrax.ODETerm(lambda t, y, p: f(y, t, p))
+    sol = diffrax.diffeqsolve(term, diffrax.Tsit5(), ts[0], ts[-1], dt0=0.01,
+                              y0=y0, args=params, saveat=diffrax.SaveAt(ts=ts))
+    return sol.ys
+
+# t_data: (T,) observation times; observations: (T, 2) measured [x, y]
 
 def lotka_volterra(state, t, params):
     x, y = state

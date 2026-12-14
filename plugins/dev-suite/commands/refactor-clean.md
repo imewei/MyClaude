@@ -1,6 +1,6 @@
 ---
 name: refactor-clean
-description: Analyze and refactor code to improve quality, maintainability, and SOLID principles
+description: Use when asked to refactor or clean up existing code at a path without changing behavior (code smells, long methods, duplication, SOLID violations). For a framework or language migration use /modernize.
 argument-hint: "<path-to-code>"
 allowed-tools: [Read, Edit, Bash, Grep, Glob]
 ---
@@ -112,7 +112,7 @@ Routes to `code-simplifier` — standalone use on the target path, not the `/rev
 **During:**
 - [ ] One refactoring at a time
 - [ ] Tests after each change
-- [ ] Commit after each success
+- [ ] Commit after each success only if the user asked for commits; otherwise leave the changes uncommitted
 
 **After:**
 - [ ] Full test suite passes

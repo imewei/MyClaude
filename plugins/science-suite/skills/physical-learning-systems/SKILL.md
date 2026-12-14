@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Physical and energy-based learning in disordered and soft-matter systems — coupled learning, contrastive Hebbian learning in physical (mechanical/electrical) networks, plasticity and memory formation in disordered materials, and Hopfield-style energy-based learning applied to physical substrates. Distinct from classical ML algorithms — this is learning as a physical/statistical-mechanics phenomenon, not a learning algorithm implemented in software.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -25,7 +24,7 @@ This skill covers systems where the *physical substrate itself* (a mechanical ne
 
 ## Coupled Learning
 
-A physical network (e.g. a network of variable resistors or elastic springs) is subjected to two boundary conditions: a "free" state (task input only) and a "clamped" state (task input plus a nudge toward the desired output). Local physical elements adjust (e.g. resistance decreases where current differs most between the two states) to reduce the discrepancy — this is a physically-realizable analog of contrastive Hebbian learning, requiring no global error backpropagation since each element only needs locally-available information (the two states of its own local variables).
+A physical network (e.g. a network of variable resistors or elastic springs) is subjected to two boundary conditions: a "free" state (task input only) and a "clamped" state (task input plus a nudge toward the desired output). Local physical elements adjust (e.g. each conductance G is updated in proportion to the difference between the free-state and clamped-state values of ∂P/∂G = (voltage drop)², where P is the dissipated power with voltage-controlled boundaries (with fixed currents P = I²/G and the derivative is −(voltage drop)²); the sign of that difference sets whether G increases or decreases) to reduce the discrepancy — this is a physically-realizable analog of contrastive Hebbian learning, requiring no global error backpropagation since each element only needs locally-available information (the two states of its own local variables).
 
 ## Contrastive Hebbian Learning & Energy-Based Models
 
@@ -37,4 +36,4 @@ Disordered materials (glasses, granular packings, amorphous solids) can exhibit 
 
 ## Delegation
 
-For the underlying glassy/jamming dynamics that produce memory effects, see `science-suite:glass-and-collective-dynamics`. For the network-dynamics/dynamical-systems side of plasticity rules (treating them as attractor formation in a dynamical system), delegate to `nonlinear-dynamics-expert`. For classical ML learning algorithms (the software kind), see `science-suite:machine-learning`.
+For background on glassy/jamming dynamics (aging, jamming, heterogeneity), see `science-suite:glass-and-collective-dynamics`; it does not cover cyclic training or memory-formation protocols, which are only outlined above. For the network-dynamics/dynamical-systems side of plasticity rules (treating them as attractor formation in a dynamical system), delegate to `nonlinear-dynamics-expert`. For classical ML learning algorithms (the software kind), see `science-suite:machine-learning`.

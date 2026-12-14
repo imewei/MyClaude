@@ -107,20 +107,28 @@ def diagnose_gradients(model, data_loader, criterion):
     if max(norms)/(min(norms)+1e-10) > 1000: print("⚠️ VANISHING")
     if any(n > 100 for n in norms): print("⚠️ EXPLODING")
     for name, s in stats.items():
-        if s['zero_pct'] > 0.5: print(f"⚠️ DEAD: {name}")
+        # many zero grads can mean dead ReLU units, masks, or sparse inputs; confirm with per-unit activations
+        if s['zero_pct'] > 0.5: print(f"⚠️ >50% ZERO GRADS: {name}")
 ```
 
 ## LR Selection
 
 ```python
-def lr_range_test(model, train_loader, start_lr=1e-7, end_lr=10):
+def lr_range_test(model, optimizer, train_loader, train_step, steps=100, start_lr=1e-7, end_lr=10):
+    # train_step(batch) does one update with `optimizer` and returns the loss as a float
+    assert len(optimizer.param_groups) == 1, "single param group only: the sweep sets one lr for the whole model"
+    import copy
+    saved = copy.deepcopy(model.state_dict()), copy.deepcopy(optimizer.state_dict())
     lr_mult = (end_lr / start_lr) ** (1 / steps)
     lr, losses = start_lr, []
-    for batch in train_loader:
-        optimizer.param_groups[0]['lr'] = lr
-        losses.append((lr, train_step(batch)))
-        lr *= lr_mult
-        if losses[-1][1] > losses[0][1] * 4: break
+    try:
+        for _, batch in zip(range(steps), train_loader):
+            optimizer.param_groups[0]['lr'] = lr
+            losses.append((lr, train_step(batch)))
+            lr *= lr_mult
+            if losses[-1][1] > losses[0][1] * 4: break
+    finally:
+        model.load_state_dict(saved[0]); optimizer.load_state_dict(saved[1])  # restores weights and optimizer state even on error; NOT .grad buffers, train/eval mode, or RNG state
     return losses  # Optimal: steepest descent before explosion
 ```
 
@@ -143,9 +151,8 @@ assert loss < 0.01
 diagnose_gradients(model, train_loader, criterion)
 
 # 3. Verify data
-for x, y in train_loader:
-    assert not torch.isnan(x).any() and not torch.isnan(y).any()
-    break
+for x, y in train_loader:  # full pass: catches NaN and Inf in any batch
+    assert torch.isfinite(x).all() and torch.isfinite(y).all()
 ```
 
 **Outcome**: ReLU/LeakyReLU, He init, batch norm, residuals, gradient clipping, warmup, monitoring

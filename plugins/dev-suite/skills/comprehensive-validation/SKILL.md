@@ -22,73 +22,64 @@ Systematic validation across 10 critical dimensions before production deployment
 | Dimension | What to Check | Tool/Method |
 |-----------|---------------|-------------|
 | Requirements | All requirements addressed | Review task description |
-| Functional | Happy path, edge cases, errors | test_runner.py |
-| Code Quality | Linting, formatting, complexity | lint_check.py |
-| Security | OWASP, deps, secrets | security_scan.py |
-| Performance | N+1, caching, profiling | performance_profiler.py |
-| Accessibility | WCAG 2.1 AA compliance | accessibility_check.py |
-| Testing | >80% coverage, edge cases | test_runner.py |
+| Functional | Happy path, edge cases, errors | Project test runner (pytest, jest, ...) |
+| Code Quality | Linting, formatting, complexity | ruff / eslint / clippy |
+| Security | OWASP, deps, secrets | pip-audit / npm audit, bandit / semgrep, gitleaks |
+| Performance | N+1, caching, profiling | cProfile, `node --prof` |
+| Accessibility | WCAG 2.1 AA compliance | pa11y, axe-core |
+| Testing | >80% coverage, edge cases | pytest-cov / jest --coverage |
 | Breaking Changes | API compatibility, migrations | Manual review |
-| Operations | Logging, metrics, health checks | production-readiness.md |
+| Operations | Logging, metrics, health checks | Manual review |
 | Documentation | README, API docs, runbooks | Manual review |
 
 ---
 
-## Automated Scripts
+## Automated Checks
 
-### Master Orchestrator
+Use the project's own commands; no bundled scripts. Examples for a Python project:
+
+### Lint, Format, Type-Check
 
 ```bash
-# Run all validations
-python scripts/run_all_validations.py
-
-# Skip specific phases
-python scripts/run_all_validations.py --skip-security --skip-tests
-
-# What it runs: lint, format, type-check, tests, security, build
+ruff check . && ruff format --check . && mypy .
 ```
 
 ### Security Scanner
 
 ```bash
-# Full security scan
-python scripts/security_scan.py
-
-# Fast mode (critical/high only)
-python scripts/security_scan.py --fast
-
-# Scans: dependency vulnerabilities (npm/pip/cargo audit),
-#        SAST (Semgrep, Bandit), secret detection (Gitleaks)
+# Dependency vulnerabilities (npm audit / cargo audit for other stacks)
+pip-audit
+# SAST
+bandit -r src/        # or: semgrep --config auto
+# Secret detection
+gitleaks detect --redact  # scans git history; add --no-git for the working tree only
 ```
 
 ### Test Runner
 
 ```bash
-# Run tests with coverage
-python scripts/test_runner.py
+# Run tests with coverage and enforce a minimum
+pytest --cov --cov-fail-under=80
 
-# Enforce minimum coverage
-python scripts/test_runner.py --min-coverage 80
-
-# Supported: Jest, pytest, cargo test, go test
+# Other stacks: jest --coverage, cargo test, go test ./...
 ```
 
 ### Performance Profiler
 
 ```bash
 # Profile Python script
-python scripts/performance_profiler.py script.py --top 30
+python -m cProfile -s cumtime script.py | head -30
 
-# Supported: cProfile (Python), node --prof (JavaScript)
+# JavaScript: node --prof script.js
 ```
 
 ### Accessibility Checker
 
 ```bash
-# Check WCAG compliance
-python scripts/accessibility_check.py http://localhost:3000 --wcag-level AA
+# Check WCAG compliance (use the project's installed pa11y; ask before installing it)
+pa11y http://localhost:3000 --standard WCAG2AA
 
-# Tools: pa11y, axe-core
+# Alternative: axe-core
 ```
 
 ---
@@ -98,7 +89,7 @@ python scripts/accessibility_check.py http://localhost:3000 --wcag-level AA
 ### Rapid Validation (15 min)
 
 ```bash
-python scripts/run_all_validations.py
+# Run lint, type-check, tests, security scans (commands above) and the project's own build command
 
 # Review: Security critical/high? Tests passing? Coverage >80%? Build OK?
 ```
@@ -107,9 +98,9 @@ python scripts/run_all_validations.py
 
 | Phase | Duration | Actions |
 |-------|----------|---------|
-| Automated | 15 min | run_all_validations.py |
-| Manual Review | 45 min | Code quality, security deep-dive, reference docs |
-| Documentation | 20 min | Fill validation-report-template.md |
+| Automated | 15 min | Automated checks above |
+| Manual Review | 45 min | Code quality, security deep-dive, project docs |
+| Documentation | 20 min | Fill the Report Template below |
 | Sign-Off | 5 min | Approve / Approve with conditions / Reject |
 
 ---
@@ -118,7 +109,7 @@ python scripts/run_all_validations.py
 
 ### Security
 
-- [ ] No secrets in code (run security_scan.py)
+- [ ] No secrets in code (run gitleaks)
 - [ ] Input validation implemented
 - [ ] SQL/XSS/Command injection prevented
 - [ ] Auth/authz enforced
@@ -178,30 +169,33 @@ jobs:
       - uses: actions/checkout@v3
       - uses: actions/setup-python@v4
         with: { python-version: '3.12' }
-      - run: python scripts/run_all_validations.py
+      - run: pip install -e . ruff mypy pytest pytest-cov
+      - run: ruff check . && mypy . && pytest --cov --cov-fail-under=80
 ```
 
 ### Pre-commit Hook
 
 ```bash
 #!/bin/bash
-python scripts/lint_check.py --fix
-python scripts/test_runner.py
-[ $? -ne 0 ] && echo "Validation failed" && exit 1
+# Fail the hook if either lint or tests fail
+ruff check . || { echo "Validation failed"; exit 1; }  # check-only: --fix would test a working copy Git does not commit
+pytest || { echo "Validation failed"; exit 1; }
 ```
 
 ---
 
-## Reference Documentation
+## Reference Topics
 
-| Reference | When to Consult |
-|-----------|-----------------|
-| security-deep-dive.md | Auth code, input handling, crypto |
-| performance-optimization.md | Slow operations, caching, load testing |
-| testing-best-practices.md | Writing tests, improving coverage |
-| production-readiness.md | Health checks, logging, deployment |
-| accessibility-standards.md | WCAG compliance, ARIA patterns |
-| breaking-changes-guide.md | API changes, migrations, versioning |
+No bundled reference files; use the checklists above and the project's own docs.
+
+| Topic | When to Consult |
+|-------|-----------------|
+| Security deep-dive | Auth code, input handling, crypto |
+| Performance optimization | Slow operations, caching, load testing |
+| Testing best practices | Writing tests, improving coverage |
+| Production readiness | Health checks, logging, deployment |
+| Accessibility standards | WCAG compliance, ARIA patterns |
+| Breaking-changes guide | API changes, migrations, versioning |
 
 ---
 

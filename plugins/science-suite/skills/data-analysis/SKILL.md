@@ -20,7 +20,7 @@ For statistical analysis, Bayesian inference, and model validation, delegate to 
 
 | Type | Formula | Application |
 |------|---------|-------------|
-| Velocity (VAC) | C_v(t) = ⟨v(t)·v(0)⟩/⟨v²⟩ | Diffusion: D = ∫C_v(t)dt |
+| Velocity (VAC) | C_v(t) = ⟨v(t)·v(0)⟩/⟨v²⟩ | Diffusion: D = (⟨v²⟩/d)∫C_v(t)dt |
 | Stress | C_σ(t) = ⟨σ(t)σ(0)⟩ | Viscosity: η = (V/kT)∫C_σ(t)dt |
 | Orientational | C_l(t) = ⟨P_l[cos(Δθ)]⟩ | Rotational diffusion: τ_r = 1/D_r |
 | Pair (RDF) | g(r) = ⟨ρ(r)⟩/ρ_bulk | Structure at equilibrium |
@@ -68,7 +68,7 @@ def fit_dls_correlation(tau, g1, q):
 import emcee
 
 def log_probability(params, data, model, sigma):
-    # Prior: physical constraints
+    # Prior: improper flat on params >= 0 (parameter estimation only, not Bayes factors); the posterior is proper only if the data constrain every parameter, so check
     if any(p < 0 for p in params):
         return -np.inf
 
@@ -95,7 +95,7 @@ samples = sampler.get_chain(discard=1000, flat=True)
 | Method | Formula | Use Case |
 |--------|---------|----------|
 | BIC | -2ln(L) + k ln(n) | Balance fit vs complexity |
-| Bayes Factor | Z₁/Z₂ | Compare model evidence |
+| Bayes Factor | Z₁/Z₂ | Compare model evidence (needs proper normalized priors and an evidence estimator, e.g. nested sampling) |
 | Cross-validation | k-fold | Prediction error |
 | Posterior predictive | P(D_new\|D_obs) | Model validation |
 

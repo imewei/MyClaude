@@ -83,12 +83,12 @@ def extract_structure_factor(q, I_conc, I_dilute):
 
 def pair_distribution(q, S_q, rho):
     """g(r) via Fourier transform"""
-    from scipy.integrate import simps
+    from scipy.integrate import simpson
     r = np.linspace(0.1, 50, 500)
     g_r = np.zeros_like(r)
     for i, r_val in enumerate(r):
-        integrand = q**2 * (S_q - 1) * np.sin(q * r_val)
-        g_r[i] = rho + (1/(2*np.pi**2*r_val)) * simps(integrand, q)
+        integrand = q * (S_q - 1) * np.sin(q * r_val)
+        g_r[i] = 1 + (1/(2*np.pi**2*rho*r_val)) * simpson(integrand, x=q)
     return r, g_r
 ```
 
@@ -157,7 +157,7 @@ def fcs_analysis(tau, G, r0=0.2e-6, omega=5):
 
 | Transport Coefficient | Formula |
 |----------------------|---------|
-| Diffusion | D = ∫⟨v(t)·v(0)⟩dt |
+| Diffusion | D = (1/d)∫₀^∞⟨v(t)·v(0)⟩dt (d = spatial dimension; or ∫⟨vₓ(t)vₓ(0)⟩dt for one Cartesian component) |
 | Viscosity | η = (V/kT)∫⟨σxy(t)σxy(0)⟩dt |
 | Thermal conductivity | κ = (V/kT²)∫⟨J_q(t)·J_q(0)⟩dt |
 

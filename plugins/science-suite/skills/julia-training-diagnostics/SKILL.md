@@ -59,7 +59,8 @@ end
 ```julia
 using Optimisers
 
-# Clip by global norm (recommended)
+# Clip each parameter array's gradient norm separately (Optimisers.ClipNorm is per-leaf,
+# not global; for a true global norm, compute one norm over the whole gradient tree and rescale)
 opt = OptimiserChain(
     ClipNorm(1.0f0),
     Adam(1e-3)
@@ -88,6 +89,10 @@ function check_numerical_health(ps, st, grads, loss)
     if any(isnan, ps_flat)
         push!(issues, "NaN in parameters ($(count(isnan, ps_flat)) values)")
     end
+    if any(isinf, ps_flat)
+        push!(issues, "Inf in parameters ($(count(isinf, ps_flat)) values)")
+    end
+    # `st` is not inspected here; add checks for stateful layers (e.g. BatchNorm running stats) if needed
 
     # Check gradients
     grad_flat = ComponentArrays.getdata(ComponentArray(grads))
@@ -126,7 +131,7 @@ function lr_range_test(model, ps, st, train_loader, gdev;
 
         (loss, st), grads = Zygote.withgradient(ps_test) do p
             y_pred, st_ = model(x, p, st)
-            Lux.Training.compute_loss(MSELoss(), y_pred, y), st_
+            MSELoss()(y_pred, y), st_
         end
 
         push!(losses, loss)

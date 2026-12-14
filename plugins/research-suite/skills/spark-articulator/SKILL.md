@@ -24,7 +24,7 @@ A single early problem statement is the fastest way to a feasible but uninterest
   ```
 
 ## Stage 1: decompose into knowledge primitives (15-20 min, role: knowledge organizer)
-1. Ask for everything: intuitions, odd observations, data on hand, failed attempts, questions. A one-sentence idea is not enough input; fragments carry the mechanism and data clues a sentence drops. If nothing more exists, proceed and say so.
+1. Ask for everything: intuitions, odd observations, data on hand, failed attempts, questions. A one-sentence idea is not enough input; fragments carry the mechanism and data clues a sentence drops. If nothing more exists, finish Stage 1 and say so. Stop there, and ask for more source material, only if the recorded fragments cannot support Stage 2's cross-category link and three directions grounded in the notes; otherwise continue to Stage 2 only if the request covers it.
 2. Split the dump into fragments, one row each, **in the user's words**: no editing, no merging, no tidying.
 3. Give each fragment one category and one status. Categories: Observation, Problem, Mechanism, Assumption, Contradiction, Opportunity, Resource, Unknown. Status: fact, observation, inference, speculation. Category questions and wording cues: [references/operations.md](references/operations.md). Ask for the status when the user did not give it; if they cannot say, use `speculation`.
 4. List the empty categories with what each absence implies (no Mechanism: an observation-led idea; no Resource: nothing yet to test with; no Problem: a solution looking for one). This is a finding, not a defect; do not fill the gap.

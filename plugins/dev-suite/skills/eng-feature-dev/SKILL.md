@@ -1,6 +1,6 @@
 ---
 name: eng-feature-dev
-description: Scientific feature development orchestrator. Coordinates science-suite and research-suite resources for numerical, ML, SciML, and simulation features. For general software features, use feature-dev:feature-dev with superpowers workflow skills.
+description: Use when asked to plan, build or validate a scientific-computing feature, such as JAX, NumPyro, Diffrax, Julia SciML, a neural ODE or UDE, parameter estimation, Bayesian inference or an MD simulation. Writes a correctness plan (reference solutions, tolerances), then implementation, numerical validation and CI. Actions are plan, build, deploy and full. For general software features use feature-dev:feature-dev.
 argument-hint: <action> <feature-name> [options]
 allowed-tools: [Bash, Read, Write, Edit, Task, Glob, Grep, ScheduleWakeup]
 ---
@@ -112,7 +112,7 @@ Pick the agent by framework, then feature type:
 ## Phase 3: Validation
 
 ### Step 7: Test Suite
-Write tests in this session (`/test-generate --scientific`); **dev-suite:quality-specialist** reviews them.
+Write tests in this session (`/test-generate <implementation path> --scientific`); **dev-suite:quality-specialist** reviews them.
 
 - Reference-case and convergence-order tests from Step 3
 - Property-based invariants (symmetries, conservation laws)

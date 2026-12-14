@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Nanocomposite and adaptive-material modeling — effective-medium theory (Halpin-Tsai, Mori-Tanaka), percolation-aware property prediction, and self-healing/responsive composite behavior. Use when predicting effective modulus/conductivity from filler volume fraction and aspect ratio, or modeling self-healing composites.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -30,7 +29,7 @@ Both are mean-field approximations — they assume filler is well-dispersed. Nei
 
 ## Percolation Threshold
 
-Near a critical filler volume fraction (the percolation threshold `φc`), the filler network transitions from disconnected to fully connected, causing a sharp (often orders-of-magnitude) jump in properties governed by connectivity — most dramatically electrical/thermal conductivity, but also a stiffness upturn beyond what Halpin-Tsai/Mori-Tanaka predict.
+Near a critical filler volume fraction (the percolation threshold `φc`), a filler cluster first spans the sample (other clusters can remain disconnected), causing a sharp (often orders-of-magnitude) jump in properties governed by connectivity — most dramatically electrical/thermal conductivity, but also a stiffness upturn beyond what Halpin-Tsai/Mori-Tanaka predict.
 
 **Do not derive percolation theory (critical exponents, universality class, lattice vs. continuum percolation) here** — cross-reference `science-suite:statistical-physics-hub`'s percolation/collective-phenomena content (see `glass-and-collective-dynamics`) for that derivation. This skill's job is applying the percolation threshold as an input to composite property prediction, not deriving it from first principles.
 
@@ -46,7 +45,7 @@ Model these as a composition: fit the matrix's transient-network behavior indepe
 
 1. Determine filler volume fraction, aspect ratio, and whether the system is below or near the percolation threshold.
 2. Below threshold: apply Halpin-Tsai (dilute) or Mori-Tanaka (concentrated) for modulus prediction.
-3. Near/above threshold: flag the effective-medium prediction as unreliable and delegate the connectivity-driven property jump to `statistical-physics-hub`.
+3. Near/above threshold: flag the effective-medium prediction as unreliable and fit the connectivity-driven property to measured data (e.g., conductivity σ ∝ (φ − φc)^t above φc). `statistical-physics-hub` supplies threshold theory only, not a composite property model.
 4. For adaptive/self-healing systems, decompose into transient-network matrix + filler reinforcement per the composition approach above.
 
 ## Delegation

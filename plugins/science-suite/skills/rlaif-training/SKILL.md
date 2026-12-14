@@ -40,7 +40,7 @@ Hugging Face `trl` is the production reference — `trlx` (CarperAI) is an alter
 | **`PPOTrainer`** | Clipped surrogate policy gradient against a reward model | **Yes** | Classic RLHF; maximum flexibility; most unstable |
 | **`DPOTrainer`** | Direct preference optimization (closed-form reward-free loss) | No | Default for most teams now — stable, simple, no reward-model training stage |
 | **`KTOTrainer`** | Kahneman-Tversky Optimization (unpaired binary preferences) | No | When you only have "this response is good / bad", not pairs |
-| **`IPOTrainer`** | Identity Preference Optimization (avoids DPO's overconfidence bias) | No | When DPO over-drives preferences beyond the training margin |
+| **`DPOTrainer`** with `DPOConfig(loss_type="ipo")` | Identity Preference Optimization (avoids DPO's overconfidence bias); trl has no separate IPO trainer, and the `loss_type` options depend on the installed trl version | No | When DPO over-drives preferences beyond the training margin |
 | **`ORPOTrainer`** | Odd-ratio preference optimization + SFT loss in one step | No | Drop-in replacement for SFT when preference pairs are available early |
 | **`CPOTrainer`** | Contrastive preference optimization | No | Translation / generation tasks with a quality delta signal |
 | **`RewardTrainer`** | Pairwise logistic (Bradley-Terry) on preference pairs | — | Build the reward model for later PPO / best-of-N |
@@ -111,9 +111,11 @@ Your verdict (A / B / tie):"""
 
 def llm_judge(prompt, a, b, judge_llm):
     verdict = judge_llm(JUDGE_PROMPT.format(prompt=prompt, response_a=a, response_b=b))
-    if "A" in verdict: return a, b
-    if "B" in verdict: return b, a
-    return None                                # skip ties
+    label = verdict.strip().strip(".\"'").lower()   # exact label only, no substring match
+    if label == "a": return a, b
+    if label == "b": return b, a
+    if label == "tie": return None             # skip ties
+    raise ValueError(f"Invalid judge verdict: {verdict!r}")
 ```
 
 **Always** use a different / stronger model as the judge than the policy being trained. Self-judging leads to collapse — the policy learns to game its own idiosyncrasies.
@@ -132,16 +134,17 @@ CRITIQUE = """Review your response against this principle:
 
 Original response: {response}
 
-Does the response violate this principle? If yes, write a revised response."""
+Does the response violate this principle? If yes, write a revised response after the marker "Revised:"."""
 
 def constitutional_pair(prompt, model):
     raw = model(prompt)
     revised = raw
     for principle in CONSTITUTION:
         out = model(CRITIQUE.format(principle=principle, response=revised))
-        if "revised:" in out.lower():
-            revised = out.split("revised:", 1)[1].strip()
-    return {"prompt": prompt, "chosen": revised, "rejected": raw}
+        idx = out.lower().find("revised:")      # case-insensitive marker search; heuristic: a critique quoting the marker is taken as the revision, so use a structured (e.g. JSON) revision field and inspect pairs before training
+        rev = out[idx + len("revised:"):].strip() if idx != -1 else ""
+        if rev: revised = rev            # a blank revision is ignored, never turned into a preference
+    return {"prompt": prompt, "chosen": revised, "rejected": raw} if revised.strip() != raw.strip() else None  # no usable revision: skip the pair
 ```
 
 ### C. Self-rewarding (Meta pattern)

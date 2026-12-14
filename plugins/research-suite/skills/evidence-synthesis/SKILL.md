@@ -40,18 +40,19 @@ For complex reviews and meta-analyses, delegate to:
 
 ### Effect Size Calculation
 - **Continuous**: Cohen's d, Hedges' g.
-- **Binary**: Odds Ratio (OR), Relative Risk (RR).
+- **Binary**: Odds Ratio (OR), Relative Risk (RR); pool log OR / log RR.
 
 ### Heterogeneity
-- **Q-statistic**: Test for heterogeneity.
-- **I² statistic**: Percentage of variation due to heterogeneity.
-  - Low: < 25%
-  - Moderate: 25-50%
-  - High: > 50%
+With per-study effect $y_i$, variance $v_i$, weights $w_i = 1/v_i$, pooled $\hat\theta = \sum w_i y_i / \sum w_i$ (SE $=1/\sqrt{\sum w_i}$):
+- **Q-statistic**: $Q = \sum w_i (y_i - \hat\theta)^2$, compared with $\chi^2_{k-1}$. Low power with few studies.
+- **I² statistic**: $I^2 = (Q-(k-1))/Q$ if $Q > k-1$, else $0$ (needs $k \ge 2$; omit for a single study), the share of variation beyond chance. Rough guide only (about 25%, 50%, 75% = low, moderate, high); read it with its confidence interval, the number of studies, and the size and direction of the effects, not as a fixed cutoff.
 
 ### Fixed vs Random Effects
-- **Fixed Effects**: Assumes one true effect size.
-- **Random Effects**: Assumes distribution of effect sizes (generally preferred).
+- **Fixed Effects**: Assumes one true effect size (weights above).
+- **Random Effects**: Assumes distribution of effect sizes (generally preferred); weights $w_i^* = 1/(v_i+\tau^2)$, with DerSimonian-Laird $\tau^2 = \max(0, (Q-(k-1))/(\sum w_i - \sum w_i^2/\sum w_i))$.
+
+### Publication Bias
+Funnel plot: effect (x) against standard error (y, axis inverted). Asymmetry suggests small-study effects or publication bias; test with Egger regression only when $k \ge 10$; for log odds ratios (effect and standard error are correlated) prefer a modified test (Harbord, Peters).
 
 ## Evidence Grading (GRADE)
 
@@ -71,6 +72,6 @@ For complex reviews and meta-analyses, delegate to:
 
 ## Related skills
 
-- `landscape-scanner` (research-spark Stage 2) — when the goal is a gap-finding literature scan inside an active research-spark project rather than a formal PRISMA review. Uses three-layer scan (foundational / recent / adjacent) + Reviewer 2 pass, not PRISMA flow diagrams.
+- `landscape-scanner` (research-spark Stages 4 and 5) — when the goal is a gap-finding literature scan inside an active research-spark project rather than a formal PRISMA review. Uses three-layer scan (foundational / recent / adjacent) + Reviewer 2 pass, not PRISMA flow diagrams.
 - `research-quality-assessment` — when evaluating a *single* manuscript's rigor rather than aggregating across many.
 - `scientific-review` — when producing a .docx peer-review deliverable for a specific journal submission.

@@ -1,6 +1,6 @@
 ---
 name: workflow-automate
-description: Automated CI/CD workflow generation and management for GitHub Actions and GitLab CI.
+description: Use when asked to set up or extend CI/CD for a repo. Scans existing workflows and manual steps, then generates GitHub Actions or GitLab CI files (test, release, security scan). For a failing run, tell the user to run /fix-commit-errors.
 argument-hint: "[--mode=quick-start|standard|enterprise] [--platform=github|gitlab|both]"
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, CronCreate, ScheduleWakeup]
 ---
@@ -79,7 +79,7 @@ Parallel (independent tasks), Sequential (deploy→tests), Retry (transient fail
 ```bash
 /workflow-automate --mode=quick-start --platform=github
 /workflow-automate --mode=standard --security-level=high
-/workflow-automate --mode=enterprise --compliance=soc2 --iac-tool=terraform
+/workflow-automate --mode=enterprise --compliance=soc2
 ```
 
 **Options:** `--platform=github|gitlab|both`, `--environment=dev,staging,prod`, `--security-level=basic|standard|high`,

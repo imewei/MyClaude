@@ -3,10 +3,9 @@ name: parallel-computing
 description: Implement high-performance parallel computing across CPUs and GPUs using Python (CUDA/CuPy) and Julia (CUDA.jl/Distributed.jl). Design parallel strategies with MPI (distributed memory), OpenMP (shared memory), hybrid MPI+OpenMP, SLURM scheduling, Dask/Dagger.jl workflows, and load balancing. Master multi-threading, distributed systems, and kernel optimization. Use when the user needs to speed up scientific code, submit HPC cluster jobs, write CUDA kernels, parallelize loops, or scale computations across multiple nodes, even if they just say "this is too slow" or "how do I use the GPU."
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -117,8 +116,8 @@ sol_gpu = solve(prob_gpu, Tsit5(), EnsembleGPUArray(), trajectories=10000)
 from mpi4py import MPI
 comm = MPI.COMM_WORLD
 rank, size = comm.Get_rank(), comm.Get_size()
-chunk = N // size
-local_result = np.sum(np.arange(rank*chunk, (rank+1)*chunk) ** 2)
+lo, hi = rank * N // size, (rank + 1) * N // size  # covers every index once, even if N % size != 0
+local_result = np.sum(np.arange(lo, hi, dtype=np.float64) ** 2)
 total = comm.reduce(local_result, op=MPI.SUM, root=0)
 ```
 
@@ -130,7 +129,7 @@ total = comm.reduce(local_result, op=MPI.SUM, root=0)
 #include <omp.h>
 double sum = 0.0;
 #pragma omp parallel for reduction(+:sum)
-for (int i = 0; i < 1000000; i++) sum += i * i;
+for (int i = 0; i < 1000000; i++) sum += (double)i * i;  // widen first: int i * i overflows
 
 #pragma omp parallel
 {
@@ -185,17 +184,29 @@ PARAM=$(awk "NR==$SLURM_ARRAY_TASK_ID" parameters.txt)
 
 ```python
 # Master-worker pattern
-if rank == 0:  # Master distributes tasks
+assert size > 1, "master-worker needs at least one worker rank (mpiexec -n 2 or more)"
+status = MPI.Status()
+if rank == 0:  # Master distributes tasks, collects every result, then stops each worker
+    task_idx, outstanding, results = 0, 0, []
     for worker in range(1, size):
-        comm.send(tasks[task_idx], dest=worker); task_idx += 1
-    while task_idx < len(tasks):
-        result = comm.recv(source=MPI.ANY_SOURCE, status=status)
-        comm.send(tasks[task_idx], dest=status.Get_source()); task_idx += 1
+        if task_idx < len(tasks):
+            comm.send(tasks[task_idx], dest=worker); task_idx += 1; outstanding += 1
+        else:
+            comm.send(None, dest=worker)  # no work for this worker: stop it
+    while outstanding:
+        results.append(comm.recv(source=MPI.ANY_SOURCE, status=status))
+        if isinstance(results[-1], Exception): print(results[-1], flush=True); comm.Abort(1)  # worker failed
+        worker = status.Get_source()
+        if task_idx < len(tasks):
+            comm.send(tasks[task_idx], dest=worker); task_idx += 1
+        else:
+            comm.send(None, dest=worker); outstanding -= 1  # stop sentinel: tasks must never be None (a None task would stop its worker unanswered; use a separate stop tag to allow None tasks)
 else:  # Worker processes tasks
     while True:
         task = comm.recv(source=0)
         if task is None: break
-        comm.send(process_task(task), dest=0)
+        try: comm.send(process_task(task), dest=0)
+        except Exception as exc: comm.send(RuntimeError(repr(exc)), dest=0)  # picklable error reply (the raw exception may not pickle)
 ```
 
 ## 9. Dask (Python Distributed)

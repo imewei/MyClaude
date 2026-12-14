@@ -1,7 +1,7 @@
 ---
 name: variational-inference-patterns
 disable-model-invocation: true
-description: Master ADVI variational inference with Turing.jl and Bijectors.jl for scalable approximate Bayesian inference. Use when MCMC is too slow for large datasets. Also use when exploring VI vs MCMC trade-offs, warm-starting MCMC with VI, implementing online/streaming Bayesian learning, or needing fast approximate posteriors. Use proactively when the user mentions slow sampling, scalability concerns with Bayesian models, or wants quick posterior exploration before full MCMC.
+description: Master ADVI variational inference with Turing.jl and Bijectors.jl for scalable approximate Bayesian inference. Use when MCMC is too slow for large datasets. Also use when exploring VI vs MCMC trade-offs or needing fast approximate posteriors. Use proactively when the user mentions slow sampling, scalability concerns with Bayesian models, or wants quick posterior exploration before full MCMC.
 ---
 
 # Variational Inference
@@ -36,13 +36,13 @@ using Turing, Bijectors
 @model function my_model(data)
     μ ~ Normal(0, 1)
     σ ~ truncated(Normal(0, 1), 0, Inf)
-    data ~ Normal(μ, σ)
+    data .~ Normal(μ, σ)  # one likelihood term per observation
 end
 
 model = my_model(data)
 
 # Variational inference
-q = vi(model, ADVI(10, 1000))
+q = vi(model, q_meanfield_gaussian, 1000)  # Turing 0.44 (read in source; not run): returns a VIResult, rand(q, n) draws from it. The old vi(model, ADVI(10, 1000)) is not defined there
 
 # Sample from approximation
 samples = rand(q, 1000)
@@ -66,8 +66,8 @@ samples = rand(q, 1000)
 - MCMC too slow
 - Large datasets
 - Quick exploration
-- Online/streaming learning
-- Warm-starting MCMC
+- Online/streaming learning (needs a custom minibatch ELBO loop; no recipe in this skill)
+- Warm-starting MCMC (initialize the sampler from a VI draw; no recipe in this skill or in `bayesian-ude-workflow` / `consensus-mcmc-pigeons`)
 
 ---
 

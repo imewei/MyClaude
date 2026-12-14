@@ -20,6 +20,7 @@ For advanced testing architectures, property-based test design, or verifying com
 Use `Hypothesis` to automatically find edge cases by specifying properties that should always hold true.
 
 ```python
+from collections import Counter
 from hypothesis import given, strategies as st
 
 def sort_list(lst: list[int]) -> list[int]:
@@ -32,9 +33,12 @@ def test_sort_is_idempotent(lst):
     assert sort_list(sorted_once) == sorted_once
 
 @given(st.lists(st.integers()))
-def test_sort_preserves_length(lst):
-    # Property: length should remain the same
-    assert len(sort_list(lst)) == len(lst)
+def test_sort_orders_and_preserves_elements(lst):
+    # Properties: output is nondecreasing and is a permutation of the input
+    # (idempotency and length alone would pass an identity function)
+    out = sort_list(lst)
+    assert all(a <= b for a, b in zip(out, out[1:]))
+    assert Counter(out) == Counter(lst)
 ```
 
 ## 2. Advanced Pytest Fixtures

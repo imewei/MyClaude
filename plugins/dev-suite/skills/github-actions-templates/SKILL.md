@@ -63,8 +63,11 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
-      - run: npm test
-      - uses: codecov/codecov-action@v3
+      - run: npm test -- --coverage  # test runner must emit coverage/lcov.info (Jest default reporters include lcov)
+      - uses: codecov/codecov-action@v5
+        with:
+          files: ./coverage/lcov.info
+          # uploads coverage data to codecov.io; private repos also need token: ${{ secrets.CODECOV_TOKEN }}
 ```
 
 ---
@@ -147,6 +150,9 @@ on: [push, pull_request]
 jobs:
   security:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write  # required to upload SARIF
     steps:
       - uses: actions/checkout@v4
       - uses: aquasecurity/trivy-action@master
@@ -154,7 +160,7 @@ jobs:
           scan-type: 'fs'
           format: 'sarif'
           output: 'trivy-results.sarif'
-      - uses: github/codeql-action/upload-sarif@v2
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: 'trivy-results.sarif'
 ```
@@ -201,6 +207,8 @@ jobs:
 ---
 
 ## Production Deploy with Approval
+
+Environment-gate skeleton: the `echo` step is a placeholder; replace it with the real deploy and verification commands.
 
 ```yaml
 jobs:

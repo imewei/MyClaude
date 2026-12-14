@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Coupled dynamics on networks with NetworkDynamics.jl (Julia) and JAX sparse graph operations. Covers Kuramoto synchronization, master stability function, chimera states, epidemic models (SIR/SIS), graph Laplacian dynamics, and synchronization order parameters. Use Julia for small networks (<1K nodes), JAX for large-scale GPU simulation (>1K nodes). Use when modeling coupled oscillators on graphs, analyzing synchronization transitions, or simulating epidemic spreading on networks.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -148,8 +147,9 @@ import jax.numpy as jnp
 from functools import partial
 
 @jax.jit
-def kuramoto_rhs(theta, t, L_data, L_indices, K, omega, n):
+def kuramoto_rhs(theta, t, L_data, L_indices, K, omega):
     """Kuramoto RHS using sparse Laplacian coupling."""
+    n = theta.shape[0]  # static under jit; a traced argument cannot set an array shape
     src, dst = L_indices[:, 0], L_indices[:, 1]
     coupling = jnp.zeros(n).at[src].add(
         K * jnp.sin(theta[dst] - theta[src]) * (-L_data[: len(src)])
@@ -165,7 +165,7 @@ def simulate_kuramoto(theta0, K, omega, L_sparse, n_steps, dt=0.01):
     """Integrate Kuramoto with lax.scan for GPU efficiency."""
     def step(theta, _):
         dtheta = kuramoto_rhs(theta, 0.0, L_sparse.data,
-                              L_sparse.indices, K, omega, theta.shape[0])
+                              L_sparse.indices, K, omega)
         theta_new = theta + dt * dtheta
         R = order_parameter(theta_new)
         return theta_new, R
@@ -182,12 +182,12 @@ R_final = sweep_fn(K_values)  # R vs K phase diagram
 
 ## Master Stability Function (MSF)
 
-Determines synchronization stability from network topology alone.
+Determines stability of the synchronized state of identical, diffusively coupled units from the Laplacian spectrum together with the oscillator and coupling Jacobians.
 
 1. **Laplacian eigenvalues**: Compute spectrum {lambda_k} of L, with lambda_1 = 0.
 2. **Variational equation**: Linearize around the synchronized state:
-   $$\dot{\xi}_k = [DF + \lambda_k \, \sigma \, DH] \, \xi_k$$
-   where DF is the uncoupled Jacobian, DH the coupling function Jacobian, sigma the coupling strength.
+   $$\dot{\xi}_k = [DF - \lambda_k \, \sigma \, DH] \, \xi_k$$
+   where DF is the uncoupled Jacobian, DH the coupling function Jacobian, sigma the coupling strength. The minus sign follows from diffusive coupling with L = D - A (e.g. sigma * sum_j A_ij sin(theta_j - theta_i)).
 3. **MSF**: The maximum Lyapunov exponent Lambda_max(alpha) as a function of alpha = sigma * lambda_k.
 4. **Stability criterion**: Synchronization is stable iff Lambda_max(sigma * lambda_k) < 0 for all k >= 2.
 
@@ -216,7 +216,7 @@ Coexistence of synchronized and desynchronized domains in identical oscillators.
 
 $$R_j = \left| \frac{1}{2\delta+1} \sum_{|k-j| \le \delta} e^{i\theta_k} \right|$$
 
-A chimera is identified when the distribution of R_j is **bimodal**: one cluster near R ~ 1 (coherent) and another near R << 1 (incoherent).
+A bimodal distribution of R_j (one cluster near R ~ 1, another near R << 1) marks a chimera **candidate**. Confirm it by persistence over long integration and by spatially contiguous coherent and incoherent domains.
 
 ### Detection and Visualization
 
@@ -251,7 +251,7 @@ def detect_chimera(R_local_snapshot, prominence=0.05):
     """Detect chimera by checking bimodality of local R distribution."""
     hist, bin_edges = jnp.histogram(R_local_snapshot, bins=50)
     peaks, props = find_peaks(hist, prominence=prominence * hist.max())
-    return len(peaks) >= 2  # bimodal => chimera
+    return len(peaks) >= 2  # bimodal => chimera candidate only; check persistence and spatial domains
 ```
 
 ## Epidemic Models on Networks

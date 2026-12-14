@@ -32,7 +32,7 @@ For domain-specific correlation analysis in condensed matter, soft matter, and b
 ```python
 def ising_correlation_critical(r, xi, eta=0.036):
     """Critical Ising correlation (d=3)."""
-    return (r/xi)**(-1+eta) * np.exp(-r/xi)
+    return r**(-(1+eta)) * np.exp(-r/xi)  # r^-(d-2+eta), d=3, r in fixed microscopic units; r/xi enters only the crossover factor
 ```
 
 | Model | Correlation | Critical Behavior |
@@ -68,10 +68,10 @@ def ising_correlation_critical(r, xi, eta=0.036):
 
 ```python
 def four_point_susceptibility(positions, dt, w_cutoff=0.3):
-    """χ₄(t) for dynamic heterogeneity."""
-    displacements = positions[dt] - positions[0]
-    w = np.exp(-displacements**2 / (2*w_cutoff**2))
-    return len(w) * np.var(w)
+    """χ₄(t) = N Var(Q) for dynamic heterogeneity; positions shape (T, N, d), dt >= 1."""
+    disp = positions[dt:] - positions[:-dt]  # one row per time origin
+    Q = np.mean(np.exp(-np.sum(disp**2, axis=-1) / (2*w_cutoff**2)), axis=1)  # global overlap per origin
+    return positions.shape[1] * np.var(Q)
 ```
 
 - **χ₄(t)**: Growing correlation length ξ₄ near Tg
@@ -100,10 +100,14 @@ def four_point_susceptibility(positions, dt, w_cutoff=0.3):
 ```python
 def velocity_correlation_active(velocities, positions, rmax, dr):
     """Velocity-velocity correlation Cvv(r)."""
-    C_vv = np.zeros(int(rmax/dr))
-    for i, j in pairs_at_distance(positions, r, dr):
-        C_vv[bin] += np.dot(velocities[i], velocities[j])
-    return C_vv / counts
+    nb = int(rmax/dr)
+    i, j = np.triu_indices(len(positions), 1)  # open boundaries; add minimum image for periodic boxes
+    b = (np.linalg.norm(positions[i] - positions[j], axis=1) / dr).astype(int)
+    m = b < nb
+    vv = np.sum(velocities[i] * velocities[j], axis=1)
+    counts = np.bincount(b[m], minlength=nb)
+    sums = np.bincount(b[m], weights=vv[m], minlength=nb)
+    return np.where(counts > 0, sums / np.maximum(counts, 1), np.nan), counts  # empty bins are NaN, not zero
 ```
 
 - **Enhanced diffusion**: D_eff = D_t + v₀²τr/d

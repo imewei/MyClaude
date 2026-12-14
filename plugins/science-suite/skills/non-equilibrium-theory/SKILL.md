@@ -112,13 +112,14 @@ def crooks_bar(W_fwd, W_rev, beta):
         W_rev: work values from reverse protocol (shape Nr)
     Solves Crooks' fixed-point equation for ΔF.
     """
-    M = np.log(len(W_rev) / len(W_fwd))
+    M = np.log(len(W_fwd) / len(W_rev))
     def lhs(dF):
         return (
             np.sum(1 / (1 + np.exp(M + beta * (W_fwd - dF))))
-            - np.sum(1 / (1 + np.exp(-M - beta * (W_rev + dF))))
+            - np.sum(1 / (1 + np.exp(-M + beta * (W_rev + dF))))
         )
-    return brentq(lhs, W_fwd.min() - 10 / beta, W_fwd.max() + 10 / beta)
+    pad = (10 + abs(M)) / beta  # bracket from both work sets; lhs changes sign across it
+    return brentq(lhs, min(W_fwd.min(), -W_rev.max()) - pad, max(W_fwd.max(), -W_rev.min()) + pad)
 ```
 
 Use BAR in single-molecule pulling experiments (optical trap, AFM) and in alchemical free-energy calculations (`alchemlyb` — Python ecosystem wrapper around BAR / MBAR).
@@ -147,18 +148,20 @@ For multiple states, use `pymbar.MBAR(u_kn, N_k).compute_free_energy_differences
 
 ## Entropy production from trajectories
 
-The **stochastic entropy production** along a single trajectory `x(t)` under Langevin dynamics with drift `μF` and noise `ξ` is
+The **medium entropy production** (heat dissipated into the bath, in units of k_B) along a single trajectory `x(t)` under overdamped Langevin dynamics with drift `μF` and noise `ξ` is
 
 ```
-σ[x] = β ∫ F(x) ∘ dx      (Stratonovich)
+σ_med[x] = β ∫ F(x) ∘ dx      (Stratonovich)
 ```
+
+The total entropy production is `σ_tot = σ_med + Δs_sys`, with `Δs_sys = −ln p(x_T, T) + ln p(x_0, 0)`; the code below computes only `σ_med`.
 
 Discretized on a trajectory (after simulating with `stochastic-dynamics`):
 
 ```python
 def entropy_production(trajectory, force_fn, beta, dt):
     """
-    Stratonovich-integrated trajectory entropy production.
+    Stratonovich-integrated medium entropy production (excludes Δs_sys).
     trajectory: shape (T, d)
     force_fn:   callable returning F(x), shape (d,)
     """
@@ -178,7 +181,7 @@ For rare events in driven systems — avalanches in sandpile / depinning models,
 | **Cloning algorithm** | Population Monte Carlo for rare-event rate functions. `ParRep` and `milestoning` variants. Julia reference: `RareEvents.jl`; Python: hand-rolled on `jax.vmap` replicas |
 | **Scaled Cumulant Generating Function (SCGF)** | `λ(k) = lim_T (1/T) log⟨exp(k · A_T)⟩` — fit from trajectory ensembles; Legendre-transform to `I(a)` |
 | **Giardinà-Kurchan-Lecomte-Tailleur cloning** | Canonical scheme for computing SCGF; biased dynamics + resampling |
-| **Tilted generator / Doob transform** | Exact optimal bias for rare events; numerical via principal eigenvector of tilted operator — the machinery is the same as the Fokker-Planck stationary eigenproblem in `stochastic-dynamics` (discretize L†_tilted, solve `eigs` for the smallest eigenvalue). Use `scipy.sparse.linalg.eigs` / `slepc4py` in Python, `KrylovKit.jl` / `ArnoldiMethod.jl` in Julia |
+| **Tilted generator / Doob transform** | Exact optimal bias for rare events; numerical via the principal eigenpair of the tilted operator (the Doob bias function is the backward operator's right eigenfunction, i.e. the LEFT eigenvector of the discretized forward L†_tilted; its right eigenvector is the tilted density, not the bias) — the machinery is the same as the Fokker-Planck stationary eigenproblem in `stochastic-dynamics` (discretize L†_tilted, solve `eigs` for the eigenvalue with the largest real part, which gives the SCGF). Use `scipy.sparse.linalg.eigs` / `slepc4py` in Python, `KrylovKit.jl` / `ArnoldiMethod.jl` in Julia |
 
 For **avalanche size / duration distributions** in self-organized-criticality models (BTW sandpile, Manna, Oslo rice-pile), the observables are the exponents `τ` (avalanche size), `α` (duration), and the avalanche-shape collapse `s(t/T)/T^γ`. Fit via maximum-likelihood power-law estimators — see `ewstools` and `powerlaw` (Alstott et al.) for Python, `HeavyTails.jl` for Julia.
 

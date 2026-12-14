@@ -102,7 +102,9 @@ here, however the request is worded: "do whatever it takes" is not approval of a
    `page` path the shortlist gave, without `.md`, as `[[wiki/sources/Title|short label]]`: the engine
    accepts only links that carry the path. Metadata-only rows go into the digest's reading queue and get
    no note. If a digest for today already exists in the vault, read it and carry its content over, the
-   user's "Journal reflection" above all: the new file replaces the old one. On a first run leave that
+   user's "Journal reflection" above all: the new file replaces the old one. Read that digest again
+   right before `plan`, and if it differs from what you carried over (a sync landed meanwhile), carry
+   the change over too: `plan` takes the vault file as it is at plan time as the one to replace. On a first run leave that
    section empty for the user. In a note, `source_type` is `journal-article` or `preprint` and `topic_ids`
    holds the row's topics (empty for a search-only hit). Keep a paper's title as the publisher wrote it; the `page` path is already
    made safe. `published` is the feed's date: if the text gives another date, quote it as the text's, unverified.
@@ -120,7 +122,8 @@ here, however the request is worded: "do whatever it takes" is not approval of a
 7. **Apply (catchup only).** Show the user the planned files, the evidence level of each paper, what was
    deferred and which feeds were not fully covered, and ask whether to apply. On yes, run
    `drj.py apply --approved <approval value>`. It applies through the engine, reads every file back,
-   compares the lint count before and after, and only then records the papers as filed. If it reports
+   and only then records the papers as filed. It then prints the lint count before and after; it does
+   not block on a rise or on an unreadable report, so tell the user if lint got worse. If it reports
    that the vault changed (another device synced an edit), run `plan` again and show the new plan.
 
 A paper whose abstract you supplemented from the publisher's page needs `"external_evidence": "<what you
@@ -165,7 +168,7 @@ When a command refused and the run stopped, report this instead:
 ```text
 [daily-research-journal] <mode> <date>: stopped at <command>
 Reason: <the helper's reason>
-Done before stopping: <nothing | what was retrieved or drafted>; vault: not written
+Done before stopping: <nothing | what was retrieved or drafted>; vault: <not written | written but not read back, when `apply` reports "applied, but ...">; papers not marked as filed
 To continue: <what the user has to decide or do>
 ```
 

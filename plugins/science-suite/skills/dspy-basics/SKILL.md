@@ -6,7 +6,7 @@ description: Build programmatic prompt pipelines with DSPy — Signatures, Modul
 
 # DSPy Basics
 
-The depth-skill companion to `self-improving-ai` for the **programmatic prompt optimization** family. Stanford's DSPy treats prompts as compilable programs: you declare typed `Signature`s, compose `Module`s, and let an optimizer search over prompt wording, few-shot exemplars, and module structure to maximize a downstream metric on a labelled trainset.
+The depth-skill companion to `self-improving-ai` for the **programmatic prompt optimization** family. Stanford's DSPy treats prompts as compilable programs: you declare typed `Signature`s, compose `Module`s, and let an optimizer search over prompt wording, and few-shot exemplars (and, with `BetterTogether`, LM weights) to maximize a downstream metric on a labelled trainset.
 
 ## Expert Agents
 
@@ -35,6 +35,8 @@ The depth-skill companion to `self-improving-ai` for the **programmatic prompt o
 ```python
 import dspy
 
+# Hosted provider: retrieved passages and optimizer examples are sent to it. Confirm the provider and data-sharing
+# scope with the user first; use a local model (e.g. "ollama_chat/...") for sensitive data.
 dspy.settings.configure(lm=dspy.LM("openai/gpt-4o-mini"))
 
 class AnswerWithContext(dspy.Signature):
@@ -99,7 +101,7 @@ compiled.save("rag_compiled.json")         # persistable, version-controllable
 | **`BootstrapFewShotWithRandomSearch`** | Adds random search over the few-shot exemplar set — still cheap, often beats `BootstrapFewShot` |
 | **`MIPROv2`** | Bayesian optimization over instructions + exemplars + demonstrations; the current state-of-the-art general-purpose optimizer |
 | **`COPRO`** | Cheap instruction-only optimizer; best when the few-shot budget is already tight |
-| **`BetterTogether`** | Combines instruction tuning with module-structure search — picks the best of several drop-in variants |
+| **`BetterTogether`** | Combines prompt optimization with weight fine-tuning of the underlying LM; needs a fine-tunable model |
 | **`KNNFewShot`** | Nearest-neighbor few-shot retrieval at inference time; good when the trainset is large and diverse |
 
 Start with `BootstrapFewShot` for smoke tests, move to `MIPROv2(auto="light")` once the metric is trusted, escalate to `auto="medium"` or `"heavy"` only when the dev-set gain justifies the token spend.
@@ -109,18 +111,15 @@ Start with `BootstrapFewShot` for smoke tests, move to `MIPROv2(auto="light")` o
 ## ReAct and tool use
 
 ```python
-class DefinitionLookup(dspy.Tool):
-    """Look up a term in a curated glossary."""
-    def __init__(self, glossary: dict[str, str]):
-        super().__init__(name="define", desc="look up a technical term")
-        self.glossary = glossary
+glossary = {"nuts": "No-U-Turn Sampler"}
 
-    def __call__(self, term: str) -> str:
-        return self.glossary.get(term.lower(), f"no definition for '{term}'")
+def define(term: str) -> str:
+    """Look up a term in a curated glossary."""
+    return glossary.get(term.lower(), f"no definition for '{term}'")
 
 react = dspy.ReAct(
     signature="question -> answer",
-    tools=[DefinitionLookup(glossary={"nuts": "No-U-Turn Sampler"})],
+    tools=[dspy.Tool(define, name="define", desc="look up a technical term")],
     max_iters=5,
 )
 result = react(question="What does NUTS stand for in MCMC?")

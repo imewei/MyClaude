@@ -1,12 +1,11 @@
 ---
 name: observability-and-sre
-description: Meta-orchestrator for observability and SRE practices. Routes to Prometheus, Grafana, distributed tracing, SLO implementation, and observability skills. Use when configuring Prometheus, building Grafana dashboards, implementing distributed tracing, defining SLOs, or setting up monitoring.
+description: Use when configuring Prometheus scrape or alert rules, building Grafana dashboards, instrumenting OpenTelemetry traces, defining SLOs and burn-rate alerts, or writing on-call runbooks, incident-response procedures and postmortems.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -42,7 +41,7 @@ SLI definition, error budget calculation, burn rate alerts, and SLO reporting.
 ```
 What is the observability concern?
 |
-+-- Overall strategy / runbooks / error budgets?
++-- Overall strategy / incident response / postmortems / runbooks / error-budget policy?
 |   --> dev-suite:observability-sre-practices
 |
 +-- Prometheus scrape / rules / alertmanager?
@@ -54,7 +53,7 @@ What is the observability concern?
 +-- Request tracing / spans / context propagation?
 |   --> dev-suite:distributed-tracing
 |
-+-- SLI definition / burn rate / error budget?
++-- SLI definition / burn rate / error-budget calculation?
 |   --> dev-suite:slo-implementation
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
@@ -66,9 +65,9 @@ What is the observability concern?
 
 | Trigger                                   | Sub-skill                    |
 |-------------------------------------------|------------------------------|
-| Runbook, on-call, error budget policy     | dev-suite:observability-sre-practices  |
+| Incident, postmortem, runbook, on-call, error budget policy | dev-suite:observability-sre-practices  |
 | prometheus.yml, scrape, PromQL, rules     | dev-suite:prometheus-configuration     |
-| Grafana, dashboard, panel, Loki query     | dev-suite:grafana-dashboards           |
+| Grafana, dashboard, panel, variables      | dev-suite:grafana-dashboards           |
 | OpenTelemetry, spans, Jaeger, Tempo       | dev-suite:distributed-tracing          |
 | SLO, SLI, burn rate, availability target | dev-suite:slo-implementation           |
 

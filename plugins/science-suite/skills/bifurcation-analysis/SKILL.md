@@ -36,7 +36,8 @@ J(u, p) = [[-2u[1] p.alpha]; [1.0 -1.0]]
 
 # Initial guess and parameters
 u0 = [0.0, 0.0]
-params = (mu = -1.0, alpha = 0.5)
+params = (mu = 0.0, alpha = 0.5)   # u0 must satisfy F(u0, params) = 0; here u = (0, 0) at mu = 0
+# Caution: this system has a fold but no Hopf point (tr J = 0 only at u1 = -0.5, where det J = -1.5 < 0, a saddle); the Hopf snippets below need a system that has one.
 
 # Build the bifurcation problem with parameter lens
 prob = BifurcationProblem(F, u0, params, (@optic _.mu); J = J)
@@ -115,7 +116,7 @@ println("Fold coefficient a = ", nf.nf.a)
 | **Bogdanov-Takens** | `du/dt = u2, du2/dt = mu1 + mu2*u - u^2 - u*u2` | Fold + Hopf + Homoclinic |
 | **Cusp** | `du/dt = mu1 + mu2*u - u^3` | Two fold curves meeting tangentially |
 | **Bautin** | `dz/dt = (mu1 + i*omega)*z + mu2*|z|^2*z - |z|^4*z` | Hopf + fold of limit cycles (l1 = 0) |
-| **Zero-Hopf** | Two-dimensional center manifold (0, +/- i*omega) | Fold + Hopf + Neimark-Sacker (torus) |
+| **Zero-Hopf** | Three-dimensional center manifold (eigenvalues 0, +/- i*omega) | Fold + Hopf + Neimark-Sacker (torus) |
 
 ---
 
@@ -225,22 +226,19 @@ def F(u, mu, alpha=0.5):
     return jnp.array([mu - u[0]**2 + alpha * u[1],
                        u[0] - u[1]])
 
-def jacobian_eigs(mu, u0_guess, alpha=0.5):
-    """Compute eigenvalues at equilibrium for given mu."""
-    J = jax.jacobian(lambda u: F(u, mu, alpha))(u0_guess)
+def jacobian_eigs(u1, alpha=0.5):
+    """Eigenvalues at the equilibrium u = (u1, u1); F = 0 gives mu = u1**2 - alpha*u1."""
+    mu = u1**2 - alpha * u1
+    J = jax.jacobian(lambda u: F(u, mu, alpha))(jnp.array([u1, u1]))
     return jnp.linalg.eigvals(J)
 
-# Sweep mu around the Hopf point identified by BifurcationKit
-mu_critical = 0.25  # from Julia analysis
-mu_sweep = jnp.linspace(mu_critical - 0.5, mu_critical + 0.5, 1000)
-u0_guesses = jnp.zeros((1000, 2))  # initial guesses
+# Sweep the equilibrium curve (both branches); the fold sits at u1 = alpha/2, mu = -alpha**2/4
+u1_sweep = jnp.linspace(-0.5, 1.0, 1000)
+eigs_sweep = jax.vmap(jacobian_eigs)(u1_sweep)
 
-# vmap over parameter values
-eigs_sweep = jax.vmap(jacobian_eigs)(mu_sweep, u0_guesses)
-
-# Identify sign changes in real parts (bifurcation crossings)
-real_parts = jnp.real(eigs_sweep)
-crossings = jnp.where(jnp.diff(jnp.sign(real_parts[:, 0])) != 0)[0]
+# Sign changes of the largest real part mark stability changes (here: the fold)
+max_re = jnp.real(eigs_sweep).max(axis=1)
+crossings = jnp.where(jnp.diff(jnp.sign(max_re)) != 0)[0]
 ```
 
 ---

@@ -42,6 +42,8 @@ End-to-end MLOps pipeline orchestration from data to deployment.
 
 ## DAG Pattern
 
+Tool-neutral pseudocode, not an Airflow, Dagster, Kubeflow, or Prefect definition: translate each stage into the chosen orchestrator's native DAG, asset, or flow.
+
 ```yaml
 stages:
   - name: data_preparation
@@ -88,7 +90,7 @@ stages:
 
 | Strategy | Use Case | Risk |
 |----------|----------|------|
-| Shadow | Test in production traffic | None |
+| Shadow | Test in production traffic | Low only if the shadow path is isolated from side effects (writes, external calls) and receives a restricted payload; it still adds load |
 | Canary | Gradual rollout (5% → 100%) | Low |
 | Blue-Green | Instant switchover | Medium |
 | A/B Testing | Compare model versions | Low |

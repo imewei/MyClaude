@@ -8,7 +8,7 @@ description: |
   scientific paper (PDF, DOCX, or pasted text) and asks for formal feedback, novelty assessment,
   experimental design check, statistical-claim verification, or a review for journal submission.
   If the user names a specific journal, performs a web search for that journal's reviewer guidelines.
-  For literature reviews or methodology assessment, use research-hub instead.
+  For a literature review of a topic use lit-review; for methodology assessment use research-hub.
   The final deliverable is a downloadable .docx review report (markdown fallback if python-docx is unavailable).
 ---
 
@@ -31,7 +31,7 @@ Default: `standard`.
 Ask all three in one message; skip if already answered this session:
 
 - **COI.** Co-authorship ≤5 yr, active collaboration, advisor–advisee, direct competitor, or financial stake → recommend declining.
-- **Confidentiality & AI policy.** Manuscript is privileged. Journal AI policies vary; check if user names a journal (fold into Phase 2 search).
+- **Confidentiality & AI policy.** Manuscript is privileged. Journal AI policies vary; if the user names a journal, look up its AI policy now (reuse the result in Phase 2), before Phase 1 reads the manuscript. If the policy forbids AI-assisted review, stop and do not ingest the manuscript. If it limits AI-assisted review or cannot be established, stop before ingesting, tell the user, and continue only within what the journal or editor confirms is permitted.
 - **Expertise match.** Flag areas outside reviewer's competence; note them in the review rather than critique confidently.
 
 ## Phase 1: Ingest

@@ -93,7 +93,7 @@ Pure Gillespie/SSA is only one point in the jump-process design space. When the 
 | **Exact SSA, tau-leaping, RSSA, coupled constant-rate** | `JumpProcesses.jl` (part of `DifferentialEquations.jl`) | `JumpProblem(prob, Direct(), jumps...)`; composes with any `ODEProblem` / `SDEProblem` |
 | **Piecewise-deterministic Markov processes (PDMP)** — continuous ODE flow punctuated by rate-dependent jumps | `PiecewiseDeterministicMarkovProcesses.jl` | `PDMPProblem(F!, R!, DX, xc0, xd0, ...)` — specify the continuous flow `F!`, rate function `R!`, and discrete state update `DX` |
 | **Jump-diffusion** — SDE with additional discrete jump events | `DifferentialEquations.jl` `JumpProblem(sde_prob, Direct(), jumps...)` | Wrap an `SDEProblem` instead of `ODEProblem` — the Catalyst compile path can emit either |
-| **Adaptive switching SSA ↔ tau-leap ↔ ODE** | `RSSA` / `DirectCR` / `ExtendedJumpArray` | Use when stoichiometries span many orders of magnitude; `SSAStepper` for pure jump, `Tsit5` for the continuous portion |
+| **Hybrid ODE + jump** | `JumpProcesses.jl` `ConstantRateJump` (rate constant between jumps) or `VariableRateJump` (rate varies with the ODE state between jumps) on an `ODEProblem`; state is an `ExtendedJumpArray` | `Tsit5` for the continuous portion, `SSAStepper` for pure jump. `RSSA` / `DirectCR` are exact SSA aggregators for large or multiscale-rate networks, not regime-switching algorithms |
 
 ```julia
 using Catalyst, JumpProcesses, DifferentialEquations

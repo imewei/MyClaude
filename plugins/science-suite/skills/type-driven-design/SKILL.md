@@ -20,7 +20,7 @@ For complex architecture design or strict type-safety enforcement, delegate to:
 Use `typing.Protocol` to define interfaces based on behavior rather than inheritance.
 
 ```python
-from typing import Protocol, runtime_checkable
+from typing import BinaryIO, Protocol, runtime_checkable
 
 @runtime_checkable
 class DataSink(Protocol):
@@ -28,14 +28,15 @@ class DataSink(Protocol):
     def flush(self) -> None: ...
 
 class FileSink:
+    def __init__(self, f: BinaryIO) -> None:
+        self._f = f
     def write(self, data: bytes) -> int:
-        # Implementation
-        return len(data)
+        return self._f.write(data)  # bytes actually written
     def flush(self) -> None:
-        pass
+        self._f.flush()
 
 def process_to_sink(sink: DataSink, data: bytes):
-    sink.write(data)
+    if sink.write(data) != len(data): raise OSError("short write")  # no silent truncation
     sink.flush()
 ```
 

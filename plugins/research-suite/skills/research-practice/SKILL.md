@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Meta-orchestrator for the research lifecycle. Routes to specialized skills for *designing* experiments (power analysis, DoE, hypothesis planning), *evaluating* existing work (CONSORT/STROBE/PRISMA, red-flag detection), *reproducing* published papers, *writing* manuscripts (IMRaD, reports), and *synthesizing* literature (PRISMA, meta-analysis, GRADE). This skill should be used when the user asks any open-ended methodology question — "how should I design this study", "is this paper trustworthy", "reproduce this result", "help me write this up", "what does the literature say on X" — and the task is neither a structured artifact-gated pipeline (use `research-spark`) nor a formal journal peer review (use `scientific-review`).
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -35,7 +34,7 @@ Score methodology against CONSORT/STROBE/PRISMA guidelines, detect red flags (p-
 Translate a published paper's methods section into runnable code. Recover missing hyperparameters, map notation to variables, validate against reported benchmarks.
 
 ### [Scientific Communication](../scientific-communication/SKILL.md) — *write-up phase*
-IMRaD structure, technical reports, posters. Load `_research-commons/templates/abstract.md` for abstracts.
+IMRaD structure, technical reports. Load `_research-commons/templates/abstract.md` for abstracts.
 
 ### [Evidence Synthesis](../evidence-synthesis/SKILL.md) — *synthesize phase*
 PRISMA systematic reviews, meta-analysis (effect-size pooling, heterogeneity via I²/Q), GRADE evidence grading.
@@ -53,15 +52,15 @@ When the user is already inside an active research-spark project, the pipeline s
 
 | Phase (this hub) | research-spark Stage |
 |------------------|----------------------|
-| Design (research-methodology) | Stage 7 — `experiment-designer` (DoE + capability margin + pre-registered metrics) |
-| Reproduce (research-paper-implementation) | Stage 6 — `numerical-prototype` (when the target is the user's own formalism, not another paper) |
-| Synthesize (evidence-synthesis) | Stage 2 — `landscape-scanner` (three-layer scan + Reviewer 2 pass, not PRISMA) |
+| Design (research-methodology) | Stage 8 — `experiment-designer` (claim-to-evidence matrix and design table; DoE, capability margin and pre-registered metrics only in its optional Detailed plan, on a separate request) |
+| Reproduce (research-paper-implementation) | Optional prototype track (entered from Stage 8, unnumbered) — `numerical-prototype` (when the target is the user's own formalism, not another paper) |
+| Synthesize (evidence-synthesis) | Stages 4-5 — `landscape-scanner` (three-layer scan + Reviewer 2 pass, not PRISMA) |
 | Write up (scientific-communication) | Stage 1 — `spark-articulator` (for the rough-idea compression) + `_research-commons/templates/heilmeier.md` (for the grant framing) |
-| Evaluate (research-quality-assessment) | Stage 8 — `premortem-critique` (internal red-team of *your* plan, not audit of someone else's) |
+| Evaluate (research-quality-assessment) | Stage 9 — `premortem-critique` (internal red-team of *your* plan, not audit of someone else's) |
 
 ## Figures
 
-Publication-quality scientific visualization is provided by `scientific-visualization` in `science-suite` (cross-suite because it also serves ML and physics workflows). Load it when figures matter.
+Publication-quality scientific visualization is provided by `scientific-visualization` in `science-suite` (cross-suite because it also serves ML and physics workflows). When figures matter, invoke the `science-suite:ml-and-data-science` hub, which routes to it (a sibling suite's file cannot be read by path).
 
 ## Routing Decision Tree
 
@@ -84,7 +83,7 @@ What is the task category?
 +-- Translating a published paper into code?
 |   --> research-suite:research-paper-implementation
 |
-+-- Drafting a manuscript / report / poster?
++-- Drafting a manuscript / report?
 |   --> research-suite:scientific-communication
 |
 +-- Systematic review / meta-analysis / GRADE evidence grading?

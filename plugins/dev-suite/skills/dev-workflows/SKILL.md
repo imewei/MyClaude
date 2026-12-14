@@ -1,12 +1,11 @@
 ---
 name: dev-workflows
-description: Meta-orchestrator for development workflows and tooling. Routes to Git workflow, documentation standards, data pipeline orchestration (Airflow), scientific-computing debugging, and Claude Code config cleanup skills. Use when managing Git branches and commits, maintaining documentation workflow standards, orchestrating data pipelines with Airflow, debugging NaN/inf, JAX tracing, or Julia type-stability failures, cleaning up a bloated ~/.claude config, or taking a change from plan to draft pull request with cross-model review in Herdr GUI. For writing scientific software docs or tutorials, use documentation-expert or /docs.
+description: Use when asked to write docstrings, a README, a runbook or an ADR; to debug NaN/inf values or gradients, JAX tracer errors or Julia type instability; to choose a Git branching, rebase or merge-conflict approach; to design an Airflow DAG; or to audit and prune stale Claude Code skills, hooks, memory, permissions or MCP servers in ~/.claude (config cleanup). Also routes to the Herdr two-brain and flow skills. To generate or update doc files for a module or project use /docs.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -66,7 +65,7 @@ What is the workflow concern?
 +-- NaN/inf / JAX tracer error / Julia type instability?
 |   --> dev-suite:debugging-toolkit
 |
-+-- Any other bug or failing test?
++-- Any other bug or failing test (not a CI failure: those go to dev-suite:ci-cd-pipelines)?
 |   --> superpowers:systematic-debugging (outside dev-suite; invoke it normally)
 |
 +-- Second opinion / ask codex / Codex review or debug (Herdr TUI)?
@@ -94,9 +93,10 @@ What is the workflow concern?
 | Trigger                                               | Sub-skill                       |
 |-------------------------------------------------------|---------------------------------|
 | Git branch, rebase, merge, conflict, tags             | dev-suite:git-workflow                    |
-| README, ADR, docstring, Sphinx, MkDocs                | dev-suite:documentation-standards         |
+| README, ADR, docstring, runbook                       | dev-suite:documentation-standards         |
 | Airflow, DAG, task, XCom, sensor                      | dev-suite:airflow-scientific-workflows    |
 | NaN/inf, JAX tracer error, Julia type instability    | dev-suite:debugging-toolkit               |
+| Any other bug or failing test (CI failures and flaky CI tests go to dev-suite:ci-cd-pipelines) | superpowers:systematic-debugging |
 | Clean up config, audit ~/.claude, too many skills     | dev-suite:config-gc                       |
 | Codex, second opinion, cross-check, cross-model review or debug (Herdr TUI) | dev-suite:two-brain-tui |
 | Codex, second opinion, cross-check, cross-model review or debug (Herdr GUI) | dev-suite:two-brain-gui |

@@ -50,7 +50,7 @@ White noise: ⟨ξ(t)ξ(t')⟩ = δ(t-t')
 
 | Property | Formula |
 |----------|---------|
-| Diffusion | D = ∫⟨v(t)·v(0)⟩ dt |
+| Diffusion | D = (1/d) ∫₀^∞ ⟨v(t)·v(0)⟩ dt (d = spatial dimension) |
 | Viscosity | η = (V/kT)∫⟨σ_xy(t)σ_xy(0)⟩ dt |
 | Thermal conductivity | κ = (V/kT²)∫⟨J_q(t)·J_q(0)⟩ dt |
 
@@ -124,10 +124,10 @@ from pde import PDE, ScalarField, CartesianGrid
 grid = CartesianGrid([[-5, 5], [-5, 5]], [128, 128], periodic=False)
 P0   = ScalarField.from_expression(grid, "exp(-(x**2+y**2)/0.2) / (0.2*pi)")  # initial delta-ish
 
-# U(x,y) = 0.5*(x^2 + y^2) - double-well in x: -x^2/2 + x^4/4
-# F = -grad U; FP = -div(F*P) + D*lap(P)
+# U(x,y) = -x^2/2 + x^4/4 + y^2/2  (double well in x, harmonic in y)
+# F = -grad U = (x - x^3, -y); FP = -div(F*P) + D*lap(P)
 eq = PDE(
-    {"P": "-d_dx((-x + x**3) * P) - d_dy(y * P) + 0.1 * laplace(P)"},
+    {"P": "-d_dx((x - x**3) * P) + d_dy(y * P) + 0.1 * laplace(P)"},
     bc=[{"value": 0}, {"value": 0}],   # Dirichlet=0 on all sides
 )
 result = eq.solve(P0, t_range=5.0, dt=1e-3, tracker=["progress"])
@@ -141,7 +141,7 @@ For geometries that a structured grid cannot express — curved boundaries, spat
 
 ### Stationary distribution via the generator eigenproblem
 
-The stationary FP solution is the zero-eigenvalue eigenvector of `L†`. Discretize as sparse matrix, solve for smallest-magnitude eigenvalue with `scipy.sparse.linalg.eigs(Ldag, k=1, sigma=0.0)`. Works in 2D via `kron` of 1D operators, or via `DOLFINx` + `slepc4py` for unstructured meshes. Julia: `ArnoldiMethod.jl` or `KrylovKit.jl` on `SparseMatrixCSC`.
+The stationary FP solution (periodic or no-flux boundaries only; with absorbing boundaries, as in the example above, the leading mode decays and there is no stationary state) is the zero-eigenvalue eigenvector of `L†`. Discretize as sparse matrix, solve for the smallest-magnitude eigenvalue with `scipy.sparse.linalg.eigs(Ldag, k=1, sigma=1e-6)` (a mass-conserving `L†` is exactly singular, so `sigma=0.0` fails in shift-invert; eigenvalues have Re ≤ 0, so a small positive shift is safe), or replace one row of `L†` with the normalization constraint ΣP·dx = 1 and solve the linear system. Works in 2D via `kron` of 1D operators, or via `DOLFINx` + `slepc4py` for unstructured meshes. Julia: `ArnoldiMethod.jl` or `KrylovKit.jl` on `SparseMatrixCSC`.
 
 ### When to use FP-PDE vs Langevin ensemble
 

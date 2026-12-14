@@ -95,10 +95,11 @@ Format with [JuliaFormatter.jl](https://github.com/domluna/JuliaFormatter.jl); c
 
 ```julia
 using JuliaFormatter
-format(".")
+format(".")                     # rewrites files in place
+format(".", overwrite = false)  # check mode: returns false if any file needs formatting
 ```
 
-Run it before merging; check it in CI with `format(".") || error("unformatted")`-style gating if the team wants enforcement. Install it in a tooling environment, not the package's runtime deps.
+Run the rewriting form only when the user asks for formatting (scope it to the requested paths); in CI use check mode, e.g. `format(".", overwrite = false) || error("unformatted")`, if the team wants enforcement. Install it in a tooling environment, not the package's runtime deps.
 
 ## Performance
 

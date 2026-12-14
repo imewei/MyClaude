@@ -1,7 +1,7 @@
 ---
 name: docs
-description: Interactive workflow to generate, update, and sync project documentation (API specs, READMEs, Sphinx)
-argument-hint: "<action> [--api] [--readme] [--sphinx] [--full] [--from-git]"
+description: Use when asked to generate an API reference page, README or Sphinx docs for a module or project, to update docs after code changes, or to sync CLAUDE.md with recent commits. Actions are generate (default), update and sync.
+argument-hint: "<action> [--api] [--readme] [--sphinx] [--full]"
 allowed-tools: [Bash, Edit, Read, Write, Task]
 ---
 

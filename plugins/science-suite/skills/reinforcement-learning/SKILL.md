@@ -1,7 +1,7 @@
 ---
 name: reinforcement-learning
 disable-model-invocation: true
-description: "Build reinforcement learning agents with Gymnasium, Stable-Baselines3, and RLlib including DQN, PPO, SAC, multi-agent RL, reward shaping, and environment design. Use when training RL agents, designing reward functions, creating custom environments, or implementing policy optimization."
+description: "Build reinforcement learning agents with Gymnasium and Stable-Baselines3 including DQN, PPO, SAC, reward shaping, and environment design. Use when training RL agents, designing reward functions, creating custom environments, or implementing policy optimization."
 ---
 
 # Reinforcement Learning
@@ -133,9 +133,15 @@ class ShapedRewardWrapper(gym.Wrapper):
         self.gamma = gamma
         self._prev_potential = 0.0
 
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        # F = gamma * Phi(s') - Phi(s) needs Phi(s_0) from the reset observation
+        self._prev_potential = self._potential(obs)
+        return obs, info
+
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
-        current_potential = self._potential(obs)
+        current_potential = 0.0 if terminated else self._potential(obs)  # Phi(terminal) = 0 preserves the optimal policy; truncation is not termination
         shaping = self.gamma * current_potential - self._prev_potential
         self._prev_potential = current_potential
         return obs, reward + shaping, terminated, truncated, info

@@ -1,7 +1,7 @@
 ---
 name: scientific-visualization
 disable-model-invocation: true
-description: Create publication-quality scientific visualizations across physics, biology, chemistry, and climate science. Supports uncertainty quantification, multi-dimensional data, and domain-specific plots in both Python and Julia. Use when making figures for Nature/Science journals, plotting error bars and confidence intervals, creating phase diagrams, molecular structure renderings, or climate maps. Also use proactively when the user needs matplotlib or Makie figures with proper DPI, font sizes, and color palettes for academic papers.
+description: Create publication-quality scientific visualizations across physics, biology, chemistry, and climate science. Supports uncertainty quantification, multi-dimensional data, and domain-specific plots in both Python and Julia. Use when making figures for Nature/Science journals, plotting error bars and confidence intervals, or choosing a plot type for domain data (phase diagrams, molecular structures). Also use proactively when the user needs matplotlib or Makie figures with proper DPI, font sizes, and color palettes for academic papers.
 ---
 
 # Scientific Visualization
@@ -25,15 +25,17 @@ Always include uncertainty quantification to ensure scientific integrity.
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Error bars and confidence bands
+# y_std is the spread of the data (variability), not the uncertainty of the mean.
+# For a confidence interval of the mean use sem = y_std / np.sqrt(n), n = independent replicates (correlated samples need a correlation-aware SEM), with a t (or z) multiplier,
+# e.g. yerr = scipy.stats.t.ppf(0.975, n - 1) * sem, and state which one the caption shows.
 plt.errorbar(x, y_mean, yerr=y_std, fmt='o-', capsize=3)
-plt.fill_between(x, y_mean - y_std, y_mean + y_std, alpha=0.3, label='±1σ')
+plt.fill_between(x, y_mean - y_std, y_mean + y_std, alpha=0.3, label='±1σ (variability)')
 ```
 
 ### Julia (Plots.jl/Makie.jl)
 ```julia
 using Plots
-plot(x, y, ribbon=y_std, fillalpha=0.3, label="Data ± σ")
+plot(x, y, ribbon=y_std, fillalpha=0.3, label="Data ± σ (variability)")
 ```
 
 ## 2. Domain-Specific Visualizations
@@ -41,9 +43,10 @@ plot(x, y, ribbon=y_std, fillalpha=0.3, label="Data ± σ")
 ### Physics & Engineering (Vector Fields)
 - **Python**: Use `plt.streamplot` for streamlines and `plt.quiver` for vector fields.
 - **Julia**: Use `Makie.streamplot` or `Plots.quiver`.
+- **Phase diagrams**: Plot the order parameter or phase label over the control-parameter grid with `plt.pcolormesh`/`plt.contourf` (Julia: `heatmap`/`contourf`) and draw phase boundaries with `plt.contour`; no worked example here.
 
 ### Molecular Biology & Chemistry
-- **Structures**: Use `biopython` or `ASE` in Python; `BioStructures.jl` in Julia.
+- **Structures**: Use `biopython` or `ASE` in Python (`ase.visualize.plot.plot_atoms` renders to Matplotlib); `BioStructures.jl` in Julia. For ray-traced or interactive molecular renderings use an external viewer (e.g. PyMOL, VMD, OVITO).
 - **Networks**: Use `networkx` (Python) or `Graphs.jl` (Julia).
 
 ### Climate & Geospatial

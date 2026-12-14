@@ -72,11 +72,11 @@ D = Differential(t)
 eqs = [
     D(x) ~ -k * x * y,              # ODE: reaction kinetics
     D(y) ~ k * x * y - γ * y,       # ODE: product formation
-    0 ~ x + y + T - 1.0,            # Algebraic constraint: conservation
+    0 ~ x + y + T - 1.0,            # Algebraic constraint (x, y, T: nondimensional fractions summing to 1)
 ]
 
-@named sys = ODESystem(eqs, t)
-sys_simple = structural_simplify(sys)  # Reduces DAE index automatically
+@named dae_sys = ODESystem(eqs, t)
+dae_simple = structural_simplify(dae_sys)  # Reduces DAE index automatically
 ```
 
 ## Component-Based Modeling
@@ -119,9 +119,11 @@ circuit_simple = structural_simplify(circuit)
 ## Code Generation
 
 ```julia
-# Generate optimized Julia function from symbolic system
-prob = ODEProblem(sys_simple, [x => 1.0, y => 0.5],
-                  (0.0, 100.0), [α => 0.1, β => 0.05])
+# Uses sys_simple from "Basic Pattern" (the x, y, α, β system), not the DAE or circuit systems
+u0 = [x => 1.0, y => 0.5]
+tspan = (0.0, 100.0)
+p = [α => 0.1, β => 0.05]
+prob = ODEProblem(sys_simple, u0, tspan, p)
 
 # ModelingToolkit auto-generates sparse Jacobian
 prob_sparse = ODEProblem(sys_simple, u0, tspan, p, jac = true, sparse = true)

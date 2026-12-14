@@ -84,10 +84,10 @@ Test setup: [testing-julia-package](../testing-julia-package/SKILL.md).
 Removing an export breaks `using MyPkg; helper` for anyone relying on it.
 
 - Truly internal (undocumented, test-only): low risk; patch or minor release.
-- Documented in docs, README, or examples: public. Removal is breaking under SemVer (major bump). To stop injecting it into caller scope without breaking, keep it as `public` and deprecate the bare name:
+- Documented in docs, README, or examples: public. Removal is breaking under SemVer (major bump). To avoid breaking callers, keep exporting the deprecated name through a compatibility period, then remove the export in the next breaking release (marking it `public` if it stays supported API):
 
   ```julia
-  Base.@deprecate_binding old_name new_name   # or @deprecate f(x) g(x)
+  Base.@deprecate_binding old_name new_name   # or @deprecate f(x) g(x); keep `export old_name` for now
   ```
 
 ## Pitfalls

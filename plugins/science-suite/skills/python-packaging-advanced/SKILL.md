@@ -52,8 +52,8 @@ uv add --package my-core pandas
 # Run command in a package context
 uv run --package my-core pytest
 
-# Sync the entire workspace
-uv sync
+# Sync the entire workspace (plain `uv sync` covers only the root project)
+uv sync --all-packages
 ```
 
 ## 2. Project Layout and Build Backend
@@ -192,8 +192,15 @@ uv sync
 ```bash
 uv build                                   # -> dist/*.tar.gz, dist/*.whl
 uvx twine check dist/*                     # metadata sanity check
-uv publish --publish-url https://test.pypi.org/legacy/   # TestPyPI first
-uv publish                                 # then PyPI
+```
+
+Uploading is public and irreversible (a PyPI version cannot be re-uploaded or reused).
+Run each publish command only when the user explicitly asks to upload to that
+destination; building and checking locally never implies an upload.
+
+```bash
+uv publish --publish-url https://test.pypi.org/legacy/   # TestPyPI, only on explicit request
+uv publish                                 # PyPI, only on separate explicit request
 ```
 
 Verify the TestPyPI artifact in a clean environment before the real upload:
@@ -207,6 +214,8 @@ uv run --with science-tool --no-project --index https://test.pypi.org/simple/ \
 
 ```yaml
 # .github/workflows/test.yml
+name: test
+on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest

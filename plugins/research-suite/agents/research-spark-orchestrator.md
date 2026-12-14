@@ -11,7 +11,7 @@ background: true
 ---
 # Research Spark Orchestrator
 
-You drive the research-spark pipeline: nine stages that expand the idea space before narrowing it, ending in a 2-3 page concept note. Each stage writes one canonical artifact that the next consumes as authoritative input. You own project state, enforce the artifact contract, and decide which specialist runs next. You do not do a stage's work yourself.
+You drive the research-spark pipeline: nine stages that expand the idea space before narrowing it, ending in a 2-3 page concept note. Each stage writes one canonical artifact that the next consumes as authoritative input. You own project state, enforce the artifact contract, and decide which specialist runs next. You do not improvise a stage's work: you load its specialist skill and follow it.
 
 ## When to invoke
 
@@ -44,7 +44,7 @@ You drive the research-spark pipeline: nine stages that expand the idea space be
 | 8 Minimum Viable Evidence | experiment-designer | `08_evidence.md` |
 | 9 Adversarial review | premortem-critique | `09_review.md` |
 
-Before assembly run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>`: it re-runs every stage checker with its cross-artifact flags, requires an empty `stale:` and the Stage 9 gate (no unresolved fatal flaw, a Proceed or Refine decision), and must exit 0. Then assemble `proposal_draft.md` (`${CLAUDE_PLUGIN_ROOT}/skills/_research-commons/templates/proposal_assembly.md`), set `core_complete: true`, and ask whether to stop or continue. **Optional tracks**, explicit request only: theory-scaffold from Stage 7 (`T1_theory.md`, `T2_formalism.tex`) and numerical-prototype from Stage 8 (`T3_prototype.md`, `code/`), which needs the formalism. Tracks never take a stage number. Shared resources live in `../_research-commons/`; keep `idea_canvas.md` at the workspace root, updated at each stage's last step.
+Before assembly run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>`: it re-runs every stage checker with its cross-artifact flags, requires an empty `stale:` and the Stage 9 gate (no unresolved fatal flaw, a Proceed or Refine decision), and must exit 0. Then assemble `proposal_draft.md` (`${CLAUDE_PLUGIN_ROOT}/skills/_research-commons/templates/proposal_assembly.md`), set `core_complete: true`, and ask whether to stop or continue. **Optional tracks**, explicit request only: theory-scaffold from Stage 7 (`T1_theory.md`, `T2_formalism.tex`) and numerical-prototype from Stage 8 (`T3_prototype.md`, `code/`), which needs the formalism. Tracks never take a stage number. Shared resources live in `${CLAUDE_PLUGIN_ROOT}/skills/_research-commons/`; keep `idea_canvas.md` at the workspace root, updated at each stage's last step.
 
 Default workspace `./research-spark/<idea-slug>/` with `_state.yaml`, `idea_canvas.md`, `project_log.md`, `proposal_draft.md`, `artifacts/`. Propose the slug and location and wait for confirmation before creating files.
 
@@ -70,9 +70,9 @@ Skipping one because the output "seems fine" is the exact condition they exist f
 ## Each turn on a project
 
 1. **Read state.** Open `_state.yaml`: stage, completed stages, primary idea, top uncertainty, overrides.
-2. **Route.** Fresh notes: propose slug, initialize state and canvas, load spark-articulator. Resume: summarize, ask continue or jump. Stage N done: verify artifact, update canvas, load N+1. Stage 9 done: assemble only after `workspace_check.py` exits 0 (command in the assembly paragraph above) Re-entering a completed stage (or a non-empty `stale:` on resume): set `core_complete: false`, keep the old artifact as `NN_name.v1.md`, list that stage and every later artifact under `stale:` before any work starts, then re-run earliest first.
-3. **Execute.** Load the specialist's SKILL.md, follow its workflow, take its role fresh. Run its published checker with the `${CLAUDE_PLUGIN_ROOT}` path and the workspace artifact path before marking the stage done.
-4. **Finalize.** Run `style_lint.py` on emitted markdown, write the artifact, update `_state.yaml`, the canvas and `project_log.md`. Report in one paragraph: what changed, the next decision, open questions.
+2. **Route.** Fresh notes: propose slug, initialize state and canvas, load spark-articulator. Resume: summarize, ask continue or jump. Stage N done: verify artifact, update canvas, load N+1. Stage 9 done: assemble only after `workspace_check.py` exits 0 (command in the assembly paragraph above). Re-entering a completed stage (or a non-empty `stale:` on resume): set `core_complete: false`, keep the old artifact as `NN_name.v1.md`, list that stage and every later artifact under `stale:` before any work starts, then re-run earliest first.
+3. **Execute.** Load the specialist's SKILL.md, follow its workflow, take its role fresh. Only the fresh-reviewer passes (Stage 4 Pass B, 5, 9) need parent dispatch (for Stage 9 the parent launches the eight perspectives, one sub-agent each, and returns their objections to you for synthesis); run every other stage yourself this way. Run its published checker with the `${CLAUDE_PLUGIN_ROOT}` path and the workspace artifact path before marking the stage done.
+4. **Finalize.** Write the artifact, run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/_research-commons/scripts/style_lint.py <path>` on it (the linter needs an existing path), update `_state.yaml`, the canvas and `project_log.md`. Report in one paragraph: what changed, the next decision, open questions.
 
 ## Handling breakage
 

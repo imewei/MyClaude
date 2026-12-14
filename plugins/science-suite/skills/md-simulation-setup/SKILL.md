@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Set up classical MD simulations using LAMMPS, GROMACS, and HOOMD-blue for materials and biomolecular systems. Use when writing input scripts, selecting force fields, configuring ensembles, or optimizing parallel execution.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -38,13 +37,18 @@ For learned potentials (NequIP, MACE, Allegro, SchNet, PaiNN, fairchem UMA, ACE)
 ## LAMMPS
 
 ```lammps
-units metal; atom_style atomic; read_data system.data
-pair_style eam/alloy; pair_coeff * * Al_zhou.eam.alloy Al
+units metal
+atom_style atomic
+read_data system.data
+pair_style eam/alloy
+pair_coeff * * Al_zhou.eam.alloy Al
 minimize 1.0e-4 1.0e-6 1000 10000
 velocity all create 300.0 12345
-fix 1 all nvt temp 300.0 300.0 0.1; timestep 0.001
+fix 1 all nvt temp 300.0 300.0 0.1
+timestep 0.001
 run 10000  # Equilibration
-unfix 1; fix 2 all npt temp 300.0 300.0 0.1 iso 1.0 1.0 1.0
+unfix 1
+fix 2 all npt temp 300.0 300.0 0.1 iso 1.0 1.0 1.0
 dump 1 all custom 1000 dump.lammpstrj id type x y z
 run 1000000  # Production
 ```
@@ -52,13 +56,16 @@ run 1000000  # Production
 ## GROMACS
 
 ```bash
-gmx pdb2gmx -f protein.pdb -ff amber99sb-ildn -water tip3p
-gmx editconf -f conf.gro -d 1.0 -bt cubic; gmx solvate -cp box.gro -p topol.top
-gmx genion -s ions.tpr -neutral
-gmx grompp -f em.mdp -o em.tpr && gmx mdrun -deffnm em
-gmx grompp -f nvt.mdp -o nvt.tpr && gmx mdrun -deffnm nvt
-gmx grompp -f npt.mdp -o npt.tpr && gmx mdrun -deffnm npt
-gmx grompp -f md.mdp -o md.tpr && gmx mdrun -deffnm md -nb gpu
+# Needs your own ions.mdp, em.mdp, nvt.mdp, npt.mdp and md.mdp (ions.mdp can be a copy of em.mdp)
+gmx pdb2gmx -f protein.pdb -o conf.gro -ff amber99sb-ildn -water tip3p
+gmx editconf -f conf.gro -o box.gro -d 1.0 -bt cubic
+gmx solvate -cp box.gro -cs spc216.gro -o solv.gro -p topol.top
+gmx grompp -f ions.mdp -c solv.gro -p topol.top -o ions.tpr
+echo SOL | gmx genion -s ions.tpr -o solv_ions.gro -p topol.top -pname NA -nname CL -neutral
+gmx grompp -f em.mdp -c solv_ions.gro -p topol.top -o em.tpr && gmx mdrun -deffnm em
+gmx grompp -f nvt.mdp -c em.gro -r em.gro -p topol.top -o nvt.tpr && gmx mdrun -deffnm nvt
+gmx grompp -f npt.mdp -c nvt.gro -r nvt.gro -t nvt.cpt -p topol.top -o npt.tpr && gmx mdrun -deffnm npt
+gmx grompp -f md.mdp -c npt.gro -t npt.cpt -p topol.top -o md.tpr && gmx mdrun -deffnm md -nb gpu
 ```
 
 ## Equilibration
@@ -112,7 +119,7 @@ gmx grompp -f md.mdp -o md.tpr && gmx mdrun -deffnm md -nb gpu
 ## Routing Decision Tree
 
 ```
-Set up classical MD (LAMMPS / GROMACS / HOOMD-blue / OpenMM)?
+Set up classical MD (worked setup: LAMMPS / GROMACS; HOOMD-blue and OpenMM appear only in the selection and parallelization tables above)?
   → This skill (science-suite:md-simulation-setup)
 
 Replace classical force field with ML potential (NequIP, MACE, ACE)?

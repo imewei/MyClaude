@@ -1,13 +1,12 @@
 ---
 name: self-improving-ai
 disable-model-invocation: true
-description: Research-framework overview of self-improving AI systems — a routing skill that surveys four improvement families (inference-time scaling, self-refinement loops, autonomous research agents, evolutionary program search) and routes to depth-skill companions for tool-specific details. Use when choosing between approaches, when the user is surveying the field, or when an LLM system must improve its own outputs but the right family is not yet decided. Use proactively when the user mentions self-improving AI, test-time compute, inference-time scaling, best-of-N, tree-of-thoughts, MCTS for reasoning, Self-Refine, STaR, Reflexion, AlphaEvolve, autonomous research agents, or multi-agent research loops (AutoGen, CrewAI, LangGraph, smolagents). For the DSPy programmatic-prompt-optimization path specifically, see `dspy-basics`. For Constitutional AI / RLAIF / DPO / KTO / PPO training specifically, see `rlaif-training`.
+description: Research-framework overview of self-improving AI systems — a routing skill that surveys six improvement families (programmatic prompt optimization, inference-time scaling, self-refinement loops, constitutional AI / RLAIF, autonomous research agents, evolutionary program search) and routes to depth-skill companions for tool-specific details. Use when choosing between approaches, when the user is surveying the field, or when an LLM system must improve its own outputs but the right family is not yet decided. Use proactively when the user mentions self-improving AI, test-time compute, inference-time scaling, best-of-N, tree-of-thoughts, MCTS for reasoning, Self-Refine, STaR, Reflexion, AlphaEvolve, autonomous research agents, or multi-agent research loops (AutoGen, CrewAI, LangGraph, smolagents). For the DSPy programmatic-prompt-optimization path specifically, see `dspy-basics`. For Constitutional AI / RLAIF / DPO / KTO / PPO training specifically, see `rlaif-training`.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -26,7 +25,7 @@ For self-improving AI system design, prompt optimization, and autonomous researc
 
 ---
 
-## The four families of self-improvement
+## The families of self-improvement
 
 Pick the family that matches the signal you can cheaply measure:
 
@@ -35,7 +34,9 @@ Pick the family that matches the signal you can cheaply measure:
 3. **Self-refinement loops** — generate → critique → revise. The model is its own verifier or shares one with a downstream checker. Self-Refine, STaR (rationalization bootstrap), Reflexion (verbal RL).
 4. **Constitutional AI / RLAIF** — AI-generated preference labels drive a learned reward model or direct preference optimization. Replaces the expensive human-labelled pair stage of RLHF.
 
-A fifth nascent family — **evolutionary search over prompt programs** (AlphaEvolve, OpenEvolve) — combines genetic programming with LLM-as-mutation-operator and is currently the state of the art for coding / math-proof domains.
+5. **Autonomous research loops** — multi-agent planner/critic/tool-use loops (AutoGen, CrewAI, LangGraph, smolagents) that iterate on long-horizon research or coding tasks.
+
+A sixth nascent family — **evolutionary search over prompt programs** (AlphaEvolve, OpenEvolve) — combines genetic programming with LLM-as-mutation-operator and is currently the state of the art for coding / math-proof domains.
 
 ---
 
@@ -59,7 +60,9 @@ A fifth nascent family — **evolutionary search over prompt programs** (AlphaEv
 ```python
 import dspy
 
-# Configure the LM backend once
+# Configure the LM backend once. CAUTION: this hosted provider receives the prompts, labelled
+# examples and context during compilation; confirm provider and data scope with the user first
+# (or point `dspy.LM` at a local model).
 dspy.settings.configure(lm=dspy.LM("openai/gpt-4o-mini"))
 
 class AnswerQuestion(dspy.Signature):
@@ -118,12 +121,12 @@ The verifier (`is_good`) can be: a unit-test pass/fail, a reward-model score abo
 
 ## Depth companions
 
-This skill is the taxonomy-level orchestrator. For in-depth patterns on the two most mature families, see the dedicated depth-skills:
+This skill is the taxonomy-level orchestrator. For in-depth patterns on the two most mature families (programmatic prompts and RLAIF), see the dedicated depth-skills:
 
 - **[DSPy Basics](../dspy-basics/SKILL.md)** — Signatures, Modules, ChainOfThought / ReAct / Retrieve, MIPROv2 / BootstrapFewShot / COPRO / BetterTogether optimizers, evaluation design.
 - **[RLAIF Training](../rlaif-training/SKILL.md)** — DPO / KTO / IPO / PPO with `trl`, Constitutional AI critique loops, preference generation (LLM-as-judge / constitutional / self-rewarding), reward-hacking failure modes.
 
-The other two families (inference-time scaling and autonomous research loops) are covered in-line above; they do not yet have enough stable API surface to warrant dedicated depth skills.
+The remaining families (inference-time scaling, self-refinement, autonomous research loops, evolutionary search) are covered in-line above; they do not yet have enough stable API surface to warrant dedicated depth skills.
 
 ## Composition with neighboring skills
 

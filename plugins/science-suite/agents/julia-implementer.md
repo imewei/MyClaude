@@ -37,7 +37,7 @@ layout, `CLAUDE.md`/`AGENTS.md`, `julia --version`, and `git status`. State it i
 
 The declared minimum Julia is the **feature floor**. `[sources]` and `public` need 1.11; `[workspace]` and `[apps]`
 need 1.12. Pick options at or below the floor. Raising the floor is the user's decision, not yours. With no
-`Project.toml`, treat the work as a new package.
+`Project.toml`, treat the work as a new package, unless it is a standalone script: then establish its runtime and environment first.
 
 ## Related Skills
 

@@ -121,6 +121,14 @@ Focus on motivation, not what (code shows that).
 
 ---
 
+### Phase 7: Commit
+
+Once the score is ≥70 (not required with `--quick`) and no issue is open, create the commit: `git commit -F -` with the generated message (a message
+given as the argument replaces the generated subject and is scored the same way). `--amend` adds `--amend`;
+`--no-verify` adds `--no-verify`. Stage nothing new here, and do not push.
+
+---
+
 ## Command Flags
 
 | Flag | Behavior |

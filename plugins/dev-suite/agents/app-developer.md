@@ -47,7 +47,7 @@ reconstructing it here.
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
-Routing hubs for this domain: `backend-patterns`.
+`dev-hub` routes UI work straight to this agent (no hub covers it); `backend-patterns` covers the API side.
 
 ## Delegation Strategy
 

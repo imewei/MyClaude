@@ -3,10 +3,9 @@ name: data-and-security
 description: Meta-orchestrator for data layer and security patterns. Routes to database, SQL, caching, search, authentication, and secrets management skills. Use when designing database schemas, optimizing SQL queries, implementing caching, building search, adding authentication, or managing secrets.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -32,10 +31,10 @@ Query plans, index tuning, N+1 elimination, and partitioning for high-throughput
 Cache-aside, write-through, TTL strategy, and Redis/Memcached configuration.
 
 ### [Search Patterns](../search-patterns/SKILL.md)
-Elasticsearch/OpenSearch index design, query DSL, relevance tuning, and vector search.
+Elasticsearch/OpenSearch index design, query DSL, and relevance tuning.
 
 ### [Auth Implementation Patterns](../auth-implementation-patterns/SKILL.md)
-OAuth2, OIDC, JWT, session management, and RBAC/ABAC authorization models.
+OAuth2, OIDC, JWT, session management, and RBAC authorization.
 
 ### [Secrets Management](../secrets-management/SKILL.md)
 Vault, AWS Secrets Manager, environment injection, and secret rotation strategies.
@@ -54,7 +53,7 @@ What is the data or security concern?
 +-- Cache invalidation / TTL / Redis config?
 |   --> dev-suite:caching-patterns
 |
-+-- Full-text or vector search / relevance?
++-- Full-text search / facets / autocomplete / relevance?
 |   --> dev-suite:search-patterns
 |
 +-- Login / OAuth2 / JWT / RBAC?
@@ -75,7 +74,7 @@ What is the data or security concern?
 | ORM, migrations, indexes, pooling        | dev-suite:database-patterns              |
 | EXPLAIN, slow query, N+1, partition      | dev-suite:sql-optimization-patterns      |
 | Redis, TTL, cache-aside, invalidation    | dev-suite:caching-patterns               |
-| Elasticsearch, vector search, DSL        | dev-suite:search-patterns                |
+| Elasticsearch, OpenSearch, full-text, DSL | dev-suite:search-patterns                |
 | OAuth2, OIDC, JWT, RBAC, session         | dev-suite:auth-implementation-patterns   |
 | Vault, AWS SM, .env, secret rotation     | dev-suite:secrets-management             |
 

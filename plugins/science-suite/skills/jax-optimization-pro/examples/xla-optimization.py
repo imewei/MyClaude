@@ -91,15 +91,15 @@ def inspect_jaxpr(fn, *example_args):
 
 def inspect_hlo(fn, *example_args):
     """Get the HLO (XLA) representation."""
-    computation = jax.xla_computation(fn)(*example_args)
-    hlo_text = computation.as_hlo_text()
+    # jax.xla_computation was removed; lower the jitted function instead
+    hlo_text = jax.jit(fn).lower(*example_args).compiler_ir(dialect="hlo").as_hlo_text()
     print("=" * 60)
     print("HLO (XLA High Level Optimizer)")
     print("=" * 60)
     print(hlo_text[:2000])  # First 2000 chars
     if len(hlo_text) > 2000:
         print(f"\n... ({len(hlo_text) - 2000} more characters)")
-    return computation
+    return hlo_text
 
 
 # =============================================================================
@@ -117,8 +117,8 @@ def unfused_operations(x):
 
 def check_fusion(fn, *args):
     """Check if operations are fused in HLO."""
-    computation = jax.xla_computation(fn)(*args)
-    hlo = computation.as_hlo_text()
+    hlo = jax.jit(fn).lower(*args).compiler_ir(dialect="hlo").as_hlo_text()
+    # Caution: lowered HLO is pre-optimization, so no backend fusion is visible and ROOT counts are not kernel launches: inspect compiled HLO (not checked here, jax not installed) and use a profiler for launch counts.
 
     # Look for fusion indicators
     fusion_count = hlo.count("fusion")
@@ -126,7 +126,7 @@ def check_fusion(fn, *args):
 
     # Check for separate kernels (bad)
     kernel_count = hlo.count("ROOT")
-    print(f"Root operations (potential kernel launches): {kernel_count}")
+    print(f"ROOT markers (not a kernel-launch count): {kernel_count}")
 
     return hlo
 

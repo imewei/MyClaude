@@ -15,7 +15,7 @@ That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE
 > For reviewing test coverage on a PR, use `/review-pr` (fans out to the local `pr-test-analyzer` agent among others).
 > This command generates **scientific test suites**: numerical precision assertions (`assert_allclose`, `≈`),
 > property-based tests for mathematical invariants (commutativity, linearity, idempotence), JAX JIT/vmap equivalence and
-> gradient-correctness tests, Julia `@inferred` / `@test_nowarn` type-stability checks, and benchmark suites for
+> gradient-correctness tests, Julia `@inferred` type-stability checks (`@test_nowarn` only checks for warnings), and benchmark suites for
 > performance regression.
 
 $ARGUMENTS
@@ -55,7 +55,7 @@ Options: `--coverage`, `--property-based`, `--benchmarks`, `--scientific`
 4. **Scientific Tests** (if `--scientific`):
    - **Numerical**: Analytical solution comparison, tolerance assertions (`assert_allclose(result, expected,
      rtol=1e-12)`), edge values (empty, zeros, large/small), no inf/nan
-   - **JAX**: JIT equivalence (`jit(fn)(x) == fn(x)`), gradient correctness (analytical vs finite diff), vmap
+   - **JAX**: JIT equivalence (`allclose(jit(fn)(x), fn(x))` with a dtype-justified tolerance, not `==`), gradient correctness (analytical vs finite diff), vmap
      correctness (batched = individual)
 
 5. **Property-Based** (if `--property-based`):
@@ -73,7 +73,7 @@ Options: `--coverage`, `--property-based`, `--benchmarks`, `--scientific`
 ```bash
 pytest --cov=src --cov-report=html --cov-report=term-missing
 npm test -- --coverage
-python analyze_coverage_gaps.py coverage.json
+# read the term-missing / lcov report for the uncovered lines
 ```
 
 ## Test Organization

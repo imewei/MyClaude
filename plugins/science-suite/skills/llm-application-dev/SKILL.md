@@ -1,13 +1,12 @@
 ---
 name: llm-application-dev
 disable-model-invocation: true
-description: Production implementation of LLM applications using LangChain/LangGraph with code examples for RAG pipelines, agentic workflows, cost optimization, and deployment. Use when writing LLM application code, implementing retry logic, or deploying with monitoring.
+description: Patterns for LLM application code with LangChain, covering prompt templates, few-shot examples, retries, and cost and deployment checklists (RAG and agents route through llm-and-ai). Use when writing LLM application code, implementing retry logic, or deploying with monitoring.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -57,9 +56,17 @@ few_shot = FewShotChatMessagePromptTemplate(
 ## Error Handling and Retries
 
 ```python
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=10))
+# Retry only transient errors. These built-ins do not match provider client errors (e.g. the OpenAI
+# connection, timeout, rate-limit classes): add those to the tuple. A request that
+# completed before the connection dropped is billed again on retry, so keep attempts low.
+@retry(
+    retry=retry_if_exception_type((TimeoutError, ConnectionError)),
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(min=1, max=10),
+    reraise=True,
+)
 def call_llm(prompt: str) -> str:
     """Wrap LLM calls with retry logic for transient failures."""
     response = llm.invoke(prompt)

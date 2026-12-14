@@ -38,7 +38,7 @@ For database design, schema modeling, and query optimization, delegate to:
 
 ```python
 from sqlalchemy import Column, Integer, String, ForeignKey, create_engine
-from sqlalchemy.orm import relationship, Session, DeclarativeBase
+from sqlalchemy.orm import relationship, Session, DeclarativeBase, lazyload, selectinload
 
 class Base(DeclarativeBase):
     pass
@@ -85,7 +85,7 @@ alembic downgrade -1
 
 ```python
 # BAD: N+1 queries
-users = session.query(User).all()
+users = session.query(User).options(lazyload(User.orders)).all()  # overrides the mapping's lazy="selectin"
 for user in users:
     print(user.orders)  # Triggers a query per user
 
@@ -102,7 +102,8 @@ for user in users:
 | Equality lookup | B-Tree | `WHERE status = 'active'` |
 | Range scan | B-Tree | `WHERE created_at > '2024-01-01'` |
 | Full-text search | GIN/GiST | `WHERE body @@ to_tsquery('search')` |
-| JSON field | GIN | `WHERE metadata->>'key' = 'val'` |
+| JSONB containment | GIN | `WHERE metadata @> '{"key": "val"}'` |
+| JSON field equality | B-Tree expression index on `((metadata->>'key'))` | `WHERE metadata->>'key' = 'val'` |
 | Partial match | Partial index | `WHERE status = 'active'` on subset |
 
 ### EXPLAIN Analysis

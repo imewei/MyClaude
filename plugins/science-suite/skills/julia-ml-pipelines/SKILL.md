@@ -89,6 +89,7 @@ model = RandomForestClassifier()
 r_trees = range(model, :n_trees; lower=50, upper=500)
 r_depth = range(model, :max_depth; lower=3, upper=20)
 
+# The three strategies below are alternatives: keep one `tuned_model` before fitting.
 # Grid search
 tuned_model = TunedModel(
     model = model,
@@ -98,7 +99,7 @@ tuned_model = TunedModel(
     resampling = CV(nfolds=5)
 )
 
-# Random search (more efficient for large spaces)
+# Alternative: random search (more efficient for large spaces)
 tuned_model = TunedModel(
     model = model,
     tuning = RandomSearch(rng=42),
@@ -107,7 +108,7 @@ tuned_model = TunedModel(
     measure = LogLoss()
 )
 
-# Latin hypercube (space-filling, best coverage)
+# Alternative: Latin hypercube (space-filling, best coverage)
 tuned_model = TunedModel(
     model = model,
     tuning = LatinHypercube(),
@@ -151,9 +152,13 @@ result.per_fold             # Per-fold scores
 ```julia
 using MLJ
 
+# @load returns the model type; instantiate it below
+XGBoostClassifier = @load XGBoostClassifier pkg=XGBoost
+LogisticClassifier = @load LogisticClassifier pkg=MLJLinearModels
+
 models = [
     ("RF", RandomForestClassifier(n_trees=200)),
-    ("XGB", @load XGBoostClassifier()),
+    ("XGB", XGBoostClassifier()),
     ("LR", LogisticClassifier())
 ]
 
@@ -177,10 +182,10 @@ end
 ```julia
 using DrWatson
 
-# Initialize project
+# Initialize project (fresh destination; `force = true` would delete an existing
+# directory at this path, so add it only if the user explicitly asks to overwrite)
 initialize_project("MyMLExperiment";
-    authors = "Name",
-    force = true
+    authors = "Name"
 )
 
 # Project structure created:

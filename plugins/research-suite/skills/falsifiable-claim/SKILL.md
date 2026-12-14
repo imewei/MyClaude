@@ -49,7 +49,7 @@ Columns: `Aim | Purpose | Question | Hypothesis or proposition | Methodology | D
 Say what survives if Aim 1 is negative and which aims run without which. If a negative Aim 1 makes the project impossible, restructure the aims; a negative result should redirect the project, not end it.
 
 ### 5. Feasibility (Fermi) screen
-Run `templates/fermi_screen.md`: two to four order-of-magnitude rows (effect size against noise floor, sample size, compute or time), each with a verdict `reachable`, `below the noise floor` or `unknown: <what is missing>`, plus an overall verdict. Below the floor by an order of magnitude means switch to the backup idea in `05_selection.md` or reframe the aim; do not build the plan around it.
+Run `templates/fermi_screen.md`: two to four order-of-magnitude rows (effect size against noise floor, sample size, compute or time), each with a verdict `reachable`, `below the noise floor` or `unknown: <what is missing>`, plus an overall verdict. Below the floor by an order of magnitude means promote the backup idea in `05_selection.md` (a backup promotion reopens Stages 5 and 6 first, because the Stage 6 checker requires the primary to match Stage 5) or reframe the aim; do not build the plan around it.
 
 ### 6. Theory-track decision
 Write `Needed: yes` or `Needed: no`, because ... in `## Theory track`. Yes when Aim 2 asks to explain a mechanism or develop a model and the system admits a formal one; the orchestrator reads this line, then offers the optional track in `../theory-scaffold/SKILL.md`. Never start it unprompted.

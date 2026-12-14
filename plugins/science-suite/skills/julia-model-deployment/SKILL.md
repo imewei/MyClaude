@@ -1,7 +1,7 @@
 ---
 name: julia-model-deployment
 disable-model-invocation: true
-description: Deploy trained Julia models to production. Covers ONNX.jl model export, Genie.jl/Oxygen.jl REST API serving, PackageCompiler.jl system images for startup elimination, Docker containerization, and interop with Python serving stacks via PythonCall.jl. Use when deploying Julia ML models or reducing startup latency.
+description: Deploy trained Julia models to production. Covers ONNX model inference (ONNXRunTime.jl), Genie.jl/Oxygen.jl REST API serving, PackageCompiler.jl system images for startup elimination, Docker containerization, and interop with Python serving stacks via PythonCall.jl. Use when deploying Julia ML models or reducing startup latency.
 ---
 
 # Julia Model Deployment
@@ -10,7 +10,7 @@ description: Deploy trained Julia models to production. Covers ONNX.jl model exp
 
 For deploying Julia models to production, delegate to:
 
-- **`julia-ml-hpc`**: Julia ML/HPC specialist for ONNX export, REST serving, PackageCompiler system images, and Python interop.
+- **`julia-ml-hpc`**: Julia ML/HPC specialist for ONNX inference, REST serving, PackageCompiler system images, and Python interop.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/julia-ml-hpc.md`
 
 ## Model Serialization with JLD2
@@ -34,9 +34,9 @@ ps_loaded = saved["ps"]
 st_loaded = saved["st"]
 ```
 
-## ONNX Export with ONNXRunTime
+## ONNX Inference with ONNXRunTime
 
-Export models for cross-platform inference:
+Run an existing ONNX model for cross-platform inference:
 
 ```julia
 using ONNXRunTime
@@ -49,16 +49,7 @@ input = Dict("input" => randn(Float32, 784, 1))
 output = model(input)
 ```
 
-To export Julia models to ONNX, trace through the model and serialize:
-
-```julia
-using Flux, ONNXExporter
-
-flux_model = Chain(Dense(784, 256, relu), Dense(256, 10))
-dummy_input = randn(Float32, 784, 1)
-
-ONNXExporter.export_onnx("model.onnx", flux_model, dummy_input)
-```
+Exporting a trained Lux model to ONNX is not covered here: Lux has no direct ONNX exporter, and the General registry has no `ONNXExporter` package. Serve Lux models from the JLD2 `ps`/`st` above, or via Python interop below. To produce an ONNX file, rebuild the architecture as a Flux model, load the trained weights into it, and export that model with `ONNXNaiveNASflux` (check its documentation for the export call).
 
 ## Genie.jl REST API
 
@@ -147,9 +138,10 @@ Build a fully standalone executable:
 create_app(
     ".",                        # Source directory
     "build/serve_app";          # Output directory
-    precompile_execution_file="precompile_script.jl",
-    force=true
+    precompile_execution_file="precompile_script.jl"
 )
+# Do not add force=true by default: it deletes any existing directory at the output path.
+# Pass it only after the user has explicitly authorized replacing that directory.
 ```
 
 ## Docker Multi-Stage Build
@@ -178,11 +170,14 @@ WORKDIR /app
 COPY --from=builder /app/serving.so .
 COPY --from=builder /app/serve.jl .
 COPY --from=builder /app/model.jld2 .
+# The sysimage still needs the project environment and the package/artifact depot at runtime
+COPY --from=builder /app/Project.toml /app/Manifest.toml ./
+COPY --from=builder /root/.julia /root/.julia
 
 EXPOSE 8080
 HEALTHCHECK CMD curl -f http://localhost:8080/health || exit 1
 
-CMD ["julia", "--sysimage=serving.so", "serve.jl"]
+CMD ["julia", "--project=.", "--sysimage=serving.so", "serve.jl"]
 ```
 
 Build and run:

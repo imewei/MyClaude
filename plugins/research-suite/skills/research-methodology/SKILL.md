@@ -52,7 +52,7 @@ The research-spark stack (`research-spark` — 9-stage pipeline + optional theor
 
 Choose the test *before* seeing the data. Adjusting the test to the data distribution after the fact is a form of p-hacking.
 
-- **Continuous outcome, two groups**: t-test if normality + equal variance hold; Mann-Whitney U otherwise.
+- **Continuous outcome, two groups**: Welch's t-test for a mean comparison (it does not need equal variances; use Student's t only if equal variance is justified); if normality fails badly in a small sample, keep the mean as the estimand and use inference suited to the design (for example a bootstrap interval for the mean difference; a label-permutation test needs exchangeability and is not a valid mean test under unequal variances and group sizes); use Mann-Whitney U only for a rank-based question (a pairwise comparison, whether one group tends to exceed the other; stochastic dominance is a stronger claim), since it does not test the mean.
 - **Continuous outcome, >2 groups**: ANOVA (+ Tukey HSD post-hoc) if assumptions hold; Kruskal-Wallis otherwise.
 - **Categorical outcome**: Chi-squared if expected counts ≥ 5; Fisher's exact otherwise.
 - **Paired measurements**: paired t-test or Wilcoxon signed-rank.
@@ -73,7 +73,7 @@ When the design involves multiple tests, commit to the correction scheme in adva
 
 - **Bonferroni**: conservative; family-wise error rate.
 - **Benjamini-Hochberg (FDR)**: less conservative; controls false discovery rate; appropriate when many tests are exploratory.
-- Commit in the pre-registration which outcomes are primary (no correction) vs secondary (corrected).
+- Commit in the pre-registration which outcomes are primary vs secondary (corrected). A single primary test needs no correction. For several co-primary tests, pre-specify the success rule first: if success requires every endpoint to pass, testing each at α controls the type I error for that joint claim; if success requires any one to pass, correct (for example Holm or hierarchical gatekeeping).
 
 ## 3. Effect Size and Uncertainty
 
@@ -90,7 +90,7 @@ A small p-value with a tiny effect size is a statistical fact, not a scientific 
 - `research-quality-assessment` — evaluating existing work against CONSORT/STROBE/PRISMA.
 - `scientific-communication` — writing the methods section once the design is locked in.
 - `evidence-synthesis` — if the study is itself a systematic review or meta-analysis.
-- `experiment-designer` (research-spark Stage 7) — when working inside an active research-spark project, use this instead: it produces an instrument-capability map (3× margin rule), a DoE matrix, a pre-registered metrics file, and a risk register as canonical artifacts.
+- `experiment-designer` (research-spark Stage 8) — when working inside an active research-spark project, use this instead: it produces the claim-to-evidence matrix and design table, and in its optional `## Detailed plan` mode (never entered automatically) an instrument-capability map (3× margin rule), a DoE matrix, a pre-registered metrics file, and a risk register.
 - `scientific-review` — for peer-reviewing someone else's completed study rather than designing your own.
 
 ## Checklist

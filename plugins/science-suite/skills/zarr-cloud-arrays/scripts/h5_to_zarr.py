@@ -17,6 +17,7 @@ references and other unsupported items are listed in the report and make the exi
 Exit codes: 0 ok, 1 error or verification mismatch, 2 items skipped.
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -35,6 +36,11 @@ import zarr
 # HDF5 dimension-scale bookkeeping holds object references that have no Zarr equivalent.
 SKIP_ATTRS = {"DIMENSION_LIST", "REFERENCE_LIST", "CLASS", "NAME", "_Netcdf4Dimid", "_Netcdf4Coordinates", "_NCProperties"}
 DONE = "h5_to_zarr_complete"
+
+
+def _source_id(src: str) -> str:
+    """Opaque identity of a source file: its absolute path is hashed so it never lands in the store."""
+    return hashlib.sha256(os.fsencode(os.path.abspath(src))).hexdigest()
 
 
 def to_json(v):
@@ -246,6 +252,11 @@ def convert_file(src, dst, group, a):
         root = zarr.open_group(dst, mode="a", zarr_format=a.zarr_format)
         if group:
             if group in root and root[group].attrs.get(DONE) and not a.force:
+                at = root[group].attrs
+                if (at.get("source_id"), at.get("source_bytes"), at.get("source_mtime")) != (_source_id(src), res["src_bytes"], os.path.getmtime(src)):
+                    res["status"] = "error"
+                    res["error"] = f"group {group!r} was converted from a different or changed source; rerun with --force"
+                    return res
                 res["status"] = "skipped-complete"
                 return res
             tgt = root.create_group(group, overwrite=True)
@@ -321,7 +332,7 @@ def convert_file(src, dst, group, a):
                                         "chunks": list(chunks), "shards": list(shards or []), "blocks": nblk})
         res["objects_estimate"] += len(groups) + 1
         if not res["mismatches"]:
-            tgt.attrs.update({"source_file": os.path.basename(src), "source_bytes": res["src_bytes"],
+            tgt.attrs.update({"source_file": os.path.basename(src), "source_id": _source_id(src), "source_bytes": res["src_bytes"],
                               "source_mtime": os.path.getmtime(src), DONE: not (skipped and not a.allow_skip)})
     except Exception as e:  # noqa: BLE001  report and continue with the other files
         res["status"] = "error"

@@ -26,7 +26,7 @@ For advanced numerical methods, solver selection, and stability analysis, delega
 |--------------|-----------|----------------------------|-----------------------------|
 | **General ODE** | Non-stiff | `Tsit5()`                 | `solve_ivp(method='RK45')` |
 | **Stiff ODE**   | Stiff     | `QNDF()` or `Rodas4()`    | `solve_ivp(method='BDF')`  |
-| **DAEs**        | Stiff     | `IDA()`                   | `solve_ivp(method='Radau')`|
+| **DAEs**        | Stiff     | `IDA()`                   | Reduce to an ODE first (`solve_ivp` expects `y' = f(t, y)`, e.g. `method='Radau'`), or use a residual-form solver such as `scikits.odes` |
 
 ### PDE
 | Method | Stability | Library |
@@ -100,7 +100,8 @@ def potential_energy(params, positions):
     # Differentiable energy function
     return jnp.sum(params * positions**2)
 
-force_fn = grad(potential_energy, argnums=1)
+def force_fn(params, positions):
+    return -grad(potential_energy, argnums=1)(params, positions)  # F = -∇U
 ```
 
 ## Linear Algebra
@@ -115,16 +116,27 @@ force_fn = grad(potential_energy, argnums=1)
 **Iterative**: CG (SPD), GMRES (general), BiCGSTAB (memory-limited)
 
 ```python
-from scipy.linalg import lu_solve, cho_solve
+import numpy as np
+from scipy.linalg import lu_factor, lu_solve, cho_factor, cho_solve
 from scipy.sparse.linalg import cg, gmres
 
 def solve_linear(A, b, sparse=False, symmetric=False):
+    """symmetric=True means symmetric positive-definite (required for CG / Cholesky)."""
     if sparse:
-        return (cg if symmetric else gmres)(A, b, tol=1e-8)[0]
+        x, info = (cg if symmetric else gmres)(A, b, rtol=1e-8, atol=0.0)
+        if info != 0:
+            raise RuntimeError(f"iterative solver did not converge (info={info})")
+        return x
     elif symmetric:
         return cho_solve(cho_factor(A), b)
     else:
-        return lu_solve(lu_factor(A), b)
+        lu, piv = lu_factor(A)
+        if not lu.diagonal().all():  # exact zero pivot: singular, lu_solve would return inf/nan
+            raise ValueError("singular system")
+        x = lu_solve((lu, piv), b)
+        if not np.isfinite(x).all():  # near-singular pivots overflow without an exact zero
+            raise ValueError("singular or ill-conditioned system")
+        return x
 ```
 
 ## Optimization

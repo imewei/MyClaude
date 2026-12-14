@@ -1,6 +1,6 @@
 ---
 name: git-branch
-description: Full branch lifecycle — finish a branch end-to-end (review, commit, push, merge direct or via PR/MR, sync, cleanup), sweep merged/stale branches, roll back to a prior revision, or manage worktrees
+description: Full branch lifecycle — finish a branch end-to-end (review, commit, push, merge direct or via PR/MR, sync, cleanup), sweep merged/stale branches, roll back to a prior revision, or manage worktrees. Use only when asked to finish, merge, clean up or roll back a branch, or to manage worktrees; not for a plain commit or push.
 argument-hint: "[finish (default)|clean|rollback|worktree] [action-specific options]"
 allowed-tools: [Bash, Read, Task, AskUserQuestion]
 ---

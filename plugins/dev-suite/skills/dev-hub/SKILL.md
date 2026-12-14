@@ -4,10 +4,9 @@ description: >-
   Top-level router for software development lifecycle topics, with a dedicated track for scientific-computing code quality. Use for: FastAPI/asyncio backend services; full-stack web/mobile app development; system architecture (microservices/containers/cloud/CLI tools/Terraform/K8s); test automation/TDD/E2E/coverage/code review; numerical-precision and reproducibility validation for JAX/Julia scientific codebases; GitHub Actions/GitLab CI/deployment pipelines/security scanning/CI errors; Prometheus/Grafana/distributed tracing/SLOs/monitoring/observability/incident response; database schema/SQL optimization/caching/search/authentication/secrets management; Git workflow/technical documentation/Airflow data pipelines/scientific-computing debugging; cross-model Claude+Codex review, verification, debugging and cross-analysis in Herdr TUI or Herdr GUI (second opinion, ask codex, cross-check).
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -50,7 +49,7 @@ What is the primary concern?
 +-- System design / infra / cloud / containers?
 |   --> dev-suite:architecture-and-infra
 |
-+-- Tests / quality gates / coverage / PR review / schema validation?
++-- Tests / quality gates / coverage / PR review / pre-release validation?
 |   --> dev-suite:testing-and-quality
 |
 +-- Build pipelines / deployment automation / SAST / security scanning / CI failure / flaky CI test?
@@ -62,8 +61,14 @@ What is the primary concern?
 +-- Database / SQL / caching / search / secrets / auth?
 |   --> dev-suite:data-and-security
 |
-+-- Git workflow / docs / debugging / Airflow?
++-- Git workflow / documentation standards / debugging / Airflow / Claude Code config cleanup (stale skills, hooks)?
 |   --> dev-suite:dev-workflows
+|
++-- Plan or build a scientific-computing feature (JAX, Julia SciML, neural ODE)?
+|   --> dev-suite:eng-feature-dev
+|
++-- Generate or update a project's docs set?
+|   --> dev-suite:docs
 |
 +-- Second agent on a review, verification, or hard bug (Herdr TUI)?
 |   Triggers: second opinion, ask codex, codex review, cross-check
@@ -94,13 +99,15 @@ What is the primary concern?
 
 | Trigger | Hub skill |
 |---|---|
-| REST APIs, FastAPI, async Python services, message queues | dev-suite:backend-patterns |
+| REST/GraphQL API design (FastAPI services included), message queues, error handling | dev-suite:backend-patterns |
 | Microservices, Terraform, K8s, clean arch | dev-suite:architecture-and-infra |
-| TDD, pytest, Playwright, Cypress, coverage, PR review, code review, schema validation, Pydantic, Zod | dev-suite:testing-and-quality |
+| TDD, pytest, Playwright, Cypress, coverage, PR review, code review, pre-release validation | dev-suite:testing-and-quality |
 | GitHub Actions, GitLab CI, deploy pipeline, SAST, Snyk, Trivy, SBOM, secrets scan, CI failure, flaky CI test, build error | dev-suite:ci-cd-pipelines |
 | Prometheus, Grafana, tracing, SLOs, oncall | dev-suite:observability-and-sre |
-| SQL, database design, migrations, Redis, caching, Elasticsearch, vector search, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
-| Git branching, docs, debugging, Airflow | dev-suite:dev-workflows |
+| SQL, database design, migrations, Redis, caching, Elasticsearch, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
+| Git branching, documentation standards, debugging, Airflow, config cleanup | dev-suite:dev-workflows |
+| Generate or update a project's docs | dev-suite:docs |
+| Plan or build a scientific-computing feature | dev-suite:eng-feature-dev |
 | Which skill fits, route this to a skill, suggest a skill, Jev skill routing | dev-suite:jev-skill-router |
 | Three-brain flow, herdr flow, plan-build-review-ship, multi-agent workflow from request to draft PR (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:three-brain-flow |
 | Two-brain flow, plan-build-review-ship with Claude and Codex only, no agy or OMP (Herdr GUI) | dev-suite:two-brain-flow |

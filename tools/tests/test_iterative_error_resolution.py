@@ -479,6 +479,8 @@ class TestCommitPushFailurePropagates:
             ],
         )
         monkeypatch.setattr(eng, "apply_fix", lambda err: engine.FixResult.SUCCESS)
+        monkeypatch.setattr(eng, "_tracked_changes", lambda **_: "")
+        monkeypatch.setattr(eng, "_detached_head", lambda: False)
         monkeypatch.setattr(eng, "commit_fixes", lambda fixes, it: False)
 
         def boom() -> None:
@@ -527,6 +529,8 @@ def _drive_one_iteration(
         ],
     )
     monkeypatch.setattr(eng, "apply_fix", apply)
+    monkeypatch.setattr(eng, "_tracked_changes", lambda **_: "")
+    monkeypatch.setattr(eng, "_detached_head", lambda: False)
     monkeypatch.setattr(eng, "commit_fixes", lambda fixes, it: True)
     monkeypatch.setattr(eng, "trigger_workflow", lambda: "999")
     monkeypatch.setattr(eng, "wait_for_completion", lambda run_id, timeout=600: True)
@@ -579,12 +583,15 @@ class TestTriggerMatchesTheDispatchedRun:
                 self.stdout = stdout
 
         def run(cmd: list[str], **kwargs: Any) -> Any:
+            if cmd == ["git", "rev-parse", "--abbrev-ref", "HEAD"]:
+                return Result("feature/x\n")
             if cmd[:2] == ["git", "rev-parse"]:
                 return Result(self.SHA + "\n")
             if cmd[:3] == ["gh", "run", "list"]:
                 assert "databaseId,headSha,event" in cmd
                 return Result(engine.json.dumps(next(lists)))
             if cmd[:3] == ["gh", "workflow", "run"]:
+                assert cmd[-2:] == ["--ref", "feature/x"]
                 return Result("")
             raise AssertionError(f"unexpected subprocess call: {cmd}")
 
@@ -603,3 +610,74 @@ class TestTriggerMatchesTheDispatchedRun:
             ],
         )
         assert make_engine().trigger_workflow() == "2"
+
+    def test_detached_head_is_refused_before_any_dispatch(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        class Result:
+            stdout = "HEAD\n"
+
+        def run(cmd: list[str], **kwargs: Any) -> Any:
+            assert cmd[0] == "git", f"dispatched from a detached HEAD: {cmd}"
+            return Result()
+
+        monkeypatch.setattr(engine.subprocess, "run", run)
+        assert make_engine().trigger_workflow() is None
+
+
+class TestDirtyTreeIsNotCommitted:
+    """The engine stages every tracked change, so it must refuse a dirty tree."""
+
+    def test_uncommitted_tracked_changes_abort_before_any_fix(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        eng = make_engine(auto_commit=True, max_iterations=1)
+        _drive_one_iteration(monkeypatch, eng, "success", suppress=False)
+        monkeypatch.setattr(eng, "_detached_head", lambda: False)
+        monkeypatch.setattr(eng, "_tracked_changes", lambda **_: " M src/app.py")
+
+        def boom(err: Any) -> Any:
+            raise AssertionError("a fix ran on a dirty tree")
+
+        monkeypatch.setattr(eng, "apply_fix", boom)
+        assert eng.run("123") is False
+
+    def test_own_knowledge_base_write_is_not_a_dirty_tree(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        class Result:
+            stdout = " M .github/fix-knowledge-base.json\n M src/app.py\n"
+
+        monkeypatch.setattr(engine.subprocess, "run", lambda *a, **k: Result())
+        eng = make_engine()
+        # Not the engine's own write (nothing saved yet): a user edit, so it counts
+        assert ".github/fix-knowledge-base.json" in eng._tracked_changes(ignore_kb=True)
+        eng.knowledge_base.save()
+        assert eng._tracked_changes(ignore_kb=True) == " M src/app.py"
+        assert ".github/fix-knowledge-base.json" in eng._tracked_changes()
+        # A staged kb edit (MM) is the user's even when the working copy matches
+        Result.stdout = "MM .github/fix-knowledge-base.json\n"
+        assert eng._tracked_changes(ignore_kb=True) != ""
+
+    def test_detached_head_aborts_before_any_fix(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        eng = make_engine(auto_commit=True, max_iterations=1)
+        _drive_one_iteration(monkeypatch, eng, "success", suppress=False)
+        monkeypatch.setattr(eng, "_detached_head", lambda: True)
+        applied: list[Any] = []
+        monkeypatch.setattr(eng, "apply_fix", lambda e: applied.append(e))
+        assert eng.run("123") is False
+        assert applied == []
+
+    def test_knowledge_base_edit_on_disk_is_not_overwritten(self, repo: Path) -> None:
+        eng = make_engine()
+        kb = eng.knowledge_base
+        kb.save()
+        kb.kb_file.write_text('{"user": "edit"}')
+        kb.save()
+        assert kb.kb_file.read_text() == '{"user": "edit"}'
+        kb.last_written = kb.kb_file.read_text()
+        kb.kb_file.unlink()
+        kb.save()
+        assert not kb.kb_file.exists()

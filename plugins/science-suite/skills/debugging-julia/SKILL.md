@@ -62,7 +62,7 @@ Pass representative values; JET infers from types. `report_package(MyPkg)` cover
 - `@assert cond "message"` fails fast where a wrong value first appears.
 - `julia --check-bounds=yes` turns out-of-bounds access (including under `@inbounds`) into errors.
 - Silent numeric corruption: check `isfinite`/`isnan` at loop boundaries; `Test.@inferred` for type surprises; compare against a reference or higher-precision (`BigFloat`) run.
-- Wrong results with threads: rerun with `JULIA_NUM_THREADS=1`; a change in output indicates a data race.
+- Wrong results with threads: rerun with `JULIA_NUM_THREADS=1`; a change in output is a clue, not proof of a data race (parallel reductions also change floating-point summation order); verify synchronization separately.
 - Hangs: run with `timeout` and send `SIGQUIT` (or `kill -QUIT`) for a Julia stack dump on Unix, `Ctrl-\` on a terminal.
 
 Remove instrumentation afterwards; keep only genuine invariants.
@@ -70,7 +70,7 @@ Remove instrumentation afterwards; keep only genuine invariants.
 ## Step 6: Minimize and fix
 
 - Cut to one argument, one input, one code path.
-- If recent, `git bisect run` between a known-good and known-bad commit finds the introducing change. Each step executes historical code, so bisect only commits you trust.
+- If recent, `git bisect run` between a known-good and known-bad commit finds the introducing change. Each step executes historical code, so bisect only commits you trust. Bisecting changes the checkout: run it only after the user authorizes it, and in a disposable worktree (`git worktree add`) so the main checkout is untouched.
 - Confirm the fix with the exact minimal reproduction and add a regression test ([testing-julia-package](../testing-julia-package/SKILL.md)).
 - Show a small before/after snippet when presenting the fix.
 

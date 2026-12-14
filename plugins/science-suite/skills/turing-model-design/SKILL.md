@@ -48,7 +48,7 @@ end
     σ_global ~ truncated(Normal(0, 5), 0, Inf)
 
     # Group-level parameters
-    n_groups = length(unique(groups))
+    n_groups = maximum(groups)  # groups must be integer labels 1:n_groups; remap raw labels first, e.g. indexin(raw, unique(raw))
     μ_group ~ filldist(Normal(μ_global, σ_global), n_groups)
 
     # Likelihood
@@ -75,6 +75,10 @@ using Turing, OrdinaryDiffEq, SciMLSensitivity
     sol = solve(remake(prob; p = [α, β]), Tsit5();
                 saveat = t_obs,
                 sensealg = ForwardDiffSensitivity())
+    if sol.retcode != ReturnCode.Success || length(sol.t) != length(t_obs)  # failed or incomplete solve: reject this draw
+        Turing.@addlogprob! -Inf
+        return
+    end
     y_obs .~ Normal.(Array(sol), σ)
 end
 ```
@@ -87,13 +91,14 @@ Wide Lux networks have many parameters; pack them in a `ComponentArray` so Turin
 
 ```julia
 using Lux, ComponentArrays, Random
+using LinearAlgebra: I
 
 nn = Chain(Dense(2, 16, tanh), Dense(16, 2))
 ps_init, st = Lux.setup(Random.default_rng(), nn)
 
 @model function nn_regression(x, y, st)
     nn_dim = length(ComponentArray(ps_init))
-    θ ~ MvNormal(zeros(nn_dim), I)                     # flat prior on weights
+    θ ~ MvNormal(zeros(nn_dim), I)                     # standard-normal prior: regularizes weights toward 0 (not flat)
     p = ComponentArray(θ, getaxes(ComponentArray(ps_init)))
     pred, _ = nn(x, p, st)
     y .~ Normal.(vec(pred), 0.1)

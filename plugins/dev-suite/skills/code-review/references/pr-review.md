@@ -62,6 +62,10 @@ Assign severity to each finding:
 
 ## Phase 4 — VALIDATE
 
+Validation runs in the current checkout, so it only counts when `git rev-parse HEAD` equals the head SHA recorded when the diff was
+fetched (`gh pr view <NUMBER> --json headRefOid`, read once then; a newer PR head means the review is stale) and `git status --porcelain` is empty. Otherwise, do not switch branches unasked: skip this phase and
+report validation as not run.
+
 Run available validation commands:
 
 Detect the project type from config files (`package.json`, `Cargo.toml`, `go.mod`, `pyproject.toml`, etc.), then run the appropriate commands:
@@ -155,17 +159,20 @@ Create review artifact at `.claude/reviews/pr-<NUMBER>-review.md` unless the rep
 
 ## Phase 7 — PUBLISH
 
+Publish against the head SHA the patch was fetched at; inline comment positions must come from that same patch and from files read at that SHA (`git show <SHA>:<path>`), not from a later fetch or a branch name. If `gh pr view <NUMBER> --json headRefOid` now differs, the review is stale: stop and say so instead of approving or commenting.
+
+Posting is visible to others and an approval can unblock a merge. Post only when the user asked for the review to be
+published or confirms now; otherwise skip to Phase 8 with the review printed here.
+
 Post the review to GitHub:
 
 ```bash
-# If APPROVE
-gh pr review <NUMBER> --approve --body "<summary of review>"
-
-# If REQUEST CHANGES
-gh pr review <NUMBER> --request-changes --body "<summary with required fixes>"
-
-# If COMMENT only (draft PR or informational)
-gh pr review <NUMBER> --comment --body "<summary>"
+# event is APPROVE, REQUEST_CHANGES or COMMENT. commit_id pins the review to the reviewed SHA,
+# so the review is recorded against that commit; whether a later push keeps or dismisses it is up to branch protection.
+gh api "repos/{owner}/{repo}/pulls/<NUMBER>/reviews" \
+  -f commit_id="<the head SHA read when the patch was fetched>" \
+  -f event="<APPROVE|REQUEST_CHANGES|COMMENT>" \
+  -f body="<summary of review>"
 ```
 
 For inline comments on specific lines, use the GitHub review comments API:
@@ -175,7 +182,7 @@ gh api "repos/{owner}/{repo}/pulls/<NUMBER>/comments" \
   -f path="<file>" \
   -F line=<line-number> \
   -f side="RIGHT" \
-  -f commit_id="$(gh pr view <NUMBER> --json headRefOid --jq .headRefOid)"
+  -f commit_id="<the head SHA read when the patch was fetched>"
 ```
 
 Alternatively, post a single review with multiple inline comments at once:

@@ -40,7 +40,7 @@ scaler = GradScaler()
 for batch in dataloader:
     optimizer.zero_grad()
     with autocast():
-        outputs = model(batch.inputs)
+        outputs = compiled_model(batch.inputs)
         loss = criterion(outputs, batch.labels)
     scaler.scale(loss).backward()
     scaler.step(optimizer)
@@ -58,20 +58,27 @@ for batch in dataloader:
 
 ### DDP Pattern
 ```python
+import torch
 import torch.distributed as dist
 from torch.nn.parallel import DistributedDataParallel as DDP
+from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
 def train_ddp(rank, world_size):
     dist.init_process_group("nccl", rank=rank, world_size=world_size)
     model = DDP(YourModel().to(rank), device_ids=[rank])
+    optimizer = torch.optim.AdamW(model.parameters())
     sampler = DistributedSampler(dataset, num_replicas=world_size, rank=rank)
 
     for epoch in range(num_epochs):
         sampler.set_epoch(epoch)  # Shuffle differently each epoch
-        for batch in DataLoader(dataset, sampler=sampler):
-            # Training loop
-            pass
+        for x, y in DataLoader(dataset, sampler=sampler):
+            optimizer.zero_grad()
+            criterion(model(x.to(rank)), y.to(rank)).backward()
+            optimizer.step()
+
+# Under torchrun read the env: RANK (global) for init_process_group and the sampler, LOCAL_RANK for the
+# CUDA device, WORLD_SIZE for world_size. On one node the two ranks coincide, as this function assumes.
 
 # Launch: torchrun --nproc_per_node=4 train.py
 ```
@@ -141,7 +148,7 @@ def distillation_loss(student_logits, teacher_logits, labels, T=3.0, alpha=0.5):
 ```python
 from peft import LoraConfig, get_peft_model
 
-lora_config = LoraConfig(r=8, lora_alpha=32, target_modules=["q_proj", "v_proj"])
+lora_config = LoraConfig(r=8, lora_alpha=32, target_modules=["c_attn"], fan_in_fan_out=True)  # GPT-2: fused QKV Conv1D
 model = get_peft_model(AutoModelForCausalLM.from_pretrained("gpt2"), lora_config)
 model.print_trainable_parameters()  # Only 0.2% trainable!
 ```

@@ -116,7 +116,7 @@ availability_slo = SLO(
 
 def calc_error_budget(slo, actual):
     target = slo.slis[0].target
-    consumed = (target - actual) / (1 - target)
+    consumed = (1 - actual) / (1 - target)  # fraction of the error budget spent
     return {'target':target, 'actual':actual, 'remaining':1-consumed,
             'status':'HEALTHY' if 1-consumed>0.2 else 'AT_RISK'}
 ```
@@ -165,7 +165,8 @@ class IncidentManager:
         return inc
 
     def postmortem(self, inc):
-        mttr = (inc.resolved_at - inc.detected_at).seconds / 60
+        end = inc.resolved_at or datetime.now()  # unresolved: duration so far
+        mttr = (end - inc.detected_at).total_seconds() / 60
         return f"""# Post-Mortem: {inc.title}
 - Severity: {inc.severity.value}
 - Duration: {mttr:.2f}min

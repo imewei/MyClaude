@@ -12,7 +12,7 @@ The setup step downloads third-party code from GitHub. If the environment cannot
 
 ## Obtain a pinned checkout
 
-Pick a tagged release compatible with the Julia version in use (check the repository's releases). Pin a tag or commit; do not track a moving branch in CI. Keep the checkout outside the project:
+Pick a tagged release compatible with the Julia version in use (check the repository's releases). Pin a tag or commit; do not track a moving branch in CI. The clone below pins a tag (`--branch` accepts only a branch or tag); to pin a commit, clone without `--depth 1`, then run `git -C "$JULIACHECK_DIR" checkout <commit>`. Keep the checkout outside the project:
 
 ```sh
 export JULIACHECK_DIR="${JULIACHECK_DIR:-$HOME/.cache/JuliaCheck.jl}"
@@ -20,7 +20,7 @@ git clone --branch <release-tag> --depth 1 https://github.com/tiobe/JuliaCheck.j
 julia --project="$JULIACHECK_DIR" -e 'using Pkg; Pkg.instantiate()'
 ```
 
-If the checkout exists, only run the `instantiate` line. Replace `<release-tag>` with a real release before running.
+If the checkout exists, first verify it is at the pin (`git -C "$JULIACHECK_DIR" describe --tags --exact-match`, or `rev-parse HEAD` for a commit) and that `git -C "$JULIACHECK_DIR" status --porcelain --untracked-files=all` prints nothing (no local edits); if either fails, stop and ask the user before changing the checkout (`git -C "$JULIACHECK_DIR" fetch --depth 1 origin tag <release-tag>` then `git -C "$JULIACHECK_DIR" checkout <release-tag>`, or recreate it). Run the `instantiate` line only once the checkout is at the pin. Replace `<release-tag>` with a real release before running.
 
 ## Run it
 

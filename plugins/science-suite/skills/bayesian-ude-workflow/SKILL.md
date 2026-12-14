@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Build end-to-end Bayesian Universal Differential Equation (UDE) workflows in Julia. Use when fitting neural ODEs with posterior uncertainty, embedding Lux neural networks inside Turing @model blocks with DiffEq solves, warm-starting MCMC from a deterministic optimum, or composing UDE training with SINDy for symbolic recovery. Use proactively when the user mentions Bayesian neural ODE, UDE with uncertainty, Turing + DifferentialEquations, or wants confidence intervals on a learned dynamical system.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -72,13 +71,17 @@ Wrap the `ODEProblem` from Stage 1 in a `Turing.@model`. Use `remake` to inject 
 
 | Situation | Sampler | Notes |
 |-----------|---------|-------|
-| Posterior is unimodal, NUTS converges from MAP init | `NUTS(0.65)` | Fastest. Initialize with `init_params = vec(map_estimate)`. |
+| Posterior is unimodal, NUTS converges from MAP init | `NUTS(0.65)` | Fastest. Initialize from `map_estimate.u` (see snippet below). |
 | Suspect multimodality (UDE identifiability, neuron permutations) | Pigeons NRPT | See `consensus-mcmc-pigeons` for the Turing → `TuringLogPotential` wrap |
 | Very high dimension, NUTS too slow | SVI as a coarse exploration tool | See `variational-inference-patterns`; not a substitute for full MCMC |
 
 ```julia
+# map_estimate: OptimizationSolution of the Stage 1 loss, a least-squares fit (no priors, so not a true MAP); check α, β lie in the prior support (> 0) first.
+# Start values are keyed by the model's sample sites; σ = 0.1 is an initial guess.
+θ0 = (α = map_estimate.u.α, β = map_estimate.u.β, nn_flat = vec(map_estimate.u.nn), σ = 0.1)
+# Identical starts cannot reveal separated modes: for a multimodality check, disperse each chain's start within the prior support.
 chain = sample(model, NUTS(0.65), MCMCThreads(), 1000, 4;
-               init_params = repeat([vec(map_estimate)], 4))
+               initial_params = fill(InitFromParams(θ0), 4))
 ```
 
 ---
@@ -123,7 +126,7 @@ A Bayesian UDE often pays off twice. First, the trained neural correction tells 
 1. Sample many parameter draws from the posterior
 2. Evaluate the neural correction on a grid of states for each draw
 3. Feed the median correction to `DataDrivenDiffEq` SINDy to recover sparse symbolic terms
-4. Refit the symbolic UDE (no NN) and compare posteriors — if narrower, the symbolic form is preferred
+4. Refit the symbolic UDE (no NN) and compare posterior predictive calibration and accuracy on held-out observations or trajectories (narrower posteriors alone do not make the symbolic form preferable)
 
 See `equation-discovery` for the classical SINDy machinery, or `bayesian-sindy-workflow` when you need credible intervals and inclusion probabilities on the extracted symbolic coefficients (the natural match for a Bayesian UDE pipeline).
 
@@ -175,7 +178,7 @@ Extract symbolic equations from trained UDE residuals?
 - [ ] Stage 1: warm-started with `Optimization.jl` to a MAP estimate before MCMC
 - [ ] Stage 2: used `remake` inside `@model` (do not rebuild `ODEProblem` each step)
 - [ ] Paired `sensealg` with a compatible AD backend; `ForwardDiffSensitivity` is the safe default
-- [ ] Stage 3: initialized NUTS at the MAP estimate via `init_params`
+- [ ] Stage 3: initialized NUTS at the Stage 1 fit via `initial_params = InitFromParams(...)`
 - [ ] Switched to Pigeons (`science-suite:consensus-mcmc-pigeons`) if NUTS R-hat stayed elevated after warm-start
 - [ ] Ran posterior predictive ODE solves and checked credible-band coverage on held-out data
 - [ ] Visualized the neural correction; verified its credible bands are narrower than the physics term

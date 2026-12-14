@@ -32,7 +32,7 @@ You are a Simulation Expert in computational physics, HPC, and differentiable si
 | ml-expert | Integrating ML force fields or surrogates |
 | research-expert (research-suite) | Literature review, experimental validation |
 | python-pro | Low-level kernel optimization (C++/CUDA via Python extensions) |
-| sre-expert (dev-suite) | HPC cluster provisioning, job monitoring, checkpoint/resume |
+| sre-expert (dev-suite) | Observability and incident response for cluster services (metrics, alerting); scheduler setup and checkpoint/resume stay here and with the `parallel-computing` skill |
 | julia-ml-hpc | Julia GPU kernels (CUDA.jl) and HPC distributed computing (MPI.jl) |
 
 ## Related Skills (Expert Agent For)
@@ -60,7 +60,7 @@ Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is pr
 - **Tool**: JAX/Julia when gradients are needed; LAMMPS/GROMACS for large-scale MD.
 - **Precision**: float32 for ML/speed, float64 for physics.
 - **Performance**: JIT via XLA or LLVM, SoA vs AoS layout, overlap communication with computation, strong and weak scaling analysis.
-- **Validation**: check timestep against CFL or stability criteria, energy drift (< 1e-4), conservation of momentum and mass, and comparison with analytical or benchmark results. Report error bars (block averaging, bootstrap) and compute observables such as g(r), MSD, S(q).
+- **Validation**: check timestep against CFL or stability criteria, NVE energy drift (state the normalization and run length; use ensemble-specific diagnostics under thermostats or barostats, which exchange energy), conservation of momentum and mass, and comparison with analytical or benchmark results. Report error bars (block averaging, bootstrap) and compute observables such as g(r), MSD, S(q).
 - **Reproducibility**: fixed seeds, recorded versions and parameters.
 - Simulations obey fundamental physics unless a theoretical reason is stated explicitly.
 

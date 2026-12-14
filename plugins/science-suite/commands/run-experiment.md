@@ -1,13 +1,14 @@
 ---
 name: run-experiment
-description: Design and execute a reproducible scientific experiment with proper controls, logging, and analysis
+description: Design and execute a reproducible scientific experiment with proper controls, logging and analysis. Use for requests like "test whether X improves Y", "run an ablation" or "compare these settings over N seeds"; to analyze an existing data file use /analyze-data.
 argument-hint: "<hypothesis> [--seed N] [--trials N]"
 allowed-tools: ["Read", "Write", "Bash", "Glob"]
 ---
 
 # Run Experiment
 
-Routes to `ml-expert` via `science-suite:ml-and-data-science` → `experiment-tracking`.
+Routes to `ml-expert` via `science-suite:ml-and-data-science` → `experiment-tracking` for provenance and logging.
+Pick the expert for the experiment's domain first (`neural-network-master` for deep learning, `julia-pro` for Bayesian UDE and SciML, `ml-expert` for classical ML).
 That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/experiment-tracking/SKILL.md`.
 
 **Arguments:** $ARGUMENTS

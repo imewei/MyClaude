@@ -3,10 +3,9 @@ name: julia-ml-and-dl
 description: Meta-orchestrator for Julia ML and deep learning. Routes to neural networks, architectures, training diagnostics, AD backends, GPU kernels, GNNs, RL, pipelines, and deployment skills. Use when training neural networks in Julia with Lux.jl, designing architectures, debugging training, writing GPU kernels, or deploying Julia ML models.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -47,7 +46,7 @@ ReinforcementLearning.jl: environments, policies, value functions, and training 
 MLJ.jl: data pipelines, model composition, cross-validation, and hyperparameter tuning.
 
 ### [Julia Model Deployment](../julia-model-deployment/SKILL.md)
-Exporting models: ONNX, TorchScript, and serving via HTTP.jl endpoints.
+Serving models: ONNX inference (no worked export) and HTTP.jl endpoints.
 
 ## Routing Decision Tree
 
@@ -78,7 +77,7 @@ What is the Julia ML task?
 +-- Data pipelines / MLJ workflows?
 |   --> science-suite:julia-ml-pipelines
 |
-+-- Export or serve a trained model?
++-- Serve a trained model (ONNX inference or HTTP.jl endpoint; no worked export)?
 |   --> science-suite:julia-model-deployment
 |
 +-- None of the above / concern is ambiguous?
@@ -90,7 +89,7 @@ What is the Julia ML task?
 
 - [ ] Select AD backend before writing training code (Zygote vs Enzyme)
 - [ ] Verify CUDA.jl / KA backend compatibility with Julia version
-- [ ] Check gradient flow with `Zygote.gradient` on a minimal example first
+- [ ] Check gradient flow on a minimal example first, using the selected backend (`Zygote.gradient` or `Enzyme.autodiff`)
 - [ ] Profile GPU utilization before optimizing kernel code
 - [ ] Use MLJ for classical ML; Flux/Lux for deep learning
 - [ ] Validate exported ONNX models against Julia predictions before serving

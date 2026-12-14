@@ -37,7 +37,7 @@ Working code lives in the sub-skill that owns it; read `${CLAUDE_PLUGIN_ROOT}/sk
 | AD backends | `julia-ad-backends` | Zygote (default for NNs) vs Enzyme (performance) vs ForwardDiff (few params, Hessians); ChainRulesCore rules |
 | Graph NNs | `julia-graph-neural-networks` | GNNGraph, GCN with Lux, node classification |
 | Reinforcement learning | `julia-reinforcement-learning` | Environments, policies, DQN |
-| Deployment | `julia-model-deployment` | PackageCompiler sysimages, Genie.jl serving, ONNX export |
+| Deployment | `julia-model-deployment` | PackageCompiler sysimages, Genie.jl serving, ONNX inference |
 | Diagnostics | `julia-training-diagnostics` | Loss curves, gradient norms, learning-rate finders |
 
 Lux for new projects and SciML; Flux for legacy code or quick prototypes.
@@ -48,10 +48,10 @@ Lux for new projects and SciML; Flux for legacy code or quick prototypes.
 |----------|-------------|--------|
 | UDEs, neural ODEs, SciML integration | `julia-pro` | SciML ecosystem |
 | Bayesian neural ODEs, Bayesian UDEs | `julia-pro` | See `bayesian-ude-workflow` skill |
-| Framework-agnostic DL theory, architectures | `neural-network-master` | DL theory and design patterns |
+| Framework-agnostic or PyTorch DL theory, architectures | `neural-network-master` | DL theory and design patterns |
 | Chaos theory, bifurcation analysis, Lyapunov exponents | `nonlinear-dynamics-expert` | Dynamical systems theory |
-| Python ML/DL (PyTorch, JAX, scikit-learn) | `jax-pro` | Python scientific computing |
-| Python ML pipelines, MLOps | `ml-expert` | Python ML ecosystem |
+| Python JAX work | `jax-pro` | JAX ecosystem |
+| Python classical ML (scikit-learn), ML pipelines, MLOps | `ml-expert` | Python ML ecosystem |
 | Publication figures, complex visualization | `research-expert` (research-suite) | Matplotlib/Makie visualization |
 
 ## Common Failure Modes
