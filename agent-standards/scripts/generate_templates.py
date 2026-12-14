@@ -74,12 +74,12 @@ def main() -> None:
         out = ROOT / "generated" / profile
         out.mkdir(parents=True, exist_ok=True)
         for name, text in render(profile).items():
-            (out / name).write_text(text)
+            (out / name).write_text(text, newline="\n")
         print(f"generated/{profile}")
     for rel, text in render_user().items():
         path = ROOT / "generated" / "user" / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, newline="\n")
     print("generated/user")
 
 

@@ -95,7 +95,7 @@ The installer checks everything before writing anything: generated files must ma
 
 Warnings cover other global rule files that load alongside the installed ones, an older copy of the standards left outside the block (remove it by hand), and a file that would exceed its tool's size limit.
 
-When writing, it backs up each file it changes to `~/.config/agent-standards/backups/<stamp>/` and verifies the backup, replaces each file atomically, and reads every file back. If any step fails, or you press Ctrl-C, it restores everything that run touched. A successful run leaves a record in `~/.config/agent-standards/installs/`, for user and project installs alike. `rollback <stamp>` uses that record to undo the run, but leaves alone any file edited or deleted since, and can be rerun once those are sorted out.
+When writing, it backs up each file it changes to `~/.config/agent-standards/backups/<stamp>/` and verifies the backup, replaces each file atomically (keeping its permissions), and reads every file back. If any step fails, or you press Ctrl-C, it restores everything that run touched, except a file that no longer holds what the run wrote: that one is reported and left as it is, since the difference may be your own edit. A successful run leaves a record in `~/.config/agent-standards/installs/`, for user and project installs alike. `rollback <stamp>` uses that record to undo the run, but leaves alone any file edited or deleted since, and can be rerun once those are sorted out. For installs recorded from this version on, it also refuses to restore from a backup that changed since the install.
 
 ### How the layers combine
 
@@ -134,13 +134,13 @@ Your preferred agent team (Claude Code, Codex, and a third agent chosen from AGY
 
 Markdown instructions are context, not enforcement. `adapters/claude-settings.json` is a **starter** configuration, not an authorization boundary:
 
-- It **denies** force-pushes and reading `.env` files.
-- It **asks first** before pushing, opening or merging a pull request, publishing a release, hard resets, `git clean`, deleting branches, rebasing, and `flow.sh ship`.
+- It **denies** force-pushes written with the flag straight after `git push`, and reading `.env` files in the project root. A force flag after other arguments (`git push origin main --force`) or a `+refspec` is only asked about, like any push.
+- It **asks first** before pushing, opening or merging a pull request, publishing a release, hard resets, `git clean`, force-deleting branches (`git branch -D`), rebasing, and `flow.sh ship`.
 - It leaves commits and deployments to your normal permission mode: commits are local and reversible, and deployment commands vary by project.
 
 Deny rules win over ask rules, and ask rules win over allow rules. Merge-blocking belongs in repository protection (branch protection and required checks), which no local setting replaces.
 
-Limits worth knowing: Bash rules match the command text Claude writes, so `git -C . push` or a script that pushes internally is not matched. They stop the usual form, not a determined bypass. For hard guarantees use Claude Code's sandboxing, or a PreToolUse hook that inspects the full command. Codex and AGY have their own approval and sandbox settings; configure them separately.
+Limits worth knowing: Bash rules match the command text Claude writes, so `git -C . push` or a script that pushes internally is not matched. They stop the usual form, not a determined bypass. For stronger control use Claude Code's sandboxing. A PreToolUse hook can also deny a Bash command, but it sees the same command text (not what a script does inside), and a hook that times out does not block. Codex and AGY have their own approval and sandbox settings; configure them separately.
 
 ## Layering with Jev and Herdr
 
@@ -157,7 +157,7 @@ Limits worth knowing: Bash rules match the command text Claude writes, so `git -
 | JAX/Diffrax probes | 23 passing in the locked environment |
 | Julia CPU probes executed | **Open** |
 | Julia GPU probes executed | **Open** (needs a CUDA machine) |
-| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, 62 tests |
+| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, 67 tests |
 | Instruction loading verified (Claude Code, Codex, AGY, OMP) | **Open** (`tests/agent-loading/`) |
 | Consequential permissions | **Partial**: Claude Code starter configuration provided; coverage and runtime behavior unverified; Codex/AGY/OMP not configured |
 | Jev and Herdr integration tested | **Open** |

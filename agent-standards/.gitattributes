@@ -1,0 +1,2 @@
+# The validator compares these byte for byte with the generator output.
+generated/** text eol=lf

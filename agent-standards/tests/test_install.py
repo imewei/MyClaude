@@ -273,6 +273,54 @@ def test_failure_midway_rolls_back_every_change(home, monkeypatch):
     assert after == before, "originals restored and created files removed"
 
 
+def test_interrupt_right_after_a_write_still_rolls_back(home, monkeypatch):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
+    real, calls = inst.atomic_write, []
+    def interrupted(dest, data):
+        real(dest, data)
+        calls.append(dest)
+        if len(calls) == 1:   # only the install's write; the rollback's own write must go through
+            raise KeyboardInterrupt
+    monkeypatch.setattr(inst, "atomic_write", interrupted)
+    assert run(home, "user", "--apply", "--only", "codex") == 3
+    assert (home / CODEX).read_text() == "# Mine\n"
+
+
+def test_rollback_refuses_a_backup_that_changed(home, capsys):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
+    run(home, "user", "--apply", "--only", "codex")
+    record = next((home / ".config/agent-standards/installs").glob("*.json"))
+    installed = (home / CODEX).read_bytes()
+    Path(json.loads(record.read_text())["entries"][0]["backup"]).write_text("damaged\n")
+    assert run(home, "rollback", record.stem) == 1 and (home / CODEX).read_bytes() == installed
+    assert "changed since the install" in capsys.readouterr().out
+
+
+def test_rollback_passes_over_a_file_that_is_already_the_original(home):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
+    run(home, "user", "--apply", "--only", "codex")
+    record = next((home / ".config/agent-standards/installs").glob("*.json"))
+    (home / CODEX).write_text("# Mine\n")          # as an interrupted rollback would leave it
+    assert run(home, "rollback", record.stem) == 0 and (home / CODEX).read_text() == "# Mine\n"
+
+
+def test_interrupt_right_after_the_record_leaves_no_record(home, monkeypatch):
+    real = inst.atomic_write
+    def interrupted(dest, data):
+        real(dest, data)
+        if dest.suffix == ".json":
+            raise KeyboardInterrupt
+    monkeypatch.setattr(inst, "atomic_write", interrupted)
+    assert run(home, "user", "--apply", "--only", "codex") == 3
+    assert not (home / CODEX).exists() and not list((home / ".config/agent-standards/installs").glob("*.json"))
+
+
+def test_install_keeps_the_file_mode(home):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n"); (home / CODEX).chmod(0o640)
+    run(home, "user", "--apply", "--only", "codex")
+    assert (home / CODEX).stat().st_mode & 0o777 == 0o640
+
+
 def test_rollback_restores_a_completed_install(home):
     (home / ".gemini").mkdir()
     (home / ".gemini/AGENTS.md").write_text("old gemini\n")

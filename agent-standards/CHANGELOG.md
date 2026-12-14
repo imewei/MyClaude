@@ -8,6 +8,12 @@
 - New `--remove`, which deletes only the block.
 - Backups moved from beside each file to `~/.config/agent-standards/backups/<stamp>/`.
 - Rollback compares bytes, leaves a file deleted since the install alone, and can be rerun after a partial rollback. A failed record write now rolls the run back.
+- An interrupt right after a file is replaced now rolls that file back too, and `rollback` refuses a backup whose bytes changed since the install (the record stores its SHA-256).
+- Replacing a file keeps its permissions (it became owner-only before), a rollback interrupted after restoring a backed-up file can be rerun, and a failed run leaves no install record.
+- The validator rejects an empty probe name in an `EVIDENCE.md` row, and a probe name that is only a prefix of a real one.
+- The drift check compares bytes, so a generated file with CRLF line endings is stale; `.gitattributes` keeps `generated/` at LF on checkout and the generator always writes LF.
+- MX-02 has a Julia probe for the Float64 default (status is PARTIAL until the Julia suite runs), and the JL-11 GPU probe now asserts that an unsynchronized timing is shorter than a synchronized one.
+- Root `make test` without `uv` runs the same checks with plain `pytest` and no longer hides a failure.
 
 ## 1.0.0-rc.3 — 2026-12-13
 

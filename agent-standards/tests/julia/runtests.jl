@@ -35,6 +35,11 @@ end
     @test isapprox(sol.u[end][1], FX["analytic_u_end"]; rtol = 1e-8)
 end
 
+@testset "MX-02 Julia defaults to Float64" begin      # the JAX side is test_JX09_default_precision_...
+    @test 1.0 isa Float64 && eltype(rand(2)) == Float64
+    @test eltype(Float32[1, 2] .* 2.0) == Float64      # one unmarked literal widens Float32 data
+end
+
 @testset "JL-09 callback termination counts as success" begin
     cb = ContinuousCallback((u, t, integ) -> u[1] - FX["event_threshold"], terminate!)
     sol = solve(PROB, Tsit5(); callback = cb, TIGHT...)

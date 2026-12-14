@@ -14,7 +14,14 @@
 end
 
 @testset "JL-11 GPU timing needs synchronization" begin
-    a = CUDA.rand(Float32, 1_000_000)
-    t = @elapsed CUDA.@sync sin.(a)
-    @test t > 0
+    a = CUDA.rand(Float32, 50_000_000)
+    work(x) = sin.(x) .+ cos.(x)
+    CUDA.@sync work(a)                               # compile before timing
+    unsynced = minimum(1:5) do _
+        t = @elapsed work(a)                         # returns once the kernel is queued
+        CUDA.synchronize()                           # drain, so the next sample starts idle
+        t
+    end
+    synced = minimum(@elapsed(CUDA.@sync work(a)) for _ in 1:5)
+    @test unsynced < synced                          # without the sync, the GPU work is left out of the figure
 end

@@ -177,9 +177,11 @@ test: ## Run tests with pytest
 		uv run python agent-standards/scripts/validate_templates.py && \
 		uv run pytest agent-standards/tests --ignore=agent-standards/tests/jax -q; \
 	elif command -v pytest >/dev/null 2>&1; then \
-		pytest tools/tests/ -v || true; \
+		pytest tools/tests/ -v && \
+		python3 agent-standards/scripts/validate_templates.py && \
+		pytest agent-standards/tests --ignore=agent-standards/tests/jax -q; \
 	else \
-		echo "pytest not installed. Install with: pip install pytest"; \
+		echo "pytest not installed. Install with: pip install pytest"; exit 1; \
 	fi
 
 test-coverage: ## Run tests with coverage report
