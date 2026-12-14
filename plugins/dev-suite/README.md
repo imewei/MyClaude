@@ -7,7 +7,7 @@ suite for zero-friction cross-concern agent delegation.
 ## Overview
 
 Dev Suite covers the complete software development lifecycle with 12 specialized agents
-(2 opus, 8 sonnet, 2 haiku), 12 registered slash commands, and 14 hub skills routing to
+(2 opus, 8 sonnet, 2 haiku), 12 registered slash commands, and 15 hub skills routing to
 35 sub-skills. From architecture design through CI/CD to production debugging, every
 engineering workflow is covered. Agents delegate across specializations automatically —
 software-architect delegates to quality-specialist for security audits, sre-expert hands
@@ -77,7 +77,7 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 | `/test-generate` | Generate comprehensive test suites |
 | `/workflow-automate` | Automate repeatable engineering workflows |
 
-## Skills (14 hubs → 35 sub-skills)
+## Skills (15 hubs → 35 sub-skills)
 
 `/git-branch` (finish, clean, rollback, worktree) and `/code-review` (local diff or PR) are
 skills: typed like commands, each loads one reference file per action or mode.
@@ -94,8 +94,9 @@ Covers the complete SDLC:
 - **Documentation**: Standards and best practices
 - **Cross-model review**: `two-brain-tui` (Herdr TUI on supercomputers) and
   `two-brain-gui` (Herdr GUI on a laptop or desktop): Claude leads, Codex audits read-only
-- **Multi-agent delivery**: `herdr-flow` (Herdr GUI: reviewed plan, worktree build, bounded
-  review by Codex plus agy or OMP, draft PR)
+- **Multi-agent delivery**: `three-brain-flow` (Herdr GUI: reviewed plan, worktree build, bounded
+  review by Codex plus agy or OMP, draft PR) and `two-brain-flow` (the same with Claude and
+  Codex only)
 - **Skill routing**: `jev-skill-router` (asks TypeSafe Jev which installed skill fits a task,
   if any; advisory, needs a `TYPESAFE_API_KEY`)
 

@@ -100,7 +100,7 @@ The credential patterns are a backstop, not a guarantee: they catch common key f
 
 ## Relation to multi-agent workflows
 
-Skill routing answers "which procedure applies". It does not choose an agent, a model, a tool or a workflow, and it does not read quota state. A workflow such as `herdr-flow` keeps its own gates: a route, a declined route or an unavailable router changes none of them.
+Skill routing answers "which procedure applies". It does not choose an agent, a model, a tool or a workflow, and it does not read quota state. A workflow such as `three-brain-flow` keeps its own gates: a route, a declined route or an unavailable router changes none of them.
 
 ## Published evidence, with its limits
 

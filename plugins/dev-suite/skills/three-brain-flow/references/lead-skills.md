@@ -1,4 +1,4 @@
-# Lead skills: where superpowers fits and where herdr-flow wins
+# Lead skills: where superpowers fits and where three-brain-flow wins
 
 The lead (Claude) loads these with the Skill tool; reviewers cannot use them. `superpowers` is a separate plugin: use a skill only if it is in the available-skills list, name any missing one in the final report, and follow `SKILL.md` alone for that stage.
 
@@ -12,7 +12,7 @@ The lead (Claude) loads these with the Skill tool; reviewers cannot use them. `s
 | 4 Before ship | `superpowers:verification-before-completion` | evidence before any claim of done |
 | 4 After the PR or MR is open | `dev-suite:review-pr` | six report-only review passes over the PR |
 
-## Where herdr-flow wins
+## Where three-brain-flow wins
 
 Each of these skills has its own idea of where files go and what happens next. Inside this workflow:
 
