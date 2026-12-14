@@ -35,7 +35,8 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [dev-workflows](../dev-workflows/SKILL.md) — Git workflow, documentation, debugging, Airflow pipelines
 - [two-brain-tui](../two-brain-tui/SKILL.md) — Claude leads; Codex audits read-only in a Herdr TUI pane on supercomputers (review, verify, debug, cross-analysis)
 - [jev-skill-router](../jev-skill-router/SKILL.md) — Pick which installed skill fits a task, if any, by asking TypeSafe Jev to rank the catalog; advisory, with no-skill and unsure outcomes
-- [herdr-flow](../herdr-flow/SKILL.md) — Plan-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, bounded review by Codex plus agy or OMP, draft pull request
+- [two-brain-flow](../two-brain-flow/SKILL.md) — Plan-to-PR delivery in Herdr GUI with Claude and Codex only: Codex-reviewed plan, worktree build, review rounds by a read-only Codex, draft pull request
+- [three-brain-flow](../three-brain-flow/SKILL.md) — Plan-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, bounded review by Codex plus agy or OMP, draft pull request
 - [two-brain-gui](../two-brain-gui/SKILL.md) — Claude leads; Codex audits read-only in a Herdr GUI terminal on a laptop or desktop (same four modes)
 
 ## Routing Decision Tree
@@ -73,8 +74,9 @@ What is the primary concern?
 |   --> dev-suite:two-brain-gui
 |
 +-- Take a change from plan to draft PR with cross-model review (Herdr GUI)?
-|   Triggers: herdr flow, multi-agent workflow, plan-build-review-ship
-|   --> dev-suite:herdr-flow
+|   Triggers: three-brain flow, herdr flow, multi-agent workflow, plan-build-review-ship
+|   --> dev-suite:three-brain-flow (Codex plus agy or OMP)
+|   --> dev-suite:two-brain-flow (Claude and Codex only)
 |
 +-- Unsure which installed skill fits a task, or asked to route skills with Jev?
 |   Triggers: which skill should I use, route to a skill, pick a skill with Jev
@@ -97,7 +99,8 @@ What is the primary concern?
 | SQL, database design, migrations, Redis, caching, Elasticsearch, vector search, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
 | Git branching, docs, debugging, Airflow | dev-suite:dev-workflows |
 | Which skill fits, route this to a skill, suggest a skill, Jev skill routing | dev-suite:jev-skill-router |
-| Herdr flow, plan-build-review-ship, multi-agent workflow from request to draft PR (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:herdr-flow |
+| Three-brain flow, herdr flow, plan-build-review-ship, multi-agent workflow from request to draft PR (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:three-brain-flow |
+| Two-brain flow, plan-build-review-ship with Claude and Codex only, no agy or OMP (Herdr GUI) | dev-suite:two-brain-flow |
 | Second opinion, ask codex, cross-check, cross-model review, adversarial verification, cross-analysis (Herdr TUI, `HERDR_ENV=1`) | dev-suite:two-brain-tui |
 | Second opinion, ask codex, cross-check, cross-model review, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:two-brain-gui |
 

@@ -40,8 +40,11 @@ Two-agent work in Herdr TUI: Claude implements and arbitrates, Codex audits read
 ### [Two-Brain GUI](../two-brain-gui/SKILL.md)
 The same four modes in Herdr GUI on a laptop or desktop: Codex audits read-only through `hc`.
 
-### [Herdr Flow](../herdr-flow/SKILL.md)
+### [Three-Brain Flow](../three-brain-flow/SKILL.md)
 Request-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, bounded review rounds by Codex plus agy or OMP (quota-aware, with failover), draft pull request.
+
+### [Two-Brain Flow](../two-brain-flow/SKILL.md)
+The same request-to-PR delivery in Herdr GUI with Claude and Codex only: Codex is the one read-only reviewer, with no agy, OMP or failover.
 
 ### [Config GC](../config-gc/SKILL.md)
 Human-in-the-loop garbage collection for `~/.claude` itself — stale skills, memory, hooks, permissions, MCP servers, and caches. Periodic maintenance of the Claude Code setup, not the project.
@@ -70,7 +73,10 @@ What is the workflow concern?
 |   --> dev-suite:two-brain-gui
 |
 +-- Plan, build, review and open a PR with several agents (Herdr GUI)?
-|   --> dev-suite:herdr-flow
+|   --> dev-suite:three-brain-flow
+|
++-- The same with Claude and Codex only, no agy or OMP (Herdr GUI)?
+|   --> dev-suite:two-brain-flow
 |
 +-- Clean up / audit ~/.claude itself (skills, hooks, permissions, caches)?
 |   --> dev-suite:config-gc
@@ -90,7 +96,8 @@ What is the workflow concern?
 | Debugger, pdb, breakpoint, root cause                 | dev-suite:debugging-toolkit               |
 | Codex, second opinion, cross-check, cross-model review or debug (Herdr TUI) | dev-suite:two-brain-tui |
 | Codex, second opinion, cross-check, cross-model review or debug (Herdr GUI) | dev-suite:two-brain-gui |
-| Plan-build-review-ship, multi-agent workflow, cross-model plan review, worktree build, draft PR delivery (Herdr GUI) | dev-suite:herdr-flow |
+| Plan-build-review-ship, multi-agent workflow, cross-model plan review, worktree build, draft PR delivery (Herdr GUI) | dev-suite:three-brain-flow |
+| Plan-build-review-ship with Claude and Codex only, Codex-reviewed plan and code, draft PR delivery (Herdr GUI) | dev-suite:two-brain-flow |
 
 ## Checklist
 

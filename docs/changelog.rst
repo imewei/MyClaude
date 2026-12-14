@@ -12,6 +12,17 @@ hubs); ``code-review`` merges the command with the former sub-skill of the same 
 ``/replicate`` and ``/paper-implement`` name cross-suite agents in full. The science-suite
 session start probes Julia with ``julia --version``. Triggering was not re-measured.
 
+**dev-suite: new two-brain-flow skill.** Plan-to-PR delivery in Herdr GUI with Claude and
+Codex only: ``three-brain-flow``'s workflow without ``agy`` and OMP. Codex is the one read-only
+reviewer and there is no failover; a round it cannot finish is disclosed in the pull
+request. dev-suite now registers 15 hub skills (39 in total). Run live through plan round,
+build, code round and the push inside ``ship``; opening a pull request was not.
+
+**dev-suite: herdr-flow renamed to three-brain-flow.** Same workflow under a new name. Its
+settings are now ``THREE_BRAIN_FLOW_*``, with run folders under ``~/.cache/three-brain-flow``;
+runs started under the old name are not picked up. Older entries keep the old name.
+Both flow scripts also gained stricter gates after a Codex review (see ``CHANGELOG.md``).
+
 **Agent standards package.** New ``agent-standards/`` folder, separate from the plugins:
 written rules for coding agents and an installer (``scripts/install.py``) that adds them to
 user-level and project-level ``CLAUDE.md`` / ``AGENTS.md`` files as a marked block, keeping

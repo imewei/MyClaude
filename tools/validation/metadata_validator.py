@@ -573,7 +573,8 @@ class MetadataValidator:
     _TIER2_STANDALONE_WHITELIST: ClassVar[set[str]] = {
         "two-brain-tui",  # dev-suite: Codex read-only audit in Herdr TUI
         "two-brain-gui",  # dev-suite: Codex read-only audit in Herdr GUI
-        "herdr-flow",  # dev-suite: plan-to-PR multi-agent delivery in Herdr GUI
+        "three-brain-flow",  # dev-suite: plan-to-PR multi-agent delivery in Herdr GUI
+        "two-brain-flow",  # dev-suite: plan-to-PR delivery with Claude and Codex only in Herdr GUI
         "jev-skill-router",  # dev-suite: advisory skill selection through TypeSafe Jev
         "git-branch",  # dev-suite: branch lifecycle, one reference file per action
         "code-review",  # dev-suite: local/PR review, one reference file per mode

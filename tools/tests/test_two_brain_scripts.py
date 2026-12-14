@@ -1,4 +1,4 @@
-"""Run the dev-suite skill self-checks (two-brain-tui, two-brain-gui, herdr-flow, jev-skill-router) under `make verify` and CI."""
+"""Run the dev-suite skill self-checks (two-brain-tui, two-brain-gui, three-brain-flow, two-brain-flow, jev-skill-router) under `make verify` and CI."""
 
 import subprocess
 import sys
@@ -10,7 +10,8 @@ SKILLS = Path(__file__).parents[2] / "plugins/dev-suite/skills"
 CHECKS = [
     "two-brain-tui/scripts/test-tree-fingerprint.sh",
     "two-brain-gui/scripts/test-tree-fingerprint.sh",
-    "herdr-flow/scripts/test-flow.sh",
+    "three-brain-flow/scripts/test-flow.sh",
+    "two-brain-flow/scripts/test-flow.sh",
     "jev-skill-router/scripts/selftest.py",
 ]
 

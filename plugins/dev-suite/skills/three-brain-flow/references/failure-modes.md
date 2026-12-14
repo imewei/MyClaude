@@ -15,7 +15,7 @@ Read this when a reviewer does not produce a complete reply, or before changing 
 | `blocked` or `error` on a login or expired-token message | needs the user | `failover … AUTH_REQUIRED`, and tell the user |
 | `blocked` on a trust or permission question | a person must decide | ask the user; never `hc send --force` |
 | terminal finished, crash text, launch rejected | backend broken | `failover … UNAVAILABLE` |
-| `idle` or `done`, BEGIN marker cut off the top | reply longer than the read | rerun `collect` with `HERDR_FLOW_READ_LINES=1000` |
+| `idle` or `done`, BEGIN marker cut off the top | reply longer than the read | rerun `collect` with `THREE_BRAIN_FLOW_READ_LINES=1000` |
 | `idle` or `done`, reply present but no markers, or no `VERDICT:` line | the reviewer ignored the format | `hc send --wait <name> "Repeat your findings in the required format, with both marker lines."`, then `collect` |
 
 Do not guess a state from the status word alone: read the screen. The four failure states have different recoveries (`references/routing.md`), so a rate limit must not be recorded as exhaustion.
@@ -33,17 +33,17 @@ Do not guess a state from the status word alone: read the screen. The four failu
 | `hc send` waits up to 60 s for a person's unfinished draft. | Reviewers run in their own `--bg` terminals; do not type in them during a round. |
 | `hc` starts programs with its login environment. | Launch lines pass `env PATH=$PATH`. |
 | Codex without `--no-daemon` runs commands outside `hc`; hooks, apps, plugins, web search and MCP servers run outside its sandbox. | All are switched off on the launch line. Codex still has its own thread and subagent tools: the prompt forbids them, and `collect` checks that the commit and tree did not move. |
-| Names are unique among live terminals, and `hc ls` shows the user's other work. | Terminals are `hf-<backend>-$HC_TERMINAL_ID`, labelled `owner=herdr-flow`; the script only closes a terminal whose parent is this session and whose label matches. |
+| Names are unique among live terminals, and `hc ls` shows the user's other work. | Terminals are `hf-<backend>-$HC_TERMINAL_ID`, labelled `owner=three-brain-flow`; the script only closes a terminal whose parent is this session and whose label matches. |
 | Children end when the parent ends. | A run does not survive closing the lead's terminal; `flow.sh status` shows where to resume. |
 | `hc exec` stops at 60 s (600 at most); the Bash tool at 120 s. | Long test suites: `hc run --bg --name tests …` then `hc wait tests`, or a background Bash call. |
-| Read-only stops writes, not reads; reviewers send what they read to OpenAI, Google or OMP's provider. | `round` leaves secret-like file names out of the diff and names them. If the code may not be shared with a provider, add it to `HERDR_FLOW_DISABLE`. |
+| Read-only stops writes, not reads; reviewers send what they read to OpenAI, Google or OMP's provider. | `round` leaves secret-like file names out of the diff and names them. If the code may not be shared with a provider, add it to `THREE_BRAIN_FLOW_DISABLE`. |
 | `gh pr create` from the wrong checkout targets the wrong branch. | `ship` passes `--head` and `--base` and runs in the worktree. |
 | A merge cannot be undone. | `ship` opens a draft PR and stops. |
 
 ## Not yet verified against live tools
 
 - Run live once (scratch repository, 2026-12-13): `round`, `dispatch`, `collect`, `rule`, `worktree`, `tested` and the `ship` gates, with real Codex and `agy` reviewers on a plan round and a code round. Not run live: failover, OMP, a push, a PR or MR.
-- The OMP launch line (`--tools=read,grep,glob --no-lsp --only-mcp=herdr-flow-none`) has not been run under `hc`. On first use, read its screen: confirm it started, took the prompt, and reports a status. If it reports none, completion still comes from the END marker.
+- The OMP launch line (`--tools=read,grep,glob --no-lsp --only-mcp=three-brain-flow-none`) has not been run under `hc`. On first use, read its screen: confirm it started, took the prompt, and reports a status. If it reports none, completion still comes from the END marker.
 - `agy` is launched with `--settings` because the user's saved settings may auto-approve everything. Deny rules hold in every mode and these apply to this session only; `--mode plan` and `--sandbox` are not substitutes. Staying inside the workspace and the run folder is set there too and was not tested.
 - The GitLab path (`glab mr create`, `glab mr update`) was checked against `glab` 1.36 help text only; the MR URL is scraped from `glab`'s output.
 - `scripts/test-flow.sh` uses fake `hc`, `gh`, `glab`, `codex`, `agy` and `omp`; it proves the state machine, not the CLIs.
