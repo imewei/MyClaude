@@ -1,0 +1,41 @@
+id	group	canonical	aliases
+K01	core	Physical learning	physical learning systems; learning in matter; physically learning
+K02	core	Directed aging	directed ageing; aging-induced adaptation; directed aging protocol
+K03	core	Material memory	memory effects; memory formation; mechanical memory; history dependence; shape memory; return point memory; memory of
+K04	core	Adaptive materials	adaptive matter; trainable materials
+K05	core	In-materio computing / neuromorphic materials	computing in matter; physical reservoir computing; in-materio computing; neuromorphic materials; neuromorphic computing; in materia
+K06	material	Polymer networks	crosslinked polymers; elastomer networks; polymer gels
+K07	material	Polymer nanocomposites	filled polymers; nanofilled polymers
+K08	material	Dynamic covalent networks (vitrimers)	vitrimer; covalent adaptable networks; bond exchange; vitrimers; dynamic covalent networks; dynamic covalent bonds
+K09	material	Supramolecular / associative networks	associative polymers; reversible crosslinks; transient networks; supramolecular networks; associative networks; sticky polymers
+K10	material	Soft glassy materials	soft glasses; jammed soft matter; colloidal glasses; soft glassy rheology; yield stress fluids
+K11	dynamics	Cooperative rearrangements	collective rearrangement; cooperatively rearranging regions; nonaffine motion; cooperative rearrangement; plastic rearrangements; shear transformation zones
+K12	dynamics	Dynamic heterogeneity	dynamical heterogeneity; heterogeneous relaxation; intermittent dynamics
+K13	dynamics	Structural relaxation	alpha relaxation; structural recovery; structural relaxation time
+K14	dynamics	Physical aging and rejuvenation	physical ageing; mechanical rejuvenation; physical aging; rejuvenation; overaging
+K15	dynamics	Mechanical training	cyclic training; strain history; Mullins effect; mechanical training; training protocol; cyclic shear training
+K16	dynamics	Nonequilibrium glassy dynamics	out-of-equilibrium glasses; driven glasses; nonequilibrium glassy dynamics; glassy dynamics
+K17	methods	X-ray photon correlation spectroscopy	XPCS; coherent X-ray dynamics; X-ray photon correlation spectroscopy; photon correlation spectroscopy
+K18	methods	Small-angle X-ray scattering	SAXS; time-resolved SAXS; small-angle X-ray scattering; small angle scattering
+K19	methods	In situ synchrotron scattering and spectroscopy	operando scattering; synchrotron spectroscopy; in situ synchrotron; in situ scattering; synchrotron X-ray
+K20	methods	Rheo-SAXS / rheo-XPCS	rheoSAXS; rheoXPCS; flow-XPCS; rheo-SAXS; rheo-XPCS; rheo-scattering
+K21	theory	Generalized Langevin equation	generalised Langevin equation; GLE; non-Markovian Langevin dynamics
+K22	theory	Memory kernel	memory function; hereditary kernel; friction kernel
+K23	theory	Mori–Zwanzig formalism	Mori Zwanzig; projection operator methods
+K24	theory	Mode-coupling theory	mode coupling; MCT
+K25	theory	Generalized Stokes–Einstein relation	GSER; microrheology; generalized Stokes-Einstein relation; passive microrheology
+K26	theory	Fluctuation–dissipation theorem	FDT; fluctuation dissipation violation; effective temperature; fluctuation-dissipation theorem; fluctuation-dissipation relation
+K27	theory	Linear viscoelasticity	relaxation spectrum; relaxation modulus; linear viscoelasticity; linear viscoelastic
+K28	observables	Two-time correlation function	C₂; TTC; two-time intensity correlation; two-time correlation function; two-time correlation
+K29	observables	Intermediate scattering function	ISF; dynamic structure factor
+K30	observables	Cumulant analysis / non-Gaussian parameter	cumulant expansion; non-Gaussian dynamics; cumulant analysis; non-Gaussian parameter
+K31	observables	Non-stationary (heterodyne) dynamics	nonstationary dynamics; heterodyne scattering; heterodyne XPCS; non-stationary dynamics; heterodyne dynamics
+K32	observables	Shear-induced decorrelation	advective decorrelation; flow-induced decorrelation
+K33	flow	Small- and large-amplitude oscillatory shear	SAOS; LAOS; large-amplitude oscillatory shear; small-amplitude oscillatory shear; oscillatory shear
+K34	flow	Nonlinear rheology / yielding transition	yielding dynamics; nonlinear viscoelasticity; nonlinear rheology; yielding transition; yield transition
+K35	flow	Elastic turbulence	viscoelastic turbulence; elastic instability
+K36	inference	Bayesian inference	Bayesian parameter estimation; Bayesian calibration; Bayesian inference; Bayesian model selection
+K37	inference	Inverse problems	kernel inversion; ill-posed deconvolution; inverse modeling
+K38	inference	Scientific machine learning / universal differential equations	SciML; universal differential equations; neural differential equations; scientific machine learning; neural ordinary differential equations
+K39	inference	Physics-informed machine learning	physics-informed neural networks; PINNs; PINN; physics-constrained learning; physics-informed machine learning; physics-informed neural network; physics-informed
+K40	inference	Uncertainty quantification	UQ; uncertainty propagation; predictive uncertainty; uncertainty quantification

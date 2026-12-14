@@ -1,7 +1,7 @@
 Integration Map
 ===============
 
-How the 3 MyClaude suites (27 agents, 39 registered hub skills routing to 177 sub-skills) connect to each other and to external tools.
+How the 3 MyClaude suites (27 agents, 40 registered hub skills routing to 177 sub-skills) connect to each other and to external tools.
 
 Suite Dependencies
 ------------------
@@ -65,7 +65,7 @@ Intra-Suite Delegation Patterns
 Skill Coverage
 ~~~~~~~~~~~~~~
 
-All 39 registered hub skills route to 177 sub-skills with 100% Expert Agent coverage:
+All 40 registered hub skills route to 177 sub-skills with 100% Expert Agent coverage:
 
 .. list-table::
    :header-rows: 1
@@ -83,9 +83,9 @@ All 39 registered hub skills route to 177 sub-skills with 100% Expert Agent cove
      - 100% — mapped across 6 domain agents + 6 ``/review-pr`` fan-out agents
    * - research-suite
      - 2
-     - 3
+     - 4
      - 14
-     - 100% — scientific-review standalone + research-spark pipeline + research-practice (reached via research-hub)
+     - 100% — scientific-review and daily-research-journal standalone + research-spark pipeline + research-practice (reached via research-hub)
    * - science-suite
      - 13
      - 21

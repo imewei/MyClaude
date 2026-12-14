@@ -1,6 +1,6 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **19 Registered Commands** | **39 Hub Skills** (routing to 177 sub-skills; 216 SKILL.md on disk)
+**3 Suites** | **27 Agents** | **19 Registered Commands** | **40 Hub Skills** (routing to 177 sub-skills; 217 SKILL.md on disk)
 **Version:** 4.1.0
 
 ---
@@ -36,7 +36,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 |-----------|-------|---------|
 | Agents | 2 | research-expert (opus), research-spark-orchestrator (opus) |
 | Commands | 3 registered | `/lit-review`, `/paper-implement`, `/replicate` |
-| Skills | 3 hubs → 14 sub | research-hub, research-spark, scientific-review (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
+| Skills | 4 hubs → 14 sub | research-hub, research-spark, scientific-review, daily-research-journal (slash-only) (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
 | Hooks | 4 events | SessionStart (artifact-resume), PostToolUse (scientific-review deliverable check), SubagentStop (research-spark artifact check), TaskCompleted (audit log) |
 
 ### 3. Science Suite (`science-suite`)

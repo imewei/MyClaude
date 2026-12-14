@@ -1,0 +1,364 @@
+{
+ "feeds": [
+  {
+   "name": "On My Mac",
+   "active": true,
+   "feeds": [
+    {
+     "name": "Nature",
+     "url": "https://www.nature.com/nature.rss",
+     "homePageUrl": "https://www.nature.com"
+    }
+   ],
+   "folders": [
+    {
+     "name": "Journals",
+     "feeds": [
+      {
+       "name": "Macromolecules",
+       "url": "https://pubs.acs.org/action/showFeed?type=axatoc&feed=rss&jc=mamobx",
+       "homePageUrl": ""
+      },
+      {
+       "name": "Polymer",
+       "url": "https://rss.sciencedirect.com/publication/science/00323861",
+       "homePageUrl": ""
+      },
+      {
+       "name": "Physical Review Letters",
+       "url": "https://feeds.aps.org/rss/recent/prl.xml",
+       "homePageUrl": ""
+      },
+      {
+       "name": "arXiv cond-mat.soft",
+       "url": "https://rss.arxiv.org/rss/cond-mat.soft",
+       "homePageUrl": ""
+      },
+      {
+       "name": "Old Journal",
+       "url": "https://example.org/old.xml",
+       "homePageUrl": ""
+      },
+      {
+       "name": "Big Feed",
+       "url": "https://example.org/big.xml",
+       "homePageUrl": ""
+      },
+      {
+       "name": "Broken Feed",
+       "url": "https://example.org/broken.xml",
+       "homePageUrl": ""
+      },
+      {
+       "name": "Soft Matter ",
+       "url": " RSC",
+       "homePageUrl": "https://pubs.rsc.org/rss/sm"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "articles": {
+  "https://pubs.acs.org/action/showFeed?type=axatoc&feed=rss&jc=mamobx": [
+   {
+    "id": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00001",
+    "title": "Directed Aging and Mechanical Memory in Vitrimer Polymer Networks",
+    "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00001?af=R",
+    "read": false,
+    "starred": false,
+    "datePublished": "Saturday, December 12, 2026 at 9:00:00 AM",
+    "feed": "Macromolecules",
+    "summary": "We study how cyclic deformation writes a mechanical memory into a vitrimer network. Directed aging under oscillatory strain lowers the modulus along the trained direction, and the effect persists after bond exchange. Small-angle X-ray scattering shows that the network strands reorient during training."
+   },
+   {
+    "id": "acs-issue-6c00001",
+    "title": "Directed Aging and Mechanical Memory in Vitrimer Polymer Networks",
+    "url": "http://dx.doi.org/10.1021/ACS.MACROMOL.6C00001",
+    "read": false,
+    "starred": false,
+    "datePublished": "Saturday, December 12, 2026 at 9:00:00 AM",
+    "feed": "Macromolecules"
+   },
+   {
+    "id": "m2",
+    "title": "Dynamic Heterogeneity in Soft Glassy",
+    "url": "",
+    "read": false,
+    "starred": false,
+    "datePublished": "",
+    "feed": ""
+   },
+   {
+    "id": "m3",
+    "title": "Rheo-SAXS of Polymer Nanocomposites ",
+    "url": " Yielding and Flow",
+    "read": false,
+    "starred": false,
+    "datePublished": "false",
+    "feed": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "summary": "Macromolecules"
+   },
+   {
+    "id": "m4",
+    "title": "A Single-Angle Light Scattering Study of Latex Films",
+    "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00004?af=R",
+    "read": false,
+    "starred": false,
+    "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "feed": "Macromolecules"
+   },
+   {
+    "id": "m5",
+    "title": "MCT Analysis of Colloidal Suspensions",
+    "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00005?af=R",
+    "read": false,
+    "starred": false,
+    "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "feed": "Macromolecules"
+   },
+   {
+    "id": "m6",
+    "title": "Elastic Turbulence in Polymer Solutions",
+    "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00006?af=R",
+    "read": false,
+    "starred": false,
+    "datePublished": "Monday, November 2, 2026 at 9:00:00 AM",
+    "feed": "Macromolecules"
+   },
+   {
+    "id": "m7",
+    "title": "Mori–Zwanzig Memory Kernel Inversion for Viscoelastic Fluids",
+    "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00007?af=R",
+    "read": false,
+    "starred": false,
+    "datePublished": "",
+    "feed": "Macromolecules"
+   }
+  ],
+  "https://rss.sciencedirect.com/publication/science/00323861": [
+   {
+    "id": "S0032386126001234",
+    "title": "Physical aging of polymer nanocomposites",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0032386126001234?dgcid=rss_sd_all",
+    "read": false,
+    "starred": false,
+    "datePublished": "Friday, December 11, 2026 at 12:00:00 AM",
+    "feed": "Polymer",
+    "summary": "Publication date: 15 January 2027 Source: Polymer, Volume 340 Author(s): A. Author, B. Author, C. Author"
+   }
+  ],
+  "https://feeds.aps.org/rss/recent/prl.xml": [
+   {
+    "id": "r1",
+    "title": "Fluctuation–Dissipation Theorem Violation in Driven Glasses",
+    "url": "http://link.aps.org/doi/10.1103/PhysRevLett.137.248001",
+    "read": false,
+    "starred": false,
+    "datePublished": "missing value",
+    "feed": "Physical Review Letters"
+   }
+  ],
+  "https://rss.arxiv.org/rss/cond-mat.soft": [
+   {
+    "id": "oai:arXiv.org:2612.01234v1",
+    "title": "Bayesian Inference of Memory Kernels from XPCS Two-Time Correlation Functions",
+    "url": "https://arxiv.org/abs/2612.01234v1",
+    "read": false,
+    "starred": false,
+    "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "feed": "arXiv cond-mat.soft"
+   }
+  ],
+  "https://www.nature.com/nature.rss": [
+   {
+    "id": "n1",
+    "title": "Bayesian inference of exoplanet atmospheres",
+    "url": "https://www.nature.com/articles/s41586-026-00002-2",
+    "read": false,
+    "starred": false,
+    "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "feed": "Nature"
+   },
+   {
+    "id": "n2",
+    "title": "Neuromorphic materials that learn: physical learning in mechanical networks",
+    "url": "https://www.nature.com/articles/s41586-026-00003-3",
+    "read": false,
+    "starred": false,
+    "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "feed": "Nature"
+   }
+  ],
+  "https://example.org/old.xml": [
+   {
+    "id": "o1",
+    "title": "Notes on a quiet year",
+    "url": "https://example.org/old/1",
+    "read": false,
+    "starred": false,
+    "datePublished": "March 1, 2026",
+    "feed": "Old Journal"
+   }
+  ]
+ },
+ "generate": {
+  "https://example.org/big.xml": 200
+ },
+ "errors": {
+  "https://example.org/broken.xml": "AppleScript error: NetNewsWire got an error: Can’t get name of feed of article 3."
+ },
+ "search": {
+  "physical learning": [
+   {
+    "id": "n2",
+    "title": "Neuromorphic materials that learn: physical learning in mechanical networks",
+    "url": "https://www.nature.com/articles/s41586-026-00003-3",
+    "read": false,
+    "starred": false,
+    "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "feed": "Nature"
+   },
+   {
+    "id": "s1",
+    "title": "Training elastic networks by repeated loading",
+    "url": "https://www.nature.com/articles/s41586-026-00001-1",
+    "read": false,
+    "starred": false,
+    "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "feed": "Nature"
+   },
+   {
+    "id": "x1",
+    "title": "Physical learning for runners",
+    "url": "https://blog.example.org/run",
+    "read": false,
+    "starred": false,
+    "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+    "feed": "Some Blog"
+   }
+  ]
+ },
+ "read": {
+  "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00001": {
+   "title": "Directed Aging and Mechanical Memory in Vitrimer Polymer Networks",
+   "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00001?af=R",
+   "feed": "Macromolecules",
+   "datePublished": "Saturday, December 12, 2026 at 9:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "<p>We study how cyclic deformation writes a mechanical memory into a vitrimer network. Directed aging under oscillatory strain lowers the modulus along the trained direction, and the effect persists after bond exchange. Small-angle X-ray scattering shows that the network strands reorient during training.</p><script>track()</script>",
+   "text": ""
+  },
+  "m2": {
+   "title": "Dynamic Heterogeneity in Soft Glassy\nNanocomposites Probed by XPCS",
+   "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00002?af=R",
+   "feed": "Macromolecules",
+   "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "",
+   "text": "X-ray photon correlation spectroscopy resolves dynamic heterogeneity in a soft glassy nanocomposite. The two-time correlation function C₂ shows intermittent rearrangements whose rate grows with filler loading, and the intermediate scattering function is a compressed exponential at all wave vectors studied."
+  },
+  "m3": {
+   "title": "Rheo-SAXS of Polymer Nanocomposites | Yielding and Flow",
+   "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00003?af=R",
+   "feed": "Macromolecules",
+   "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "",
+   "text": "Rheo-SAXS under large-amplitude oscillatory shear follows the filler network of a polymer nanocomposite through the yielding transition. The scattering anisotropy rises at the strain where the storage modulus falls, and it recovers within seconds once the shear stops."
+  },
+  "m4": {
+   "title": "A Single-Angle Light Scattering Study of Latex Films",
+   "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00004?af=R",
+   "feed": "Macromolecules",
+   "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "",
+   "text": "Film formation of a latex was followed at one scattering angle. Coalescence takes two hours at room temperature and is faster for the smaller particles, as expected from the higher capillary pressure in the drying film at that size."
+  },
+  "m5": {
+   "title": "MCT Analysis of Colloidal Suspensions",
+   "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00005?af=R",
+   "feed": "Macromolecules",
+   "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "",
+   "text": "Mode-coupling theory is fitted to the structural relaxation of dense colloidal suspensions. The fitted exponents agree with the hard-sphere values up to a volume fraction of 0.57, above which the measured relaxation time grows more slowly than the theory predicts."
+  },
+  "m7": {
+   "title": "Mori–Zwanzig Memory Kernel Inversion for Viscoelastic Fluids",
+   "url": "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00007?af=R",
+   "feed": "Macromolecules",
+   "datePublished": "",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "",
+   "text": "A regularised inversion recovers the memory kernel of the generalized Langevin equation from mean-squared displacement data. The method is tested on a Maxwell fluid, where it returns the known kernel to within the noise, and is then applied to microrheology data."
+  },
+  "S0032386126001234": {
+   "title": "Physical aging of polymer nanocomposites",
+   "url": "https://www.sciencedirect.com/science/article/pii/S0032386126001234?dgcid=rss_sd_all",
+   "feed": "Polymer",
+   "datePublished": "Friday, December 11, 2026 at 12:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "<p>Publication date: 15 January 2027 Source: Polymer, Volume 340 Author(s): A. Author, B. Author, C. Author</p>",
+   "text": ""
+  },
+  "oai:arXiv.org:2612.01234v1": {
+   "title": "Bayesian Inference of Memory Kernels from XPCS Two-Time Correlation Functions",
+   "url": "https://arxiv.org/abs/2612.01234v1",
+   "feed": "arXiv cond-mat.soft",
+   "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "",
+   "text": "We infer the memory kernel of a generalized Langevin model from XPCS two-time correlation functions with Bayesian inference. Posterior sampling gives credible intervals for the kernel amplitude and decay time, and the inferred kernel reproduces the measured aging of a colloidal gel."
+  },
+  "n2": {
+   "title": "Neuromorphic materials that learn: physical learning in mechanical networks",
+   "url": "https://www.nature.com/articles/s41586-026-00003-3",
+   "feed": "Nature",
+   "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "",
+   "text": "A mechanical network adjusts its own bond stiffnesses under repeated loading and so learns a target deformation without a processor. The learning rule is local, the trained response survives hundreds of cycles, and the network can be retrained for a second task."
+  },
+  "s1": {
+   "title": "Training elastic networks by repeated loading",
+   "url": "https://www.nature.com/articles/s41586-026-00001-1",
+   "feed": "Nature",
+   "datePublished": "Sunday, December 13, 2026 at 8:00:00 AM",
+   "read": false,
+   "starred": false,
+   "authors": "A. Author, B. Author, ",
+   "summary": "",
+   "html": "",
+   "text": "Elastic networks were loaded repeatedly and their response was recorded over many cycles. The response changes slowly from cycle to cycle and settles after about fifty cycles, with a final stiffness that depends on the loading amplitude used throughout."
+  }
+ }
+}

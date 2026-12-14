@@ -3,7 +3,7 @@ Research Suite
 
 Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), and ``research-practice`` (general methodology hub).
 
-**Version:** 4.1.0 | **2 Agents** | **3 Registered Commands** | **3 Hubs → 14 Sub-skills** | **4 Hook Events**
+**Version:** 4.1.0 | **2 Agents** | **3 Registered Commands** | **4 Hubs → 14 Sub-skills** | **4 Hook Events**
 
 Created in v3.4.0 by extracting ``research-expert`` plus 5 methodology skills from ``science-suite`` and adding the research-spark pipeline (new orchestrator + 7 stage-specialist skills + ``_research-commons`` resource hub).
 
@@ -41,12 +41,22 @@ Stand-alone Workflows
 
 The registered ``research-hub`` skill is the entry router: it sends a request to ``scientific-review``, ``research-spark`` or the methodology skills below.
 
-Two top-level skills that are complete workflows, not hubs or stage specialists:
+Top-level skills that are complete workflows, not hubs or stage specialists:
 
 Skill: scientific-review
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 Peer review of a single manuscript (PDF / DOCX / pasted text) with six competencies: domain expertise, methodological rigor, critical thinking, constructive communication, ethical integrity, and time-efficient delivery. Produces a downloadable ``.docx`` referee report (markdown fallback if ``python-docx`` is unavailable). If the user names a target journal, performs a live web search for that journal's reviewer guidelines before structuring the output.
+
+Skill: daily-research-journal
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Slash-only (``/research-suite:daily-research-journal [setup | preview | catchup | status | review]``). Catches up on journal RSS feeds in NetNewsWire, screens new articles against 40 research topics, and files evidence-graded paper notes plus a dated digest into an Obsidian vault. It needs two things this marketplace does not ship: the `netnewswire-mcp <https://github.com/jellllly420/netnewswire-mcp>`_ server (macOS, with NetNewsWire running) and the `claude-obsidian <https://github.com/AgriciDaniel/claude-obsidian>`_ plugin, whose engine makes every write into the vault as one inspected transaction.
+
+- A helper (``scripts/drj.py``, standard library only, Python 3.11 or newer) does the repeatable work: one retrieval per approved feed, repair of records the server's AppleScript bridge breaks, topic matching with word-boundary acronyms, deduplication against the vault's source ledger, a read budget, and the transaction bundle.
+- Evidence levels decide what may be written: a metadata-only record goes to a reading queue and gets no paper note.
+- ``setup`` records the vault path, engine location and feed allowlist in ``~/.config/daily-research-journal/``; nothing personal is stored in the plugin. ``preview`` writes nothing into the vault; ``catchup`` applies only after the user approves the inspected plan.
+- Checked offline by ``scripts/drj_selftest.py`` (fake NetNewsWire server, stub engine) and against the real engine when ``DRJ_TEST_ENGINE`` names a claude-obsidian checkout. Not yet run against a live NetNewsWire.
 
 Skill: _research-commons
 ^^^^^^^^^^^^^^^^^^^^^^^^
