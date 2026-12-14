@@ -3,6 +3,8 @@
     python scripts/install.py user                                  # dry run: show what would change
     python scripts/install.py user --apply [--only claude,codex] [--include-omp]
     python scripts/install.py user --remove --apply                 # take the blocks out again
+    python scripts/install.py project <repo> --profile python-jax [--apply]
+    python scripts/install.py project <repo> --remove --apply
     python scripts/install.py rollback 20261213-201500-123456789    # undo one run
 
 The rules go into a marked block inside each file (see blocks.py); everything outside the block is
@@ -29,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocks
-from generate_templates import ROOT, USER_TARGETS, render_user
+from generate_templates import PROFILES, ROOT, USER_TARGETS, render, render_user
 
 TOOLS = {"canonical": "agent-standards/AGENTS.md", "claude": "claude/CLAUDE.md", "codex": "codex/AGENTS.md",
          "antigravity": "antigravity/AGENTS.md", "omp": "omp/AGENTS.md"}
@@ -82,6 +84,14 @@ def user_targets(home: Path, tools: list[str], remove: bool = False) -> list[Tar
     expected = {} if remove else render_user()  # removing a block needs no rule text
     return [Target(destination(home, TOOLS[t]), "user", ROOT / "generated" / "user" / TOOLS[t],
                    expected.get(TOOLS[t], ""), whole=t == "canonical", limit=LIMITS.get(t)) for t in tools]
+
+
+def project_targets(repo: Path, profile: str | None) -> list[Target]:
+    """AGENTS.md and CLAUDE.md at the repository root. profile is None only when removing."""
+    expected = render(profile) if profile else {}
+    # Codex and Antigravity both read a project AGENTS.md, so the lower of their limits applies.
+    return [Target(repo / name, profile or "", ROOT / "generated" / (profile or "") / name, expected.get(name, ""),
+                   limit=min(LIMITS.values()) if name == "AGENTS.md" else None) for name in ("AGENTS.md", "CLAUDE.md")]
 
 
 def user_checks(home: Path, tools: list[str]) -> tuple[list[str], list[str]]:
@@ -329,6 +339,9 @@ def main(argv: list[str] | None = None) -> int:
     user = sub.add_parser("user", parents=[change, common], help="the files in your home directory")
     user.add_argument("--only", help=f"comma-separated subset of: {', '.join(TOOLS)}")
     user.add_argument("--include-omp", action="store_true", help="also install to the unverified OMP location")
+    proj = sub.add_parser("project", parents=[change, common], help="AGENTS.md and CLAUDE.md in one repository")
+    proj.add_argument("repo", type=Path)
+    proj.add_argument("--profile", choices=PROFILES, help="required unless --remove is given")
     undo = sub.add_parser("rollback", parents=[common], help="undo one run")
     undo.add_argument("stamp")
     args = ap.parse_args(argv)
@@ -337,10 +350,19 @@ def main(argv: list[str] | None = None) -> int:
         return rollback(args.home, args.stamp)
     blocking: list[str] = []
     warnings: list[str] = []
-    tools = select_tools(args.only, args.include_omp or (args.remove and not args.only))
-    targets = user_targets(args.home, tools, args.remove)
-    if not args.remove:
-        blocking, warnings = user_checks(args.home, tools)
+    if args.cmd == "project":
+        if not args.remove and not args.profile:
+            ap.error("project needs --profile (or --remove)")
+        repo = args.repo.resolve()
+        if not repo.is_dir():
+            print(f"error: {repo} is not a directory")
+            return 1
+        targets = project_targets(repo, None if args.remove else args.profile)
+    else:
+        tools = select_tools(args.only, args.include_omp or (args.remove and not args.only))
+        targets = user_targets(args.home, tools, args.remove)
+        if not args.remove:
+            blocking, warnings = user_checks(args.home, tools)
     plan, errors, more_blocking, more_warnings = preflight(targets, args.home, args.remove)
     for item in plan:
         print(f"{item['action']:<12} {item['dest']}{item['note']}")

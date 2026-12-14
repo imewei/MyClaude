@@ -1,6 +1,7 @@
 """Installer behavior against a throwaway home directory. Run: uv run pytest tests/test_install.py"""
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -297,3 +298,69 @@ def test_only_selects_tools_and_claude_pulls_in_canonical(home):
     assert not (home / ".codex/AGENTS.md").exists()
     with pytest.raises(SystemExit):
         run(home, "user", "--only", "cursor")
+
+
+@pytest.mark.parametrize("profile", ["julia-sciml", "python-jax", "mixed-julia-jax"])
+
+def test_project_install_creates_both_files(home, tmp_path_factory, profile):
+    repo = tmp_path_factory.mktemp("repo")
+    assert run(home, "project", str(repo), "--profile", profile, "--apply") == 0
+    agents, claude = (repo / "AGENTS.md").read_text(), (repo / "CLAUDE.md").read_text()
+    assert agents.startswith(f"<!-- agent-standards:begin {profile} ")
+    assert f"Policy: scientific-agent-standards {VERSION} ({profile})" in agents
+    assert "@AGENTS.md" in claude and blocks.find_block(claude)[2] == profile
+    assert sorted(p.name for p in repo.iterdir()) == ["AGENTS.md", "CLAUDE.md"]   # no backups here
+    record = json.loads(next((home / ".config/agent-standards/installs").glob("*.json")).read_text())
+    assert sorted(e["dest"] for e in record["entries"]) == [str(repo.resolve() / n) for n in ("AGENTS.md", "CLAUDE.md")]
+
+
+def test_project_identical_old_copy_is_converted(home, tmp_path_factory):
+    repo = tmp_path_factory.mktemp("repo")
+    (repo / "AGENTS.md").write_text(gen.render("python-jax")["AGENTS.md"])
+    assert run(home, "project", str(repo), "--profile", "python-jax", "--apply") == 0
+    text = (repo / "AGENTS.md").read_text()
+    assert text.count("Policy: scientific-agent-standards") == 1 and text.startswith("<!-- agent-standards:begin python-jax ")
+
+
+def test_project_stale_generated_source_fails_preflight(home, tmp_path_factory, monkeypatch):
+    repo = tmp_path_factory.mktemp("repo")
+    real = inst.render
+    monkeypatch.setattr(inst, "render", lambda p: {**real(p), "AGENTS.md": "different\n"})
+    assert run(home, "project", str(repo), "--profile", "python-jax", "--apply") == 1
+    assert not any(repo.iterdir())
+
+
+def test_project_install_keeps_existing_and_switches_profile(home, tmp_path_factory, capsys):
+    repo = tmp_path_factory.mktemp("repo"); (repo / "CLAUDE.md").write_text("# Project notes\n")
+    run(home, "project", str(repo), "--profile", "python-jax", "--apply")
+    capsys.readouterr()
+    assert run(home, "project", str(repo), "--profile", "julia-sciml", "--apply") == 0
+    assert "python-jax" in capsys.readouterr().out             # says what it replaced
+    claude = (repo / "CLAUDE.md").read_text()
+    assert claude.startswith("# Project notes\n") and claude.count("agent-standards:begin") == 1
+
+
+def test_project_remove(home, tmp_path_factory):
+    repo = tmp_path_factory.mktemp("repo"); (repo / "CLAUDE.md").write_text("# Project notes\n")
+    run(home, "project", str(repo), "--profile", "python-jax", "--apply")
+    assert run(home, "project", str(repo), "--remove", "--apply") == 0
+    assert (repo / "CLAUDE.md").read_text() == "# Project notes\n" and not (repo / "AGENTS.md").exists()
+
+
+def test_project_missing_repo_is_an_error(home, tmp_path):
+    assert run(home, "project", str(tmp_path / "nope"), "--profile", "python-jax", "--apply") == 1
+    assert not (tmp_path / "nope").exists()
+
+
+def test_project_requires_profile(home, tmp_path_factory):
+    with pytest.raises(SystemExit):
+        run(home, "project", str(tmp_path_factory.mktemp("repo")), "--apply")
+
+
+def test_rollback_after_repo_deleted_reports_and_does_not_crash(home, tmp_path_factory, capsys):
+    repo = tmp_path_factory.mktemp("repo"); (repo / "CLAUDE.md").write_text("# Notes\n")
+    run(home, "project", str(repo), "--profile", "python-jax", "--apply")
+    stamp = next((home / ".config/agent-standards/installs").glob("*.json")).stem
+    shutil.rmtree(repo); capsys.readouterr()
+    assert run(home, "rollback", stamp) == 1
+    assert capsys.readouterr().out.count("ROLLBACK PROBLEM") == 2 and not repo.exists()
