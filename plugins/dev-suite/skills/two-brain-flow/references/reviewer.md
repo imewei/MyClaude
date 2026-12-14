@@ -54,7 +54,7 @@ Environment variables, or `KEY=value` lines in `~/.config/two-brain-flow/env` (t
 | Variable | Default | Meaning |
 |---|---|---|
 | `TWO_BRAIN_FLOW_PLAN_ROUNDS`, `TWO_BRAIN_FLOW_CODE_ROUNDS` | `20`, `20` | round caps |
-| `TWO_BRAIN_FLOW_FORGE` | from the origin URL | `github` (`gh`, pull request) or `gitlab` (`glab`, merge request); set it for a self-hosted GitLab whose host name lacks "gitlab" |
+| `TWO_BRAIN_FLOW_FORGE` | from the origin URL | `github` (`gh`, pull request) or `gitlab` (`glab`, merge request); set it for a self-hosted GitLab whose host name lacks "gitlab". Unset, an `origin` that is a local path stops `ship` before it pushes |
 | `TWO_BRAIN_FLOW_READ_LINES` | `400` | screen lines `collect` reads |
 | `TWO_BRAIN_FLOW_ROOT` | `~/.cache/two-brain-flow` | where run folders live |
 

@@ -9,12 +9,19 @@
 - science-suite session start probes Julia with `julia --version` (about 20 ms) instead of starting the runtime (about 250 ms).
 - Not measured: whether triggering changed. No prompt eval was run.
 
+### dev-suite: flow scripts resume after `clean` and stop before a useless push
+Both `two-brain-flow` and `three-brain-flow`, found by the skill's eval runs and a Codex review:
+- `flow.sh worktree` puts the worktree back on the kept branch when `clean` removed it. Before, it printed the removed path and exited 0.
+- `flow.sh worktree` on an existing worktree checks the plan again: a plan or request edited after sign-off needs `--unreviewed-plan` once, and the pull request says so.
+- `ship` and `push` refuse an `origin` that is a local path before pushing, since no pull request can be opened there. Set the `*_BRAIN_FLOW_FORGE` setting to override.
+- When the host refuses the pull request, `ship` now closes its reviewer terminals, and the run records the push.
+
 ### dev-suite: new `two-brain-flow` skill
 - Plan-to-PR delivery in Herdr GUI with Claude and Codex only. It is `three-brain-flow`'s workflow without `agy` and OMP: Codex is the one read-only reviewer of the plan and the code, with both review lenses in one prompt.
 - No failover: `flow.sh mark` records why Codex could not review, the round can only be ruled blocking, and the pull request says the round had no independent review.
 - Own script, run folders (`~/.cache/two-brain-flow`), settings prefix (`TWO_BRAIN_FLOW_`) and terminal names; `three-brain-flow` is unchanged apart from a pointer in its description.
 - dev-suite now registers 15 hub skills (39 in total).
-- Checked with 81 offline script tests (fake CLIs) and, live, a full run with a real Codex reviewer (scratch repository with a local remote, 2026-12-13): plan and code rounds, the folder-trust prompt, `worktree`, `tested`, `mark` in an open round, and `ship` up to and including its push. Not run live: opening or updating a pull request (`gh`), the `push` command, and the GitLab path.
+- Checked with 86 offline script tests (fake CLIs) and, live, a full run with a real Codex reviewer (scratch repository with a local remote, 2026-12-13): plan and code rounds, the folder-trust prompt, `worktree`, `tested`, `mark` in an open round, and `ship` up to and including its push. Not run live: opening or updating a pull request (`gh`), the `push` command, and the GitLab path.
 
 ### dev-suite: `herdr-flow` renamed to `three-brain-flow`
 - The skill, its folder and `/dev-suite:herdr-flow` are now `three-brain-flow`. The workflow is unchanged: Claude leads, Codex and one of `agy` or OMP review.

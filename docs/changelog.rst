@@ -23,6 +23,10 @@ settings are now ``THREE_BRAIN_FLOW_*``, with run folders under ``~/.cache/three
 runs started under the old name are not picked up. Older entries keep the old name.
 Both flow scripts also gained stricter gates after a Codex review (see ``CHANGELOG.md``).
 
+**dev-suite: flow scripts resume after clean.** In both flows, ``flow.sh worktree`` puts back
+a worktree that ``clean`` removed and rechecks an edited plan, and ``ship`` refuses an
+``origin`` that is a local path before it pushes (see ``CHANGELOG.md``).
+
 **Agent standards package.** New ``agent-standards/`` folder, separate from the plugins:
 written rules for coding agents and an installer (``scripts/install.py``) that adds them to
 user-level and project-level ``CLAUDE.md`` / ``AGENTS.md`` files as a marked block, keeping

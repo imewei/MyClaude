@@ -34,6 +34,7 @@ printf '#!/usr/bin/env bash\n' > "$T/bin/omp"
 cat > "$T/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$FAKE/gh.args"
+[ -n "${GH_FAIL:-}" ] && [ "$1 $2" = "pr create" ] && { echo "no such host"; exit 1; }
 case "$1 $2" in "pr create") echo "https://example.test/pull/7";; "pr view") echo "https://example.test/pull/7";; esac
 EOF
 printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "$FAKE/glab.args"\n[ "$1 $2" = "mr create" ] && echo "https://gitlab.test/x/-/merge_requests/3"\nexit 0\n' > "$T/bin/glab"
@@ -168,6 +169,10 @@ f round a code; f dispatch a; reply codex code3; reply agy code3; f collect a co
 (cd "$W" && git reset -q --hard HEAD~1); f tested a "test -f a.py"
 (cd "$W" && git checkout -q --detach); f ship a "feat: a"
 ok "ship refuses a worktree that is not on the flow branch" '[ $rc = 1 ] && [ ! -e $FAKE/gh.args ]'; (cd "$W" && git checkout -q flow/a)
+f ship a "feat: a"; ok "ship does not push when origin is a local path" '[ $rc = 1 ] && grep -q "local path" $T/err && ! git -C $T/origin.git rev-parse -q --verify flow/a >/dev/null && [ ! -e $FAKE/gh.args ]'
+export THREE_BRAIN_FLOW_FORGE=github
+printf '{"address":"hf-codex-t9","parent":"t9","labels":{"owner":"three-brain-flow","run":"a"}}' > "$FAKE/term.hf-codex-t9"
+GH_FAIL=1 f ship a "feat: a"; ok "a failed PR creation records the push and closes the reviewer terminal" '[ $rc = 1 ] && state ".events[].msg" a | grep -q "^pushed " && [ ! -e $FAKE/term.hf-codex-t9 ]'
 f ship a "feat: a"
 ok "ship pushes and opens a draft PR from the branch" '[ $rc = 0 ] && grep -q "pr create --draft --head flow/a --base main --title feat: a" $FAKE/gh.args && git -C $T/origin.git rev-parse -q --verify flow/a >/dev/null'
 ok "ship leaves the branch tracking its own remote branch" '[ "$(git -C $W rev-parse --abbrev-ref "flow/a@{u}")" = origin/flow/a ]'
@@ -184,6 +189,10 @@ ok "ship closes its own terminals" '[ -z "$(ls $FAKE | grep "^term\.hf-.*-t9$")"
 f round a code; f rule a blocking; f tested a true; f push a
 ok "a later blocking round does not reset the unreviewed-commit count" 'grep -q "commits after the last cross-model reviewed commit: 1" $R/pr-body.final.md'
 f clean a; ok "clean removes the worktree and keeps the branch" '[ $rc = 0 ] && [ ! -d $W ] && git -C $T/repo rev-parse -q --verify flow/a >/dev/null'
+f worktree a; ok "worktree puts back a worktree that clean removed" '[ $rc = 0 ] && [ "$(git -C $W rev-parse --abbrev-ref HEAD)" = flow/a ]'
+echo late >> "$R/plan.md"; f worktree a; ok "an existing worktree still needs the override for an edited plan" '[ $rc = 1 ]'
+f worktree a --unreviewed-plan; f worktree a; ok "once disclosed, the override stands and is disclosed once" '[ $rc = 0 ] && [ "$(state ".events[]|select(.disclose)|.msg" a | grep -c "without a clean")" = 1 ]'
+f clean a
 f dispatch b; STUCK=1 f clean b; ok "clean does not claim terminals closed when they are still there" '! grep -q "closed terminals" $T/err'
 printf '#!/usr/bin/env bash\nexit 1\n' > "$T/bin/hc"
 f clean b; ok "clean does not claim closed terminals when hc cannot be queried" '! grep -q "closed terminals" $T/err && grep -q "may still be open" $T/err'
