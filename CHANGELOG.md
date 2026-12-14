@@ -9,6 +9,13 @@
 - science-suite session start probes Julia with `julia --version` (about 20 ms) instead of starting the runtime (about 250 ms).
 - Not measured: whether triggering changed. No prompt eval was run.
 
+### research-suite: new `daily-research-journal` skill
+- Slash-only skill (`/research-suite:daily-research-journal [setup | preview | catchup | status | review]`) that catches up on journal RSS feeds in NetNewsWire, screens new articles against 40 research topics, and files evidence-graded paper notes plus a dated digest into an Obsidian vault. Registered as a fourth research-suite skill (39 -> 40 registered skills).
+- It depends on two projects this marketplace does not ship: the `netnewswire-mcp` server (macOS) and the `claude-obsidian` plugin. Every vault write goes through the claude-obsidian engine as one inspected, hash-approved transaction; the skill writes no vault file itself and refuses to run on a vault that is not adopted.
+- `scripts/drj.py` (standard library, Python 3.11+) retrieves one feed per call, repairs records that the server's unescaped `|` and line-break serialisation shifts or cuts, matches topics with word-boundary acronyms, deduplicates by DOI, arXiv id or PII against the vault's source ledger, spends a read budget, and builds the transaction. A metadata-only record gets no paper note.
+- The vault path, engine location and feed allowlist are set by `setup` and kept in `~/.config/daily-research-journal/`; the plugin holds a template only.
+- Checks: `scripts/drj_selftest.py`, 97 checks, with a fake NetNewsWire server and a stub engine (run by `make verify`), and the same 97 against claude-obsidian 3.1.0 when `DRJ_TEST_ENGINE` is set. Not run: a live NetNewsWire, a real vault. The date layout NetNewsWire returns and whether a script may start its server on macOS are unverified.
+
 ### dev-suite: flow scripts resume after `clean` and stop before a useless push
 Both `two-brain-flow` and `three-brain-flow`, found by the skill's eval runs and a Codex review:
 - `flow.sh worktree` puts the worktree back on the kept branch when `clean` removed it. Before, it printed the removed path and exited 0.
@@ -50,7 +57,7 @@ Both `two-brain-flow` and `three-brain-flow`, found by the skill's eval runs and
 - Advisory skill selection through TypeSafe Jev, a decision model, registered as a hub and routed from `dev-hub`. `scripts/route.py` lists the skills the current agent can load (enabled plugins, project and user skills, minus any the model cannot invoke), asks Jev to rank them in parallel batches, checks a short list closely, and returns `ROUTE`, `NO_SKILL`, `REVIEW` or `UNAVAILABLE`.
 - A failed or malformed reply is `UNAVAILABLE`, never "no skill". A request that looks like it holds a secret is not sent. A suggestion grants no permission and waives no workflow gate.
 - Standard library only; needs a `TYPESAFE_API_KEY`. Question wording and thresholds are adapted from jev-agent-skill-router (MIT) and are uncalibrated for this catalog.
-- Tested offline with a fake transport (`scripts/selftest.py`), plus one live request that confirmed the request and reply shapes.
+- Tested offline with a fake transport (`scripts/drj_selftest.py`), plus one live request that confirmed the request and reply shapes.
 
 ### dev-suite: new `herdr-flow` skill for Herdr GUI
 - Request-to-PR delivery, registered as a hub and also routed from `dev-hub` and `dev-workflows`: a cross-model reviewed plan, a build by the Claude lead in a git worktree, review-fix loops that run until Claude, Codex and the third reviewer all sign off (cap 20 rounds), and a draft GitHub pull request or GitLab merge request, which is then reviewed with `/dev-suite:review-pr`. It never merges.

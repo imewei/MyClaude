@@ -579,6 +579,7 @@ class MetadataValidator:
         "git-branch",  # dev-suite: branch lifecycle, one reference file per action
         "code-review",  # dev-suite: local/PR review, one reference file per mode
         "scientific-review",  # research-suite: peer-review deliverable
+        "daily-research-journal",  # research-suite: journal RSS to Obsidian vault notes, slash-only
         "research-spark",     # research-suite: hub for the 9-stage pipeline; stage skills are unregistered sub-skills
     }
 

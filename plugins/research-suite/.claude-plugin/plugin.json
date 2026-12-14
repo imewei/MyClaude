@@ -54,6 +54,7 @@
   "skills": [
     "./skills/research-hub",
     "./skills/research-spark",
-    "./skills/scientific-review"
+    "./skills/scientific-review",
+    "./skills/daily-research-journal"
   ]
 }

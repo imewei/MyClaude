@@ -1,0 +1,31 @@
+{
+  "vault": "",
+  "engine_root": "",
+  "nnw_command": [],
+  "timezone": "",
+  "topics_file": "",
+  "paper_folder": "wiki/sources",
+  "digest_folder": "wiki/sessions",
+  "initial_lookback_days": 7,
+  "stale_after_days": 45,
+  "feed_limit": 200,
+  "search_limit": 100,
+  "max_search_calls_per_run": 10,
+  "max_article_reads_per_run": 60,
+  "max_paper_notes_per_run": 20,
+  "read_shares": {"strong": 0.55, "uncertain": 0.2, "search": 0.15, "explore": 0.1},
+  "tier_interval_days": {"A": 1, "B": 3, "C": 7},
+  "search_phrases": [
+    "physical learning",
+    "directed aging",
+    "mechanical memory",
+    "polymer networks",
+    "dynamic heterogeneity",
+    "photon correlation spectroscopy",
+    "memory kernel",
+    "Mori Zwanzig",
+    "elastic turbulence",
+    "universal differential equations"
+  ],
+  "feeds": []
+}

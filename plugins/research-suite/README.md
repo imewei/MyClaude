@@ -72,6 +72,14 @@ research-practice) stays skill-driven — no command needed.
 | Skill | Role |
 |-------|------|
 | `scientific-review` | Six-lens peer review → `.docx` |
+| `daily-research-journal` | Journal RSS in NetNewsWire → evidence-graded paper notes and a dated digest in an Obsidian vault (slash-only) |
+
+`daily-research-journal` needs the [netnewswire-mcp](https://github.com/jellllly420/netnewswire-mcp) server (macOS, NetNewsWire
+running), the [claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian) plugin and Python 3.11 or newer. Start with
+`/research-suite:daily-research-journal setup`: it records the vault path, the engine location and the feed allowlist in
+`~/.config/daily-research-journal/` (nothing personal is kept in the plugin) and adopts the vault only with your approval.
+Then `/research-suite:daily-research-journal preview` shows what a run would file without writing, and `catchup` files it
+after you approve the plan. It has not yet been run against a live NetNewsWire: expect to adjust on the first run.
 
 ### research-spark stack (pipeline)
 

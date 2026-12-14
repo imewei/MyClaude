@@ -12,6 +12,15 @@ hubs); ``code-review`` merges the command with the former sub-skill of the same 
 ``/replicate`` and ``/paper-implement`` name cross-suite agents in full. The science-suite
 session start probes Julia with ``julia --version``. Triggering was not re-measured.
 
+**research-suite: new daily-research-journal skill.** A slash-only skill that catches up on
+journal RSS feeds in NetNewsWire, screens new articles against 40 research topics, and files
+evidence-graded paper notes plus a dated digest into an Obsidian vault (39 -> 40 registered
+skills). It needs the ``netnewswire-mcp`` server and the ``claude-obsidian`` plugin, which this
+marketplace does not ship; every vault write is one inspected transaction of the
+claude-obsidian engine. The vault path and feed list are set by ``setup`` and kept outside the
+plugin. Checked by a 97-check self-test with a fake NetNewsWire server, and against
+claude-obsidian 3.1.0; not yet run against a live NetNewsWire.
+
 **dev-suite: new two-brain-flow skill.** Plan-to-PR delivery in Herdr GUI with Claude and
 Codex only: ``three-brain-flow``'s workflow without ``agy`` and OMP. Codex is the one read-only
 reviewer and there is no failover; a round it cannot finish is disclosed in the pull
