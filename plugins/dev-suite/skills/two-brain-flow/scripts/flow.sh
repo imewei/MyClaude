@@ -250,13 +250,18 @@ cmd_rule() {
 
 cmd_worktree() {
   load "${1:-}"; local repo base wt
-  [ -n "$(st .worktree)" ] && { st .worktree; return 0; }
   local why=""
   if [ "$(st '[.rulings[]|select(.kind=="plan")]|last|.verdict // ""')" != clean ]; then why="the plan has no clean ruling"
   elif [ "$(plan_id)" != "$(st '[.rulings[]|select(.kind=="plan")]|last|.frozen')" ]; then why="request.md or plan.md changed after the plan was signed off"; fi
-  if [ -n "$why" ]; then
+  [ -z "$why" ] || grep -qF "building on a plan without a clean" "$S" || { # asked for and disclosed once
     [ "${2:-}" = --unreviewed-plan ] || die "$why" "finish a plan round, or pass --unreviewed-plan if the user chose to build anyway"
     event "building on a plan without a clean cross-model review (user's decision)" true
+  }
+  wt=$(st .worktree)
+  if [ -n "$wt" ]; then # already created: return it, putting it back on the kept branch if clean removed it
+    [ -d "$wt" ] || git -C "$(st .repo)" worktree add "$wt" "$(st .branch)" >&2 ||
+      die "cannot put the worktree back on $(st .branch)" "inside the Bash sandbox .git/worktrees is read-only: rerun this command outside it"
+    echo "$wt"; return 0
   fi
   repo=$(st .repo)
   if git -C "$repo" remote get-url origin >/dev/null 2>&1; then
@@ -287,7 +292,10 @@ cmd_tested() {
 
 forge() { # github or gitlab, from TWO_BRAIN_FLOW_FORGE or the origin URL
   local f=${TWO_BRAIN_FLOW_FORGE:-}
-  [ -n "$f" ] || case $(git -C "$(st .repo)" remote get-url origin 2>/dev/null) in *gitlab*) f=gitlab;; *) f=github;; esac
+  [ -n "$f" ] || case $(git -C "$(st .repo)" remote get-url origin 2>/dev/null) in
+    /*|./*|../*|~*|file://*) die "origin is a local path: there is no GitHub or GitLab to open a pull request on" "push the branch $(st .branch) yourself, or set TWO_BRAIN_FLOW_FORGE if origin mirrors a real host";;
+    *gitlab*) f=gitlab;;
+    *) f=github;; esac
   case $f in github) command -v gh >/dev/null || die "gh is not installed";; gitlab) command -v glab >/dev/null || die "glab is not installed";;
     *) die "TWO_BRAIN_FLOW_FORGE must be github or gitlab";; esac
   echo "$f"
@@ -328,13 +336,14 @@ cmd_ship() {
   base_branch=$(st .base); base_branch=${base_branch#origin/}
   git -C "$wt" push origin "$head:refs/heads/$branch" >&2 || die "push failed" "the Bash sandbox hides git credentials: rerun this command outside it"
   git -C "$wt" branch -q --set-upstream-to="origin/$branch" "$branch" >&2 || log "pushed, but $branch does not track origin/$branch"
+  event "pushed $head to origin/$branch"
   if [ "$fg" = github ]; then
     out=$(cd "$wt" && gh pr create $draft --head "$branch" --base "$base_branch" --title "$title" --body-file "$RUN/pr-body.final.md" 2>&1) ||
-      { [[ "$out" == *"already exists"* ]] || die "could not open the PR: $out"; }
+      { [[ "$out" == *"already exists"* ]] || { drop_all || true; die "could not open the PR: $out" "the branch is pushed; rerun flow.sh ship $SLUG once the host accepts it"; }; }
     url=$(cd "$wt" && gh pr view "$branch" --json url -q .url 2>/dev/null) || url=$out
   else
     out=$(cd "$wt" && glab mr create $draft --source-branch "$branch" --target-branch "$base_branch" --title "$title" --description "$(cat "$RUN/pr-body.final.md")" --yes 2>&1) ||
-      { [[ "$out" == *"already exists"* ]] || die "could not open the MR: $out"; }
+      { [[ "$out" == *"already exists"* ]] || { drop_all || true; die "could not open the MR: $out" "the branch is pushed; rerun flow.sh ship $SLUG once the host accepts it"; }; }
     url=$(grep -o 'https://[^[:space:]]*' <<<"$out" | head -n1); [ -n "$url" ] || url="merge request for $branch (glab mr view $branch)"   # shortcut: URL scraped from glab's output, use its JSON once the installed glab has it
   fi
   upd --arg u "$url" '.pr=$u'; drop_all || true

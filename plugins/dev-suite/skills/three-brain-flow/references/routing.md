@@ -76,7 +76,7 @@ Environment variables, or `KEY=value` lines in `~/.config/three-brain-flow/env` 
 | `THREE_BRAIN_FLOW_AGY_POOL` | `Gemini` | which rows of `agy usage` count; set it to `Claude and GPT` together with a non-Gemini `THREE_BRAIN_FLOW_AGY_MODEL` and the matching `THREE_BRAIN_FLOW_FAMILY_AGY` |
 | `THREE_BRAIN_FLOW_FAMILY_CODEX`, `_AGY`, `_OMP` | `openai`, `google`, `unknown` | model family, for diversity |
 | `THREE_BRAIN_FLOW_PLAN_ROUNDS`, `THREE_BRAIN_FLOW_CODE_ROUNDS` | `20`, `20` | round caps |
-| `THREE_BRAIN_FLOW_FORGE` | from the origin URL | `github` (`gh`, pull request) or `gitlab` (`glab`, merge request); set it for a self-hosted GitLab whose host name lacks "gitlab" |
+| `THREE_BRAIN_FLOW_FORGE` | from the origin URL | `github` (`gh`, pull request) or `gitlab` (`glab`, merge request); set it for a self-hosted GitLab whose host name lacks "gitlab". Unset, an `origin` that is a local path stops `ship` before it pushes |
 | `THREE_BRAIN_FLOW_READ_LINES` | `400` | screen lines `collect` reads |
 | `THREE_BRAIN_FLOW_ROOT` | `~/.cache/three-brain-flow` | where run folders live |
 
