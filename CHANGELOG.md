@@ -12,7 +12,7 @@
 ### Agent standards package
 - New `agent-standards/` folder: the `scientific-agent-standards` package (1.0.0-rc.3), separate from the plugins. It is not a plugin and registers nothing in any `plugin.json`.
 - `agent-standards/scripts/install.py` adds the rules to user-level files (Claude Code, Codex, Antigravity; OMP on request) and to a repository's `AGENTS.md` and `CLAUDE.md` as a marked block. Existing content is kept; a missing file is created; `--remove` and `rollback <stamp>` undo it. Dry run by default.
-- CI and `make test` run the package's installer and validator tests (69). Its JAX and Julia probes are not part of MyClaude's checks.
+- CI and `make test` run the package's installer and validator tests (76). Its JAX and Julia probes are not part of MyClaude's checks.
 - Guide: `docs/guides/agent-standards.rst`.
 - Not verified: that each tool loads the installed files (manual checks in `agent-standards/tests/agent-loading/`).
 

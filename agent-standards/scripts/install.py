@@ -36,7 +36,7 @@ from generate_templates import PROFILES, ROOT, USER_TARGETS, render, render_user
 TOOLS = {"canonical": "agent-standards/AGENTS.md", "claude": "claude/CLAUDE.md", "codex": "codex/AGENTS.md",
          "antigravity": "antigravity/AGENTS.md", "omp": "omp/AGENTS.md"}
 IMPORT_LINE = f"@~/{USER_TARGETS['agent-standards/AGENTS.md']}"
-OLD_COPY = ("Policy: agent-standards-user", "Policy: scientific-agent-standards")
+OLD_COPY = ("Policy: agent-standards-user", "Policy: scientific-agent-standards", "# Claude Code integration")
 LIMITS = {"antigravity": 24_000, "codex": 32_768}  # bytes each tool reads from one file
 
 
@@ -69,7 +69,7 @@ def select_tools(only: str | None, include_omp: bool) -> list[str]:
 
 def destination(home: Path, rel: str) -> Path:
     if rel == "codex/AGENTS.md" and os.environ.get("CODEX_HOME"):
-        return Path(os.environ["CODEX_HOME"]).expanduser() / "AGENTS.md"
+        return Path(os.path.abspath(Path(os.environ["CODEX_HOME"]).expanduser())) / "AGENTS.md"  # records must not depend on cwd
     return home / USER_TARGETS[rel]
 
 
@@ -127,7 +127,9 @@ def created_by_installer(home: Path, dest: Path) -> bool:
 
 
 def imports_canonical(text: str) -> bool:
-    return any(line.strip() == IMPORT_LINE for line in text.splitlines())
+    """Any spelling of the path counts (@~/..., @../..., absolute)."""
+    return any(line.strip().startswith("@") and line.strip().endswith(USER_TARGETS["agent-standards/AGENTS.md"])
+               for line in text.splitlines())
 
 
 def decide(t: Target, current: str | None, version: str, remove: bool, home: Path) -> tuple[str, str | None, str]:
@@ -242,13 +244,13 @@ def as_left(dest: Path, installed_sha256: str | None) -> bool:
     return dest.is_file() and not dest.is_symlink() and sha(dest.read_bytes()) == installed_sha256
 
 
-def restore(entries: list[dict], unchecked: tuple[str, ...] | list[str] = ()) -> list[tuple[dict, str]]:
+def restore(entries: list[dict]) -> list[tuple[dict, str]]:
     """Undo entries newest first. Returns (entry, problem) for each one left for the user to sort out."""
     problems = []
     for e in reversed(entries):
         dest = Path(e["dest"])
         try:
-            if e["dest"] not in unchecked and not as_left(dest, e["installed_sha256"]):
+            if not as_left(dest, e["installed_sha256"]):  # the user got there first: theirs wins
                 problems.append((e, f"{dest} changed after installation; left as is"))
             elif e["backup"]:
                 if not dest.parent.is_dir():
@@ -269,7 +271,6 @@ def apply(plan: list[dict], home: Path) -> int:
     base = home / ".config/agent-standards"
     changed = [i for i in plan if i["action"] != "unchanged"]
     entries: list[dict] = []
-    unchecked: list[str] = []
     try:
         for item in changed:
             dest, backup = item["dest"], None
@@ -292,14 +293,13 @@ def apply(plan: list[dict], home: Path) -> int:
             print(f"{item['action']:<12} {dest}")
         for e in entries:
             if not as_left(Path(e["dest"]), e["installed_sha256"]):
-                unchecked.append(e["dest"])  # not in the recorded state, so restore it without that check
                 raise OSError(f"{e['dest']} did not verify after writing")
         if entries:
             record = {"stamp": stamp, "version": (ROOT / "VERSION").read_text().strip(), "entries": entries}
             atomic_write(base / "installs" / f"{stamp}.json", json.dumps(record, indent=2).encode())
     except Exception as exc:  # noqa: BLE001 - any failure must roll back what was written
         print(f"error: {exc}\nrolling back this run's changes")
-        for _, p in restore(entries, unchecked):
+        for _, p in restore(entries):
             print("ROLLBACK PROBLEM:", p)
         return 3
     if entries:

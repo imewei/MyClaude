@@ -66,6 +66,7 @@ def test_crlf_marker_lines_are_found():
 @pytest.mark.parametrize("bad", [
     "<!-- agent-standards:begin user 1 -->\nx\n",
     "x\n<!-- agent-standards:end -->\n",
+    "<!-- agent-standards:begin user -->\nx\n<!-- agent-standards:end -->\n",   # no version
     ("<!-- agent-standards:begin user 1 -->\na\n<!-- agent-standards:end -->\n"
     "<!-- agent-standards:begin user 1 -->\nb\n<!-- agent-standards:end -->\n"),
 ])
@@ -73,3 +74,8 @@ def test_crlf_marker_lines_are_found():
 def test_malformed_markers_raise(bad):
     with pytest.raises(b.MarkerError):
         b.find_block(bad)
+
+
+def test_markers_with_trailing_spaces_are_found():
+    text = b.put_block("top\n", "user", "1", BODY).replace(" -->\n", " -->  \n")
+    assert b.find_block(text)[2:] == ("user", "1")

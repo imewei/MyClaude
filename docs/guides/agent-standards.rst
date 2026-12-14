@@ -47,8 +47,9 @@ Every command below is run from the ``agent-standards/`` folder:
 Before you start
 ----------------
 
-**Nothing is written unless you pass** ``--apply``. Without it, every command is a dry run that
-prints what it would do.
+**Installing and removing write nothing unless you pass** ``--apply``. Without it, ``user`` and
+``project`` are dry runs that print what they would do. ``rollback <stamp>`` has no dry run: it
+acts at once.
 
 **Your own content is kept.** The installer writes the rules between two marker lines, called a
 managed block:
@@ -250,12 +251,14 @@ Removing and rolling back
   that holds nothing else, is deleted. A file that was yours keeps your content.
 - At the user level, ``--remove`` without ``--only`` also checks the OMP file.
 - The shared ``~/.config/agent-standards/AGENTS.md`` is deleted when ``~/.claude/CLAUDE.md`` no
-  longer imports it. Only that one file is checked: if you import the shared file from
+  longer has an ``@`` import line ending in ``.config/agent-standards/AGENTS.md``. Only that one file is checked: if you import the shared file from
   somewhere else, remove that import yourself.
-- Each ``--apply`` run prints a stamp. ``rollback <stamp>`` puts back the files as they were
+- Each ``--apply`` run that changes something prints a stamp. ``rollback <stamp>`` puts back the files as they were
   before that run, including after a ``--remove``. Records are in
   ``~/.config/agent-standards/installs/``, backups in ``~/.config/agent-standards/backups/``.
-- Rollback leaves alone any file you edited or deleted after that run, and reports it. Once you
+- Rollback leaves alone any file you edited or deleted after that run, and reports it. The
+  same holds if a run fails partway: a file you changed while it ran is reported, not
+  overwritten. Once you
   have dealt with those files, the same ``rollback`` command can be run again.
 
 How the two levels combine
@@ -292,8 +295,9 @@ Troubleshooting
 
 ``warning: ... contains an older copy of the standards outside a block``
    The file holds rule text from an earlier whole-file install or a hand copy: a line starting
-   ``Policy: agent-standards-user`` or ``Policy: scientific-agent-standards``, or the
-   ``@~/.config/agent-standards/AGENTS.md`` import, outside the block. The installer never
+   ``Policy: agent-standards-user``, ``Policy: scientific-agent-standards`` or
+   ``# Claude Code integration``, or the ``@~/.config/agent-standards/AGENTS.md`` import,
+   outside the block. The installer never
    deletes lines outside its block, so delete that older text by hand; otherwise the tool loads
    the rules twice.
 

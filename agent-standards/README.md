@@ -74,7 +74,7 @@ Project files say how a repository must be built. The user level (`user/`) says 
 | `generated/user/claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | `@~/.config/...` import plus Claude lines. User-level imports load without an approval prompt |
 | `generated/user/codex/AGENTS.md` | `~/.codex/AGENTS.md` (or `$CODEX_HOME`) | Codex has no import syntax, so this is the full text. An `AGENTS.override.md` there replaces it |
 | `generated/user/antigravity/AGENTS.md` | `~/.gemini/AGENTS.md` | Full text. Antigravity also loads `~/.gemini/GEMINI.md`, `~/.gemini/config/AGENTS.md`/`GEMINI.md`, and `~/.gemini/config/rules/*.md`, all cumulatively |
-| `generated/user/omp/AGENTS.md` | `~/.omp/agent/AGENTS.md` | Location unverified; installed only with `--include-omp` |
+| `generated/user/omp/AGENTS.md` | `~/.omp/agent/AGENTS.md` | Location unverified; installed only with `--include-omp` or `--only omp` |
 
 ```bash
 python scripts/install.py user                          # dry run
@@ -88,7 +88,7 @@ Each file gets the rules as a managed block between `<!-- agent-standards:begin 
 
 The installer checks everything before writing anything: generated files must match their sources, destinations must be readable, writable regular files with well-formed markers, and conflicts are reported up front. Blocking findings stop the install unless you pass `--force`:
 
-- a `~/.codex/AGENTS.override.md` (Codex would ignore the installed file);
+- a non-empty `AGENTS.override.md` in the Codex directory, `~/.codex` or `$CODEX_HOME` (Codex would ignore the installed file);
 - a destination that is a symlink (installing would replace the link with a file).
 
 Warnings cover other global rule files that load alongside the installed ones, an older copy of the standards left outside the block (remove it by hand), and a file that would exceed its tool's size limit.
@@ -155,7 +155,7 @@ Limits worth knowing: Bash rules match the command text Claude writes, so `git -
 | JAX/Diffrax probes | 23 passing in the locked environment |
 | Julia CPU probes executed | **Open** |
 | Julia GPU probes executed | **Open** (needs a CUDA machine) |
-| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, 52 tests |
+| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, 59 tests |
 | Instruction loading verified (Claude Code, Codex, AGY, OMP) | **Open** (`tests/agent-loading/`) |
 | Consequential permissions | **Partial**: Claude Code starter configuration provided; coverage and runtime behavior unverified; Codex/AGY/OMP not configured |
 | Jev and Herdr integration tested | **Open** |

@@ -6,8 +6,9 @@ outside the block, except that put_block ends the user's last line with a newlin
 import re
 
 END = "<!-- agent-standards:end -->"
-_BEGIN = re.compile(r"^<!-- agent-standards:begin (\S+) (\S+) -->\r?$", re.MULTILINE)
-_END = re.compile(rf"^{re.escape(END)}\r?$", re.MULTILINE)
+_BEGIN = re.compile(r"^<!-- agent-standards:begin (\S+) (\S+) -->[ \t]*\r?$", re.MULTILINE)
+_END = re.compile(rf"^{re.escape(END)}[ \t]*\r?$", re.MULTILINE)
+_ANY = re.compile(r"^<!-- agent-standards:(?:begin|end)\b", re.MULTILINE)  # a line that means to be a marker
 
 
 class MarkerError(ValueError):
@@ -17,6 +18,8 @@ class MarkerError(ValueError):
 def find_block(text: str) -> tuple[int, int, str, str] | None:
     """(start, end, scope, version) of the one block, or None. end is past the end line's newline."""
     begins, ends = list(_BEGIN.finditer(text)), list(_END.finditer(text))
+    if len(_ANY.findall(text)) != len(begins) + len(ends):
+        raise MarkerError("a marker line is damaged")
     if not begins and not ends:
         return None
     if len(begins) != 1 or len(ends) != 1 or ends[0].start() < begins[0].end():

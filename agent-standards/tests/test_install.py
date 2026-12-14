@@ -364,3 +364,44 @@ def test_rollback_after_repo_deleted_reports_and_does_not_crash(home, tmp_path_f
     shutil.rmtree(repo); capsys.readouterr()
     assert run(home, "rollback", stamp) == 1
     assert capsys.readouterr().out.count("ROLLBACK PROBLEM") == 2 and not repo.exists()
+
+
+def test_relative_codex_home_is_recorded_as_an_absolute_path(home, monkeypatch):
+    monkeypatch.chdir(home)
+    monkeypatch.setenv("CODEX_HOME", "codex-rel")
+    assert run(home, "user", "--apply", "--only", "codex") == 0
+    record = json.loads(next((home / ".config/agent-standards/installs").glob("*.json")).read_text())
+    dest = Path(record["entries"][0]["dest"])
+    assert dest.is_absolute() and dest.parts[-2:] == ("codex-rel", "AGENTS.md")
+
+
+def test_edit_made_during_a_failing_run_is_not_overwritten(home, monkeypatch):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
+    real, calls = inst.atomic_write, []
+
+    def write_then_user_edits(dest, data):
+        real(dest, data)
+        calls.append(dest)
+        if len(calls) == 1:          # the user saves the file right after the installer's own write
+            dest.write_text("edited while the installer ran\n")
+
+    monkeypatch.setattr(inst, "atomic_write", write_then_user_edits)
+    assert run(home, "user", "--apply", "--only", "codex") == 3
+    assert (home / CODEX).read_text() == "edited while the installer ran\n"
+
+
+def test_directory_at_the_destination_fails_preflight(home):
+    (home / CODEX).mkdir(parents=True)
+    assert run(home, "user", "--apply", "--only", "codex") == 1 and (home / CODEX).is_dir()
+
+
+def test_any_spelling_of_the_import_keeps_the_canonical_file():
+    assert inst.imports_canonical("notes\n@../.config/agent-standards/AGENTS.md\n")
+    assert not inst.imports_canonical("see .config/agent-standards/AGENTS.md\n")
+
+
+def test_project_claude_file_with_an_older_adapter_warns(home, tmp_path_factory, capsys):
+    repo = tmp_path_factory.mktemp("repo")
+    (repo / "CLAUDE.md").write_text(gen.render("python-jax")["CLAUDE.md"] + "\nmy notes\n")
+    run(home, "project", str(repo), "--profile", "python-jax")
+    assert "older copy" in capsys.readouterr().out
