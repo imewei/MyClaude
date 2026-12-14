@@ -73,7 +73,7 @@ schedule = optax.warmup_cosine_decay_schedule(0.0, 1e-3, 1000, 10000)
 optimizer = optax.adam(learning_rate=schedule)
 
 # Gradient accumulation
-optimizer = optax.multi_steps(optax.adam(1e-3), every_k_schedule=4)
+optimizer = optax.MultiSteps(optax.adam(1e-3), every_k_schedule=4).gradient_transformation()
 ```
 
 ## Orbax
@@ -81,8 +81,9 @@ optimizer = optax.multi_steps(optax.adam(1e-3), every_k_schedule=4)
 ```python
 import orbax.checkpoint as ocp
 ckpt = ocp.AsyncCheckpointer(ocp.PyTreeCheckpointHandler())
-ckpt.save('/ckpt/step_1000', {'model': model, 'opt_state': opt_state, 'step': 1000})
-restored = ckpt.restore('/ckpt/step_1000')
+ckpt.save('/ckpt/step_1000', {'model': nnx.state(model), 'opt_state': opt_state, 'step': 1000})  # state pytree, not the live module
+ckpt.wait_until_finished()  # async save must complete before restore
+restored = ckpt.restore('/ckpt/step_1000')  # returns plain containers: to rebuild custom types such as the Optax state, restore against a template of the saved tree (see the Orbax docs), then nnx.update the model
 ```
 
 ## NumPyro
@@ -203,8 +204,8 @@ y_new = interpax.interp1d(x_new, x_data, y_data, method="cubic")
 # 2D interpolation
 z_new = interpax.interp2d(x_new, y_new, x_data, y_data, z_data, method="cubic")
 
-# B-spline variant
-y_bspline = interpax.interp1d(x_new, x_data, y_data, method="cubic2")
+# C2 cubic-spline variant (continuous second derivative; not a B-spline)
+y_cubic2 = interpax.interp1d(x_new, x_data, y_data, method="cubic2")
 ```
 
 All `interpax` functions are compatible with `jax.jit`, `jax.vmap`, and `jax.grad`.

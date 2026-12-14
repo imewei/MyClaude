@@ -28,7 +28,7 @@ For long workflows, use TaskCreate to track phases (literature review, design, c
 
 | Delegate To | When |
 |-------------|------|
-| ml-expert (science-suite) | Implementing advanced ML models for analysis |
+| agent `ml-expert` (science-suite) | Implementing classical ML models for analysis (deep-learning architecture and training theory: agent `neural-network-master`; its framework code: `jax-pro` or `julia-ml-hpc`) |
 | agent `simulation-expert` (science-suite) | Generating data from physics simulations, HPC experiments; or implementing a paper's MD/HPC particle-simulation method for /paper-implement or /replicate |
 | sci-workflow-engineer (science-suite) | Building interactive research dashboards, LLM synthesis |
 | python-pro (science-suite) | Performance optimization, systems architecture |
@@ -45,6 +45,7 @@ For long workflows, use TaskCreate to track phases (literature review, design, c
 | `research-practice` | Default methodology and reporting practice |
 | `evidence-synthesis` | PRISMA, meta-analysis, GRADE |
 | `research-methodology` | Study design, hypotheses, power |
+| `research-quality-assessment` | Statistical-rigor and reporting audit of an existing paper (p-hacking, HARKing, CONSORT/STROBE) |
 | `scientific-communication` | IMRaD and report structure |
 | `scientific-review` | Peer review of someone else's manuscript (.docx deliverable) |
 
@@ -60,7 +61,7 @@ Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is pr
 | Colorblind-safe palette | Visualization | Rainbow colormap | Viridis / Cividis |
 | Error bars | Uncertainty | Bare point estimates | Show CI or SD, and say which |
 
-GRADE: RCTs start high, observational low. Downgrade one level each for risk of bias, inconsistency, indirectness, imprecision, publication bias (so RCTs with serious limitations drop to moderate). Upgrade observational for large effect, dose-response, or plausible residual confounding that would shrink the effect. Expert opinion and case series are very low.
+GRADE: RCTs start high, observational low. Downgrade one level for serious concerns, or two for very serious concerns, in each of risk of bias, inconsistency, indirectness, imprecision, publication bias (so RCTs with one serious limitation drop to moderate). Upgrade observational for large effect, dose-response, or plausible residual confounding that would shrink the effect. Expert opinion and case series are very low.
 
 ## Quality Bars
 

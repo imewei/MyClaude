@@ -1,7 +1,7 @@
 ---
 name: monorepo-management
 disable-model-invocation: true
-description: Master monorepo management with Turborepo, Nx, and pnpm workspaces. Use when setting up turbo.json or nx.json, organizing apps/* and packages/* directories, optimizing builds with caching, managing workspace dependencies, implementing shared configs, setting up CI/CD for monorepos, or publishing packages with changesets.
+description: Master monorepo management with Turborepo, Nx, and pnpm workspaces. Use when setting up turbo.json, organizing apps/* and packages/* directories, optimizing builds with caching, managing workspace dependencies, implementing shared configs, setting up CI/CD for monorepos, or publishing packages with changesets.
 ---
 
 # Monorepo Management
@@ -119,7 +119,7 @@ pnpm -r --parallel dev
 
 # Filter by pattern
 pnpm --filter "@repo/*" build
-pnpm --filter "...web" build  # web + dependencies
+pnpm --filter "web..." build  # web + its dependencies ("...web" would select web + its dependents)
 ```
 
 ## Parallelization & Caching
@@ -268,7 +268,7 @@ pnpm changeset
 # Version packages
 pnpm changeset version
 
-# Publish
+# Publish (pushes packages to the registry: run only when the user explicitly asks for a release)
 pnpm changeset publish
 ```
 

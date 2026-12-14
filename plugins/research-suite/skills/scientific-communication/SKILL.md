@@ -1,7 +1,7 @@
 ---
 name: scientific-communication
 disable-model-invocation: true
-description: Structure scientific arguments and write technical reports (IMRaD), abstracts, posters, and grant-style one-pagers. This skill should be used when the user asks to "structure the Introduction", "write the abstract", "IMRaD outline", "turn this into a paper", "draft the methods section", "make a one-pager", "Heilmeier catechism", "tighten the writing", "write a poster", or any request to organize or clarify scientific prose. For peer-review reports targeting a specific journal, use `scientific-review`; for designing the study the methods section will describe, use `research-methodology`; for the Stage 1 compression inside a research-spark project, use `spark-articulator`.
+description: Structure scientific arguments and write technical reports (IMRaD), abstracts, and grant-style one-pagers. This skill should be used when the user asks to "structure the Introduction", "write the abstract", "IMRaD outline", "turn this into a paper", "draft the methods section", "make a one-pager", "Heilmeier catechism", "tighten the writing", or any request to organize or clarify scientific prose. For peer-review reports targeting a specific journal, use `scientific-review`; for designing the study the methods section will describe, use `research-methodology`; for the Stage 1 compression inside a research-spark project, use `spark-articulator`.
 ---
 
 # Scientific Communication
@@ -59,7 +59,7 @@ The standard format for original research papers.
 For the structural details of specific artifacts, consult the shared commons templates:
 
 - `../_research-commons/templates/abstract.md` — five-move abstract structure with length variants (35-word pitch, 150-word conference, 250-word journal, 400-word structured).
-- `../_research-commons/templates/heilmeier.md` — six-question catechism for grant-style framings.
+- `../_research-commons/templates/heilmeier.md` — seven-question catechism for grant-style framings.
 - `../_research-commons/templates/onepage.md` — one-page executive summary format.
 - `../_research-commons/style/writing_constraints.md` — banned vocabulary and formatting rules (em-dash prohibition, quantified-over-qualitative, etc.) enforced across the research stack.
 - `../_research-commons/style/citation_style.md` — APS PRL-baseline citation conventions.

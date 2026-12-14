@@ -201,8 +201,14 @@ def rk4_step(f, y, t, dt, *args):
     k4 = f(y + dt*k3, t + dt, *args)
     return y + (dt/6.0)*(k1 + 2*k2 + 2*k3 + k4)
 
-# Variational equation for max Lyapunov exponent
-@jax.jit
+# Coupled state + variational (tangent) equations, integrated together with RK4
+def lorenz_tangent(y, t, sigma, rho, beta):
+    s, w = y[:3], y[3:]
+    return jnp.concatenate([lorenz(s, t, sigma, rho, beta),
+                            lorenz_jacobian(s, sigma, rho, beta) @ w])
+
+# Variational equation for max Lyapunov exponent (check convergence as dt shrinks, scaling n_steps so n_steps*dt stays fixed)
+@partial(jax.jit, static_argnames="n_steps")  # scan length must be static
 def max_lyapunov(rho_val, n_steps=10000, dt=0.01):
     sigma, beta = 10.0, 8.0/3.0
     state = jnp.array([1.0, 0.0, 0.0])
@@ -210,12 +216,10 @@ def max_lyapunov(rho_val, n_steps=10000, dt=0.01):
 
     def step(carry, _):
         state, w, lyap_sum = carry
-        # Advance state
-        state = rk4_step(lorenz, state, 0.0, dt, sigma, rho_val, beta)
-        # Advance perturbation via Jacobian
-        J = lorenz_jacobian(state, sigma, rho_val, beta)
-        w = w + dt * J @ w
-        # QR renormalization
+        # Advance state and perturbation together
+        y = rk4_step(lorenz_tangent, jnp.concatenate([state, w]), 0.0, dt, sigma, rho_val, beta)
+        state, w = y[:3], y[3:]
+        # Renormalize the perturbation
         w_norm = jnp.linalg.norm(w)
         w = w / w_norm
         lyap_sum = lyap_sum + jnp.log(w_norm)
@@ -276,10 +280,10 @@ lyap  = pyconvert(Float64, nolds.lyap_r(Py(x), emb_dim=5, lag=1))
 
 | lambda_max | D_KY | Behavior |
 |------------|------|----------|
-| < 0 | Integer | Fixed point / limit cycle |
-| = 0 | Integer | Quasiperiodic (torus) |
-| > 0 | Non-integer | Chaotic (strange attractor) |
-| >> 0 | High | Hyperchaos (multiple positive exponents) |
+| < 0 | Integer | Stable fixed point |
+| = 0 | Integer | Limit cycle or quasiperiodic torus (continuous time: zero exponent along the flow) |
+| > 0 (one positive exponent) | Often non-integer (not required) | Chaotic (strange attractor) |
+| > 0 (two or more positive exponents) | High | Hyperchaos (count of positive exponents, not size of lambda_max) |
 
 **Rule**: Count the number of positive Lyapunov exponents -- equals the number of expanding directions (chaos dimension).
 

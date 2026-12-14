@@ -1,12 +1,11 @@
 ---
 name: ci-cd-pipelines
-description: Meta-orchestrator for CI/CD pipeline design. Routes to GitHub Actions, GitLab CI, pipeline design, security scanning, and error resolution skills. Use when setting up GitHub Actions, GitLab CI, designing deployment pipelines, adding security scanning, or resolving CI/CD errors. For Julia package CI use julia-implementer.
+description: Use when a GitHub Actions or GitLab CI run fails and its log needs diagnosing (npm ERESOLVE, missing module, build error, timeout, flaky CI test), or when writing or changing a workflow file, a deployment pipeline (canary, blue-green, rollback) or a CI security scan (SAST, SBOM, secrets). Holds the CI error-pattern reference and routes to the GitHub Actions, GitLab CI, deployment and security-scan references. For Julia package CI use julia-implementer.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally unless their own frontmatter sets `disable-model-invocation: true` (as `fix-commit-errors` does). Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -55,7 +54,11 @@ What is the CI/CD concern?
 |   --> dev-suite:security-ci-template
 |
 +-- Pipeline failure / flaky test / build error?
-|   --> read ../fix-commit-errors/references/error-patterns.md (the /fix-commit-errors workflow itself is user-invoked)
+|   --> GitHub Actions: read ../fix-commit-errors/references/error-patterns.md (the /fix-commit-errors workflow itself is user-invoked)
+|   --> GitLab CI: read the job log and delegate to automation-engineer (gitlab-ci-patterns is configuration only, no triage; the GitHub reference's fixes edit workflow files)
+|
++-- Julia package CI?
+|   --> Delegate to the julia-implementer agent (science-suite)
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to automation-engineer for open-ended triage, or clarify the
@@ -70,7 +73,7 @@ What is the CI/CD concern?
 | .gitlab-ci.yml, stages, needs, DAG    | dev-suite:gitlab-ci-patterns             |
 | Blue/green, canary, rollback, deploy  | dev-suite:deployment-pipeline-design     |
 | SAST, Snyk, Trivy, SBOM, secrets scan | dev-suite:security-ci-template           |
-| CI pipeline error, flaky CI, timeout  | Read `${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/references/error-patterns.md` only (not a sub-skill; do not load that folder's SKILL.md) |
+| CI pipeline error, flaky CI, timeout  | GitHub Actions: Read `${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/references/error-patterns.md` only (not a sub-skill; do not load that folder's SKILL.md). GitLab CI: delegate to automation-engineer (gitlab-ci-patterns is configuration only) |
 
 ## Workflow Commands
 

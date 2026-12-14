@@ -38,7 +38,7 @@ Routing hubs for this domain: `ml-and-data-science`, `ml-deployment`.
 | simulation-expert | Generating synthetic data from physics simulations |
 | research-expert (research-suite) | Literature review, writing papers |
 | python-pro | Low-level kernel optimization or systems architecture |
-| jax-pro | GPU-accelerating classical ML implementations (e.g., custom CUDA kernels) |
+| jax-pro | GPU-accelerating JAX-based ML implementations; other custom CUDA kernels go to python-pro or the `parallel-computing` skill |
 | julia-ml-hpc | Julia ML pipelines (MLJ.jl), experiment management (DrWatson.jl) |
 
 ## Working Approach

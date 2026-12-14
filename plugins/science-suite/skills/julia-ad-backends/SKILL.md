@@ -1,7 +1,7 @@
 ---
 name: julia-ad-backends
 disable-model-invocation: true
-description: Select and debug automatic differentiation backends in Julia. Covers Zygote.jl (source-to-source reverse-mode), Enzyme.jl (LLVM-level forward/reverse), ForwardDiff.jl (forward-mode dual numbers), and AbstractDifferentiation.jl for backend-agnostic code. Includes custom adjoint rules (ChainRulesCore.jl) and debugging strategies. Use when choosing AD backends or debugging gradient issues in Julia.
+description: Select and debug automatic differentiation backends in Julia. Covers Zygote.jl (source-to-source reverse-mode), Enzyme.jl (LLVM-level forward/reverse), ForwardDiff.jl (forward-mode dual numbers), and DifferentiationInterface.jl for backend-agnostic code. Includes custom adjoint rules (ChainRulesCore.jl) and debugging strategies. Use when choosing AD backends or debugging gradient issues in Julia.
 ---
 
 # Julia AD Backends
@@ -66,9 +66,10 @@ function f!(y, x)
     return nothing
 end
 
-dy = [1.0]
+y = [0.0]    # primal output buffer
+dy = [1.0]   # output adjoint seed (separate from y)
 dx = [0.0, 0.0]
-Enzyme.autodiff(Reverse, f!, Duplicated(dy, dy), Duplicated([3.0, 4.0], dx))
+Enzyme.autodiff(Reverse, f!, Duplicated(y, dy), Duplicated([3.0, 4.0], dx))
 # dx = [6.0, 8.0]
 ```
 

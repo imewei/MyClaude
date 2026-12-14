@@ -29,7 +29,7 @@ Skills in `science-suite` that name this agent as their expert reference. Read t
 - **Route in via**: `research-and-domains` → `python-development`; for Zarr/HDF5 conversion read `zarr-cloud-arrays` (hub: `ml-and-data-science`)
 - **Depth lives in**: `modern-concurrency`, `python-packaging-advanced`, `robust-testing`, `rust-extensions`, `symbolic-math`, `type-driven-design`
 
-Routing hubs for this domain: `jax-computing`, `research-and-domains`.
+Routing hubs for this domain: `ml-and-data-science`, `research-and-domains`.
 
 ## Engineering Defaults
 
@@ -54,7 +54,7 @@ Routing hubs for this domain: `jax-computing`, `research-and-domains`.
 import jax, jax.numpy as jnp, numpy as np
 from scipy.optimize import linear_sum_assignment
 
-x = jnp.asarray(np_array)          # host → device, one copy
+x = jnp.asarray(np_array)          # host → default device; copy vs. zero-copy depends on backend, dtype, sharding
 y = np.asarray(jax_array)          # device → host, blocks — never inside a hot loop
 
 # Wrap a NumPy-only library call so it survives jit

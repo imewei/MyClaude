@@ -95,7 +95,7 @@ Meta-orchestrator for the research lifecycle. Routes to the appropriate phase-al
 - ``research-methodology`` — **Design phase.** Hypothesis formulation, power analysis, sample-size justification, ablation planning, statistical-test selection *before* data collection.
 - ``research-quality-assessment`` — **Evaluate phase.** Score existing work against CONSORT/STROBE/PRISMA/MOOSE, detect red flags (p-hacking, HARKing, selective reporting, circular analysis). Not a .docx deliverable — use ``scientific-review`` for that.
 - ``research-paper-implementation`` — **Reproduce phase.** Translate a published paper's methods + appendix into runnable code.
-- ``scientific-communication`` — **Write-up phase.** IMRaD structure, abstracts (see ``_research-commons/templates/abstract.md``), posters, technical reports.
+- ``scientific-communication`` — **Write-up phase.** IMRaD structure, abstracts (see ``_research-commons/templates/abstract.md``), technical reports.
 - ``evidence-synthesis`` — **Synthesize phase.** PRISMA systematic reviews, meta-analysis (effect-size pooling, I^2/Q heterogeneity), GRADE evidence grading.
 
 Phase to research-spark stage mapping

@@ -52,8 +52,17 @@ config = {
 producer = Producer(config)
 
 def publish_event(topic: str, key: str, value: bytes) -> None:
-    producer.produce(topic, key=key.encode(), value=value, callback=delivery_report)
-    producer.flush()
+    failures, delivered = [], []
+
+    def on_delivery(err, msg):
+        delivery_report(err, msg)
+        (failures if err else delivered).append(err or msg)
+
+    producer.produce(topic, key=key.encode(), value=value, callback=on_delivery)
+    producer.flush(10)  # its return counts the whole producer queue, so judge this record by its own callback
+    if failures or not delivered:
+        # a flush timeout is an unknown outcome (the message may still be delivered): callers must retry idempotently
+        raise RuntimeError(f"Kafka delivery not confirmed: {failures or 'timeout'}")
 
 def delivery_report(err, msg):
     if err:
@@ -117,7 +126,7 @@ Main Queue --> Consumer --> Success
 ### DLQ Handling Rules
 
 - [ ] Set max retry count (typically 3-5)
-- [ ] Log full message payload and error on DLQ entry
+- [ ] Log message ID, topic/partition/offset, and error on DLQ entry (keep the full payload in the DLQ itself; redact sensitive fields in logs)
 - [ ] Alert on DLQ depth exceeding threshold
 - [ ] Build tooling to inspect and replay DLQ messages
 - [ ] Never silently discard failed messages
@@ -129,19 +138,29 @@ Main Queue --> Consumer --> Success
 
 ```python
 import hashlib
+from sqlalchemy.exc import IntegrityError
 
 def process_message(msg: dict, db_session) -> None:
     idempotency_key = msg.get("idempotency_key") or compute_key(msg)
 
-    existing = db_session.query(ProcessedMessage).filter_by(key=idempotency_key).first()
-    if existing:
+    # ProcessedMessage.key needs a UNIQUE constraint: the insert is the atomic claim,
+    # so concurrent deliveries cannot both pass it.
+    try:
+        db_session.add(ProcessedMessage(key=idempotency_key))
+        db_session.flush()
+    except IntegrityError:  # duplicate key. If the marker has other constraints, inspect e.orig and re-raise anything else
+        db_session.rollback()
         logging.info("Duplicate message, skipping: %s", idempotency_key)
         return
 
-    execute_business_logic(msg)
-
-    db_session.add(ProcessedMessage(key=idempotency_key))
-    db_session.commit()
+    try:
+        # Must write through db_session so the effect and the marker commit together;
+        # effects outside the database must be idempotent themselves.
+        execute_business_logic(msg, db_session)
+        db_session.commit()
+    except Exception:
+        db_session.rollback()
+        raise
 
 def compute_key(msg: dict) -> str:
     return hashlib.sha256(json.dumps(msg, sort_keys=True).encode()).hexdigest()

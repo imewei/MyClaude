@@ -16,7 +16,7 @@ A `Project.toml` with `[deps]` is enough. Let Pkg write it:
 julia --project -e 'using Pkg; Pkg.add("TargetPackage")'
 ```
 
-Commit `Project.toml` and `Manifest.toml` for reproducible research code. Never use the global environment.
+Keep `Project.toml` and `Manifest.toml` under version control for reproducible research code (commit them only when the user asks). Never use the global environment.
 
 ## Package directory
 
@@ -102,9 +102,9 @@ Registration in General is not automatic. Get these in order first:
   ```
 
 - **Full test suite:** `julia --project -e 'using Pkg; Pkg.test()'`.
-- **Register** with the `@JuliaRegistrator register` comment on a commit or PR (Registrator.jl). Add TagBot and CompatHelper workflows (see [ci-cd-patterns](../ci-cd-patterns/SKILL.md)).
+- **Register** with the `@JuliaRegistrator register` comment on a commit or PR (Registrator.jl). Posting it is a public action: prepare the checks above, but post it only when the user separately asks to register. Add TagBot and CompatHelper workflows (see [package-development-workflow](../package-development-workflow/SKILL.md)).
 
-Register only when the version, compat bounds, and tests are green.
+Register (when asked) only when the version, compat bounds, and tests are green.
 
 ---
 *Adapted from [AtelierArith/atelier-arith-julia-development-skills](https://github.com/AtelierArith/atelier-arith-julia-development-skills) (MIT). See `THIRD_PARTY_NOTICES.md`.*

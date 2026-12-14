@@ -20,7 +20,7 @@ Profile a **function** with a representative workload, after warm-up. Global-sco
 using Profile
 
 function main()
-    # representative workload
+    # replace with a representative user workload: call the slow function on realistic input
 end
 
 main()                   # warm up: finish compilation first
@@ -29,7 +29,7 @@ Profile.clear()
 Profile.print(format=:flat, sortedby=:count)
 ```
 
-Script form for reproducibility:
+Script form for reproducibility (`bench.jl` is your own file: save the `main()` definition above, filled in with the workload, as `bench.jl` in the project directory):
 
 ```sh
 julia --startup-file=no --project -e '

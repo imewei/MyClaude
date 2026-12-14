@@ -58,15 +58,17 @@ Span (api-gateway) [80ms]
 ### Python (Flask)
 
 ```python
+from flask import Flask
 from opentelemetry import trace
-from opentelemetry.exporter.jaeger.thrift import JaegerExporter
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.instrumentation.flask import FlaskInstrumentor
 
 provider = TracerProvider()
+# Jaeger ingests OTLP natively (4317 gRPC); the Jaeger Thrift exporter is retired
 provider.add_span_processor(BatchSpanProcessor(
-    JaegerExporter(agent_host_name="jaeger", agent_port=6831)
+    OTLPSpanExporter(endpoint="http://jaeger:4317", insecure=True)
 ))
 trace.set_tracer_provider(provider)
 
@@ -84,14 +86,17 @@ def get_users():
 ### Node.js (Express)
 
 ```javascript
-const { NodeTracerProvider } = require('@opentelemetry/sdk-trace-node');
-const { JaegerExporter } = require('@opentelemetry/exporter-jaeger');
+const { NodeTracerProvider, BatchSpanProcessor } = require('@opentelemetry/sdk-trace-node');
+const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http');
 const { registerInstrumentations } = require('@opentelemetry/instrumentation');
+const { HttpInstrumentation } = require('@opentelemetry/instrumentation-http');
+const { ExpressInstrumentation } = require('@opentelemetry/instrumentation-express');
 
-const provider = new NodeTracerProvider();
-provider.addSpanProcessor(new BatchSpanProcessor(new JaegerExporter({
-  endpoint: 'http://jaeger:14268/api/traces'
-})));
+const provider = new NodeTracerProvider({
+  spanProcessors: [new BatchSpanProcessor(new OTLPTraceExporter({
+    url: 'http://jaeger:4318/v1/traces'
+  }))]
+});
 provider.register();
 
 registerInstrumentations({
@@ -103,10 +108,12 @@ registerInstrumentations({
 
 ## Context Propagation
 
-```python
+```text
 # HTTP Header
 traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01
+```
 
+```python
 # Propagate in requests
 from opentelemetry.propagate import inject
 headers = {}
@@ -126,6 +133,8 @@ services:
     image: jaegertracing/all-in-one:latest
     ports:
       - "16686:16686"  # UI
+      - "4317:4317"  # OTLP gRPC
+      - "4318:4318"  # OTLP HTTP
       - "6831:6831/udp"  # Thrift compact
       - "14268:14268"  # HTTP collector
 ```

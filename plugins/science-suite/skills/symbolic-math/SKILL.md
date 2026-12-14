@@ -103,7 +103,7 @@ lam = sp.Symbol("lambda")
 char_poly = (A - lam * sp.eye(2)).det()
 
 # Diagonalization
-P, D = A.diagonalize()  # A = P * D * P^(-1)
+P, D = A.diagonalize()  # A = P * D * P^(-1); generic x, y only: at x*y = -1/4 the eigenvalue repeats and A is defective
 
 # Matrix exponential (useful for linear ODEs)
 exp_A = sp.exp(A * t)

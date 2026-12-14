@@ -87,9 +87,9 @@ mag, phase, omega = ct.bode(L, plot=False)
 # ct.bode_plot(L)  # Interactive plot
 
 # Stability margins
-gm, pm, wgc, wpc = ct.margin(L)
-print(f"Gain margin: {20*np.log10(gm):.1f} dB at {wgc:.2f} rad/s")
-print(f"Phase margin: {pm:.1f} deg at {wpc:.2f} rad/s")
+gm, pm, wpc, wgc = ct.margin(L)  # wpc: phase crossover (gain margin), wgc: gain crossover (phase margin)
+print(f"Gain margin: {20*np.log10(gm):.1f} dB at {wpc:.2f} rad/s")
+print(f"Phase margin: {pm:.1f} deg at {wgc:.2f} rad/s")
 ```
 
 ## Root Locus
@@ -164,6 +164,8 @@ def mpc_step(
 
     problem = cp.Problem(cp.Minimize(cost), constraints)
     problem.solve(solver=cp.OSQP)
+    if problem.status != "optimal" or u.value is None:  # "optimal_inaccurate" does not certify the bounds
+        raise RuntimeError(f"MPC solve failed: {problem.status}")
     return u[:, 0].value  # Apply first control action
 ```
 

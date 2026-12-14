@@ -1,7 +1,7 @@
 ---
 name: julia-reinforcement-learning
 disable-model-invocation: true
-description: Implement reinforcement learning in Julia with ReinforcementLearning.jl. Covers policy gradient methods (PPO, A2C), value-based methods (DQN, DDPG), custom environments, multi-agent RL, and integration with Lux.jl for policy networks. Use when building RL agents or custom environments in Julia.
+description: Implement reinforcement learning in Julia with ReinforcementLearning.jl. Covers policy gradient methods (PPO, A2C), value-based methods (DQN, DDPG), custom environments, and Flux policy networks (Lux needs an explicit ps/st adapter, not shown). Use when building RL agents or custom environments in Julia.
 ---
 
 # Julia Reinforcement Learning
@@ -88,7 +88,9 @@ end
 Deep Q-Network with experience replay:
 
 ```julia
-using ReinforcementLearning, Lux
+# NeuralNetworkApproximator wraps Flux models (the Chain/Dense below and in the PPO, A2C, and DDPG
+# snippets are Flux's). A Lux chain would need an explicit ps/st adapter, so it is not passed here.
+using ReinforcementLearning, Flux
 
 env = CartPoleEnv()
 ns = length(state(env))
@@ -233,14 +235,22 @@ Use CommonRLInterface for cross-library compatibility:
 ```julia
 using CommonRLInterface
 
-struct MyEnv <: AbstractEnv
-    # ...
+# Complete minimal environment: 1-D walk from cell 1 to the goal cell
+mutable struct MyEnv <: AbstractEnv
+    pos::Int
+    goal::Int
+    done::Bool
 end
+MyEnv(; goal=5) = MyEnv(1, goal, false)
 
-CommonRLInterface.reset!(env::MyEnv) = reset_impl!(env)
-CommonRLInterface.actions(env::MyEnv) = 1:4
-CommonRLInterface.observe(env::MyEnv) = get_state(env)
-CommonRLInterface.act!(env::MyEnv, a) = step_impl!(env, a)
+CommonRLInterface.reset!(env::MyEnv) = (env.pos = 1; env.done = false; nothing)
+CommonRLInterface.actions(env::MyEnv) = (-1, 1)    # step left / right
+CommonRLInterface.observe(env::MyEnv) = env.pos
+function CommonRLInterface.act!(env::MyEnv, a)
+    env.pos = clamp(env.pos + a, 1, env.goal)
+    env.done = env.pos == env.goal
+    return env.done ? 1.0 : -0.01                   # reward
+end
 CommonRLInterface.terminated(env::MyEnv) = env.done
 ```
 

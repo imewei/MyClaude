@@ -25,7 +25,7 @@ REST and GraphQL API design for intuitive, scalable, and maintainable APIs.
 
 ## REST Resource Design
 
-```python
+```text
 # ✅ Good: Resource-oriented
 GET    /api/users              # List users
 POST   /api/users              # Create user
@@ -76,6 +76,8 @@ type UserConnection {
 
 type PageInfo {
   hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
   endCursor: String
 }
 ```
@@ -106,6 +108,9 @@ def raise_not_found(resource: str, id: str):
         status_code=404,
         detail={"error": "NotFound", "message": f"{resource} not found", "details": {"id": id}}
     )
+
+# FastAPI wraps `detail` as {"detail": ...} by default; register an HTTPException handler to emit the
+# ErrorResponse shape at the top level (keep exc.headers).
 ```
 
 ## GraphQL Schema Design

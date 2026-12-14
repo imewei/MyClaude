@@ -10,7 +10,7 @@ description: Build reliable E2E tests with Playwright and Cypress for web testin
 
 For end-to-end test automation, browser testing, and CI/CD integration, delegate to:
 
-- **`quality-specialist`**: Implements robust E2E testing strategies with Playwright and Cypress, including Page Object patterns.
+- **`quality-specialist`**: Reviews E2E test strategy for Playwright and Cypress, including Page Object patterns (it reviews and flags; the caller writes the tests).
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/quality-specialist.md`
 
 Reliable end-to-end testing with Playwright and Cypress.
@@ -34,11 +34,17 @@ Reliable end-to-end testing with Playwright and Cypress.
 ```typescript
 // pages/login.page.ts
 export class LoginPage {
-  constructor(private page: Page) {}
+  readonly emailInput: Locator;
+  readonly passwordInput: Locator;
+  readonly submitButton: Locator;
 
-  readonly emailInput = this.page.getByLabel('Email');
-  readonly passwordInput = this.page.getByLabel('Password');
-  readonly submitButton = this.page.getByRole('button', { name: 'Sign in' });
+  // Initialize in the constructor: with native class fields (ES2022 target) field
+  // initializers run before the `private page` parameter property is assigned.
+  constructor(private page: Page) {
+    this.emailInput = page.getByLabel('Email');
+    this.passwordInput = page.getByLabel('Password');
+    this.submitButton = page.getByRole('button', { name: 'Sign in' });
+  }
 
   async goto() { await this.page.goto('/login'); }
 

@@ -46,9 +46,9 @@ def structure_factor(positions, box_size, k_max=10):
 def spectral_density(time_series, dt):
     C = np.correlate(time_series - time_series.mean(),
                      time_series - time_series.mean(), mode='full')
-    C = C[len(C)//2:]
-    S = np.fft.fft(C)
-    return np.fft.fftfreq(len(C), dt)[:len(C)//2], S[:len(S)//2].real
+    C = C[len(C)//2:] / len(time_series)  # biased estimator, lags 0..N-1
+    C_sym = np.concatenate([C, C[:0:-1]])  # even extension in FFT order (lags 0..N-1, -(N-1)..-1)
+    return np.fft.rfftfreq(len(C_sym), dt), dt * np.fft.rfft(C_sym).real  # two-sided S(f) at f >= 0 (integrates to half the variance); for a one-sided PSD double every bin except f = 0
 ```
 
 ### Laplace & Wavelet
@@ -75,7 +75,7 @@ S(ω) = ∫₋∞^∞ C(t) e^(-iωt) dt
 
 ## Fluctuation-Dissipation
 
-**FDT**: χ_AB(t) = β d/dt ⟨A(t)B(0)⟩_eq
+**FDT**: χ_AB(t) = -β d/dt ⟨A(t)B(0)⟩_eq (t > 0, perturbation H → H - hB; equivalently β ∂C/∂t' for C(t-t'))
 
 | Response | Correlation |
 |----------|-------------|
@@ -83,7 +83,7 @@ S(ω) = ∫₋∞^∞ C(t) e^(-iωt) dt
 | χ (susceptibility) | ⟨M(t)M(0)⟩ |
 | ε(ω) (dielectric) | Dipole |
 
-**Non-equilibrium**: χ(t,t') = β T_eff ∂C/∂t' (T_eff > T for driven)
+**Non-equilibrium** (effective-temperature convention, e.g. aging glasses): χ(t,t') = ∂C/∂t' / (k_B T_eff), with T_eff defined from the response-vs-correlation slope (no universal inequality between T_eff and T); not a universal law
 
 ## Green's Functions
 
@@ -109,7 +109,7 @@ G(r,t) = ⟨φ(r,t)φ(0,0)⟩
 | Rule | Expression |
 |------|------------|
 | Compressibility | S(k→0) = ρkTκ_T |
-| Conservation | ∫[S(k)-1]dk = 0 |
+| Number conservation | ρ∫[g(r)-1]dr = -1 at fixed N (S(k=0) = 0 zero mode); grand canonical: = ρkTκ_T - 1 |
 | Moments | ⟨ω^n⟩ = i^n d^n/dt^n C(t)|_{t=0} |
 
 **Constraints**: C(0) ≥ |C(t)|, χ(t<0) = 0, Kramers-Kronig

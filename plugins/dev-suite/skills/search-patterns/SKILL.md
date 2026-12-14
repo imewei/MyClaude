@@ -51,6 +51,9 @@ For search architecture, index design, and relevance optimization, delegate to:
       "category": {
         "type": "keyword"
       },
+      "brand": {
+        "type": "keyword"
+      },
       "price": {
         "type": "float"
       },
@@ -172,5 +175,5 @@ For search architecture, index design, and relevance optimization, delegate to:
 - [ ] Autocomplete configured with completion suggester
 - [ ] Relevance tuned with field boosting and function scores
 - [ ] Index lifecycle policy configured
-- [ ] Pagination uses `search_after` for deep results
+- [ ] Pagination uses `search_after` for deep results, with a unique sort tie-breaker (e.g. a document id field) and a point-in-time (PIT) view when the index changes during paging
 - [ ] Monitoring on query latency, indexing rate, and cluster health

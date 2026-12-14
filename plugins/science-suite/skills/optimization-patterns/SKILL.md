@@ -20,15 +20,18 @@ Parameter estimation for SciML workflows.
 ## Parameter Estimation Pattern
 
 ```julia
-using Optimization, OptimizationOptimJL
+using Optimization, OptimizationOptimJL, OrdinaryDiffEq, SciMLBase, ForwardDiff
 
-function loss(p, data)
-    prob_p = remake(prob, p=p)
-    sol = solve(prob_p, Tsit5(), saveat=0.1)
+# prob: an ODEProblem defined elsewhere; t_obs / measured_data: measurement times and values
+function loss(p, (t_obs, data))
+    sol = solve(remake(prob, p=p), Tsit5(), saveat=t_obs)
+    (SciMLBase.successful_retcode(sol) && sol.t == eltype(sol.t).(t_obs)) || return eltype(p)(Inf)  # failed, or a callback ended/altered the saved times
     return sum(abs2, sol[1, :] .- data)
 end
 
-opt_prob = OptimizationProblem(loss, p_init, measured_data)
+# BFGS needs gradients: supply an AD backend through OptimizationFunction
+optf = OptimizationFunction(loss, Optimization.AutoForwardDiff())
+opt_prob = OptimizationProblem(optf, p_init, (t_obs, measured_data))
 result = solve(opt_prob, BFGS())
 ```
 

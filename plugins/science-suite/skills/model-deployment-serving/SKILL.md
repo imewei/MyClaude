@@ -88,7 +88,11 @@ metadata:
   name: ml-model
 spec:
   replicas: 3
+  selector:
+    matchLabels: {app: ml-model}
   template:
+    metadata:
+      labels: {app: ml-model}
     spec:
       containers:
       - name: ml-model
@@ -106,7 +110,10 @@ spec:
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
+metadata:
+  name: ml-model
 spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: ml-model}
   minReplicas: 2
   maxReplicas: 10
   metrics:
@@ -161,6 +168,7 @@ class DriftDetector:
 ## A/B Testing
 
 ```python
+import hashlib
 from dataclasses import dataclass
 
 @dataclass
@@ -174,7 +182,8 @@ class ABTest:
         self.variants = variants
 
     def select_variant(self, user_id: str) -> Variant:
-        hash_value = hash(user_id) % 10000 / 10000
+        # Stable digest: Python's built-in hash() is randomized per process, so buckets would change on restart
+        hash_value = int(hashlib.sha256(user_id.encode()).hexdigest(), 16) % 10000 / 10000
         cumulative = 0
         for variant in self.variants:
             cumulative += variant.traffic_weight
@@ -184,6 +193,8 @@ class ABTest:
 ```
 
 ## Cloud Deployment
+
+> The calls below create billable cloud resources (endpoints, instances). Run them only when the user has explicitly asked to deploy, and confirm project/account, region, and instance size first.
 
 ### AWS SageMaker
 ```python

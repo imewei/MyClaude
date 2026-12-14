@@ -1,7 +1,7 @@
 ---
 name: cloud-provider-patterns
 disable-model-invocation: true
-description: Design cloud-native architectures across AWS, GCP, and Azure including serverless (Lambda/Cloud Functions), managed services, IaC (Terraform/Pulumi), cost optimization, and multi-cloud strategies. Use when provisioning cloud resources, designing serverless functions, or writing Terraform/Pulumi configurations.
+description: Design cloud-native architectures with a cross-cloud service comparison (AWS/GCP/Azure), AWS Lambda serverless patterns, Terraform IaC, IAM least privilege, and cost optimization. Use when provisioning cloud resources, designing Lambda functions, or writing Terraform configurations.
 ---
 
 # Cloud Provider Patterns
@@ -100,6 +100,7 @@ resource "aws_lambda_function" "api" {
   runtime       = "python3.12"
   handler       = "handler.handler"
   filename      = data.archive_file.lambda_zip.output_path
+  source_code_hash = data.archive_file.lambda_zip.output_base64sha256  # redeploy when contents change
   role          = aws_iam_role.lambda_exec.arn
   memory_size   = 256
   timeout       = 30

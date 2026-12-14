@@ -1,12 +1,11 @@
 ---
 name: backend-patterns
-description: Meta-orchestrator for backend development patterns. Routes to Node.js, async Python, API design, GraphQL, WebSocket, and message queue skills. Use when building REST APIs, Node.js services, async Python backends, GraphQL endpoints, WebSocket connections, or message queue integrations.
+description: Meta-orchestrator for backend development patterns. Routes to REST and GraphQL API design, message queue, and error-handling skills. Use when designing REST or GraphQL APIs for a backend service (FastAPI, Node.js), integrating message queues or event streams, or designing retries, circuit breakers, and error responses.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -36,7 +35,7 @@ Exception hierarchies, Result types, retry with exponential backoff, circuit bre
 ```
 What is the backend concern?
 |
-+-- REST API design / versioning / contract?
++-- REST or GraphQL API design / versioning / contract?
 |   --> dev-suite:api-design-principles
 |
 +-- Async messaging / queues / events?
@@ -54,7 +53,7 @@ What is the backend concern?
 
 | Trigger                        | Sub-skill                    |
 |--------------------------------|------------------------------|
-| REST, OpenAPI, versioning      | dev-suite:api-design-principles        |
+| REST, GraphQL, OpenAPI, versioning | dev-suite:api-design-principles        |
 | RabbitMQ, Kafka, SQS, queues  | dev-suite:message-queue-patterns       |
 | try/except, retry, circuit breaker | dev-suite:error-handling-patterns  |
 

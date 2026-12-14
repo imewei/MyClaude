@@ -1,6 +1,6 @@
 ---
 name: analyze-data
-description: Interactive workflow to analyze data files with statistical tests, visualization, and reproducible reporting
+description: Compare groups or test a hypothesis on experimental data and make the figure. Picks the right statistical test (t-test, Mann-Whitney, ANOVA, chi-squared, correlation) for the data type and distribution, checks assumptions, reports effect sizes and confidence intervals, and plots the result. Use for requests like "compare control vs treated", "which test should I use" or "is this difference significant", given a data file; from summary statistics alone it runs only the tests those aggregates support and asks for raw data otherwise, and from a description alone it only selects the test.
 argument-hint: "<data-path-or-description> [--test auto|ttest|anova|chi2|correlation] [--report path]"
 allowed-tools: ["Read", "Write", "Bash", "Glob"]
 ---
@@ -26,12 +26,12 @@ Comprehensive data analysis workflow from raw data to publishable results.
 1. **Load & Inspect**: Read data, check shape/dtypes, identify missing values and outliers.
 2. **Clean**: Handle missing data (imputation vs removal), fix dtypes, validate ranges and monotonicity.
 3. **Explore**: Compute summary statistics, distributions, correlations. Generate exploratory plots.
-4. **Test**: Apply appropriate statistical tests based on data type and distribution:
+4. **Test**: Use the test named by `--test` (check its assumptions); with `auto` or no flag, choose by data type and distribution:
    - Continuous: t-test, Mann-Whitney U, ANOVA, Kruskal-Wallis
    - Categorical: Chi-squared, Fisher's exact
    - Correlation: Pearson, Spearman, Kendall
 5. **Visualize**: Create publication-quality figures with proper labels, error bars, and legends.
-6. **Report**: Summarize findings with effect sizes, confidence intervals, and reproducibility metadata.
+6. **Report**: Summarize findings with effect sizes, confidence intervals, and reproducibility metadata. Write the report to the `--report` path if given; otherwise present it in the reply and write no file.
 
 ## Checklist
 

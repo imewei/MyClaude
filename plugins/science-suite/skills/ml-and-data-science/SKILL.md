@@ -3,10 +3,9 @@ name: ml-and-data-science
 description: Meta-orchestrator for machine learning and data science. Routes to classical ML, data analysis, wrangling, statistics, visualization, curve fitting, and experiment tracking skills. Use when analyzing experimental data, wrangling datasets, running statistical tests, creating scientific visualizations, or storing and converting large N-dimensional array data (Zarr, HDF5 or NetCDF to cloud-native Zarr, chunking and sharding). For tabular classical-model training use machine-learning; for production ML deployment and serving, see the ml-deployment hub.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -28,7 +27,7 @@ Orchestrator for machine learning and data science workflows. Routes problems to
 Classical ML: tree models, SVMs, ensembles, feature engineering, and model selection.
 
 ### [Data Analysis](../data-analysis/SKILL.md)
-Exploratory data analysis: pandas, descriptive statistics, correlation, and hypothesis testing.
+Experimental correlation data (DLS, SAXS/SANS, rheology, microscopy): Green-Kubo relations, Bayesian inference, and model validation. Not for generic EDA (see Data Wrangling Communication).
 
 ### [Data Wrangling Communication](../data-wrangling-communication/SKILL.md)
 Data cleaning, transformation, merging, and communicating findings to stakeholders.
@@ -59,7 +58,10 @@ What is the ML / data science task?
 +-- Deploy / monitor / serve ML in production?
 |   --> (see science-suite:ml-deployment hub instead)
 |
-+-- Explore and understand data?
++-- Explore and understand data (generic EDA)?
+|   --> science-suite:data-wrangling-communication
+|
++-- Interpret DLS/SAXS/SANS/rheology/microscopy correlation data?
 |   --> science-suite:data-analysis
 |
 +-- Clean, transform, or merge datasets?
@@ -95,7 +97,7 @@ For an end-to-end run rather than reference material, use the matching command:
 ## Checklist
 
 - [ ] Use routing tree to select the most specific sub-skill
-- [ ] Perform EDA (`data-analysis`) before training any model
+- [ ] Perform EDA (`data-wrangling-communication`) before training any model
 - [ ] Validate train/val/test splits are non-overlapping and stratified if needed
 - [ ] Check for data leakage before reporting evaluation metrics
 - [ ] Use cross-validation for small datasets; hold-out for large datasets

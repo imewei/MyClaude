@@ -31,7 +31,7 @@ Expert guide for maintaining a clean, navigable code history and optimizing coll
 
 - **Code Review**: Focus on logic, architecture, and maintainability. Use automated linting for style.
 - **PR Structure**: Include a clear summary, test plan, and link to relevant issues.
-- **Force Push**: Use `git push --force-with-lease` when updating rebased PRs to avoid overwriting others' work.
+- **Force Push**: Rewriting remote history needs the user's explicit authorization; never force-push on your own. When the user asks to update a rebased PR, use `git push --force-with-lease` to avoid overwriting others' work.
 
 ## 4. Git Performance & Scale
 
@@ -40,7 +40,7 @@ Expert guide for maintaining a clean, navigable code history and optimizing coll
 
 ## Commands Backed by This Skill
 
-- **`/git-branch`**: full branch lifecycle, four actions:
+- **`/git-branch`**: full branch lifecycle, four actions. Run only when the user explicitly asks for it: `finish` commits, pushes, merges, and deletes branches, so never route to it from an advisory task.
   - `finish` (default) — commit, push, and merge (direct to main with no PR/MR open, or reviewed + rebased + merged via `gh`/`glab` if one is), then sync main and clean up.
   - `clean` — periodic sweep of merged/stale local and remote branches, dry-run by default.
   - `rollback` — interactive reset/revert of a branch to a prior commit or tag, dry-run by default.

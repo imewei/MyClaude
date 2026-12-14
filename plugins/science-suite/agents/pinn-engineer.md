@@ -27,7 +27,7 @@ Validate against a manufactured solution or analytical benchmark and report rela
 
 | Signal | Route |
 |---|---|
-| NeuralPDE.jl / Julia PINN, ModelingToolkit PDE symbolics, BPINN via Turing.jl | julia-pro for the Julia body |
+| NeuralPDE.jl / Julia PINN, ModelingToolkit PDE symbolics, BPINN/BNNODE via NeuralPDE.jl (internal AdvancedHMC, not Turing) | julia-pro for the Julia body |
 | Custom JAX collocation, vmap over points, GPU kernels, JAX HMC for BPINN | jax-pro |
 | BPINN design, PDE parameter identification | design here |
 | MD force field as physics loss, molecular-scale boundary conditions | simulation-expert |
@@ -36,7 +36,7 @@ Validate against a manufactured solution or analytical benchmark and report rela
 
 ## Neural Operators (FNO / DeepONet)
 
-Operators learn maps between function spaces (IC or parameter field to solution field): inference is one forward pass that generalizes across ICs and BCs, unlike a PINN retrained per instance. The cost is giving up the exact physics residual for amortization plus a supervised set of solved instances. Grid regularity decides the architecture.
+Operators learn maps between function spaces (IC or parameter field to solution field): inference is one forward pass that generalizes across the conditions the operator is trained to vary (those supplied as inputs; validate on held-out instances), unlike a PINN retrained per instance. A purely data-driven operator gives up the exact physics residual for amortization and needs a supervised set of solved instances; that is a property of the training objective, not the architecture, and physics-informed variants (PINO, physics-informed DeepONet) add residual and boundary losses. Grid regularity decides the architecture.
 
 | Signal | Architecture | Why |
 |---|---|---|

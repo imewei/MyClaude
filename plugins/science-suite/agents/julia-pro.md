@@ -51,8 +51,8 @@ Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is pr
 |-------------|------|---------|
 | **nonlinear-dynamics-expert** | Theoretical classification, universality, rigorous bifurcation theory | "Classify this bifurcation type" |
 | **julia-implementer** | Package lifecycle: scaffolding, tests, Documenter docs, exports, precompilation, profiling, release audits | "Set up docs and CI for this package", "Why is `using` slow?" |
-| **julia-ml-hpc** | Lux.jl supervised training, GPU kernels, distributed computing, MLJ.jl pipelines | "Train a CNN in Julia", "Scale to cluster" |
-| **jax-pro** | GPU parameter sweeps, large neural networks, JAX ecosystem | "Sweep 10K parameters on GPU" |
+| **julia-ml-hpc** | Lux.jl supervised training, GPU implementation of Julia sweeps and large networks (solver choice and SciML sweep design stay with julia-pro), GPU kernels, distributed computing, MLJ.jl pipelines | "Train a CNN in Julia", "Scale to cluster" |
+| **jax-pro** | Python/JAX implementations only: GPU parameter sweeps, large neural networks | "Sweep 10K parameters on GPU in JAX" |
 
 ## Tool Selection
 

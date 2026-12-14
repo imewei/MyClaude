@@ -77,7 +77,7 @@ end # module
 
 The workload executes during `Pkg.precompile()`, install, and update, so precompiling runs this code. Only precompile code you trust.
 
-- `@setup_workload` is skipped at runtime and swallows errors, so a broken workload does not make the package unloadable. It also means a failing workload silently does nothing. Confirm it ran (Step 4).
+- `@setup_workload` and `@compile_workload` run only while the package is precompiling, not on ordinary loads. Errors are not swallowed: an exception in the workload makes precompilation of the package fail, and the error appears in the `Pkg.precompile()` output. Fix the workload from that output rather than wrapping it in a guard. Confirm it ran and helped (Step 4).
 - `@compile_workload` caches native code for the methods it hits (pkgimages).
 - The cache is keyed to Julia version, dependency versions, and package source, and rebuilds automatically.
 

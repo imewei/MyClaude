@@ -39,7 +39,7 @@ from julia import Julia, Main
 jl = Julia(compiled_modules=False)
 Main.eval('using DifferentialEquations')
 Main.eval('fast_ode_solve(u0, tspan) = solve(ODEProblem((u,p,t)->-u, u0, tspan), Tsit5())')
-sol = Main.fast_ode_solve([1.0], (0.0, 10.0))  # 10-100x faster
+sol = Main.fast_ode_solve([1.0], (0.0, 10.0))  # speedup is problem-dependent: time against a Python baseline (same problem, tolerances, post-warm-up)
 ```
 
 ### Julia → Python (PyCall.jl)
@@ -92,6 +92,6 @@ model = sklearn.LinearRegression().fit(X_train, y_train)
 - [ ] Confirm PyJulia bridge uses `compiled_modules=False` to avoid precompilation issues
 - [ ] Ensure Python and Julia environments are locked (`uv.lock` / `Manifest.toml`) for reproducibility
 - [ ] Check dtype consistency at language boundaries (Python float32 vs Julia Float64)
-- [ ] Validate that hybrid workflows produce bit-identical results to single-language reference
+- [ ] Validate that hybrid workflows agree with the single-language reference within stated tolerances and model-specific invariants (solvers and kernels can round differently)
 - [ ] Ensure GIL-sensitive operations are offloaded to Julia or use multiprocessing
 - [ ] Confirm package manager isolation (no mixing pip and CondaPkg in the same environment)

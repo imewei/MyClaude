@@ -105,7 +105,8 @@ solution = diffrax.diffeqsolve(
 | System Type | Solver | Why |
 |-------------|--------|-----|
 | Non-stiff, smooth | `Tsit5`, `Dopri5` | Fast, accurate |
-| Stiff (multi-scale) | `Kvaerno5`, `KenCarp4` | Implicit, stable |
+| Stiff (multi-scale) | `Kvaerno5` (single `ODETerm`) | Implicit, stable |
+| Stiff + non-stiff split | `KenCarp4` | IMEX: needs `MultiTerm(explicit_term, implicit_term)`, not a single `ODETerm` |
 | High accuracy | `Dopri8` | 8th order |
 | SDE (additive noise) | `Euler`, `Heun` | Simple SDE schemes |
 | SDE (multiplicative) | `SPaRK`, `GeneralShARK` | Strong/weak convergence |
@@ -157,7 +158,7 @@ adjoint = diffrax.BacksolveAdjoint()
 
 ## Checklist
 
-- [ ] Verify solver selection matches stiffness: explicit (Tsit5/Dopri5) for non-stiff, implicit (Kvaerno5/KenCarp4) for stiff
+- [ ] Verify solver selection matches stiffness: explicit (Tsit5/Dopri5) for non-stiff, implicit (Kvaerno5; KenCarp4 only with an explicit/implicit term split) for stiff
 - [ ] Confirm `PIDController` tolerance settings (rtol, atol) are appropriate for the physics scale
 - [ ] Check adjoint method: `RecursiveCheckpointAdjoint` for long simulations, `BacksolveAdjoint` only for non-chaotic systems
 - [ ] Validate that gradients through `diffeqsolve` produce finite values (no NaN/Inf)

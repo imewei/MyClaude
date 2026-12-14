@@ -60,7 +60,8 @@ with DAG('timeseries_pipeline', default_args=default_args,
     def store(**context):
         data = pd.read_json(context['ti'].xcom_pull(key='processed'))
         hook = PostgresHook(postgres_conn_id='scientific_db')
-        data.to_sql('timeseries_data', hook.get_conn(), if_exists='append')
+        # Shortcut: append is not idempotent, so a rerun/retry duplicates rows; for production, scope input to the data interval and upsert on (experiment_id, timestamp)
+        data.to_sql('timeseries_data', hook.get_sqlalchemy_engine(), if_exists='append', index=False)
 
     extract_task = PythonOperator(task_id='extract', python_callable=extract)
     process_task = PythonOperator(task_id='process', python_callable=process)
@@ -154,6 +155,7 @@ def optimize_scientific_db():
 
 ```python
 from airflow.decorators import task
+from sqlalchemy import create_engine, text
 import numpy as np
 
 @task
@@ -165,11 +167,11 @@ def process_array_data():
 @task
 def store_array(array_bytes, shape):
     engine = create_engine('postgresql://user:pass@localhost/db')
-    with engine.connect() as conn:
-        conn.execute("""
+    with engine.begin() as conn:  # begin() commits on success
+        conn.execute(text("""
             INSERT INTO array_data (experiment_id, data, shape, dtype)
-            VALUES (%s, %s, %s, %s)
-        """, ('exp_001', array_bytes, shape, 'float64'))
+            VALUES (:exp, :data, :shape, :dtype)
+        """), {'exp': 'exp_001', 'data': array_bytes, 'shape': shape, 'dtype': 'float64'})
 ```
 
 ---

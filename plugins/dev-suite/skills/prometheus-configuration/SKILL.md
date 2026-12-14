@@ -37,9 +37,13 @@ services:
     ports: ["9090:9090"]
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./rules:/etc/prometheus/rules  # rule files referenced by rule_files below
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.retention.time=30d'
+  alertmanager:  # target alertmanager:9093 in Core Configuration; supply your own alertmanager.yml for real routing
+    image: prom/alertmanager:latest
+    ports: ["9093:9093"]
 ```
 
 ---
@@ -180,7 +184,7 @@ groups:
           severity: warning
 
       - alert: DiskSpaceLow
-        expr: instance:node_disk:utilization > 90
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 > 90
         for: 5m
         labels:
           severity: critical

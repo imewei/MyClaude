@@ -71,30 +71,24 @@ temperature = quantity.temperature(state, kB=1.0)
 ## Computational Fluids (JAX-CFD)
 
 ```python
-from jax_cfd import grids, equations, spectral
+import jax_cfd.base as cfd
+import jax_cfd.spectral as spectral
 
 # 1. Define grid
-grid = grids.Grid(shape=(256, 256), domain=((0, 2*jnp.pi), (0, 2*jnp.pi)))
+grid = cfd.grids.Grid((256, 256), domain=((0, 2*jnp.pi), (0, 2*jnp.pi)))
 
-# 2. Initial conditions (Taylor-Green vortex)
+# 2. Initial vorticity (Taylor-Green vortex: u = sin x cos y, v = -cos x sin y -> w = 2 sin x sin y)
 x, y = grid.mesh()
-u = jnp.sin(x) * jnp.cos(y)
-v = -jnp.cos(x) * jnp.sin(y)
-velocity = (u, v)
+vorticity_hat = jnp.fft.rfftn(2 * jnp.sin(x) * jnp.sin(y))
 
-# 3. Navier-Stokes step
+# 3. Spectral Navier-Stokes step (vorticity in Fourier space; velocity is divergence-free by construction)
 viscosity, dt = 1e-3, 0.001
-
-@jax.jit
-def ns_step(velocity):
-    advection = equations.advect(velocity, velocity, grid)
-    pressure = spectral.solve_cg(equations.divergence(velocity, grid), grid)
-    diffusion = viscosity * equations.laplacian(velocity, grid)
-    return velocity + dt * (-advection - pressure + diffusion)
+ns2d = spectral.equations.NavierStokes2D(viscosity, grid, smooth=True)
+step_fn = jax.jit(spectral.time_stepping.crank_nicolson_rk4(ns2d, dt))
 
 # 4. Time integration
 for step in range(10000):
-    velocity = ns_step(velocity)
+    vorticity_hat = step_fn(vorticity_hat)
 ```
 
 **Validation**: ∇·u = 0 (mass conservation), energy decay matches analytical solution.
@@ -121,7 +115,7 @@ class HeatPINN(nnx.Module):
         return self.dense3(h)
 
 def pinn_loss(model, x_pde, t_pde, x_bc, t_bc, x_ic, u_ic, alpha=0.01):
-    def u_fn(x, t): return model(x, t)
+    def u_fn(x, t): return model(x, t)[0]  # scalar output (jax.grad needs a scalar); u_ic has shape (N,)
 
     # PDE residual: ∂u/∂t - α ∂²u/∂x² = 0
     u_t = jax.vmap(jax.grad(u_fn, argnums=1))(x_pde, t_pde)
@@ -153,6 +147,7 @@ for epoch in range(10000):
 
 ```python
 import cirq
+import numpy as np
 import optax
 
 # H2 molecule ground state
@@ -171,27 +166,30 @@ def create_vqe_circuit(qubits, params):
 
     return circuit
 
-@jax.jit
-def compute_energy(params):
+H = h2_matrix  # (16, 16) Hermitian H2 qubit Hamiltonian, user-supplied (e.g. built with OpenFermion; this example is an unrestricted minimization: the ansatz does not conserve electron number and starts from |+>^4, so it converges toward the lowest eigenvalue over all sectors, which need not be the two-electron H2 ground state)
+
+def compute_energy(params):  # Cirq is not JAX-traceable: no jax.jit / jax.grad on this function
     qubits = cirq.LineQubit.range(4)
-    circuit = create_vqe_circuit(qubits, params)
-    simulator = cirq.Simulator()
-    state = simulator.simulate(circuit).final_state_vector
-    # Compute <ψ|H|ψ> for H2 Hamiltonian
-    return expectation_value(state, h2_hamiltonian())
+    circuit = create_vqe_circuit(qubits, np.asarray(params))
+    state = cirq.Simulator().simulate(circuit).final_state_vector
+    return float(np.real(np.vdot(state, H @ state)))  # <psi|H|psi>
+
+def parameter_shift_grad(params):  # exact for ry gates (each parameter used once)
+    shift = lambda i, s: compute_energy(params.at[i].add(s))
+    return jnp.array([(shift(i, jnp.pi / 2) - shift(i, -jnp.pi / 2)) / 2 for i in range(len(params))])
 
 # Optimize
-params = jax.random.normal(jax.random.PRNGKey(0), (24,)) * 0.1
+params = jax.random.normal(jax.random.PRNGKey(0), (12,)) * 0.1  # 3 layers x 4 qubits
 optimizer = optax.adam(0.01)
 opt_state = optimizer.init(params)
 
 for step in range(1000):
-    energy, grads = jax.value_and_grad(compute_energy)(params)
+    energy, grads = compute_energy(params), parameter_shift_grad(params)
     updates, opt_state = optimizer.update(grads, opt_state)
     params = optax.apply_updates(params, updates)
 ```
 
-**Validation**: Energy < exact diagonalization, chemical accuracy < 1 mHa.
+**Validation**: the variational energy is never below exact diagonalization of the same matrix; check that the gap (≥ 0) is within chemical accuracy (< 1.6 mHa). Compare like with like: this ansatz changes electron number, so the check is only meaningful with a number-preserving ansatz started from a two-electron state, compared with exact diagonalization in that sector; the example as written does not guarantee that.
 
 ---
 
@@ -233,7 +231,7 @@ for step in range(100000):
 | MD | Energy drift < 0.01%, momentum ≈ 0, RDF correct |
 | CFD | ∇·u = 0, CFL < 1, energy decay matches |
 | PINNs | PDE residual < 1e-4, BC satisfied |
-| Quantum | Energy < exact, no barren plateaus |
+| Quantum | Energy ≥ exact in the same sector, gap within tolerance, no barren plateaus |
 
 ---
 

@@ -44,7 +44,7 @@ fn compute_heavy_task(data: Vec<f64>) -> PyResult<f64> {
 }
 
 #[pymodule]
-fn my_extension(_py: Python, m: &PyModule) -> PyResult<()> {
+fn my_extension(m: &Bound<'_, PyModule>) -> PyResult<()> {  // PyO3 >= 0.21; `&PyModule` was removed in 0.23
     m.add_function(wrap_pyfunction!(compute_heavy_task, m)?)?;
     Ok(())
 }
@@ -71,7 +71,7 @@ dependencies = []
 
 ## 4. Best Practices
 
-- **Zero-Copy**: Use `numpy` with `rust-numpy` for zero-copy data sharing.
+- **Zero-Copy**: Use `numpy` with `rust-numpy` for zero-copy data sharing. The `Vec<f64>` argument in the example above copies the Python data; for zero-copy take `PyReadonlyArray1<f64>` and read it through `.as_array()` (borrowed view; `.as_slice()` fails on non-contiguous arrays, and the dtype must be `float64`).
 - **Error Handling**: Map Rust `Result` to `PyResult` to raise proper Python exceptions.
 - **GIL Management**: Release the GIL with `py.allow_threads(|| ...)` for long-running CPU tasks.
 - **Type Safety**: Use `PyAny`, `PyDict`, etc., carefully; prefer specialized types.

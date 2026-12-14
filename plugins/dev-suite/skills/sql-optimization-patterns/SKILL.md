@@ -84,7 +84,7 @@ WHERE created_at < '2024-01-15 10:30:00'
 ORDER BY created_at DESC
 LIMIT 20;
 
--- With composite cursor
+-- With composite cursor (WHERE/ORDER BY fragment: replaces those clauses in the SELECT above)
 WHERE (created_at, id) < ('2024-01-15', 12345)
 ORDER BY created_at DESC, id DESC;
 ```
@@ -124,6 +124,9 @@ FROM users u LEFT JOIN orders o ON u.id = o.user_id
 GROUP BY u.id, u.name;
 
 CREATE INDEX idx_summary_spent ON user_order_summary(total_spent DESC);
+
+-- CONCURRENTLY requires a unique index covering all rows
+CREATE UNIQUE INDEX idx_summary_id ON user_order_summary(id);
 
 REFRESH MATERIALIZED VIEW CONCURRENTLY user_order_summary;
 ```

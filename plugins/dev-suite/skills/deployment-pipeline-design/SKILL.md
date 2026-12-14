@@ -86,8 +86,9 @@ spec:
 ```bash
 kubectl apply -f green-deployment.yaml
 # Test green environment
-kubectl label service my-app version=green
-# Rollback: kubectl label service my-app version=blue
+# Cutover: point the Service selector at the green Pods (labelling the Service itself does not move traffic)
+kubectl patch service my-app -p '{"spec":{"selector":{"app":"my-app","version":"green"}}}'
+# Rollback: same patch with "version":"blue"
 ```
 
 ---
@@ -106,12 +107,13 @@ deploy-production:
     - run: kubectl apply -f k8s/production/
 ```
 
-### GitLab Delayed Start
+### GitLab Manual Approval
 
 ```yaml
 deploy:production:
-  when: delayed
-  start_in: 30 minutes
+  allow_failure: false  # a manual job is optional by default; this makes the pipeline wait for it
+  when: manual          # a `when: delayed` job runs automatically when the timer expires; it is not an approval
+  environment: production   # protect this environment to restrict who may run the job
   only: [main]
 ```
 
@@ -145,29 +147,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # illustrative: docker login to your registry first and use the registry-qualified image name (here and below), or the push fails
       - run: docker build -t myapp:${{ github.sha }} .
       - run: docker push myapp:${{ github.sha }}
 
   test:
     needs: build
+    runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: make test
+      # first pull the image the build job pushed and install Trivy (or use aquasecurity/trivy-action)
       - run: trivy image myapp:${{ github.sha }}
 
   deploy-staging:
     needs: test
+    runs-on: ubuntu-latest
     environment: staging
     steps:
+      - uses: actions/checkout@v4
+      # authenticate to the staging cluster and set the kube context here
       - run: kubectl apply -f k8s/staging/
 
   deploy-production:
     needs: deploy-staging
+    runs-on: ubuntu-latest
     environment: production
     steps:
+      - uses: actions/checkout@v4
+      # authenticate to the production cluster and set the kube context here
       - run: kubectl apply -f k8s/production/
 
   verify:
     needs: deploy-production
+    runs-on: ubuntu-latest
     steps:
       - run: curl -f https://app.example.com/health
 ```

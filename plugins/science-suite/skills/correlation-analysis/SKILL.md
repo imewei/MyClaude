@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Meta-orchestrator for correlation function analysis. Routes to mathematical foundations, physical systems, computational methods, and experimental data interpretation skills. Use when computing correlation functions, analyzing DLS/SAXS/XPCS data, implementing FFT-based correlators, or connecting microscopic correlations to macroscopic response.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -71,7 +70,7 @@ What is the correlation analysis task?
 ## Checklist
 
 - [ ] Identify whether the task is theory, simulation, or experiment before routing
-- [ ] Verify the correlation function is properly normalized (C(0) = variance)
+- [ ] Verify the normalization for each observable: covariance C(0) = variance; normalized ACF C(0) = 1; DLS intensity correlator g2 has intercept 1 + β
 - [ ] Check ergodicity assumptions when applying time-average = ensemble-average
 - [ ] Use FFT-based methods (O(N log N)) rather than direct summation (O(N²))
 - [ ] Confirm statistical uncertainty estimates are included in all fitted parameters

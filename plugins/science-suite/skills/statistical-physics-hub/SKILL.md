@@ -1,12 +1,11 @@
 ---
 name: statistical-physics-hub
-description: Meta-orchestrator for statistical physics and soft matter. Routes to equilibrium/non-equilibrium theory, stochastic dynamics, active matter, multiscale modeling, advanced simulation, rare-events sampling, and extreme-value-statistics skills. Use when modeling equilibrium/non-equilibrium systems, simulating stochastic dynamics, studying active matter, implementing multiscale methods, running advanced MD simulations, computing rare-event rates, or fitting extreme-value distributions to tail data (GEV/GPD/Hill/POT). For partition functions, phase transitions, or fluctuation-dissipation derivations use statistical-physics.
+description: Meta-orchestrator for statistical physics and soft matter. Routes to equilibrium/non-equilibrium theory, stochastic dynamics, active matter, multiscale modeling, MD workflow design, rare-events sampling, and extreme-value-statistics skills. Use when modeling equilibrium/non-equilibrium systems, simulating stochastic dynamics, studying active matter, implementing multiscale methods, running advanced MD simulations, computing rare-event rates, or fitting extreme-value distributions to tail data (GEV/GPD/Hill/POT). For partition functions, phase transitions, or fluctuation-dissipation derivations use statistical-physics.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -38,7 +37,7 @@ Self-propelled particles, collective motion, motility-induced phase separation, 
 Coarse-graining, effective field theories, renormalization, and bridging micro to macro scales.
 
 ### [Advanced Simulations](../advanced-simulations/SKILL.md)
-Monte Carlo methods, replica exchange, umbrella sampling, and free energy calculations. Not for rare-event rates (FFS, TIS, TPS, WE): those go to Rare Events Sampling below.
+MD workflow hub: MD setup, ML force fields, multiscale bridging, trajectory analysis, Green-Kubo transport. Not for rare-event rates (FFS, TIS, TPS, WE): those go to Rare Events Sampling below.
 
 ### [Rare Events Sampling](../rare-events-sampling/SKILL.md)
 FFS, TIS / RETIS, TPS, AMS, WE, OPS / WESTPA / pyretis, milestoning, and cloning algorithms for thermally-activated barriers, large-deviation statistics, avalanche exponents, self-organized criticality, sandpile models, and crackling noise.
@@ -76,8 +75,9 @@ What is the statistical physics task?
 +-- Rare events / barrier crossings / FFS / TIS / TPS / WE / large-deviation / avalanche statistics / SOC / crackling noise?
 |   --> science-suite:rare-events-sampling
 |
-+-- Replica exchange / umbrella sampling / free energy (not rare-event rates)?
-|   --> science-suite:advanced-simulations
++-- Umbrella sampling / free-energy biasing and reweighting (WHAM / MBAR)?
+|   --> science-suite:rare-events-sampling (method selection and tool pointers only: no window-setup, overlap-check, or reweighting walkthrough)
+|   (replica exchange / parallel tempering: science-suite:statistical-physics, equilibrium branch above)
 |
 +-- Extreme-value distributions on magnitudes (GEV, GPD, tail index, return level)?
 |   --> science-suite:extreme-value-statistics
@@ -87,6 +87,9 @@ What is the statistical physics task?
 |
 +-- Physical/energy-based learning / coupled learning / contrastive Hebbian learning in physical networks?
 |   --> science-suite:physical-learning-systems
+|
++-- MD workflow design / ML force fields / trajectory observables?
+|   --> science-suite:advanced-simulations
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to statistical-physicist for open-ended triage, or clarify the
@@ -102,11 +105,12 @@ What is the statistical physics task?
 | Fluctuation theorems, entropy production | `science-suite:non-equilibrium-theory` |
 | Active particles, MIPS, flocking | `science-suite:active-matter` |
 | Coarse-graining, EFT | `science-suite:multiscale-modeling` |
-| Replica exchange, umbrella sampling | `science-suite:advanced-simulations` |
+| Umbrella sampling, free-energy biasing and reweighting (replica exchange: `statistical-physics`) | `science-suite:rare-events-sampling` |
 | FFS / TIS / WE / cloning / rare events / SOC / avalanche | `science-suite:rare-events-sampling` |
 | GEV / GPD / Hill / POT / tail-index / return level | `science-suite:extreme-value-statistics` |
 | Glass transition, jamming, aging, percolation | `science-suite:glass-and-collective-dynamics` |
 | Coupled learning, physical/energy-based learning, plasticity in disordered materials | `science-suite:physical-learning-systems` |
+| MD workflow design, ML force fields, trajectory observables | `science-suite:advanced-simulations` |
 
 ## Checklist
 

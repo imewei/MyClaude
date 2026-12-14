@@ -111,16 +111,17 @@ model = SegformerForSemanticSegmentation.from_pretrained("nvidia/segformer-b0-fi
 inputs = processor(images=image, return_tensors="pt")
 outputs = model(**inputs)
 logits = outputs.logits  # (B, num_classes, H/4, W/4)
-pred = logits.argmax(dim=1)  # (B, H/4, W/4)
+logits = torch.nn.functional.interpolate(logits, size=image.size[::-1], mode="bilinear", align_corners=False)
+pred = logits.argmax(dim=1)  # (B, H, W), aligned with the input image (PIL size is (W, H))
 ```
 
 ## Data Augmentation Strategy
 
 ```python
-import albumentations as A
+import albumentations as A  # albumentations >= 2.0: RandomResizedCrop takes size=(H, W)
 
 train_transform = A.Compose([
-    A.RandomResizedCrop(224, 224, scale=(0.8, 1.0)),
+    A.RandomResizedCrop(size=(224, 224), scale=(0.8, 1.0)),
     A.HorizontalFlip(p=0.5),
     A.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.1),
     A.GaussNoise(var_limit=(10, 50), p=0.3),
@@ -129,7 +130,7 @@ train_transform = A.Compose([
 
 # For detection: use BboxParams
 det_transform = A.Compose([
-    A.RandomResizedCrop(640, 640),
+    A.RandomResizedCrop(size=(640, 640)),
     A.HorizontalFlip(p=0.5),
 ], bbox_params=A.BboxParams(format="pascal_voc", label_fields=["labels"]))
 ```

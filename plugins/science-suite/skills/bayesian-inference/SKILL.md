@@ -3,10 +3,9 @@ name: bayesian-inference
 description: Meta-orchestrator for Bayesian inference and probabilistic programming. Routes to NumPyro, Turing.jl, Pigeons consensus MCMC, Bayesian UDE workflows, Bayesian PINNs, point-process / Hawkes inference, variational inference, and MCMC diagnostics skills. Use when building probabilistic models with NumPyro or Turing.jl, sampling multimodal posteriors with parallel tempering, fitting Bayesian neural ODEs or PINNs, modeling self-exciting event data, running MCMC inference, implementing variational inference, or diagnosing sampler convergence.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -64,7 +63,7 @@ The analysis-doc-aligned picture of the active Python / JAX Bayesian stack — e
 | **NumPyro** | Full PPL with distributions, guides, inference algorithms | Default starting point for JAX Bayesian modeling |
 | **BlackJAX** | Composable MCMC / SMC kernels (NUTS, HMC, MALA, MCLMC, tempered SMC, Pathfinder, SVGD) with a low-level `init`/`step` API | You want to write the sampler loop yourself, or plug kernels into a NumPyro log-prob, or you need adaptive tempered SMC |
 | **GPJax** | Full Gaussian process framework: kernels, exact + sparse variational GPs, Laplace / MCMC hyperparameters | You're doing GP regression / classification inside a JAX pipeline |
-| **tinygp** | Minimalist JAX GP with quasi-separable kernels (celerite2-style O(N) for 1D GPs) | Light GP embedded in a NumPyro `@model`; timeseries GPs with long sequences |
+| **tinygp** | Minimalist JAX GP with quasi-separable kernels (celerite2-style O(N) for 1D GPs) | Light GP embedded in a NumPyro model function (`numpyro.sample` sites); timeseries GPs with long sequences |
 | **emcee** | Goodman-Weare affine-invariant ensemble sampler (NumPy) — the astronomy-community default | Legacy pipelines with black-box log-probs, non-JAX codebases, or when NUTS over-tunes on cheap likelihoods |
 | **pocoMC** | Preconditioned tempered SMC with normalizing-flow reparameterization (PyTorch) | Multimodal / strongly-correlated / expensive-likelihood posteriors; also returns marginal likelihood |
 | **corner** | Matplotlib-based 1D/2D marginal grid plots | Publication-quality posterior summary from `(nsamples, ndim)` arrays or ArviZ `InferenceData` |
@@ -82,7 +81,7 @@ What is the Bayesian inference task?
 +-- Julia-based Bayesian modeling?
 |   --> science-suite:turing-model-design
 |
-+-- Multimodal posterior / NUTS R-hat stays > 1.01?
++-- Multimodal posterior (separated modes found via mcmc-diagnostics; high R-hat is a symptom to diagnose, and agreeing chains can still miss a mode)?
 |   --> science-suite:consensus-mcmc-pigeons
 |
 +-- Neural ODE / UDE with posterior uncertainty (Julia Turing+DiffEq+Lux)?
@@ -130,11 +129,11 @@ What is the Bayesian inference task?
 
 - [ ] Run MCMC diagnostics (`science-suite:mcmc-diagnostics`) on every posterior before interpreting results
 - [ ] Verify R-hat < 1.01 and ESS > 400 per parameter before reporting
-- [ ] Use NLSQ warm-start to initialize MCMC chains near the posterior mode
+- [ ] Where the model has a least-squares objective, an NLSQ warm start can seed chains; otherwise use model-appropriate, dispersed initializations (a single shared start can hide separated modes)
 - [ ] Check prior predictive distribution before running inference
 - [ ] Validate posterior predictive against held-out data
 - [ ] Prefer NumPyro for GPU-accelerated large-scale inference; Turing.jl for Julia workflows
 - [ ] Use VI (`science-suite:variational-inference-patterns`) for exploratory modeling; NUTS for final results
-- [ ] If R-hat persists above 1.01, switch to Pigeons via `science-suite:consensus-mcmc-pigeons` before tweaking priors
+- [ ] If R-hat persists above 1.01, first separate multimodality from insufficient warmup, poor parameterization, and divergences (`science-suite:mcmc-diagnostics`); switch to Pigeons via `science-suite:consensus-mcmc-pigeons` when multimodality is the cause
 - [ ] For neural ODEs / UDEs with uncertainty, follow the staged pipeline in `science-suite:bayesian-ude-workflow`
 - [ ] Document model assumptions, priors, and likelihood choices explicitly

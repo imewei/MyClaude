@@ -11,8 +11,7 @@ description: Implement GPU acceleration using CUDA/CuPy (Python) and CUDA.jl (Ju
 For GPU optimization strategies and kernel implementation, delegate to:
 
 - **`jax-pro`**: For JAX-based GPU acceleration, sharding, and Pallas kernels.
-- **`julia-pro`**: For CUDA.jl, KernelAbstractions.jl, and Julia GPU kernels.
-- **`julia-ml-hpc`**: For advanced Julia GPU kernels, KernelAbstractions.jl, and multi-GPU with NCCL.jl.
+- **`julia-ml-hpc`**: For all Julia GPU work: CUDA.jl, KernelAbstractions.jl, GPU kernels, and multi-GPU with NCCL.jl.
   - *Julia skill*: See `julia-gpu-kernels` for detailed Julia GPU programming.
 
 ## Framework Selection
@@ -88,9 +87,14 @@ with stream1:
 ## Multi-GPU
 
 ```python
-for gpu_id in range(cp.cuda.runtime.getDeviceCount()):
+n_gpu = cp.cuda.runtime.getDeviceCount()
+results = [None] * n_gpu
+for gpu_id in range(n_gpu):  # kernel launches are asynchronous, so devices overlap
     with cp.cuda.Device(gpu_id):
-        result = process_on_gpu(data_chunk[gpu_id])
+        results[gpu_id] = process_on_gpu(data_chunk[gpu_id])
+for gpu_id in range(n_gpu):  # wait for every device before using results
+    with cp.cuda.Device(gpu_id):
+        cp.cuda.Device().synchronize()
 ```
 
 ## Profiling

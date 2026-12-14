@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Solve PDEs with NeuralPDE.jl using physics-informed neural networks (PINNs) and method-of-lines discretization. Use when solving forward or inverse PDE problems with neural networks, enforcing boundary conditions, training neural surrogates for expensive simulations, or applying physics-informed loss functions. Use proactively when the user mentions PINNs, physics-informed learning, neural operators, or wants to solve high-dimensional or irregular-domain PDEs where mesh-based methods fail. For credible intervals on PINN solutions (BPINN / BNNODE), see the sibling `bayesian-pinn` skill.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -53,7 +52,7 @@ Dxx = Differential(x)^2
 
 # 1D heat equation
 eq  = Dt(u(t, x)) ~ Dxx(u(t, x))
-bcs = [u(0, x) ~ cos(π * x),
+bcs = [u(0, x) ~ sin(π * x),   # compatible with u(t, 0) = u(t, 1) = 0 at the corners
        u(t, 0) ~ 0,
        u(t, 1) ~ 0]
 
@@ -144,13 +143,19 @@ This is much faster and more accurate than a PINN for routine 1D/2D problems. Us
 @parameters α                                  # unknown diffusion coefficient
 eq = Dt(u(t, x)) ~ α * Dxx(u(t, x))
 
+# Rebuild the PDESystem with α as an unknown parameter; its initial guess comes from initial_conditions
+@named pde_system_inv = PDESystem(eq, bcs, domains, [t, x], [u(t, x)], [α]; initial_conditions = Dict(α => 0.1))
+
+# tx_obs: 2 × N matrix of (t, x) observation points (the network takes both); u_obs: 1 × N values
+# NeuralPDE 5.24 (checked in its source) calls additional_loss(phi, θ, p) with θ = network weights only and p = the PDE parameters;
+# other versions may differ. init_params is for Lux weights, so it is left at its default here.
 discretization = PhysicsInformedNN(
     chain,
     strategy;
-    additional_loss = (phi, θ, p) -> sum(abs2, phi(t_obs, θ) .- u_obs),  # data term
-    param_estim = true,
-    init_params = ComponentArray(α = 0.1)
+    additional_loss = (phi, θ, p) -> sum(abs2, phi(tx_obs, θ) .- u_obs),  # data term
+    param_estim = true
 )
+prob = discretize(pde_system_inv, discretization)
 ```
 
 `additional_loss` adds a data-misfit term; `param_estim = true` exposes the symbolic parameters as trainable.
@@ -234,7 +239,8 @@ Purely data-driven neural ODE / UDE inside Julia SciML stack?
   → science-suite:sciml-modern-stack (../sciml-modern-stack/SKILL.md)
 
 PDE on a regular grid where MOL + DiffEq.jl would work?
-  → science-suite:differential-equations via MethodOfLines.jl
+  → "Method of Lines" section above in this skill; for solver selection see
+    science-suite:differential-equations (../differential-equations/SKILL.md)
 ```
 
 ---

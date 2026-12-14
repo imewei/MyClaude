@@ -1,7 +1,7 @@
 ---
 name: slo-implementation
 disable-model-invocation: true
-description: Reference patterns for SLI/SLO definitions, error budget policies, and burn rate alerting following SRE best practices. Provides domain knowledge for the /slo-implement command. Use when establishing reliability targets or designing multi-window burn rate alerts.
+description: Reference patterns for SLI/SLO definitions, error budget policies, and burn rate alerting following SRE best practices. Use when establishing reliability targets or designing multi-window burn rate alerts.
 ---
 
 # SLO Implementation
@@ -85,8 +85,24 @@ groups:
 
       - record: slo:http_availability:burn_rate_5m
         expr: |
-          (1 - sum(rate(http_requests_total{status!~"5.."}[5m]))
-          / sum(rate(http_requests_total[5m]))) / (1 - 0.999)
+          (sum(rate(http_requests_total{status=~"5.."}[5m])) or vector(0))
+          / sum(rate(http_requests_total[5m])) / (1 - 0.999)
+
+      # the multi-window alerts below also need the 30m, 1h and 6h series
+      - record: slo:http_availability:burn_rate_30m
+        expr: |
+          (sum(rate(http_requests_total{status=~"5.."}[30m])) or vector(0))
+          / sum(rate(http_requests_total[30m])) / (1 - 0.999)
+
+      - record: slo:http_availability:burn_rate_1h
+        expr: |
+          (sum(rate(http_requests_total{status=~"5.."}[1h])) or vector(0))
+          / sum(rate(http_requests_total[1h])) / (1 - 0.999)
+
+      - record: slo:http_availability:burn_rate_6h
+        expr: |
+          (sum(rate(http_requests_total{status=~"5.."}[6h])) or vector(0))
+          / sum(rate(http_requests_total[6h])) / (1 - 0.999)
 ```
 
 ---
@@ -97,6 +113,8 @@ groups:
 |--------|-----------|-----------------|----------|
 | 1h + 5m | 14.4x | 2% in 1 hour | Critical |
 | 6h + 30m | 6x | 5% in 6 hours | Warning |
+
+Budget-consumed figures assume a 30-day SLO window (burn rate = fraction consumed x 720h / window hours). For the 28-day SLI window used above, 14.4x and 6x consume about 2.1% and 5.4%; use 13.44x and 5.6x for exactly 2% and 5%.
 
 ```yaml
 - alert: SLOErrorBudgetBurnFast

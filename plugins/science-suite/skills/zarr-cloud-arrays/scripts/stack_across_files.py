@@ -12,7 +12,7 @@ Run it after h5_to_zarr.py has written one group per file. Typical use is compar
 
 Output arrays go to <store>/combined/<path> (change with --out). Files whose array is missing or has a different
 shape or dtype from the majority are listed and left out, so the result is never a silent mix; the exit code is 2
-unless --allow-mismatch is given. The source groups are not modified. Rerunning replaces the combined arrays.
+unless --allow-mismatch is given. The source groups are not modified. Rerun with --replace to rebuild a stack this script wrote; --out must be a top-level group.
 """
 import argparse
 import json
@@ -45,17 +45,25 @@ def main():
     ap.add_argument("--path", action="append", required=True, help="array path inside each file group (repeatable)")
     ap.add_argument("--sort-by", help="array path whose first value orders the files (for example entry/start_time)")
     ap.add_argument("--out", default="combined", help="group that receives the stacked arrays (default: combined)")
+    ap.add_argument("--replace", action="store_true", help="delete an existing --out group first (the old stack is gone even if the rebuild fails)")
     ap.add_argument("--allow-mismatch", action="store_true", help="exit 0 even if some files were left out")
     a = ap.parse_args()
 
+    if not a.out or "/" in a.out:
+        sys.exit("--out must be a top-level group name")
     root = zarr.open_group(a.store, mode="a")
     fmt = root.metadata.zarr_format
     names = [k for k, v in root.members() if isinstance(v, zarr.Group) and k != a.out and v.attrs.get("h5_to_zarr_complete")]
     if not names:
         sys.exit("no completed per-file groups found; run h5_to_zarr.py with several input files first")
     if a.out in root:
+        if not root[a.out].attrs.get("stacked_across_files") or "h5_to_zarr_complete" in root[a.out].attrs:
+            sys.exit(f"--out {a.out!r} exists and was not written by this script; choose another name")
+        if not a.replace:
+            sys.exit(f"group {a.out!r} already exists; choose another --out or pass --replace to delete it")
         del root[a.out]
     out = root.require_group(a.out)
+    out.attrs["stacked_across_files"] = True
     report, left_out = [], False
     for path in a.path:
         have = {n: root[n][path] for n in names if path in root[n]}

@@ -55,7 +55,7 @@ opt_state = Optimisers.setup(Adam(1e-3), ps)
 function train_step(model, ps, st, opt_state, x, y)
     (loss, st_new), grads = Zygote.withgradient(ps) do p
         y_pred, st_ = model(x, p, st)
-        Lux.Training.compute_loss(MSELoss(), y_pred, y), st_
+        MSELoss()(y_pred, y), st_
     end
     opt_state, ps = Optimisers.update(opt_state, ps, grads[1])
     return ps, st_new, opt_state, loss
@@ -77,7 +77,7 @@ end
 ```julia
 # Switch to test mode (disables dropout, uses running stats for BatchNorm)
 st_test = Lux.testmode(st)
-y_pred, _ = model(x_test, ps, st_test)
+y_pred, _ = model(x_test |> gdev, ps, st_test)  # same device as ps/st
 ```
 
 ## Optimizer Selection
@@ -133,10 +133,11 @@ loss_mae = MAELoss()                  # Robust regression
 loss_huber = HuberLoss(; delta=1.0f0)
 
 # Custom focal loss for imbalanced classification
-function focal_loss(y_pred, y_true; gamma=2.0f0, alpha=0.25f0)
+# alpha: per-class weights (length = number of classes), y_true one-hot (classes x batch)
+function focal_loss(y_pred, y_true, alpha; gamma=2.0f0)
     p = softmax(y_pred)
     ce = -y_true .* log.(p .+ 1f-8)
-    weight = alpha .* (1 .- p) .^ gamma
+    weight = alpha .* (1 .- p) .^ gamma   # alpha broadcasts along the class dimension
     return mean(sum(weight .* ce; dims=1))
 end
 ```

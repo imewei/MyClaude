@@ -1,12 +1,11 @@
 ---
 name: research-and-domains
-description: Meta-orchestrator for specialized scientific domains, scientific Python systems, and AI-research methods not covered by the main JAX, Julia, ML, simulation, or research methodology hubs. Routes to self-improving-AI research surveys, DSPy scientific prompt programs, RLAIF training, Python systems engineering (uv packaging, PyO3/Rust extensions, type-driven design, asyncio concurrency, profiling, Hypothesis testing), and domain skills such as quantum computing, bioinformatics, computer vision, reinforcement learning, and symbolic math. Use when the user asks about AI-research techniques or scientific Python/domain work; for general study design, literature synthesis, or paper methodology, use research-suite research-hub.
+description: Meta-orchestrator for specialized scientific domains, scientific Python systems, and AI-research methods not covered by the main JAX, Julia, ML, simulation, or research methodology hubs. Routes to self-improving-AI research surveys, DSPy scientific prompt programs, RLAIF training, Python systems engineering (uv packaging, PyO3/Rust extensions, type-driven design, asyncio concurrency, profiling, property-based tests with the Hypothesis library), and domain skills such as quantum computing, bioinformatics, computer vision, reinforcement learning, and symbolic math. Use when the user asks about AI-research techniques or scientific Python/domain work; for general study design, literature synthesis, or paper methodology, use research-suite research-hub.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -69,8 +68,8 @@ What is the task category?
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to the most domain-relevant expert agent (e.g., `jax-pro` for
-        Python AI research, `julia-pro` for Julia domains, `simulation-expert`
-        for quantum/bioinformatics) for open-ended triage, or clarify the
+        Python AI research, `julia-pro` for Julia domains; quantum computing and
+        bioinformatics have no dedicated agent, so read their skill directly) for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
 

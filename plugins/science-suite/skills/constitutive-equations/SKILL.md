@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Constitutive modeling — linear elasticity, hyperelasticity (Neo-Hookean, Mooney-Rivlin, Ogden), and viscoelasticity (Maxwell, Kelvin-Voigt, generalized Maxwell/Prony series). Use when selecting or fitting a stress-strain relation, choosing between hyperelastic strain-energy functions, or fitting a Prony series to relaxation/DMA data.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -31,11 +30,13 @@ Selecting and fitting stress-strain relations for continuum materials.
 | Kelvin-Voigt | σ = Eε + η dε/dt | Linear viscoelastic | Single-relaxation-time solid-like (creep) response |
 | Generalized Maxwell (Prony series) | G(t) = G_∞ + Σᵢ Gᵢ exp(-t/τᵢ) | Linear viscoelastic | Multi-relaxation-time solids — the standard fit target for DMA data |
 
+The hyperelastic energies above (Neo-Hookean, Mooney-Rivlin, Ogden) assume incompressibility (J = 1); for compressible fits evaluate the shape term on volume-normalized (isochoric) stretches or invariants and add U(J) separately.
+
 ## Fitting Workflow (Prony Series to DMA Data)
 
 1. Convert time-domain relaxation modulus or frequency-domain storage/loss modulus (from `science-suite:dma-rheology`) to the target quantity.
 2. Choose the number of Prony terms (start with 3-5; more terms fit better but risk overfitting — check residuals, not just R²).
-3. Fit `Gᵢ`, `τᵢ` via nonlinear least squares (delegate large-scale fits to `jax-pro`'s NLSQ domain).
+3. Fit `Gᵢ`, `τᵢ` (and `G_∞`, or fix it to the measured equilibrium modulus) via nonlinear least squares with `Gᵢ ≥ 0`, `G_∞ ≥ 0`, `τᵢ > 0` (delegate large-scale fits to `jax-pro`'s NLSQ domain).
 4. Validate: reconstructed G'(ω)/G''(ω) should match the measured data across the full frequency range, not just where fit weight was concentrated.
 
 ## Selecting a Hyperelastic Model

@@ -1,17 +1,17 @@
 ---
 name: research-paper-implementation
 disable-model-invocation: true
-description: Translate published papers into working code by extracting architecture specs, hyperparameters, and training procedures from methods + appendix + supplementary material. This skill should be used when the user asks to "reproduce this paper", "implement the architecture from X", "extract hyperparameters from this paper", "map the notation to code", "recover missing details from the appendix", "rebuild the baseline from [paper]", "port this algorithm to PyTorch / JAX / Julia", or provides a paper reference and wants a runnable implementation. For translating the user's own Stage 4-5 formalism into a JAX prototype inside an active research-spark project, use `numerical-prototype` instead.
+description: Translate published papers into working code by extracting architecture specs, hyperparameters, and training procedures from methods + appendix + supplementary material. This skill should be used when the user asks to "reproduce this paper", "implement the architecture from X", "extract hyperparameters from this paper", "map the notation to code", "recover missing details from the appendix", "rebuild the baseline from [paper]", "port this algorithm to JAX / Julia", or provides a paper reference and wants a runnable implementation. For translating the user's own formalism (theory track) into a JAX or Julia prototype inside an active research-spark project, use `numerical-prototype` instead.
 ---
 
 # Research Paper Implementation
 
 ## Expert Agent
 
-For translating research papers into production implementations, delegate to:
+For translating research papers into implementations:
 
-- **`research-expert`**: Research methodology, paper analysis, and systematic implementation.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/research-expert.md`
+- **`research-expert`**: methodology extraction and paper analysis only (`${CLAUDE_PLUGIN_ROOT}/agents/research-expert.md`).
+- **Implementation**: run `/paper-implement` or `/replicate`, which dispatch the science-suite specialist matching the paper's method (for example `science-suite:jax-pro` or `science-suite:julia-pro`); these cover JAX and Julia only, not PyTorch.
 
 Systematic approach to translating papers into working code.
 
@@ -97,7 +97,7 @@ Systematic approach to translating papers into working code.
 
 ## Related skills
 
-- `numerical-prototype` (research-spark Stage 6) — when implementing the user's *own* Stage 4-5 formalism rather than someone else's paper. Enforces three validation passes (analytic-limit recovery, synthetic benchmark, convergence study) as canonical artifacts.
+- `numerical-prototype` (research-spark optional prototype track, entered from Stage 8) — when implementing the user's *own* formalism (`T2_formalism.tex`, from the optional theory track entered at Stage 7) rather than someone else's paper. Enforces three validation passes (analytic-limit recovery, synthetic benchmark, convergence study) as canonical artifacts.
 - `research-quality-assessment` — before investing heavy implementation effort, score whether the paper's reported results are likely reproducible (red-flag check, sample-size sanity, code-availability audit).
 - `scientific-review` — for peer-reviewing a paper rather than re-implementing it.
 

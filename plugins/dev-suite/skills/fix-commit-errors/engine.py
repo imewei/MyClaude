@@ -178,6 +178,24 @@ class IterativeFixEngine:
                 )
                 return False
 
+            # commit_fixes stages every tracked modification (lint and snapshot
+            # fixes touch files the engine cannot enumerate), so anything the
+            # user left uncommitted would be swept into the commit and pushed.
+            # Checked every iteration: an edit made while the engine waits for
+            # CI must not be pushed either. The knowledge base is the engine's own
+            # only after its first commit: before that, a dirty one is the user's.
+            # shortcut: edits made while fixes are being applied are still swept in;
+            # closing that needs an isolated worktree per run.
+            if self._detached_head():
+                print("Detached HEAD: check out a branch first, nothing was modified.")
+                return False
+            if self._tracked_changes(ignore_kb=iteration > 1):
+                print(
+                    "Working tree has uncommitted tracked changes. Commit or stash "
+                    "them first: the engine would otherwise push them with its fixes."
+                )
+                return False
+
             # Apply fixes
             fixes_applied = []
             errors_fixed = 0
@@ -782,6 +800,54 @@ class IterativeFixEngine:
 
         return FixResult.SUCCESS if changed else FixResult.NO_FIX_AVAILABLE
 
+    def _detached_head(self) -> bool:
+        """True when HEAD is detached, or when git cannot say."""
+        try:
+            return (
+                subprocess.run(
+                    ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ).stdout.strip()
+                == "HEAD"
+            )
+        except (subprocess.CalledProcessError, OSError):
+            return True
+
+    def _kb_is_own_write(self) -> bool:
+        """True when the knowledge base file still holds exactly what the engine last saved."""
+        kb = self.knowledge_base
+        try:
+            return kb.last_written is not None and kb.kb_file.read_text() == kb.last_written
+        except OSError:
+            return False
+
+    def _tracked_changes(self, ignore_kb: bool = False) -> str:
+        """Uncommitted changes to tracked files, as `git status` prints them.
+
+        A failed check counts as dirty: the engine must not commit blind.
+        """
+        try:
+            status = subprocess.run(
+                ["git", "status", "--porcelain", "--untracked-files=no"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+            own = self.knowledge_base.kb_file.as_posix()
+            return "\n".join(
+                line
+                for line in status.splitlines()
+                if not (
+                    ignore_kb
+                    and line == f" M {own}"  # unstaged only: a staged kb edit is the user's
+                    and self._kb_is_own_write()
+                )
+            )
+        except (subprocess.CalledProcessError, OSError) as e:
+            return f"git status failed: {e}"
+
     def commit_fixes(self, fixes: list[str], iteration: int) -> bool:
         """Commit and push the applied fixes. Returns False on any git failure
         (including an empty diff) so the caller does not trigger a CI run
@@ -848,10 +914,31 @@ class IterativeFixEngine:
                 check=True,
             ).stdout.strip()
 
+            # Without --ref the dispatch runs on the default branch, so no run
+            # would ever carry the SHA just pushed from a feature branch.
+            branch = subprocess.run(
+                ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            if branch == "HEAD":
+                print("Detached HEAD: no branch to dispatch the workflow on")
+                return None
+
             seen = {r["databaseId"] for r in list_runs()}
 
             subprocess.run(
-                ["gh", "workflow", "run", self.workflow, "--repo", self.repo],
+                [
+                    "gh",
+                    "workflow",
+                    "run",
+                    self.workflow,
+                    "--repo",
+                    self.repo,
+                    "--ref",
+                    branch,
+                ],
                 capture_output=True,
                 text=True,
                 check=True,
@@ -1009,6 +1096,7 @@ class KnowledgeBase:
 
     def __init__(self) -> None:
         self.kb_file = Path(".github/fix-knowledge-base.json")
+        self.last_written: str | None = None  # what the engine last read or wrote
         self.fixes: dict[str, dict] = {}
         self.load()
 
@@ -1092,8 +1180,8 @@ class KnowledgeBase:
         """Load knowledge base from file."""
         if self.kb_file.exists():
             try:
-                with open(self.kb_file, "r") as f:
-                    self.fixes = json.load(f)
+                self.last_written = self.kb_file.read_text()
+                self.fixes = json.loads(self.last_written)
             except json.JSONDecodeError:
                 self.fixes = {}
         else:
@@ -1101,9 +1189,14 @@ class KnowledgeBase:
 
     def save(self):
         """Save knowledge base to file."""
+        on_disk = self.kb_file.read_text() if self.kb_file.exists() else None
+        if on_disk != self.last_written:  # edited, or deleted, since the engine read or wrote it
+            print(f"{self.kb_file} changed on disk since the engine read it: not overwriting")
+            return
         self.kb_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.kb_file, "w") as f:
-            json.dump(self.fixes, f, indent=2)
+        text = json.dumps(self.fixes, indent=2)
+        self.kb_file.write_text(text)
+        self.last_written = text
 
 
 # CLI Interface

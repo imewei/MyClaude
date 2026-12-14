@@ -26,18 +26,22 @@ For general CI/CD, Terraform IaC, and Kubernetes patterns, see `dev-suite` skill
 
 ## Cloud ML Platforms
 
+Caution: `Model.upload` and the `deploy` calls below create cloud resources (endpoints are billable); run them only on an explicit user request for deployment.
+
 ### AWS SageMaker
 ```python
 from sagemaker.pytorch import PyTorchModel
 model = PyTorchModel(model_data="s3://bucket/model.tar.gz", role=role)
-predictor = model.deploy(instance_count=2, instance_type="ml.m5.xlarge")
+predictor = model.deploy(instance_count=2, instance_type="ml.m5.xlarge")  # billable
 ```
 
 ### GCP Vertex AI
 ```python
 from google.cloud import aiplatform
-model = aiplatform.Model.upload(artifact_uri="gs://bucket/model/")
-endpoint = model.deploy(machine_type="n1-standard-4")
+model = aiplatform.Model.upload(
+    display_name="my-model", artifact_uri="gs://bucket/model/",
+    serving_container_image_uri="<serving-container-image-uri>")  # placeholder: prebuilt or custom image
+endpoint = model.deploy(machine_type="n1-standard-4")  # billable
 ```
 
 ## Experiment Tracking
@@ -56,6 +60,7 @@ with mlflow.start_run():
 
 ```python
 # Data validation → Train → Evaluate → Register → Deploy
+# Scripts and configs below are user-provided placeholders for your project, not files shipped here
 stages = {
     "validate": "python scripts/validate_data.py --schema configs/schema.yaml",
     "train":    "python scripts/train.py --config configs/model.yaml",

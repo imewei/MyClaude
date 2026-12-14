@@ -1,6 +1,6 @@
 ---
 name: double-check
-description: Interactive validation workflow that runs automated testing, security scanning, and code review on specified work
+description: Use when finished work needs a final check before it is called done or shipped. Verifies it against the original requirements, then runs lint, types, tests, a security scan and a review. To fix failing tests use /run-all-tests; to review a diff or PR use /code-review.
 argument-hint: "[work] [--deep] [--security] [--performance]"
 allowed-tools: [Bash, Read, Task, Grep]
 ---
@@ -48,7 +48,7 @@ Flags: `--deep`, `--security`, `--performance`
 | Security | semgrep, bandit, gitleaks | No high/critical |
 | Accessibility | pa11y, axe | No violations |
 | Performance | benchmark suite | Within SLOs |
-| Infrastructure | terraform validate, kubectl dry-run | Valid |
+| Infrastructure | terraform validate, `kubectl apply --dry-run=client -f <manifest>` | Valid |
 
 3. **Manual Review** (Standard+):
 
@@ -123,6 +123,6 @@ Flags: `--deep`, `--security`, `--performance`
 
 | Mode | Criteria |
 |------|----------|
-| Quick | All automated pass, no critical security, >70% coverage |
+| Quick | All automated pass, no critical security (coverage is measured from Standard up) |
 | Standard | + Manual review, all 10 dimensions, >80% coverage |
 | Enterprise | + Security audit, performance meets SLOs, rollback tested |

@@ -56,6 +56,20 @@ result = R"mean(1:10)"
 
 ---
 
+## CxxWrap.jl (C++)
+
+C++ side (built against libcxxwrap-julia): `JLCXX_MODULE define_julia_module(jlcxx::Module& mod) { mod.method("half_of", [](double x) { return 0.5 * x; }); }`
+
+```julia
+module MyLib
+using CxxWrap
+@wrapmodule(() -> joinpath(@__DIR__, "libmylib"))  # compiled shared library
+__init__() = @initcxx
+end
+```
+
+---
+
 ## Best Practices
 
 | Practice | Implementation |

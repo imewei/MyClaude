@@ -31,6 +31,9 @@ seed: 20260801                      # single root seed; derive per-component key
 code:
   git_sha: "a3f91c2"                # dirty tree => refuse to launch (quoted: an all-digit SHA parses as int otherwise)
   env_lock: uv.lock                 # or Manifest.toml
+data:
+  inputs: [{path: data/heat2d_ic.h5, sha256: "<64-hex digest>"}]  # content hash per input dataset
+runtime: {device: cpu}              # record device/hardware when it affects results
 config:
   solver: {name: Tsit5, rtol: 1.0e-8, atol: 1.0e-8}
   model:  {arch: FNO, modes: 16, width: 64}

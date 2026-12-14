@@ -51,20 +51,19 @@ async def main():
 
 ## 3. GIL Management
 
-For CPU-bound tasks, use `asyncio.to_thread` or `ProcessPoolExecutor` to avoid blocking the event loop.
+Use `asyncio.to_thread` for blocking I/O or work that releases the GIL. Threads give no CPU parallelism for pure-Python code on standard GIL-enabled builds: send CPU-bound work to a `ProcessPoolExecutor`.
 
 ```python
 import asyncio
 import time
 
-def blocking_cpu_task():
-    time.sleep(2)
+def blocking_io_task():
+    time.sleep(2)  # stands in for blocking I/O
     return "Done"
 
 async def main():
     # Runs in a separate thread, not blocking the loop
-    result = await asyncio.to_thread(blocking_cpu_task)
-    print(result)
+    print(await asyncio.to_thread(blocking_io_task))
 ```
 
 ## 4. Best Practices
@@ -72,7 +71,7 @@ async def main():
 - **Avoid `asyncio.gather`**: Use `TaskGroup` for better error handling and cancellation.
 - **No Blocking Calls**: Never use `time.sleep()` or blocking I/O in `async def` functions.
 - **Timeouts**: Always wrap network calls in `asyncio.timeout()`.
-- **Cancellation**: Ensure your code handles `asyncio.CancelledError` if it needs to perform cleanup.
+- **Cancellation**: Ensure your code handles `asyncio.CancelledError` if it needs to perform cleanup, then re-raise it so TaskGroup and `asyncio.timeout` keep working.
 
 ## Checklist
 

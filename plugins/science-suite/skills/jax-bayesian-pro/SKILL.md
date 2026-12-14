@@ -94,6 +94,7 @@ Master effect handlers to intervene in model execution without changing source c
 
 ```python
 import numpyro
+import numpyro.distributions as dist
 from numpyro import handlers
 
 def model(data):
@@ -108,7 +109,7 @@ trace = handlers.trace(handlers.seed(model, rng_seed=0)).get_trace(data)
 # Condition: fix specific values
 conditioned = handlers.condition(model, {'mu': 2.5})
 
-# Substitute: replace distributions
+# Substitute: replace the values at named sample sites (the distributions stay)
 substituted = handlers.substitute(model, {'mu': 0.0, 'sigma': 1.0})
 ```
 
@@ -173,7 +174,9 @@ Handle varying particle counts without breaking JIT:
 ```python
 def masked_log_lik(params, padded_data, mask):
     """Log-likelihood with masking for ragged arrays."""
-    log_probs = stats.norm.logpdf(padded_data, params['mu'], params['sigma'])
+    # Finite placeholder before the density: masking only afterwards leaves NaN gradients if padding is NaN
+    safe_data = jnp.where(mask, padded_data, 0.0)
+    log_probs = stats.norm.logpdf(safe_data, params['mu'], params['sigma'])
     return jnp.where(mask, log_probs, 0.0).sum()
 ```
 

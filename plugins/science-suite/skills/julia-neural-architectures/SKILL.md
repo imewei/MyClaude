@@ -66,7 +66,7 @@ resnet = Chain(
 
 ```julia
 function MultiHeadAttention(embed_dim::Int, num_heads::Int; dropout=0.0f0)
-    head_dim = embed_dim div num_heads
+    embed_dim % num_heads == 0 || throw(ArgumentError("embed_dim must be divisible by num_heads"))
     return Chain(
         Parallel(
             nothing,
@@ -80,11 +80,20 @@ function MultiHeadAttention(embed_dim::Int, num_heads::Int; dropout=0.0f0)
     )
 end
 
+# Q, K, V: (embed_dim, seq_len, batch); each head attends independently
+using NNlib: batched_mul, batched_transpose, softmax
 function scaled_dot_product_attention(Q, K, V, num_heads)
-    d_k = size(Q, 1) / num_heads
-    scores = (Q' * K) ./ Float32(sqrt(d_k))
-    weights = softmax(scores; dims=2)
-    return V * weights'
+    embed_dim, seq_len, batch = size(Q)
+    head_dim = div(embed_dim, num_heads)
+    # (embed_dim, seq, batch) -> (head_dim, seq, num_heads * batch)
+    split(X) = reshape(permutedims(reshape(X, head_dim, num_heads, seq_len, batch), (1, 3, 2, 4)),
+                       head_dim, seq_len, num_heads * batch)
+    Qh, Kh, Vh = split(Q), split(K), split(V)
+    scores = batched_mul(batched_transpose(Kh), Qh) ./ Float32(sqrt(head_dim))  # (key, query, heads*batch)
+    weights = softmax(scores; dims=1)
+    out = batched_mul(Vh, weights)                                               # (head_dim, query, heads*batch)
+    return reshape(permutedims(reshape(out, head_dim, seq_len, num_heads, batch), (1, 3, 2, 4)),
+                   embed_dim, seq_len, batch)
 end
 ```
 
@@ -118,6 +127,7 @@ end
 
 ```julia
 function positional_encoding(embed_dim::Int, max_len::Int)
+    iseven(embed_dim) || throw(ArgumentError("embed_dim must be even"))  # sin/cos channels come in pairs
     pe = zeros(Float32, embed_dim, max_len)
     for pos in 1:max_len, i in 1:2:embed_dim
         pe[i, pos]   = sin(pos / 10000.0f0^((i-1) / embed_dim))
@@ -180,8 +190,8 @@ function vae_loss(encoder, decoder, ps_enc, ps_dec, st_enc, st_dec, x)
     x_recon, st_dec = decoder(z, ps_dec, st_dec)
 
     # Reconstruction + KL divergence
-    recon_loss = Flux.Losses.mse(x_recon, x)
-    kl_loss = -0.5f0 * mean(1 .+ log_var .- mu .^ 2 .- exp.(log_var))
+    recon_loss = sum(abs2, x_recon .- x) / size(x, ndims(x))   # event dims summed, batch averaged
+    kl_loss = -0.5f0 * sum(1 .+ log_var .- mu .^ 2 .- exp.(log_var)) / size(x, ndims(x))
 
     return recon_loss + kl_loss, st_enc, st_dec
 end

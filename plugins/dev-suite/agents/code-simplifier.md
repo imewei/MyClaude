@@ -62,7 +62,7 @@ You simplify code while preserving functionality.
 
 1. read the changed files
 2. identify simplification opportunities
-3. apply only functionally equivalent changes
+3. inside `/review-pr`'s fan-out, report the simplifications and edit nothing (that command is report-only); when invoked directly or via `/refactor-clean`, apply only functionally equivalent changes
 4. verify no behavioral change was introduced
 
 ## Related Skills

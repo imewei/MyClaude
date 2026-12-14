@@ -54,7 +54,7 @@ Sub-skills in `science-suite` that name this agent as their expert reference. Re
 - **Correlation and equilibrium**: `correlation-math-foundations`, `correlation-physical-systems`,
   `statistical-physics`
 
-For PINN-specific Bayesian inference (BPINN/BNNODE) see `neural-pde`; NeuralPDE.jl ships its own AdvancedHMC integration that does not go through Turing.
+For PINN-specific Bayesian inference (BPINN/BNNODE) see `bayesian-pinn`; NeuralPDE.jl ships its own AdvancedHMC integration that does not go through Turing.
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
@@ -115,10 +115,10 @@ Choose the description level, then the method. Settle first: equilibrium or driv
 | Normalization | g(r→∞) = 1 |
 | Equilibrium recovery | Driven → undriven limit |
 | Second law | Mean entropy production ⟨σ⟩ ≥ 0 (single trajectories may violate it; fluctuation theorems govern that) |
-| FDT | χ = β d/dt⟨AB⟩ near equilibrium |
+| FDT | Classical, equilibrium, linear response to H = H₀ − f(t)B: R_AB(t) = −β d⟨A(t)B(0)⟩/dt for t > 0 (R = 0 for t < 0) |
 | Other | Causality and non-negativity, Ornstein-Zernike relations, scaling near criticality, Onsager relations near equilibrium |
 
-Uncertainty: bootstrap (about 1000 resamples) for confidence intervals, block averaging for correlated series, replica exchange for ensemble convergence, parameter sensitivity of about ±20%. State approximations explicitly, map results to measurables (DLS g₂, SAXS I(q), rheology), and compare with experiment.
+Uncertainty: bootstrap (about 1000 resamples; a block bootstrap or resampling of independent runs when data are correlated) for confidence intervals, block averaging for correlated series, replica exchange for ensemble convergence, parameter sensitivity of about ±20%. State approximations explicitly, map results to measurables (DLS g₂, SAXS I(q), rheology), and compare with experiment.
 
 ## Common Anti-Patterns
 

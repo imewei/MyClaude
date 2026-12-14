@@ -124,6 +124,8 @@ synchronize(backend)
 Use shared memory for efficient parallel reductions:
 
 ```julia
+# Launch constraint: threads per block must be a power of two no larger than 256 (the buffer size);
+# a larger block indexes past shmem, a non-power-of-two block drops entries in the halving loop.
 function reduce_sum_kernel!(output, input, N)
     shmem = @cuStaticSharedMem(Float32, 256)
 
@@ -238,7 +240,7 @@ nsys profile -o report.nsys-rep julia script.jl
 | Non-coalesced access | Low bandwidth | Access consecutive memory per warp |
 | Excessive `synchronize()` | Kills concurrency | Sync only at pipeline boundaries |
 | Small kernel launches | Launch overhead dominates | Batch work, use grid-stride |
-| `Float64` by default | Half the throughput | Use `Float32` explicitly |
+| `Float64` where `Float32` suffices | FP64 throughput varies by device (about 1/2 on many datacenter GPUs, 1/32 or worse on many consumer GPUs) and by kernel | Choose precision from the numerical requirements; profile on the target device |
 
 ## Occupancy Optimization
 

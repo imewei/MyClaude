@@ -3,10 +3,9 @@ name: deep-learning
 description: Core deep-learning implementation skill for standard neural networks, training loops, regularization, loss selection, and framework-neutral PyTorch/JAX/TensorFlow patterns. Use when building baseline models, implementing custom layers or losses, validating data/shape flow, or explaining feedforward/backprop training mechanics. For architecture selection, math derivations, diagnostics, experiments, or distributed training, enter through deep-learning-hub.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -21,9 +20,7 @@ For deep learning tasks, delegate to the specialized experts:
 - **`neural-network-master`**: Theory, architecture design, and training diagnostics.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/neural-network-master.md`
   - *Capabilities*: Architecture selection, loss landscape analysis, gradient debugging.
-- **`ml-expert`**: Distributed training implementation and hardware optimization.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/ml-expert.md`
-  - *Capabilities*: DDP/FSDP setup, multi-node scaling.
+- **Distributed training (DDP/FSDP, multi-node scaling)**: read `../advanced-ml-systems/SKILL.md` for the framework mechanics and keep design questions with `neural-network-master`. `ml-expert` covers classical ML only.
 - **`julia-ml-hpc`**: Julia DL implementation with Lux.jl/Flux.jl.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/julia-ml-hpc.md`
   - *Capabilities*: Lux.jl training, GPU acceleration, Julia neural architectures.
@@ -44,7 +41,7 @@ Debugging vanishing gradients, loss instability, dead ReLUs, and convergence iss
 Quantization, pruning, knowledge distillation, and efficient inference.
 
 ### Research Paper Implementation *(moved to research-suite)*
-Translating academic papers into working code in JAX or PyTorch. Use `/paper-implement`, or invoke the `research-suite:research-hub` hub, which routes to `research-paper-implementation`.
+Translating academic papers into working code in JAX or Julia (`/paper-implement` does not target PyTorch). Use `/paper-implement`, or invoke the `research-suite:research-hub` hub, which routes to `research-paper-implementation`.
 
 ### [Deep Learning Experimentation](../deep-learning-experimentation/SKILL.md)
 Systematic workflows for training, ablation, and hyperparameter tuning.
@@ -75,7 +72,16 @@ What is the deep-learning need?
 
 ## Frameworks
 
-- **PyTorch**: Standard for research and production.
+- **PyTorch**: Standard for research and production. Minimal baseline (custom layers and losses plug in as any `nn.Module` / callable returning a scalar):
+  ```python
+  import torch, torch.nn as nn
+  model = nn.Sequential(nn.Linear(d_in, 64), nn.ReLU(), nn.Linear(64, n_classes))
+  opt, loss_fn = torch.optim.AdamW(model.parameters(), lr=1e-3), nn.CrossEntropyLoss()
+  for x, y in loader:  # DataLoader(..., shuffle=True)
+      opt.zero_grad(set_to_none=True)
+      loss_fn(model(x), y).backward()
+      opt.step()
+  ```
 - **JAX (Flax/Equinox)**: High-performance research and scientific computing.
 - **TensorFlow/Keras**: Legacy support and rapid prototyping.
 

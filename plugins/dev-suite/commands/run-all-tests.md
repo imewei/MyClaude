@@ -1,6 +1,6 @@
 ---
 name: run-all-tests
-description: Iteratively run and fix all tests until zero failures with AI-driven RCA. To write new tests use /test-generate.
+description: Use when the test suite is failing and must be driven to green. Runs the tests, finds each root cause, fixes and reruns up to a capped number of iterations. To write scientific tests use /test-generate; for general tests use the testing-and-quality skill.
 argument-hint: "[test-path] [--fix] [--max-iterations=10] [--parallel] [--coverage]"
 allowed-tools: [Bash, Read, Edit, Task, ScheduleWakeup]
 ---
@@ -59,13 +59,13 @@ Failure Analysis below)
 
 4. **Iterative Fix Loop**:
 ```text
-WHILE failures > 0 AND iteration < max:   # max is always finite — see Modes
+WHILE iteration < max:   # always runs once, even on a green baseline; max is always finite — see Modes
   1. Run tests
   2. Parse failures
-  3. If zero → SUCCESS
+  3. If zero → check the coverage gate when --coverage is set; if it fails, report the shortfall and STOP (this loop fixes failures, not coverage); else take the final status from the exit table below
   4. If no progress → STOP
   5. Fix high-priority failures (suppression-class edits only with --allow-suppression)
-  6. Commit fixes, recording which were suppression-class
+  6. Record which fixes were suppression-class; commit only if the user asked for commits (never install dependencies without asking)
   7. Repeat
 ```
 
@@ -82,8 +82,9 @@ WHILE failures > 0 AND iteration < max:   # max is always finite — see Modes
 
 | Condition | Result |
 |-----------|--------|
-| All pass, no suppression-class edits | ✅ SUCCESS |
-| All pass, suppression-class edits made | ✅ PASS (review diff) |
+| All pass, no suppression-class edits, coverage gate met or unset | ✅ SUCCESS |
+| All pass, `--coverage` gate failed | ❌ COVERAGE (final Status reports the shortfall, never SUCCESS) |
+| All pass, suppression-class edits made, coverage gate met or unset | ✅ PASS (review diff) |
 | Max iterations | ⚠️ PARTIAL |
 | No progress (2 iterations) | ⏸️ PLATEAU |
 | Regression | ❌ STOP — revert manually (`git revert`/`git reset`); no auto-rollback |
@@ -119,7 +120,7 @@ Coverage: 78% → 82% (+4%)
 Status: ✅ PASS — 12 suppression-class edits made, review diff before trusting this run
 ```
 
-If no suppression-class edits were made this run, `Status: ✅ ALL PASS` is
+If no suppression-class edits were made this run and the coverage gate is met or unset, `Status: ✅ ALL PASS` is
 accurate as-is; the qualifier only appears when it's true.
 
 ## Safety

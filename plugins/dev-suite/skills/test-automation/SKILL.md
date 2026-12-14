@@ -1,7 +1,7 @@
 ---
 name: test-automation
 disable-model-invocation: true
-description: Expert guide for implementing automated testing across the pyramid (Unit, Integration, E2E). Masters Jest, Pytest, Playwright, and Cypress. Use when designing test strategies, setting up CI quality gates, or building automated test suites.
+description: Expert guide for implementing automated testing across the pyramid (Unit, Integration, E2E). Covers test strategy, the pyramid, and E2E patterns (framework configuration is in testing-patterns). Use when designing test strategies, setting up CI quality gates, or building automated test suites.
 ---
 
 # Test Automation
@@ -27,9 +27,15 @@ Comprehensive strategy for building reliable, maintainable automated test suites
 Encapsulate page-specific logic and selectors to improve test maintainability.
 ```typescript
 // Example: login.page.ts
+import type { Page } from '@playwright/test';
+
 export class LoginPage {
   constructor(private page: Page) {}
-  async login(user, pass) { ... }
+  async login(user: string, pass: string) {
+    await this.page.getByTestId('username').fill(user);
+    await this.page.getByTestId('password').fill(pass);
+    await this.page.getByRole('button', { name: 'Sign in' }).click();
+  }
 }
 ```
 

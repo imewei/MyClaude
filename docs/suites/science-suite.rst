@@ -241,7 +241,7 @@ Routes to hubs: ``statistical-physics``, ``advanced-simulations``
 - ``stochastic-dynamics`` — Master equations, Fokker-Planck direct PDE methods, Langevin, Green-Kubo, jump-diffusion SDEs *(Fokker-Planck v3.1.5)*
 - ``non-equilibrium-theory`` — Fluctuation theorems, entropy production, linear response, BAR/Jarzynski/MBAR with pymbar worked example *(BAR example v3.1.7)*
 - ``active-matter`` — Self-propelled particles, flocking, MIPS, bio-inspired materials
-- ``multiscale-modeling`` — Coarse-graining, DPD, nanoscale DEM
+- ``multiscale-modeling`` — Coarse-graining, DPD
 - ``rare-events-sampling`` — Large-deviation theory, cloning / importance splitting, SOC / sandpile / avalanche statistics *(new in v3.1.4)*
 - ``extreme-value-statistics`` — GEV/GPD/Hill/Pickands/POT, return levels, non-stationary EVT *(new in v3.1.4)*
 - ``glass-and-collective-dynamics`` — Glassy relaxation, jamming, aging, cooperative dynamics, percolation in disordered media
@@ -268,7 +268,7 @@ MD setup, ML force fields, multiscale modeling, trajectory analysis, rare-event 
 
 - ``md-simulation-setup`` — GROMACS/LAMMPS force fields, equilibration protocols
 - ``ml-force-fields`` — NequIP, MACE, DeePMD, active learning workflows
-- ``multiscale-modeling`` — Coarse-graining, DPD, nanoscale DEM
+- ``multiscale-modeling`` — Coarse-graining, DPD
 - ``trajectory-analysis`` — MDAnalysis, RMSD, RDF, free energy, clustering
 
 Hub: simulation-and-hpc (8 sub-skills)
@@ -396,7 +396,7 @@ Meta-orchestrator for ML model deployment and operations.
 - ``ml-engineering-production`` — Type-safe code, testing, data pipelines, monitoring, drift
 - ``ml-pipeline-workflow`` — Airflow, Prefect, Metaflow, automated retraining
 - ``devops-ml-infrastructure`` — Docker, Kubernetes, GPU provisioning, cloud ML
-- ``federated-learning`` — Federated averaging, differential privacy, PySyft
+- ``federated-learning`` — Federated averaging (Flower), differential privacy (Opacus)
 
 Hub: llm-and-ai (5 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -438,7 +438,7 @@ Routes to sub-hub: ``python-development``
 - ``quantum-computing`` — Qiskit, PennyLane, VQE/QAOA
 - ``bioinformatics`` — Genomics, proteomics, BioPython
 - ``computer-vision`` — Image processing, detection, Vision Transformers
-- ``reinforcement-learning`` — Gymnasium, Stable-Baselines3, RLlib
+- ``reinforcement-learning`` — Gymnasium, Stable-Baselines3
 - ``symbolic-math`` — SymPy, CAS, algebraic solvers
 
 Hooks

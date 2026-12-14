@@ -36,7 +36,7 @@ One claim per aim success criterion and one for the central claim. The central c
 
 ### 2. Fill the claim-to-evidence matrix
 
-Template `templates/evidence_template.md`. For each claim fill supporting evidence, refuting evidence, alternative explanations and the minimum meaningful outcome (the smallest result worth acting on, stated with a number or threshold). A claim with no refuting evidence is not yet a claim. A minimum meaningful outcome you cannot state means the effect size is unknown; write `unknown` and make the pilot measure it. Never invent effect sizes.
+Template `templates/evidence_template.md`. For each claim fill supporting evidence, refuting evidence, alternative explanations and the minimum meaningful outcome (the smallest result worth acting on, stated with a number or threshold). A claim with no refuting evidence is not yet a claim. Set it from the decision the study informs, not from the expected effect size. A minimum meaningful outcome you cannot state means that decision is not yet defined: write `unknown` and say what is missing. If the expected effect size is also unknown, make the pilot estimate plausible effects and measurement noise. Never invent effect sizes.
 
 ### 3. Build the design table
 
@@ -73,7 +73,7 @@ Contents (steps and criteria in `references/detailed_plan.md`):
 
 - Instrument capability map with the 3x margin rule: `templates/instrument_capability_map.md`; baseline for APS Rheo-XPCS in `references/aps_rheo_xpcs_capabilities.md`.
 - Pre-registered metrics: `templates/metrics_prereg.md`.
-- Controls (positive, negative, null), power analysis (`${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/power_analysis.py`), DoE matrix (`templates/doe_matrix.md`, `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/doe_generator.py`), multimodal sequencing (`references/multimodal_sequencing.md`), risk register with early signals (`templates/risk_register.md`), timeline.
+- Controls (positive, negative, null), power analysis (`${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/power_analysis.py`; its two-sample n uses normal quantiles, so it is approximate and too low for a t-test at small n (d=4 returns 1 per group): confirm small-n designs with a noncentral-t calculation), DoE matrix (`templates/doe_matrix.md`, `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/doe_generator.py`), multimodal sequencing (`references/multimodal_sequencing.md`), risk register with early signals (`templates/risk_register.md`), timeline.
 
 ## Failure modes
 

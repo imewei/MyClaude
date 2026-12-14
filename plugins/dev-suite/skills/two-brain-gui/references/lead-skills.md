@@ -21,6 +21,6 @@ Give either review skill `$RUN/review.diff` as the change to review, **in place 
 - **Debug:** before dispatch, reproduce and investigate only; the fix is step 5 of the cross-analysis section. Remove temporary instrumentation before the snapshot. Apply the skill's method in every round.
 - **Independence:** keep your findings and hypotheses out of the auditor's prompts, except in a Template D challenge after it has replied. "Already tried" holds attempts and results only. Your pass is not independent coverage.
 - **Publish nothing:** no PR comments, posts, commits or pushes from these skills.
-- **Round limit:** `superpowers:systematic-debugging` stops after 3 failed fixes to question the design. The limit here stays at 10 rounds: at the third failed fix, tell the user, put the design question in the next prompt, and continue unless they say stop.
+- **Round limit:** `superpowers:systematic-debugging` stops after 3 failed fixes to question the design. The limit here stays at 20 rounds: at the third failed fix, tell the user, put the design question in the next prompt, and continue unless they say stop.
 
 Add to the report: `Lead pass: <skills used | missing>`.

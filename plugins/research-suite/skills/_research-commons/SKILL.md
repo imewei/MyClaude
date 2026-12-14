@@ -24,7 +24,7 @@ Shared assets for the research-spark skill stack. Not a standalone workflow.
 
 - `templates/`: cross-cutting templates used by more than one skill
   - `reviewer2_persona.md`: adversarial-reviewer prompts, one per Stage 9 perspective plus a novelty-skeptic prompt for Stage 4 Pass B
-  - `heilmeier.md`: six-question catechism (plain-language skeleton of the concept note abstract)
+  - `heilmeier.md`: seven-question catechism (plain-language skeleton of the concept note abstract)
   - `onepage.md`: one-page summary format (optional end step of Stage 9, premortem-critique)
   - `abstract.md`: shared abstract structure with length variants (used anywhere an abstract is written)
   - `project_log.md`: orchestrator's log format

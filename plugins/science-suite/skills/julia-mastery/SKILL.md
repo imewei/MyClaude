@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Master the Julia language for scientific computing. Covers multiple dispatch, type stability, metaprogramming, and the SciML ecosystem. Use when writing Julia code, optimizing type stability, designing multiple dispatch hierarchies, or integrating SciML packages. For package engineering, testing, or CI use julia-language.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -102,16 +101,16 @@ What is the primary Julia task?
 +-- Core language: dispatch, type system, metaprogramming, or functional patterns?
 |   --> science-suite:core-julia-patterns
 |
-+-- SciML ecosystem overview or package selection?
++-- SciML ecosystem overview, package selection, or SDE / DAE / DDE solving (package map only, no solver table)?
 |   --> science-suite:sciml-ecosystem
 |
-+-- ODE / PDE / SDE / DAE solvers?
++-- Solve an ODE?
 |   --> science-suite:differential-equations
 |
 +-- Symbolic-numeric modeling with ModelingToolkit?
 |   --> science-suite:modeling-toolkit
 |
-+-- Physics-informed neural networks (PINNs) in Julia?
++-- PDE discretization (MethodOfLines on regular grids) or physics-informed neural networks (PINNs) in Julia?
 |   --> science-suite:neural-pde
 |
 +-- Bayesian inference or probabilistic programming with Turing.jl?
@@ -121,7 +120,7 @@ What is the primary Julia task?
 |   --> science-suite:performance-tuning
 |
 +-- Package scaffolding, testing, or CI/CD setup?
-|   --> science-suite:package-development-workflow
+|   --> science-suite:julia-language (package-engineering hub; routes to package-development-workflow)
 |
 +-- Variational inference or ADVI with Turing.jl?
 |   --> science-suite:variational-inference-patterns
@@ -136,7 +135,7 @@ What is the primary Julia task?
 |   --> science-suite:mcmc-diagnostics
 |
 +-- Writing tests with ReTestItems.jl or Aqua.jl?
-|   --> science-suite:julia-testing-patterns
+|   --> science-suite:julia-language (package-engineering hub; routes to julia-testing-patterns)
 |
 +-- Environment management or Pkg.jl workflows?
 |   --> science-suite:package-management
@@ -160,7 +159,7 @@ What is the primary Julia task?
 |   --> science-suite:interop-patterns
 |
 +-- GitHub Actions for Julia packages?
-|   --> science-suite:ci-cd-patterns
+|   --> science-suite:julia-language (package-engineering hub; routes to ci-cd-patterns)
 |
 +-- PackageCompiler.jl or system images?
 |   --> science-suite:compiler-patterns
@@ -200,7 +199,7 @@ What is the primary Julia task?
 ## 4. Julia Development Workflow
 
 - **Profiling**: Use `BenchmarkTools.jl` for timing and `ProfileView.jl` for bottleneck identification.
-- **Metaprogramming**: Use macros (`@macro`) for code generation, but prefer functions when possible. Ensure macros use `esc()` to avoid hygiene issues.
+- **Metaprogramming**: Use macros (defined with the `macro` keyword, invoked as `@name`) for code generation, but prefer functions when possible. Ensure macros use `esc()` to avoid hygiene issues.
 - **Package Management**: Use `Pkg` for managing environments and dependencies.
 - **Parallelism**: Leverage `Threads.@threads` for shared memory and `Distributed` for multi-node parallelism.
 

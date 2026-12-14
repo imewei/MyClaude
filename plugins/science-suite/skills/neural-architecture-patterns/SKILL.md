@@ -52,7 +52,7 @@ def residual_block(x):
 
 ```python
 # Self-attention: Attention(Q, K, V) = softmax(QK^T/√d_k)V
-attention_weights = softmax(Q @ K.T / sqrt(d_k))
+attention_weights = softmax(Q @ K.T / sqrt(d_k), axis=-1)  # normalize over keys, per query
 output = attention_weights @ V
 ```
 
@@ -68,9 +68,9 @@ output = attention_weights @ V
 
 | Type | Use Case | Normalize Over |
 |------|----------|----------------|
-| BatchNorm | CNNs, large batches | Batch dimension |
+| BatchNorm | CNNs, large batches | Per channel, over batch (and spatial dims in CNNs) |
 | LayerNorm | Transformers, small batches | Feature dimension |
-| GroupNorm | Vision, small batches | Channel groups |
+| GroupNorm | Vision, small batches | Per sample, over each channel group (and spatial dims) |
 
 ---
 

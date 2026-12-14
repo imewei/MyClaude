@@ -1,7 +1,7 @@
 ---
 name: modernization-migration
 disable-model-invocation: true
-description: Reference patterns for modernization strategies including Strangler Fig, framework migration playbooks, and database schema evolution. Provides domain knowledge for the /modernize command. Use when planning migration approaches, evaluating modernization trade-offs, or implementing Strangler Fig patterns.
+description: Reference patterns for modernization strategies including Strangler Fig, parallel run, compatibility layers, rollback, and database schema evolution. Provides domain knowledge for the /modernize command. Use when planning migration approaches, evaluating modernization trade-offs, or implementing Strangler Fig patterns.
 ---
 
 # Modernization & Migration
@@ -55,7 +55,7 @@ Expert guide for safely evolving legacy systems and adopting modern technologies
 Migrate one module at a time behind feature flags. Run old and new in parallel with traffic splitting. Compare outputs before full cutover.
 
 ### Parallel Run
-Execute both old and new systems simultaneously. Compare results to verify correctness. Use for critical financial or data-integrity paths.
+Execute both old and new systems simultaneously. Compare results to verify correctness. Use for critical financial or data-integrity paths. Caution: the new implementation must run side-effect-free (shadow mode: no production writes, payments, or external calls), or be fed replayed requests; never let both implementations execute the same live effect.
 
 ```python
 from dataclasses import dataclass
@@ -71,7 +71,7 @@ class MigrationResult:
 
 def parallel_run(request):
     legacy = legacy_system.process(request)
-    new = new_system.process(request)
+    new = new_system.process(request, shadow=True)  # shadow: isolated from production writes and external effects
     result = MigrationResult(
         legacy_result=legacy,
         new_result=new,

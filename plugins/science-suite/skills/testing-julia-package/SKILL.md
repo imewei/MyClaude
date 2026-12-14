@@ -84,13 +84,13 @@ julia --project -e 'using Pkg; Pkg.test()'
 
 `Pkg.test()` runs `test/runtests.jl` in a fresh process with test dependencies. Add `coverage=true` for coverage, or `allow_reresolve=false` to forbid re-resolution.
 
-Commit `Manifest.toml` and `test/Manifest.toml` for reproducible CI, or gitignore them to resolve fresh each run. Libraries usually ignore them; applications and research code usually commit them.
+`Manifest.toml` and `test/Manifest.toml` can be version-controlled for reproducible CI, or gitignored to resolve fresh each run. Libraries usually ignore them; applications and research code usually track them. Do not commit anything unless the user asks.
 
 For a focused run, make test files independently runnable and invoke one with `--project=test`. [TestRunner.jl](https://github.com/aviatesk/TestRunner.jl) can select testsets or line ranges; confirm the summary shows the expected count, since filters can match more than intended.
 
 ## Scientific test content
 
-For floating-point results use `isapprox` with explicit tolerances (`@test x ≈ y rtol=1e-8`), fix RNG seeds (`StableRNGs.jl` for cross-version stability), and add `Aqua.test_all`, `@inferred`, and JET checks. See [julia-testing-patterns](../julia-testing-patterns/SKILL.md) for ReTestItems, Aqua, and JET detail, and [ci-cd-patterns](../ci-cd-patterns/SKILL.md) for the CI matrix.
+For floating-point results use `isapprox` with explicit tolerances (`@test x ≈ y rtol=1e-8`), fix RNG seeds (`StableRNGs.jl` for cross-version stability), and add `Aqua.test_all`, `@inferred`, and JET checks. See [julia-testing-patterns](../julia-testing-patterns/SKILL.md) for Aqua and JET detail, and [ci-cd-patterns](../ci-cd-patterns/SKILL.md) for the CI matrix.
 
 ## Optional: parallel test files
 

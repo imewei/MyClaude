@@ -3,10 +3,9 @@ name: julia-language
 description: Meta-orchestrator for Julia language and ecosystem. Routes to multiple dispatch, type stability, and metaprogramming idioms, core patterns, packages, compilation, performance, testing, CI/CD, visualization, and interop skills. Use when writing Julia code, designing dispatch hierarchies or fixing type instability, creating, testing, documenting, or auditing a Julia package (Project.toml, Documenter, exports, precompilation, JET), profiling performance, setting up CI/CD, or building cross-language workflows. For SciML/DiffEq use sciml-and-diffeq; for Lux or GPU use julia-ml-and-dl.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -120,9 +119,11 @@ What is the Julia task?
 |   --> science-suite:julia-testing-patterns / science-suite:ci-cd-patterns
 |
 +-- Package lifecycle (create / develop / test / document / audit)?
-|   --> science-suite:generating-julia-package, developing-julia-package,
-|       testing-julia-package, documenting-julia-package,
-|       auditing-julia-package-practices, fixing-julia-exports
+|   --> by intent: new package = generating-julia-package; write/edit code =
+|       developing-julia-package; tests = testing-julia-package; docs =
+|       documenting-julia-package; over-exported API = fixing-julia-exports;
+|       read-only review / release go-no-go = auditing-julia-package-practices
+|       (no edits). The julia-implementer agent holds the intent table.
 |
 +-- Slow first load / first call (TTFL, TTFX)?
 |   --> science-suite:precompiling-julia-package

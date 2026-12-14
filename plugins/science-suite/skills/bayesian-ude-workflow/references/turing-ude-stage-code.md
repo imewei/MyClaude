@@ -54,7 +54,7 @@ using Turing
 
     # Repack into ComponentArray with the same structure
     p = ComponentArray(α = α, β = β,
-                       nn = reshape(nn_flat, axes(p_template.nn)))
+                       nn = ComponentArray(nn_flat, getaxes(p_template.nn)))  # keeps Lux's named layer axes
 
     # Solve and condition on observations
     sol = solve(remake(prob; p = p), Tsit5();

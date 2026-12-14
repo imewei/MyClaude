@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Scientific computing debugging patterns — JAX TracerBoolConversionError/ConcretizationTypeError, Julia @code_warntype type-stability, NaN/inf hunting, numerical reproducibility isolation, and memory profiling for JAX/Julia. For the structured pre-fix debugging workflow, use superpowers:systematic-debugging. Provides domain knowledge for /smart-debug.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -19,7 +18,7 @@ description: Scientific computing debugging patterns — JAX TracerBoolConversio
 
 | Failure Type | Agent |
 |---|---|
-| NaN/inf, JAX JIT errors, Julia dispatch, MCMC divergence | `dev-suite:smart-debug` |
+| NaN/inf, JAX JIT errors, Julia dispatch, MCMC divergence | `dev-suite:quality-specialist` (entry point: `/smart-debug` command) |
 | Distributed system, microservice, K8s, production incident | `mattpocock-skills:diagnosing-bugs` |
 
 ---
@@ -79,7 +78,7 @@ using Debugger; @enter f(x)
 | Strategy | How |
 |----------|-----|
 | Binary search | Disable ops one by one; print intermediate tensors |
-| Log barrier | Clip before `log`: `jnp.clip(x, 1e-7, None)` |
+| Log barrier | First check which inputs violate the domain (`x <= 0` before `log`); clip (`jnp.clip(x, 1e-7, None)`) only if the model defines that behavior, since clipping changes the function and hides invalid values |
 | Large LR | Reduce LR first — NaN usually appears in step 1-3 |
 | Float overflow | `jnp.finfo(jnp.float32).max ≈ 3.4e38`; use float64 to confirm |
 | Gradient explosion | Clip gradients: `optax.clip_by_global_norm(1.0)` |
@@ -134,7 +133,7 @@ git bisect reset
 - [ ] Fix all random seeds before comparing runs
 - [ ] Reproduce with single-thread mode to isolate concurrency bugs
 - [ ] Check for race conditions with `pytest-repeat` + `pytest-xdist`
-- [ ] In JAX: `jax.effects_barrier()` before timing measurements
+- [ ] In JAX: call `jax.block_until_ready(result)` (works on tuples/dicts too) before stopping the timer (dispatch is asynchronous)
 - [ ] In Julia: avoid `SequentialMonteCarlo` (threading race on Julia 1.12)
 
 ### Quick Checklist

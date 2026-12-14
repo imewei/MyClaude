@@ -48,8 +48,9 @@ def bayesian_regression(x, y=None):
     with numpyro.plate('data', len(x)):
         numpyro.sample('obs', dist.Normal(mu, sigma), obs=y)
 
-def hierarchical_model(group_idx, x, y=None):
-    n_groups = len(jnp.unique(group_idx))
+def hierarchical_model(group_idx, n_groups, x, y=None):
+    # group_idx: contiguous integer codes 0..n_groups-1; n_groups is a static Python int
+    # computed before sampling (a data-dependent jnp.unique inside the model is not JIT-safe)
 
     # Hyperpriors
     mu_alpha = numpyro.sample('mu_alpha', dist.Normal(0, 10))
@@ -72,6 +73,10 @@ def hierarchical_model(group_idx, x, y=None):
 ```python
 from numpyro.infer import NUTS, MCMC, init_to_median
 import jax.random as random
+
+# Select a model from "Model Building" (also used by the SVI and Predictive examples below);
+# for hierarchical_model use functools.partial(hierarchical_model, group_idx, n_groups) with matching args.
+model = bayesian_regression
 
 # Standard NUTS
 nuts_kernel = NUTS(model, target_accept_prob=0.8, max_tree_depth=10,
@@ -190,7 +195,7 @@ y_upper = jnp.percentile(ppc['obs'], 97.5, axis=0)
 | R-hat | < 1.01 | Run longer chains |
 | ESS | > 400 | Increase samples |
 | Divergences | 0 | Reparameterize or increase target_accept |
-| Tree depth | < max | Reduce max_tree_depth or reparameterize |
+| Tree depth | < max | Reparameterize; raise max_tree_depth only if the geometry justifies it |
 
 ### Fixing Divergences
 

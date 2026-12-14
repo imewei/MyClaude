@@ -3,7 +3,7 @@ name: fix-commit-errors
 disable-model-invocation: true
 description: Automatically analyzes GitHub Actions failures, identifies root causes, applies intelligent solutions, validates, and reruns workflows with adaptive learning.
 allowed-tools: Bash(gh:*), Bash(git:*), Bash(npm:*), Bash(yarn:*), Bash(uv:*), Bash(cargo:*), Bash(go:*), Bash(python3:*), Read, Edit, ScheduleWakeup
-argument-hint: "[workflow-id|commit-sha|pr-number] [--auto-fix] [--learn] [--mode=quick-fix|standard|comprehensive]"
+argument-hint: "[workflow-id|commit-sha|pr-number] [--auto-fix]"
 ---
 
 # Intelligent GitHub Actions Failure Resolution
@@ -15,7 +15,7 @@ Phase 4.
 
 $ARGUMENTS
 
-**Flags:** `--auto-fix`, `--learn`, `--mode=quick-fix|standard|comprehensive`
+**Flags:** `--auto-fix`. Learning is always on; depth is set by the engine's `--max-iterations`.
 
 ## Phase 1: Detection
 
@@ -103,6 +103,11 @@ Implemented in `engine.py`:
 
 - **Plan before mutation** — without `--auto-commit` the engine prints what it
   would do and exits having written nothing, installed nothing, and run nothing.
+- **Clean tree required** — the engine stages every tracked change, so before each round of fixes it refuses to continue while
+  tracked files have uncommitted changes (after its first commit, an unstaged knowledge base file that still holds exactly what the engine last saved is exempt). The check runs before fixes are applied, so do not edit the tree while the engine runs: a concurrent edit would be committed with its fixes.
+- **Dispatch on the current branch** — the rerun uses `gh workflow run --ref <branch>`; the workflow must declare
+  `workflow_dispatch`, and the local branch must push to the same-named branch of `--repo` (otherwise no run carries
+  the pushed SHA and the engine stops at the wait). A detached HEAD is refused before any fix is applied.
 - **Confidence threshold** — errors below `AUTO_APPLY_CONFIDENCE` are not dispatched.
 - **Suppression opt-in** — failure-silencing strategies require `--allow-suppression`.
 - **No automated dependency removal** — an npm 404 is reported, never uninstalled,
@@ -120,6 +125,6 @@ and automatic rollback of applied changes. Review the diff yourself.
 ```bash
 /fix-commit-errors                                      # Analysis only
 /fix-commit-errors --auto-fix                           # Fix latest
-/fix-commit-errors 12345 --auto-fix --learn            # Specific run
-/fix-commit-errors PR#123 --mode=comprehensive          # Deep analysis
+/fix-commit-errors 12345 --auto-fix                    # Specific run
+/fix-commit-errors PR#123                               # Analysis of a PR's failing run
 ```

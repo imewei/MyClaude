@@ -46,7 +46,7 @@ Check only what applies. Use the matching skill as the detailed standard and rep
 ### Apps and release readiness ([creating-julia-app](../creating-julia-app/SKILL.md))
 
 - CLI packages: `@main`, `[apps]`, argument handling, stdout/stderr discipline. Note that Pkg app support is experimental.
-- Registration candidates: version, compat, tests, docs, TagBot/CompatHelper ([ci-cd-patterns](../ci-cd-patterns/SKILL.md)). Do not recommend release as a fix for unrelated findings.
+- Registration candidates: version, compat, tests, docs, TagBot/CompatHelper ([package-development-workflow](../package-development-workflow/SKILL.md)). Do not recommend release as a fix for unrelated findings.
 
 ## Report format
 

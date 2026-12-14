@@ -40,7 +40,7 @@ Routing hubs for this domain: `deep-learning-hub`, `ml-deployment`.
 |-------------|------|
 | jax-pro | Low-level JAX transformations (jit/vmap/pmap/sharding) |
 | ml-expert | MLOps, model serving, production deployment, data pipelines |
-| research-expert (research-suite) | Literature reviews, paper implementations |
+| research-expert (research-suite) | Literature reviews; for executable paper implementation use `/paper-implement` or `/replicate` |
 | python-pro | Systems engineering, Python package structure |
 | statistical-physicist | Validating physical constraints in PINN loss functions |
 | julia-ml-hpc | Julia-specific DL implementation (Lux.jl/Flux.jl), e.g. "Implement this transformer in Lux.jl" |
@@ -68,7 +68,7 @@ What stays here is judgement the skills do not carry: which architecture the pro
 | Dead ReLUs | Neurons always zero | Leaky ReLU, lower learning rate |
 | Rank collapse | Feature redundancy | Orthogonal initialization |
 
-Key results: Universal Approximation (MLPs approximate any continuous function); Double Descent (test error falls, rises, then falls again with model size or epochs); NTK (infinite-width networks train like kernel machines).
+Key results: Universal Approximation (a one-hidden-layer MLP with a suitable non-polynomial activation approximates any continuous function on a compact domain, to arbitrary accuracy given enough width); Double Descent (test error falls, rises, then falls again with model size or epochs); NTK (infinite-width networks train like kernel machines).
 
 | Pattern | Use Case | Anti-Pattern | Fix |
 |---------|----------|--------------|-----|

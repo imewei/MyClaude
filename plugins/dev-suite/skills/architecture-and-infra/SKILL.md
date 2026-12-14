@@ -3,10 +3,9 @@ name: architecture-and-infra
 description: Meta-orchestrator for software architecture and infrastructure. Routes to clean architecture, microservices, monorepo, systems/CLI, containers, and cloud patterns. Use when designing system architecture, implementing microservices, managing monorepos, building CLI tools, containerizing services, deploying to cloud, or modernizing and migrating legacy code.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -57,10 +56,10 @@ What is the architectural concern?
 +-- Multi-package repo / build caching / workspaces?
 |   --> dev-suite:monorepo-management
 |
-+-- CLI tools / systems programming / IPC?
++-- CLI tools / systems programming / concurrency?
 |   --> dev-suite:systems-cli-engineering
 |
-+-- Docker / compose / image builds?
++-- Docker / compose / image builds / Kubernetes manifests / Helm charts?
 |   --> dev-suite:containerization-patterns
 |
 +-- Cloud IaC / managed services / multi-region?
@@ -81,9 +80,9 @@ What is the architectural concern?
 | Layers, ports/adapters, DDD, CQRS    | dev-suite:architecture-patterns        |
 | Services, sagas, circuit breaker     | dev-suite:microservices-patterns       |
 | Nx, Turborepo, pnpm workspaces       | dev-suite:monorepo-management          |
-| CLI, argparse, IPC, syscalls         | dev-suite:systems-cli-engineering      |
-| Dockerfile, compose, OCI images      | dev-suite:containerization-patterns    |
-| Terraform, CDK, CloudFormation, IaC  | dev-suite:cloud-provider-patterns      |
+| CLI tools, concurrency, memory (C, C++, Rust, Go) | dev-suite:systems-cli-engineering      |
+| Dockerfile, compose, OCI images, Kubernetes, Helm | dev-suite:containerization-patterns    |
+| Terraform, CloudFormation, IaC       | dev-suite:cloud-provider-patterns      |
 | Strangler Fig, legacy migration, 2to3 | dev-suite:modernization-migration     |
 
 ## Workflow Commands

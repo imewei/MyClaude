@@ -10,8 +10,8 @@ description: Master GitHub Actions for Julia packages with test matrices, Compat
 
 For Julia CI/CD workflows, testing matrices, and documentation deployment, delegate to:
 
-- **`julia-pro`**: Julia package development, testing, and deployment workflows.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/julia-pro.md`
+- **`julia-implementer`**: Julia package CI, testing, Documenter docs, and release workflows.
+  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/julia-implementer.md`
 
 GitHub Actions workflows for Julia packages.
 
@@ -52,6 +52,8 @@ on:
     branches: [main]
 jobs:
   build:
+    permissions:
+      contents: write   # deploydocs pushes to gh-pages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -63,6 +65,8 @@ jobs:
             Pkg.instantiate()
           '
       - run: julia --project=docs/ docs/make.jl
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ---

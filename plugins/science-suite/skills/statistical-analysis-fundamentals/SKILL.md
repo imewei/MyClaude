@@ -23,7 +23,7 @@ For advanced statistical analysis, experimental design, and causal inference, de
 | Compare 2 means | t-test | `scipy.stats.ttest_ind` |
 | Compare 3+ means | ANOVA | `scipy.stats.f_oneway` |
 | Categorical association | Chi-square | `scipy.stats.chi2_contingency` |
-| Non-parametric means | Mann-Whitney U | `scipy.stats.mannwhitneyu` |
+| Non-parametric 2-sample (rank-based; not a test of means) | Mann-Whitney U | `scipy.stats.mannwhitneyu` |
 | Regression | OLS/Logistic | `statsmodels`, `sklearn` |
 | Bayesian inference | MCMC | `pymc3`, `numpyro` |
 | Time series | ARIMA | `statsmodels.tsa` |
@@ -39,11 +39,13 @@ import numpy as np
 t_stat, p_value = stats.ttest_ind(group_a, group_b)
 
 # Effect size (Cohen's d)
-pooled_std = np.sqrt((group_a.std()**2 + group_b.std()**2) / 2)
+n_a, n_b = len(group_a), len(group_b)
+pooled_std = np.sqrt(((n_a - 1) * group_a.var(ddof=1) + (n_b - 1) * group_b.var(ddof=1)) / (n_a + n_b - 2))
 effect_size = (group_a.mean() - group_b.mean()) / pooled_std
 
-# Confidence interval
-ci = stats.t.interval(0.95, len(group_a)-1, loc=group_a.mean(), scale=stats.sem(group_a))
+# 95% CI for the difference in means (pooled variance, matching ttest_ind's default equal_var=True)
+diff = group_a.mean() - group_b.mean()
+ci = stats.t.interval(0.95, n_a + n_b - 2, loc=diff, scale=pooled_std * np.sqrt(1 / n_a + 1 / n_b))
 ```
 
 ## Sample Size Calculation

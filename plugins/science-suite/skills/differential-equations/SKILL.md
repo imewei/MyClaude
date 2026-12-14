@@ -1,7 +1,7 @@
 ---
 name: differential-equations
 disable-model-invocation: true
-description: Solve ODE/SDE/PDE with DifferentialEquations.jl. Use when defining differential equation systems, selecting solvers, implementing callbacks, or creating ensemble simulations. Also use when choosing between Tsit5/Vern7/Rodas5 for stiff vs non-stiff problems, adding event handling, running Monte Carlo parameter sweeps, or integrating with sensitivity analysis. Use proactively when the user mentions solving differential equations in Julia, time integration, or dynamical systems simulation, even without naming DifferentialEquations.jl.
+description: Solve ODEs with DifferentialEquations.jl. Use when defining differential equation systems, selecting solvers, implementing callbacks, or creating ensemble simulations. Also use when choosing between Tsit5/Vern7/Rodas5 for stiff vs non-stiff problems, adding event handling, running Monte Carlo parameter sweeps, or integrating with sensitivity analysis. Use proactively when the user mentions solving differential equations in Julia, time integration, or dynamical systems simulation, even without naming DifferentialEquations.jl.
 ---
 
 # DifferentialEquations.jl
@@ -51,9 +51,9 @@ sol = solve(prob, Tsit5())
 ## Callbacks
 
 ```julia
-condition(u, t, integrator) = u[1] < 0.1
+condition(u, t, integrator) = u[1] - 0.1  # continuous: root at the threshold crossing
 affect!(integrator) = terminate!(integrator)
-cb = ContinuousCallback(condition, affect!)
+cb = ContinuousCallback(condition, nothing, affect!)  # third slot: downward crossing only
 
 cb_periodic = PeriodicCallback(t -> nothing, 1.0)
 
@@ -142,7 +142,7 @@ sol = solve(prob, AutoTsit5(Rosenbrock23()))
 **Jacobian sparsity** — exploit structure for large stiff systems:
 
 ```julia
-using SparseDiffTools, SparseArrays
+using SparseDiffTools, SparseArrays, Symbolics
 
 jac_sparsity = Symbolics.jacobian_sparsity(my_ode!, similar(u0), u0, p, 0.0)
 f = ODEFunction(my_ode!; jac_prototype=float.(jac_sparsity))

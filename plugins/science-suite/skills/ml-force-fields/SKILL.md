@@ -119,7 +119,7 @@ slab.calc = calc
 LBFGS(slab).run(fmax=0.05, steps=100)
 ```
 
-### ACEpotentials.jl — install and fit (Julia 1.12, v0.10.x)
+### ACEpotentials.jl — install and tutorial entry point (Julia 1.12, v0.10.x; no fit call shown, not verified)
 
 ```julia
 # Pkg setup (shell)

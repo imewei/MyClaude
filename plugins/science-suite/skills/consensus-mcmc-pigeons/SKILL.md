@@ -38,7 +38,7 @@ Reach for Pigeons when one or more of these holds:
 |---------|----------------|-------------------|
 | R-hat > 1.01 with high ESS in each chain individually | Chains visit disjoint modes; per-chain mixing is fine but inter-chain disagreement is large | Tempered chains traverse a flattened reference; cold chain inherits global mixing |
 | Posterior is a mixture of well-separated components | NUTS gradient never crosses the trough between modes | Reference distribution lifts the trough; replicas swap across it |
-| UDE / weakly identified parameters | Likelihood ridge with multiple basins (sign degeneracies, neuron permutations) | Tempering smooths the ridge; consensus across replicas resolves identifiability |
+| UDE / weakly identified parameters | Likelihood ridge with multiple basins (sign degeneracies, neuron permutations) | Tempering explores all basins and ridges; it does not remove the underlying likelihood degeneracy (equivalent modes remain) |
 | Label-switching in mixture / cluster models | NUTS gets stuck in one labeling | Tempered swaps re-explore the labeling combinatorics |
 
 **Don't use Pigeons** for low-dimensional unimodal targets — NUTS already converges and Pigeons pays a per-iteration overhead.
@@ -69,7 +69,7 @@ pt = pigeons(
 samples = Chains(pt)              # MCMCChains.Chains for downstream tooling
 ```
 
-The **cold chain** (chain index 1) targets the actual posterior. Other chains target tempered intermediates between a **reference distribution** (default: the prior) and the posterior.
+The **cold chain** (the target chain, index `n_chains` on the standard ladder; select with `Pigeons.target_chains(pt)`) targets the actual posterior. Other chains target tempered intermediates between a **reference distribution** (default: the prior) and the posterior.
 
 ### Variational reference (`GaussianReference`)
 
@@ -95,14 +95,22 @@ Every keyword to `pigeons(...)` is also a field of the `Pigeons.Inputs` type, wh
 
 ## Composition with arbitrary log-densities
 
-Pigeons targets are not Turing-specific. Anything implementing the `LogDensityProblems` interface works:
+Pigeons targets are not Turing-specific. Any callable log potential works; black-box targets need `Pigeons.initialization` and an explicit `reference`, and the `LogDensityProblems` methods let gradient explorers such as `AutoMALA` use the same object:
 
 ```julia
-struct MyTarget end
-LogDensityProblems.logdensity(::MyTarget, x) = -0.5 * sum(abs2, x .- [3, -3])
-LogDensityProblems.dimension(::MyTarget) = 2
+using Pigeons, LogDensityProblems, Random
 
-pt = pigeons(target = MyTarget(), n_chains = 8)
+struct MyTarget end
+(::MyTarget)(x) = -0.5 * sum(abs2, x .- [3, -3])
+struct MyReference end                       # black-box targets need an explicit reference
+(::MyReference)(x) = -0.5 * sum(abs2, x)
+
+Pigeons.initialization(::Union{MyTarget,MyReference}, ::AbstractRNG, ::Int) = zeros(2)
+LogDensityProblems.dimension(::Union{MyTarget,MyReference}) = 2
+LogDensityProblems.capabilities(::Type{<:Union{MyTarget,MyReference}}) = LogDensityProblems.LogDensityOrder{0}()
+LogDensityProblems.logdensity(lp::Union{MyTarget,MyReference}, x) = lp(x)
+
+pt = pigeons(target = MyTarget(), reference = MyReference(), n_chains = 8)
 ```
 
 This is how Bayesian UDE workflows feed a custom likelihood (DiffEq solve + observation model) to Pigeons. See `bayesian-ude-workflow` for the full pattern.
@@ -155,7 +163,7 @@ For posterior diagnostics on the cold chain, convert to `MCMCChains.Chains` and 
 - [ ] Confirmed the posterior is multimodal (or NUTS R-hat persistently > 1.01) before reaching for Pigeons
 - [ ] Started with the multithreaded backend; only switched to MPI after exceeding one node
 - [ ] Picked `n_chains` so that `Λ / n_chains < 1` after a tuning round
-- [ ] Used the **cold chain** (index 1) for posterior summaries — never a tempered intermediate
-- [ ] Converted output to `MCMCChains.Chains` and ran R-hat / ESS via `mcmc-diagnostics`
+- [ ] Used the **cold chain** (`Pigeons.target_chains(pt)`, not chain 1, the reference) for posterior summaries — never a tempered intermediate
+- [ ] Converted output to `MCMCChains.Chains` and ran ESS / trace checks via `mcmc-diagnostics`; assess R-hat across independent runs (different seeds) by comparing their cold traces, not within one run
 - [ ] Verified round-trip rate is non-trivial (replicas actually traverse the ladder)
 - [ ] Documented the choice of reference distribution (default is the prior for `TuringLogPotential`)

@@ -85,7 +85,7 @@ When evaluating existing work, verify each element appears in the manuscript:
 - [ ] Test assumptions explicitly checked (normality, homoscedasticity, independence)
 - [ ] Multiple-comparison correction applied where multiple tests were run
 - [ ] Effect sizes reported alongside p-values, with confidence intervals
-- [ ] Power analysis referenced (or retrospectively computable from reported numbers)
+- [ ] A priori sample-size or power justification reported (post-hoc power computed from observed effects is uninformative; if absent, judge precision from the confidence intervals)
 - [ ] Missing-data handling documented
 - [ ] Sensitivity or robustness analyses included
 
@@ -132,7 +132,7 @@ For designing these elements into a new study (vs checking that an existing stud
 - `scientific-review` — produces a journal-ready .docx peer-review deliverable (Six-Lens analysis, Confidential Comments to Editor) instead of an internal scoring rubric.
 - `research-methodology` — when *designing* the study that would avoid these red flags in the first place.
 - `evidence-synthesis` — when scoring the quality of a *corpus* of studies (PRISMA + GRADE) rather than a single one.
-- `premortem-critique` (research-spark Stage 8) — for internal red-teaming of your own plan *before* data collection rather than auditing someone else's finished work.
+- `premortem-critique` (research-spark Stage 9) — for internal red-teaming of your own plan *before* data collection rather than auditing someone else's finished work.
 
 ## Checklist
 

@@ -61,8 +61,11 @@ print(best)
 ```python
 from Bio.Blast import NCBIWWW, NCBIXML
 
-def run_blast(sequence: str, database: str = "nr", program: str = "blastn") -> list[dict]:
-    """Run remote BLAST and parse results."""
+def run_blast(sequence: str, database: str = "nt", program: str = "blastn",
+              *, allow_remote: bool = False) -> list[dict]:
+    """Run remote BLAST (blastn needs a nucleotide db such as nt; use nr with blastp/blastx)."""
+    if not allow_remote:  # qblast uploads the sequence to NCBI
+        raise PermissionError("Remote BLAST sends the sequence to NCBI; set allow_remote=True only if sharing it is authorized, or use local BLAST+ below")
     result_handle = NCBIWWW.qblast(program, database, sequence)
     blast_records = NCBIXML.parse(result_handle)
     hits = []
@@ -75,7 +78,7 @@ def run_blast(sequence: str, database: str = "nr", program: str = "blastn") -> l
                     "e_value": hsp.expect,
                     "identities": hsp.identities,
                     "align_length": hsp.align_length,
-                    "query_coverage": hsp.align_length / len(sequence),
+                    "query_coverage": (hsp.query_end - hsp.query_start + 1) / len(sequence),
                 })
     return hits
 

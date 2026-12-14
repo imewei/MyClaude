@@ -12,8 +12,8 @@ Create packages following ecosystem standards.
 
 For package structure, CI/CD configuration, and documentation workflows, delegate to the expert agent:
 
-- **`julia-pro`**: Unified specialist for Julia package development and testing.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/julia-pro.md`
+- **`julia-implementer`**: Unified specialist for Julia package development and testing.
+  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/julia-implementer.md`
   - *Capabilities*: PkgTemplates.jl configuration, GitHub Actions setup, and comprehensive test suite generation.
 
 ---
@@ -158,7 +158,34 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
+```yaml
+# .github/workflows/CompatHelper.yml
+name: CompatHelper
+on:
+  schedule:
+    - cron: 0 0 * * *
+  workflow_dispatch:
+jobs:
+  CompatHelper:
+    runs-on: ubuntu-latest
+    permissions:  # CompatHelper opens PRs; the repo must also allow Actions to create pull requests
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Install and run CompatHelper
+        run: |
+          import Pkg
+          Pkg.add(name="CompatHelper", uuid="aa819f21-2bde-4658-8897-bab36330d9b7", version="3")
+          import CompatHelper
+          CompatHelper.main()
+        shell: julia --color=yes {0}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
 ## Registration Workflow
+
+> Registration is a public, external action. Only post the Registrator comment (step 2) when the user explicitly asks to register or publish the package; creating or scaffolding a package does not imply it.
 
 | Step | Action |
 |------|--------|

@@ -74,12 +74,12 @@ Match the request to a row, then follow the jump rules below; a named request be
 | Poke holes in the user's own plan, premortem, reviewer objections, red-team, "is this fundable" | Stage 9 | 01 to 08 |
 | "Write it up", concept note, proposal draft | assemble | `workspace_check.py` exits 0 |
 | Derive the equations, formalize, dimensionless groups (formalizable system) | theory track | 07 `Theory track` reads `Needed: yes` |
-| Prototype or simulate the model, predicted observable | prototype track | `T2_formalism.tex` |
+| Prototype or simulate the model, predicted observable | prototype track | `T2_formalism.tex`, Stage 8 pilot naming it |
 | "Where was I", "continue", "back to the X work" | resume | `_state.yaml` |
 
 **Jump rules.**
 1. Find the workspace: the project the user names (ask if several fit), else `./research-spark/<slug>/`. Read `_state.yaml`; create `project_log.md` if missing. Before relying on a finished stage, run its checker: an artifact that fails counts as missing. No workspace: create one at the default path and say where, then use the user's material as in 3 (ranking still waits for the literature check). If the user mentions notes they have not pasted, ask for them.
-2. Needs met: log the jump, load the specialist by Read, run only that stage and update state. Jumping to a finished stage is a re-entry (see Loop-backs): say in one line that it reopens that stage, then mark it stale first. An explicit request is enough to enter a track, but theory needs 07's `Needed: yes`, and prototype needs `T2_formalism.tex`, so offer theory first. If 07 says no, ask whether to reopen 07 or take the user's own formalism.
+2. Needs met: log the jump, load the specialist by Read, run only that stage and update state. Jumping to a finished stage is a re-entry (see Loop-backs): say in one line that it reopens that stage, then mark it stale first. An explicit request is enough to enter a track, but theory needs 07's `Needed: yes`, and prototype needs `T2_formalism.tex` and a Stage 8 pilot naming it: offer the missing one first. If 07 says no, ask whether to reopen 07 or take the user's own formalism.
 3. Needs missing but the user's message or files cover the step: run the owning stage on that material and write only the nearest missing artifact (03 from a pasted candidate list, not 01 and 02). Label it the user's statement (inference or speculation, never fact), add no literature, log each skipped stage under `overrides`, and keep it out of `stages_completed`: skipped stages must run before assembly. One candidate cannot be ranked: ask for a second or run Stage 3.
 4. Needs missing and nothing covers them: name the step in plain words and offer to run it.
 5. A request spanning several stages starts at the earliest missing one. A request that fits no row, or concerns someone else's manuscript (read `scientific-review`), is not a pipeline request: clarify or hand off, touch no workspace.

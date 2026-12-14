@@ -56,7 +56,6 @@ makedocs(;
     checkdocs = :exports,
     pages = [
         "Home" => "index.md",
-        "API reference" => "api.md",
     ],
 )
 
@@ -158,6 +157,7 @@ jobs:
         run: julia --color=yes --project=docs docs/make.jl
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # SSH deploy-key deploys also need DOCUMENTER_KEY: give it only to a deploy job that does not run pull-request code
 ```
 
 - Settings → Pages: source is the `gh-pages` branch root (created on first deploy).

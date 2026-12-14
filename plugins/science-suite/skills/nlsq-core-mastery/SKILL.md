@@ -101,7 +101,9 @@ configure_mixed_precision(enable=True)  # 50% memory savings
 
 ```python
 from scripts.diagnose_optimization import diagnose_result
-diagnose_result(result)  # Check convergence metrics
+# fit() returns (popt, pcov); diagnose_result needs the full optimizer result
+# object (e.g. from CurveFit or StreamingOptimizer), not that tuple.
+diagnose_result(full_result)  # Check convergence metrics
 ```
 
 ## Pitfalls
@@ -117,7 +119,7 @@ diagnose_result(result)  # Check convergence metrics
 
 ## Related JAX Optimization Tools
 
-NLSQ is specialized for **large-scale curve fitting** (150–270× faster than SciPy). For other optimization tasks in JAX, use the following companion libraries — all three are Patrick Kidger / DeepMind successors to the now-archived JAXopt:
+NLSQ is specialized for **large-scale curve fitting** (150–270× faster than SciPy is the project-reported figure for large GPU fits; speedup depends on workload, hardware, and whether JIT compilation and transfers are timed, so measure on your own problem: `scripts/benchmark_comparison.py` times one cold call per size including JIT compilation, so also time a warmed second call and block on the result before stopping the timer). For other optimization tasks in JAX, use the following companion libraries — all three are Patrick Kidger / DeepMind successors to the now-archived JAXopt:
 
 | Task | Tool | Key API |
 |------|------|---------|

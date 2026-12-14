@@ -4,10 +4,9 @@ description: >-
   Top-level router for all scientific computing topics. Use for: JAX/NumPyro/Diffrax/JIT/vmap/pmap/custom-VJP/optax; Julia language/packages/SciML/DiffEq.jl/Lux/ModelingToolkit; nonlinear dynamics/bifurcation/chaos/Lyapunov/SINDy/attractors/coupled oscillators/pattern formation; correlation functions/DLS/SAXS/XPCS/FFT correlators/MSD/VACF/g(r); statistical physics/non-equilibrium/stochastic dynamics/active matter/multiscale/rare-event sampling/extreme-value statistics; deep learning architecture/transformers/CNNs/GNNs/training diagnostics/gradient explosion; classical ML/scikit-learn/XGBoost/data analysis/wrangling/scientific visualization/Zarr/HDF5 and NetCDF to cloud-native Zarr conversion; LLM applications/RAG/LangChain/NLP/evaluation; ML deployment/FastAPI/TorchServe/MLOps/quantization/federated learning; MD simulation/HPC/GPU kernels/GROMACS/OpenMM/numerical methods/trajectory analysis/ML force fields; scientific Python packaging/Rust extensions/type-driven design/quantum computing/bioinformatics/RL/symbolic math; Bayesian inference/MCMC/NumPyro/Turing.jl/Pigeons/consensus MCMC/Bayesian UDE/PINNs/variational inference/MCMC diagnostics; continuum-mechanics/FEM/FEA/constitutive equations/DMA/rheology/transient networks/vitrimers/nanocomposites.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -21,7 +20,7 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 
 - **`continuum-mechanics-engineer`** — FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites
 - **`jax-pro`** — JAX/XLA expert: JIT, vmap, pmap, custom VJPs, NumPyro
-- **`julia-pro`** — Core Julia: type stability, packaging, dispatch, interop
+- **`julia-pro`** — Julia language and SciML: dispatch, type stability, DiffEq/ModelingToolkit, Turing, interop
 - **`julia-implementer`** — Julia package lifecycle: scaffold, test, docs, exports, precompile, profile, debug, audit
 - **`julia-ml-hpc`** — Julia ML + HPC: Lux, GNNLux, CUDA.jl, distributed
 - **`ml-expert`** — Classical ML: scikit-learn, XGBoost, MLflow pipelines
@@ -29,7 +28,7 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 - **`nonlinear-dynamics-expert`** — Dynamical systems, chaos, SINDy, bifurcations
 - **`pinn-engineer`** — PINNs, NeuralPDE, BPINNs, MethodOfLines
 - **`python-pro`** — Python toolchain, packaging, async, performance
-- **`sci-workflow-engineer`** — End-to-end scientific pipelines, CI, reproducibility
+- **`sci-workflow-engineer`** — LLM-assisted scientific workflows: codegen prompts, experiment templates, scientific RAG, LLM evaluation
 - **`simulation-expert`** — MD, Monte Carlo, GPU-accelerated physics
 - **`statistical-physicist`** — Langevin, fluctuation theorems, soft matter, phase transitions
 
@@ -39,14 +38,14 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 - [JAX Computing](../jax-computing/SKILL.md) — JAX/JIT/vmap/pmap, custom VJPs, NumPyro, JAX-MD
 - [Julia Language](../julia-language/SKILL.md) — Core Julia, packaging, testing, type-stable patterns
 - [Julia ML & DL](../julia-ml-and-dl/SKILL.md) — MLJ, Flux/Lux, CUDA.jl, GNN in Julia
-- [SciML & DiffEq](../sciml-and-diffeq/SKILL.md) — DiffEq.jl, ModelingToolkit, UDEs, Turing.jl
-- [Correlation Analysis](../correlation-analysis/SKILL.md) — Correlation functions: math, physics, computational, experimental
+- [SciML & DiffEq](../sciml-and-diffeq/SKILL.md) — DiffEq.jl, ModelingToolkit, UDEs, neural PDE
+- [Correlation Analysis](../correlation-analysis/SKILL.md) — slash-only, load with Read. Correlation functions: math, physics, computational, experimental
 - [Statistical Physics](../statistical-physics-hub/SKILL.md) — Phase transitions, Langevin, fluctuation theorems, soft matter
 - [Deep Learning](../deep-learning-hub/SKILL.md) — Neural architectures, Transformers/CNNs/GNNs, training diagnostics
 - [ML & Data Science](../ml-and-data-science/SKILL.md) — scikit-learn, XGBoost, feature engineering, MLflow
 - [LLM & AI](../llm-and-ai/SKILL.md) — LLM integration into scientific workflows, RAG, codegen
 - [ML Deployment](../ml-deployment/SKILL.md) — Model serving, optimization, deployment pipelines
-- [Simulation & HPC](../simulation-and-hpc/SKILL.md) — MD (GROMACS/OpenMM/JAX-MD), Monte Carlo, GPU physics
+- [Simulation & HPC](../simulation-and-hpc/SKILL.md) — MD (GROMACS/OpenMM/JAX-MD), GPU physics, numerical methods
 - [Continuum Mechanics & Rheology](../continuum-mechanics-and-rheology/SKILL.md) — FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites
 - [Research & Domains](../research-and-domains/SKILL.md) — Bioinformatics, quantum, control theory, signal processing
 - [Bayesian Inference](../bayesian-inference/SKILL.md) — NumPyro NUTS, Turing, MCMC diagnostics, variational inference
@@ -62,25 +61,25 @@ What is the primary task?
 +-- JAX code, JIT, vmap, pmap, custom VJP, JAX-MD?
 |   --> science-suite:jax-computing
 |
-+-- Julia language, packaging, dispatch, type stability?
++-- Julia language, packaging, dispatch, type stability, Julia distributed (Distributed.jl, MPI.jl)?
 |   --> science-suite:julia-language
 |
 +-- Julia ML/DL: Lux, MLJ, CUDA.jl, GNN?
 |   --> science-suite:julia-ml-and-dl
 |
-+-- DiffEq.jl, ModelingToolkit, UDEs, Turing, SciML?
++-- DiffEq.jl, ModelingToolkit, UDEs, SciML?
 |   --> science-suite:sciml-and-diffeq
 |
 +-- Correlation functions (MSD, VACFs, g(r), DLS, DDM, SAXS, XPCS, scattering, spectroscopy)?
 |   --> science-suite:correlation-analysis
 |
-+-- Phase transitions / Langevin / Fokker-Planck / stochastic dynamics / non-equilibrium / active matter / rare events / extreme value statistics / soft matter?
++-- Phase transitions / Monte Carlo sampling (Metropolis, cluster, Wang-Landau) / Langevin / Fokker-Planck / stochastic dynamics / non-equilibrium / active matter / rare events / extreme value statistics / soft matter?
 |   --> science-suite:statistical-physics-hub
 |
 +-- Neural architecture, CNNs/Transformers/GNNs, training?
 |   --> science-suite:deep-learning-hub
 |
-+-- scikit-learn, XGBoost, feature engineering, MLflow?
++-- scikit-learn, XGBoost, feature engineering, MLflow, data analysis / EDA, statistical tests (group comparisons), plots and figures, curve fitting, Zarr?
 |   --> science-suite:ml-and-data-science
 |
 +-- LLM integration, RAG, AI-assisted science, codegen?
@@ -89,7 +88,7 @@ What is the primary task?
 +-- Serving, ONNX, TensorRT, deployment pipeline?
 |   --> science-suite:ml-deployment
 |
-+-- MD / Monte Carlo / GROMACS/OpenMM / GPU physics / HPC / signal processing / FFT / time series / control theory / numerical methods?
++-- MD / GROMACS/OpenMM / GPU physics / HPC (non-Julia; Julia distributed -> julia-language, Julia GPU kernels -> julia-ml-and-dl) / signal processing / FFT / time series / control theory / numerical methods?
 |   --> science-suite:simulation-and-hpc
 |
 +-- FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites?
@@ -98,7 +97,7 @@ What is the primary task?
 +-- Bioinformatics / quantum computing / computer vision / RL / symbolic math / DSPy / RLAIF / self-improving AI / scientific Python / Rust extensions?
 |   --> science-suite:research-and-domains
 |
-+-- MCMC, NUTS, variational inference, posterior diagnostics?
++-- Bayesian modeling, Turing.jl, NumPyro models, MCMC, NUTS, variational inference, posterior diagnostics?
 |   --> science-suite:bayesian-inference
 |
 +-- None of the above / concern is ambiguous?
@@ -111,17 +110,17 @@ What is the primary task?
 | Trigger | Hub skill |
 |---|---|
 | bifurcation, chaos, Lyapunov, SINDy, attractor, chimera, coupled oscillators, synchronization, Turing patterns, pattern formation, network dynamics | science-suite:nonlinear-dynamics |
-| JAX, JIT, vmap, pmap, custom_vjp, JAX-MD, Diffrax, optax, NumPyro JAX, JAX physics, XLA, NLSQ, GPU-accelerated curve fitting | science-suite:jax-computing |
+| JAX, JIT, vmap, pmap, custom_vjp, JAX-MD, Diffrax, optax, NumPyro JAX, JAX physics, XLA | science-suite:jax-computing |
 | Julia basics, dispatch, type stability, packaging, Pkg, Makie, Plots.jl, visualization, Julia CI/CD, Julia testing, Julia HPC, MPI.jl, Distributed.jl, PyCall, interop, Genie.jl | science-suite:julia-language |
 | Lux, Flux.jl, MLJ, CUDA.jl, GNNLux, Julia neural network, Enzyme, Zygote, KernelAbstractions, Julia RL, Julia model export, ONNX Julia | science-suite:julia-ml-and-dl |
-| DiffEq.jl, MTK, ModelingToolkit, UDE, Turing, SciML, NeuralPDE, PINN, Catalyst.jl, JuMP, DataDrivenDiffEq, SINDy Julia, bifurcation Julia | science-suite:sciml-and-diffeq |
-| correlation function, MSD, VACF, g(r), DLS, DDM, SAXS, XPCS, scattering, structure factor, spectroscopy, rheology, Green's function, FDT | science-suite:correlation-analysis |
-| phase transition, Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche | science-suite:statistical-physics-hub |
+| DiffEq.jl, MTK, ModelingToolkit, UDE, SciML, NeuralPDE, PINN, Catalyst.jl, JuMP, DataDrivenDiffEq, SINDy Julia, bifurcation Julia | science-suite:sciml-and-diffeq |
+| correlation function, MSD, VACF, g(r), DLS, DDM, SAXS, XPCS, scattering, structure factor, spectroscopy, microrheology, Green's function, FDT | science-suite:correlation-analysis |
+| phase transition, Monte Carlo, Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche | science-suite:statistical-physics-hub |
 | Transformer, CNN, GNN, neural architecture, training diagnostics, backpropagation, loss divergence, gradient explosion, gradient vanishing, ablation, hyperparameter search, distributed training, multi-GPU | science-suite:deep-learning-hub |
 | scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, NLSQ, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B | science-suite:ml-and-data-science |
 | LLM, RAG, Claude API, AI workflow, codegen, embeddings, LangChain, LangGraph, NLP, tokenization, NER, LLM evaluation, LLM-as-judge | science-suite:llm-and-ai |
 | ONNX, TensorRT, model serving, deployment, inference server, FastAPI serving, TorchServe, Triton, BentoML, quantization, pruning, Airflow ML, Prefect, K8s GPU, federated learning, differential privacy | science-suite:ml-deployment |
-| GROMACS, OpenMM, LAMMPS, molecular dynamics, Monte Carlo, HPC, MPI, trajectory analysis, MDAnalysis, ML force fields, NequIP, MACE, signal processing, FFT, filtering, time series, ARIMA, changepoint detection, control theory, PID, LQR, MPC, numerical methods | science-suite:simulation-and-hpc |
+| GROMACS, OpenMM, LAMMPS, molecular dynamics, HPC, MPI (non-Julia), trajectory analysis, MDAnalysis, ML force fields, NequIP, MACE, signal processing, FFT, filtering, time series, ARIMA, changepoint detection, control theory, PID, LQR, MPC, numerical methods | science-suite:simulation-and-hpc |
 | FEM, FEA, finite element, weak form, constitutive equation, hyperelastic, viscoelastic, DMA, storage modulus, loss modulus, rheology, shear rheology, extensional rheology, WLF, time-temperature superposition, master curve, vitrimer, covalent adaptable network, transient network, nanocomposite, Halpin-Tsai, Mori-Tanaka, percolation composite | science-suite:continuum-mechanics-and-rheology |
 | bioinformatics, genomics, quantum computing, VQE, QAOA, computer vision, reinforcement learning, symbolic math, SymPy, DSPy, RLAIF, self-improving AI, Rust extensions, type-driven design, scientific Python packaging | science-suite:research-and-domains |
 | NUTS, MCMC, NumPyro, Turing, ArviZ, variational inference, Pigeons, parallel tempering, multimodal posterior, Hawkes process, point processes, Bayesian SINDy, credible intervals, BlackJAX, R-hat, ESS | science-suite:bayesian-inference |
@@ -133,6 +132,6 @@ What is the primary task?
 - [ ] Confirm the target ecosystem (JAX/Python vs. Julia) before selecting a sub-skill within the hub
 - [ ] Delegate to the appropriate expert agent for problems requiring deep domain judgment
 - [ ] Verify that hardware constraints (CPU/GPU/memory) are compatible with the chosen hub's default tools
-- [ ] For cross-language workflows, check the jax-julia-interop skill under jax-computing or julia-language
+- [ ] For cross-language workflows, check the jax-julia-interop skill, which `nonlinear-dynamics` routes to
 - [ ] After routing, read the hub skill's own routing tree before touching any code
 - [ ] Do not invoke multiple hub skills simultaneously — resolve one hub's output before chaining to the next

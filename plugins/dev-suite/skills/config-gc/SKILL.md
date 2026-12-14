@@ -91,10 +91,14 @@ echo "$(date -Iseconds) moved skills/dead-skill -> _gc_trash/$gc_date/ (undo: mv
 Removing a confirmed-redundant permission entry (JSON has no comments — back up, log, then edit):
 
 ```bash
-cp ~/.claude/settings.local.json ~/.claude/settings.local.json.bak
-echo "$(date -Iseconds) removed permission entry: Bash(git push) (undo: restore from .bak or re-add)" >> ~/.claude/gc_log.md
-jq '.permissions.allow -= ["Bash(git push)"]' ~/.claude/settings.local.json.bak \
-  > ~/.claude/settings.local.json
+f=~/.claude/settings.local.json
+bak=$(mktemp "$f.bak.XXXXXX")        # unique backup per edit, even within one second
+tmp=$(mktemp "$f.XXXXXX")          # unique temp file in the same directory
+# cp -p keeps the original mode on the temp file; log only after the replacement succeeds
+cp -p "$f" "$bak" && cp -p "$f" "$tmp" \
+  && jq '.permissions.allow -= ["Bash(git push)"]' "$bak" > "$tmp" \
+  && mv "$tmp" "$f" \
+  && echo "$(date -Iseconds) removed permission entry: Bash(git push) (undo: restore from $bak or re-add)" >> ~/.claude/gc_log.md
 ```
 
 ## Anti-Patterns
@@ -113,6 +117,8 @@ jq '.permissions.allow -= ["Bash(git push)"]' ~/.claude/settings.local.json.bak 
 - Keep `gc_log.md` forever. It's tiny, and "when did I disable that hook and why" comes up more often than you'd think.
 
 ## Related Skills
+
+External skills, not part of this repository (ECC plugin; `security-review` is built into Claude Code):
 
 - `skill-stocktake` — audits skill *quality*; config-gc audits skill *existence*. Run stocktake on what survives GC.
 - `workspace-surface-audit` — the additive counterpart: recommends what to install. config-gc is the subtractive half of the same lifecycle.

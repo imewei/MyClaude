@@ -252,7 +252,7 @@ Databases, SQL, caching, search, authentication, and secrets.
 - ``sql-optimization-patterns`` — EXPLAIN analysis, indexing, N+1 elimination
 - ``caching-patterns`` — Redis, Memcached, CDN, cache invalidation
 - ``search-patterns`` — Elasticsearch, OpenSearch, full-text search
-- ``auth-implementation-patterns`` — JWT, OAuth2, RBAC/ABAC, session management
+- ``auth-implementation-patterns`` — JWT, OAuth2, RBAC, session management
 - ``secrets-management`` — Vault, AWS Secrets Manager, Azure Key Vault
 
 Hub: dev-workflows (5 sub-skills + 4 hubs)

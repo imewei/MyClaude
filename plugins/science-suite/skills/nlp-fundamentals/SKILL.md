@@ -140,8 +140,9 @@ def compute_similarity(text_a: str, text_b: str) -> float:
 
 def semantic_search(query: str, corpus: list[str], top_k: int = 5) -> list[tuple]:
     """Return top-k most similar documents to query."""
-    query_emb = model.encode([query])
-    corpus_emb = model.encode(corpus)
+    # Unit-normalize so the dot product equals cosine similarity
+    query_emb = model.encode([query], normalize_embeddings=True)
+    corpus_emb = model.encode(corpus, normalize_embeddings=True)
     scores = np.dot(corpus_emb, query_emb.T).flatten()
     top_indices = np.argsort(scores)[::-1][:top_k]
     return [(corpus[i], float(scores[i])) for i in top_indices]

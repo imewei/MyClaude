@@ -96,4 +96,4 @@ python3 <skill-dir>/scripts/selftest.py           # offline self-check, no key o
 python3 <skill-dir>/scripts/calibrate.py sweep    # replay the labelled set under the current thresholds
 ```
 
-When a skill that should win is missed, fix its description before touching a threshold: the ranking reads the first 300 characters of each description and nothing else. Read `references/design.md` before changing thresholds or batch sizes, measuring accuracy, or wiring the router into a hook; it lists what is sent, where the defaults come from, and what has not been verified.
+When a skill that should win is missed, fix its description before touching a threshold: the first ranking stage reads the first 300 characters of each description and nothing else (the final selection also sees full descriptions and body excerpts of the shortlist). Read `references/design.md` before changing thresholds or batch sizes, measuring accuracy, or wiring the router into a hook; it lists what is sent, where the defaults come from, and what has not been verified.

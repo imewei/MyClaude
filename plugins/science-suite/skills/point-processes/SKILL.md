@@ -38,14 +38,14 @@ For event-time modeling, self-exciting dynamics, and Bayesian point-process infe
 `tick` is the mature reference for parametric Hawkes in Python — fast on Linux, thinner wheels on macOS arm64. It handles univariate and multivariate exponential-kernel Hawkes, sum-of-exponentials, and fully non-parametric EM (`HawkesEM`).
 
 ```python
-from tick.hawkes import HawkesExpKern, SimuHawkes
+from tick.hawkes import HawkesExpKern, SimuHawkesExpKernels
 import numpy as np
 
 # Simulate a 2-node mutually exciting exponential-kernel Hawkes
 baseline  = np.array([0.1, 0.2])
 adjacency = np.array([[0.3, 0.0], [0.1, 0.4]])       # branching ratios
 decay     = 3.0
-sim = SimuHawkes(
+sim = SimuHawkesExpKernels(
     baseline  = baseline,
     decays    = decay * np.ones_like(adjacency),
     adjacency = adjacency,
@@ -79,20 +79,23 @@ def hawkes_hsgp(event_times, T_end, M=20):
     length = numpyro.sample("length", dist.LogNormal(0.0, 1.0))
     alpha  = numpyro.sample("alpha",  dist.HalfNormal(1.0))       # excitation scale
     beta   = numpyro.sample("beta",   dist.HalfNormal(1.0))       # excitation decay
-    # HSGP log-rate background
-    log_mu_t = hsgp_squared_exponential(
-        x=event_times, alpha=1.0, length=length, ell=T_end, m=M,
-    )
-    # Self-excitation term: sum over prior events
+    # HSGP log-rate background on a grid covering the whole window [0, T_end]
+    grid    = jnp.linspace(0.0, T_end, 512)
+    mu_grid = jnp.exp(hsgp_squared_exponential(
+        x=grid - T_end / 2, alpha=1.0, length=length, ell=T_end, m=M,  # centered: the window stays inside (-ell, ell)
+    ))
+    mu_events = jnp.interp(event_times, grid, mu_grid)
+    # Self-excitation term: sum over strictly prior events
     dt     = event_times[:, None] - event_times[None, :]
     mask   = dt > 0
-    excite = alpha * jnp.sum(jnp.exp(-beta * dt) * mask, axis=1)
-    lam_t  = jnp.exp(log_mu_t) + excite
-    # Log-likelihood of the inhomogeneous Hawkes process on [0, T_end]
-    numpyro.factor(
-        "loglik",
-        jnp.sum(jnp.log(lam_t)) - jnp.trapezoid(lam_t, event_times),
+    excite = alpha * jnp.sum(jnp.exp(-beta * jnp.where(mask, dt, 0.0)) * mask, axis=1)  # mask before exp: no inf * 0
+    lam_t  = mu_events + excite            # intensity just before each event
+    # Log-likelihood on [0, T_end]: sum log lambda(t_i) - compensator, where the
+    # compensator = background integral + sum_i (alpha/beta)(1 - exp(-beta (T_end - t_i)))
+    compensator = jnp.trapezoid(mu_grid, grid) + (alpha / beta) * jnp.sum(
+        -jnp.expm1(-beta * (T_end - event_times))  # = 1 - exp(.), accurate for small beta*dt in float32
     )
+    numpyro.factor("loglik", jnp.sum(jnp.log(lam_t)) - compensator)
 ```
 
 Sample with NUTS from `numpyro-core-mastery`, diagnose with `mcmc-diagnostics`. If the posterior is multimodal (e.g. excitation kernel competes with a flexible background), route to `consensus-mcmc-pigeons` via juliacall.
@@ -128,7 +131,7 @@ Standard time-series diagnostics don't apply. The key tool is the **time-rescali
 - **NumPyro core mastery** — NUTS sampler, HSGP, `numpyro.factor` patterns. See `numpyro-core-mastery`.
 - **Turing model design** — Julia-side Bayesian Hawkes via `@model`. See `turing-model-design`.
 - **Consensus MCMC with Pigeons** — multimodal escape hatch for Bayesian Hawkes. See `consensus-mcmc-pigeons`.
-- **MCMC diagnostics** — rescaled-residuals workflow post-fit. See `mcmc-diagnostics`.
+- **MCMC diagnostics** — R-hat / ESS / PSIS-LOO on Bayesian fits (the rescaled-residuals test itself is described under Diagnostics above). See `mcmc-diagnostics`.
 - **Catalyst reactions** — Gillespie SSA on **biochemical reaction networks** specifically. See `catalyst-reactions`.
 - **Stochastic dynamics** — general physics **jump-diffusion SDEs** (dx = f dt + g dW + J dN) outside the reaction-network context (Lévy flights, shot noise, regime-switching Langevin). See `stochastic-dynamics`.
 - **Bayesian inference hub** — parent routing. See `bayesian-inference`.

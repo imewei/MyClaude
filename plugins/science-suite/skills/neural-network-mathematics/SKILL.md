@@ -4,10 +4,9 @@ disable-model-invocation: true
 description: Apply mathematical foundations of neural networks including linear algebra, calculus, probability theory, optimization, and information theory. Use when deriving backpropagation for custom layers, computing Jacobians/Hessians, implementing automatic differentiation, analyzing gradient flow, proving convergence, working with Bayesian deep learning, deriving loss functions from MLE principles, or understanding PAC learning theory.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `../<name>/SKILL.md`, relative to this file's folder (this file was itself loaded by Read, so `${CLAUDE_PLUGIN_ROOT}` is not substituted here). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -49,10 +48,11 @@ where W ∈ ℝ^(m×n), x ∈ ℝ^n, b ∈ ℝ^m
 import numpy as np
 
 def analyze_gradient_flow(W):
-    eigenvalues = np.linalg.eigvals(W)
+    # W may be rectangular (m x n): use singular values, not eigenvalues
+    s = np.linalg.svd(W, compute_uv=False)
     return {
-        'spectral_radius': np.max(np.abs(eigenvalues)),
-        'condition_number': np.linalg.cond(W),
+        'spectral_norm': s.max(),  # largest amplification of any input direction
+        'condition_number': np.inf if s.min() == 0 else s.max() / s.min(),  # infinite when the computed smallest singular value is 0 (the ratio can also overflow); a rank-deficient W usually gives a huge finite value
     }
 ```
 
@@ -90,9 +90,9 @@ df/dx = (df/dg) · (dg/dx)
 ### Hessian-Vector Product
 ```python
 def hessian_vector_product(loss_fn, params, vector):
-    grads = jax.grad(loss_fn)(params)
-    hvp = jax.grad(lambda p: jax.vdot(grads(p), vector))(params)
-    return hvp  # O(n) not O(n²)
+    grad_fn = jax.grad(loss_fn)  # keep it callable
+    # Forward-over-reverse: JVP of the gradient gives H @ vector
+    return jax.jvp(grad_fn, (params,), (vector,))[1]  # Hessian never materialized; cost is a small constant multiple of one gradient evaluation
 ```
 
 ---
@@ -189,7 +189,7 @@ Compress input while retaining predictive information.
 
 ```
 d(x^T A x)/dx = (A + A^T)x
-d(Ax)/dx = A^T
+d(Ax)/dx = A            # Jacobian; the reverse-mode pullback of an upstream g is A^T g
 d(||x||²)/dx = 2x
 d(log det(A))/dA = A^{-T}
 

@@ -69,8 +69,8 @@ Use the simplest law that fits within experimental uncertainty (a single Maxwell
 | Model | Form | Use Case |
 |-------|------|----------|
 | Linear elastic | σ = Cε | Small strain, isotropic solids |
-| Neo-Hookean | W = C₁(I₁ - 3) | Large-strain rubber elasticity |
-| Mooney-Rivlin | W = C₁(I₁-3) + C₂(I₂-3) | Rubber, better fit at moderate strain |
+| Neo-Hookean | W = C₁(I₁ - 3), incompressible (J = 1) | Large-strain rubber elasticity |
+| Mooney-Rivlin | W = C₁(I₁-3) + C₂(I₂-3), incompressible (J = 1) | Rubber, better fit at moderate strain |
 | Ogden | (strain-energy in principal stretches) | Rubber at large strain |
 | Maxwell | dσ/dt + σ/τ = E dε/dt | Single-relaxation-time viscoelastic fluid |
 | Kelvin-Voigt | (spring and dashpot in parallel) | Viscoelastic solid creep |

@@ -35,7 +35,7 @@ The predicted observable must be a quantity in the `08_evidence.md` metric rows 
 
 **Choose JAX or Julia**, and record the choice with a one-line rationale in `T3_prototype.md`. Prefer **Julia** (`@sciml` environment unless noted) when any of these fire:
 
-- The theory track wrote a `graybox_boundary.md` (SciML gray-box spec)
+- `T1_theory.md` carries a gray-box spec (the theory track's SciML boundary, filled from its `graybox_boundary.md` template)
 - The governing equations are stiff ODEs, DAEs, or PDEs
 - The claim involves bifurcation, chaos, or pattern formation (DynamicalSystems.jl)
 - The claim requires equation discovery (SINDy) rather than a fixed governing equation
@@ -71,7 +71,7 @@ None can be skipped. Each catches a different failure mode. Both scripts are lan
 
 **Pass 2: synthetic benchmark.** A problem with a known analytic answer that exercises the *new* physics, not just the limiting case. Examples: Ornstein-Uhlenbeck for stochastic solvers; a simple reversible reaction for bond-exchange work; a sphere form factor for scattering solvers. Same tolerance discipline.
 
-**Pass 3: convergence study.** Vary timestep, grid, or particle count across at least three resolutions. `python3 ${CLAUDE_PLUGIN_ROOT}/skills/numerical-prototype/scripts/convergence_study.py <module.py> --values <v1> <v2> <v3>` does Richardson extrapolation and reports empirical convergence order plus uncertainty. The finest-resolution observable should fall inside the extrapolated uncertainty band, and the empirical order should match the integrator's expected order.
+**Pass 3: convergence study.** Vary timestep, grid, or particle count across at least three resolutions. `python3 ${CLAUDE_PLUGIN_ROOT}/skills/numerical-prototype/scripts/convergence_study.py <module.py> --values <v1> <v2> <v3> --param-name <arg of run()> --expected-order <p>` does Richardson extrapolation and reports the extrapolated value, the empirical convergence order and each resolution's relative error. The values must be a resolution scale that shrinks with refinement (dt, h; for particle count pass 1/N and have `run()` convert), at a constant ratio between successive values, and `--param-name` (default `dt`) must name the keyword `run()` accepts. For this script `run()` must return a scalar: reduce a field to one number (the predicted observable; an arbitrary norm can converge while the prediction does not) first. The script gives no uncertainty interval, and an order mismatch with `--expected-order` is only printed in `message` (the exit code follows the 5% relative-error test alone), so read the message: when the runs converge at the expected order, use the gap between the finest-resolution value and the extrapolated value as the discretization-error indicator (with no extrapolated value, report that there is none), and the empirical order should match the integrator's expected order.
 
 ### 4. Emit the predicted observable
 

@@ -3,10 +3,9 @@ name: jax-computing
 description: Meta-orchestrator for JAX scientific computing. Routes to core JAX, optimization, Bayesian inference, differential equations, and physics application skills. Use when writing JAX code, optimizing JIT compilation, implementing Bayesian models with NumPyro, solving ODEs with Diffrax, or running physics simulations.
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them. Load one by
-> reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` — Claude Code
-> substitutes that variable with this plugin's install directory. A target in a sibling suite cannot be
+> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
+> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them; registered hubs and workflow
+> skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
@@ -76,7 +75,7 @@ What is the JAX task?
 | vmap/pmap, JIT patterns | `science-suite:jax-mastery` |
 | Custom VJP, pytrees, XLA | `science-suite:jax-core-programming` |
 | optax, NLSQ, schedules | `science-suite:jax-optimization-pro` |
-| NumPyro, NUTS, ArviZ | `science-suite:jax-bayesian-pro` |
+| JAX-specific NumPyro / GPU sampling | `science-suite:jax-bayesian-pro` (general NumPyro model design, NUTS, ArviZ: `bayesian-inference` hub) |
 | Diffrax, neural ODEs | `science-suite:jax-diffeq-pro` |
 | MD, lattice, field theory | `science-suite:jax-physics-applications` |
 

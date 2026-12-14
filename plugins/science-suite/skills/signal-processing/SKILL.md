@@ -28,12 +28,16 @@ def compute_fft(signal: np.ndarray, fs: float) -> tuple[np.ndarray, np.ndarray]:
     yf = fft.rfft(signal)
     xf = fft.rfftfreq(n, d=1.0 / fs)
     magnitude = 2.0 / n * np.abs(yf)
+    magnitude[0] /= 2.0  # DC has no negative-frequency partner
+    if n % 2 == 0:
+        magnitude[-1] /= 2.0  # neither does the even-length Nyquist bin
     return xf, magnitude
 
 def power_spectral_density(signal: np.ndarray, fs: float, nperseg: int = 256) -> tuple:
     """Welch's PSD estimate for robust spectral analysis."""
     from scipy.signal import welch
-    freqs, psd = welch(signal, fs=fs, nperseg=nperseg, noverlap=nperseg // 2)
+    # noverlap left at its default (half the effective nperseg) so short signals still work
+    freqs, psd = welch(signal, fs=fs, nperseg=nperseg)
     return freqs, psd
 
 # Example: extract dominant frequency

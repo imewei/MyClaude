@@ -24,7 +24,7 @@ For complex SciML workflows, differential equation solving, and scientific machi
 
 | Package | Purpose |
 |---------|---------|
-| DifferentialEquations.jl | ODE, PDE, SDE, DAE solving |
+| DifferentialEquations.jl | ODE, SDE, DAE, DDE solving; PDEs only after semi-discretization (e.g. MethodOfLines.jl) into an ODE or DAE system (algebraic constraints leave a DAE) |
 | ModelingToolkit.jl | Symbolic modeling |
 | Optimization.jl | Parameter estimation |
 | NeuralPDE.jl | Physics-informed NNs |

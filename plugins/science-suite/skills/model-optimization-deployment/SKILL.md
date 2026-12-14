@@ -1,7 +1,7 @@
 ---
 name: model-optimization-deployment
 disable-model-invocation: true
-description: Neural network optimization techniques including quantization (INT8/FP16), pruning, knowledge distillation, and framework conversion (ONNX, TFLite, TensorRT). Use when compressing models for edge/mobile deployment or maximizing inference throughput. For serving infrastructure setup (APIs, Docker, K8s, cloud), see model-deployment-serving.
+description: Neural network optimization techniques including quantization (INT8/FP16) and framework conversion (ONNX, TFLite, TensorRT), with pruning and distillation compared at overview level. Use when compressing models for edge/mobile deployment or maximizing inference throughput. For serving infrastructure setup (APIs, Docker, K8s, cloud), see model-deployment-serving.
 ---
 
 # Model Optimization & Deployment
@@ -22,7 +22,7 @@ Optimize neural networks and deploy to production environments.
 | Technique | Size Reduction | Speed Increase | Accuracy Impact |
 |-----------|----------------|----------------|-----------------|
 | INT8 Quantization | 4x | 2-4x | Small (<1%) |
-| Pruning (90% sparse) | 10x | Varies | Small-Medium |
+| Pruning (90% sparse) | 1x as dense tensors (up to ~10x only with sparse storage or compression) | Varies | Small-Medium |
 | Knowledge Distillation | Custom | Custom | Small |
 | FP16 Mixed Precision | 2x | 1.5-2x | Minimal |
 

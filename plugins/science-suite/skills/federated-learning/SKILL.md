@@ -1,7 +1,7 @@
 ---
 name: federated-learning
 disable-model-invocation: true
-description: "Build federated learning systems with Flower and PySyft including privacy-preserving training, differential privacy, secure aggregation, cross-silo/cross-device FL, and communication efficiency. Use when training models across distributed data sources, implementing privacy-preserving ML, or designing federated architectures."
+description: "Build federated learning systems with Flower including privacy-preserving training, differential privacy, cross-silo/cross-device FL, and communication efficiency. Use when training models across distributed data sources, implementing privacy-preserving ML, or designing federated architectures."
 ---
 
 # Federated Learning
@@ -13,7 +13,7 @@ For ML engineering, model training pipelines, and production ML systems, delegat
 - **`ml-expert`**: Expert in classical ML, MLOps pipelines, and data engineering.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/ml-expert.md`
 
-This skill covers Flower framework, FedAvg and variants, differential privacy, secure aggregation, and communication-efficient FL.
+This skill covers the Flower framework, FedAvg and variants, per-example differential privacy (Opacus), and communication-efficient FL. PySyft and secure aggregation are not covered here.
 
 ## Flower Framework
 
@@ -113,23 +113,27 @@ model, optimizer, trainloader = privacy_engine.make_private_with_epsilon(
 
 | Privacy Level | Epsilon | Delta | Use Case |
 |--------------|---------|-------|----------|
-| Strong | 1.0 | 1e-5 | Medical, financial |
+| Strong | 1.0 | 1e-5 | Illustrative starting point for sensitive data |
 | Moderate | 5.0 | 1e-5 | Internal analytics |
 | Weak | 10.0 | 1e-4 | Non-sensitive benchmarks |
+
+These pairs are illustrative, not compliance guidance: epsilon and delta protect a specific unit (here one training example, as in Opacus; not a client or patient), and the budget composes across rounds and repeated releases. Fix the protected unit and account for composition before interpreting a budget.
 
 ## Communication Efficiency
 
 ```python
 import numpy as np
 
-def top_k_sparsify(gradients: np.ndarray, k_frac: float = 0.01) -> np.ndarray:
-    """Keep only top-k percent of gradient values by magnitude."""
+def top_k_sparsify(gradients: np.ndarray, k_frac: float = 0.01):
+    """Keep the top k_frac of gradient values by magnitude.
+
+    Returns (indices, values, shape): transmit these; the receiver rebuilds the dense array with
+    np.zeros(np.prod(shape), dtype=values.dtype) filled at `indices`, then reshapes.
+    """
     flat = gradients.flatten()
     k = max(1, int(len(flat) * k_frac))
     top_idx = np.argpartition(np.abs(flat), -k)[-k:]
-    sparse = np.zeros_like(flat)
-    sparse[top_idx] = flat[top_idx]
-    return sparse.reshape(gradients.shape)
+    return top_idx, flat[top_idx], gradients.shape
 ```
 
 ## Non-IID Data Partitioning

@@ -58,8 +58,8 @@ test = ["Test"]
 
 ```toml
 [compat]
-# Caret: Allow minor + patch updates
-DataFrames = "^X.Y.Z"   # >=X.Y.Z, <(X+1).0.0
+# Caret: bound is the next change of the left-most non-zero component
+DataFrames = "^1.2.3"   # >=1.2.3, <2.0.0  (but ^0.2.3 is <0.3.0, ^0.0.3 is <0.0.4)
 
 # Tilde: Allow only patch updates
 CSV = "~X.Y.Z"          # >=X.Y.Z, <X.(Y+1).0
@@ -81,7 +81,9 @@ Pkg.activate(".")
 # Install exact versions from Manifest
 Pkg.instantiate()
 
-# Add packages
+# Add packages (these change the environment and download code: run only
+# when the user asks to install or change dependencies, not when just
+# explaining an environment or diagnosing a conflict)
 Pkg.add("DataFrames")
 Pkg.add(url="https://github.com/user/Pkg.git")
 

@@ -25,6 +25,8 @@ Single command:
 git remote get-url origin 2>/dev/null && git rev-parse --abbrev-ref HEAD && git status -s && git fetch --all --prune 2>&1 | tail -5 && git for-each-ref --format='%(refname:short)' refs/heads/ | grep -E '^(main|master)$' | head -1
 ```
 
+`--dry-run`: omit `&& git fetch --all --prune 2>&1 | tail -5` (it updates remote-tracking refs).
+
 **Platform detection:** `origin` URL containing `github.com` → GitHub (`gh` CLI); containing a GitLab host → GitLab (`glab` CLI); anything else → honor `--platform` if given, otherwise treat every branch as having no PR/MR (direct path only) and note that platform detection was skipped.
 
 **Abort conditions:**
@@ -62,6 +64,8 @@ Surface Critical/Important findings. On any Critical finding, stop this branch a
 
 ### 4. Commit Outstanding Work (if dirty and no `--skip-commit`)
 
+`--dry-run`: skip steps 4 and 5 entirely (no `git add`, commit or push). Report what would be committed and pushed, then go to 5a.1 or 5b.4.
+
 ```bash
 git add -u && git diff --cached --stat
 ```
@@ -83,7 +87,7 @@ Push runs for the direct path too, not just PR/MR branches: it's a remote backup
 ### 5a. Direct Path — No PR/MR Open
 
 1. Show the merge plan: branch, commit count ahead of main.
-2. `--dry-run`: stop here.
+2. `--dry-run`: stop here (nothing was committed or pushed, see step 4).
 3. Confirm unless `--force`: AskUserQuestion "Merge `<branch>` into main?" with options "Proceed", "Abort", "Show details".
 4. Execute:
    ```bash

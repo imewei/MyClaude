@@ -1,7 +1,7 @@
 ---
 name: visualization-patterns
 disable-model-invocation: true
-description: Master Plots.jl and Makie.jl for data visualization in Julia. Use when creating plots, selecting backends, building statistical visualizations, or making publication-quality figures. Also use when choosing between Plots.jl and Makie.jl for specific use cases, creating heatmaps, animations, 3D surface plots, or interactive dashboards in Julia. Use proactively when the user wants to visualize simulation results, plot data in Julia, or needs guidance on Julia plotting libraries and their ecosystems.
+description: Master Plots.jl and Makie.jl for data visualization in Julia. Use when creating plots, selecting backends, building statistical visualizations, or making publication-quality figures. Also use when choosing between Plots.jl and Makie.jl for specific use cases, creating heatmaps, animations, or 3D surface plots in Julia. Use proactively when the user wants to visualize simulation results, plot data in Julia, or needs guidance on Julia plotting libraries and their ecosystems.
 ---
 
 # Julia Visualization Patterns
@@ -60,9 +60,11 @@ lines!(ax, x, sin.(x))
 scatter!(ax, x[1:10:end], sin.(x[1:10:end]))
 save("figure.pdf", fig)
 
-# Animation
+# Animation: plot a quantity that depends on an Observable, then update it per frame
+phase = Observable(0.0)
+lines!(ax, x, @lift(sin.(x .+ $phase)))
 record(fig, "anim.mp4", 1:100; framerate=30) do i
-    # Update plot each frame
+    phase[] = 0.1 * i
 end
 ```
 
@@ -76,6 +78,7 @@ end
 | Publication figures | CairoMakie |
 | Interactive 3D | GLMakie |
 | Statistical plots | StatsPlots.jl |
+| Interactive dashboards | GLMakie `Slider`/`Button`/`Menu` widgets wired to `Observable`s (`@lift`); no full example here |
 
 ---
 

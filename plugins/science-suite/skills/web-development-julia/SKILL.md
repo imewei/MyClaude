@@ -40,13 +40,18 @@ up(8000)
 ## Middleware
 
 ```julia
-function auth_middleware(handler)
-    req = handler
+# verify_token(header::String)::Bool is application-supplied: it must validate the credential
+# (signature, expiry) and check permissions; a header-presence check alone is not authentication.
+function auth_middleware(handler, verify_token)
     function(req)
-        haskey(req.headers, "Authorization") || return HTTP.Response(401, "Unauthorized")
+        token = HTTP.header(req, "Authorization")  # "" when absent
+        (!isempty(token) && verify_token(token)) || return HTTP.Response(401, "Unauthorized")
         handler(req)
     end
 end
+
+# Wire it in front of the protected routes:
+# HTTP.serve(auth_middleware(router, verify_token), "127.0.0.1", 8080)  # loopback only; for remote access put a TLS-terminating proxy in front (credentials must not travel over plain HTTP)
 ```
 
 ## Framework Selection

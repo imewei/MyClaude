@@ -37,18 +37,25 @@ import MDAnalysis as mda
 from MDAnalysis.analysis import rdf
 
 u = mda.Universe('topology.pdb', 'trajectory.xtc')
-rdf_calc = rdf.InterRDF(u.select_atoms('name O'), u.select_atoms('name O'))
+oxy = u.select_atoms('name O')
+rdf_calc = rdf.InterRDF(oxy, oxy, exclusion_block=(1, 1))  # (1, 1) drops self-pairs for a same-group RDF
 rdf_calc.run()
 ```
 
 ### Transport (Diffusion)
 
 ```python
+import numpy as np
 from MDAnalysis.analysis import msd
 
+# EinsteinMSD needs UNWRAPPED, time-continuous coordinates (no jumps across periodic boundaries); making molecules whole in each frame is not enough
 msd_calc = msd.EinsteinMSD(u, select='all')
 msd_calc.run()
-D = msd_calc.results.timeseries[-1] / (6 * time)  # Einstein relation
+lagtimes = np.arange(msd_calc.n_frames) * u.trajectory.dt  # ps
+# Fit only a lag window verified as diffusive (log-log slope of MSD vs lag ~ 1), not the last point
+start, stop = 10, 100  # example frame indices; choose the window from the MSD plot
+slope = np.polyfit(lagtimes[start:stop], msd_calc.results.timeseries[start:stop], 1)[0]
+D = slope / (2 * msd_calc.dim_fac)  # Einstein relation; A^2/ps (1 A^2/ps = 1e-8 m^2/s)
 ```
 
 ---

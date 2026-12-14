@@ -44,13 +44,14 @@ class EventBus:
     async def publish(self, event: DomainEvent):
         await self.producer.send_and_wait(
             event.event_type,
-            value=asdict(event),
+            # explicit wire format: datetime is not JSON-serializable by default
+            value=json.dumps(asdict(event), default=lambda o: o.isoformat()).encode(),
             key=event.aggregate_id.encode()
         )
 
     async def subscribe(self, topic: str, handler: callable):
         async for message in self.consumer:
-            await handler(message.value)
+            await handler(json.loads(message.value))
 ```
 
 ## API Gateway
@@ -71,7 +72,9 @@ class APIGateway:
             self.call_inventory_service(f"/reservations/order/{order_id}"),
             return_exceptions=True
         )
-        return {"order": order, "payment": payment, "inventory": inventory}
+        # map failed branches (BaseException: includes a cancelled child) to a defined partial response; exception objects are not serializable
+        parts = {"order": order, "payment": payment, "inventory": inventory}
+        return {k: {"error": "unavailable"} if isinstance(v, BaseException) else v for k, v in parts.items()}  # log v internally
 ```
 
 ## Saga Pattern
@@ -97,7 +100,11 @@ class OrderFulfillmentSaga:
         context = {"order_data": order_data}
 
         for step in self.steps:
-            result = await step.action(context)
+            try:
+                result = await step.action(context)
+            except Exception as exc:
+                await self.compensate(completed, context)
+                return SagaResult(status="FAILED", error=str(exc))
             if not result.success:
                 await self.compensate(completed, context)
                 return SagaResult(status="FAILED", error=result.error)
@@ -107,6 +114,7 @@ class OrderFulfillmentSaga:
         return SagaResult(status="COMPLETED", data=context)
 
     async def compensate(self, completed: list, context: dict):
+        # in production, persist `completed` and compensation progress durably so a crash can resume
         for step in reversed(completed):
             await step.compensation(context)
 ```

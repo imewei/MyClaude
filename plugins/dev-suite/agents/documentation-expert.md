@@ -44,7 +44,7 @@ reconstructing it here.
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
-Routing hubs for this domain: `dev-workflows`, `testing-and-quality`.
+Routing hubs for this domain: `dev-workflows`.
 
 ## Delegation Strategy
 
@@ -64,4 +64,4 @@ Routing hubs for this domain: `dev-workflows`, `testing-and-quality`.
 | **Troubleshooting** | Problem solving | "It just works" | FAQ / debugging section |
 
 Quality bars: explain the why before the how, use real-world examples rather than foo/bar, keep code examples runnable
-(run them in a clean environment when you can), state prerequisites, and define jargon or avoid it.
+(you have no command runner: ask the caller to run them and the doc build, and say so when they were not run), state prerequisites, and define jargon or avoid it.

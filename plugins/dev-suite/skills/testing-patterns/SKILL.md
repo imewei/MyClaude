@@ -45,7 +45,7 @@ For testing strategy and quality gates across Python and JS/TS ecosystems, deleg
 | Fixtures | `@pytest.fixture` + conftest.py | `beforeEach` + factory functions |
 | Mocking | `unittest.mock` / `pytest-mock` | `vi.mock` / `vi.fn()` |
 | Coverage | `pytest-cov` (80%+ critical paths) | `v8`/`istanbul` (80%+ critical paths) |
-| Parallel | `pytest-xdist -n auto` | Vitest threads / Jest workers |
+| Parallel | `pytest -n auto` (pytest-xdist) | Vitest threads / Jest workers |
 
 ## Parallel Execution
 
@@ -88,11 +88,13 @@ markers = ["slow: marks slow tests", "integration: integration tests"]
 
 ### JavaScript/TypeScript (`vitest.config.ts`)
 ```typescript
+import { defineConfig } from 'vitest/config';
+
 export default defineConfig({
   test: {
     globals: true,
     coverage: {
-      provider: 'v8',
+      provider: 'v8',  // requires the @vitest/coverage-v8 dev dependency
       thresholds: { branches: 80, functions: 80, lines: 80 }
     }
   }

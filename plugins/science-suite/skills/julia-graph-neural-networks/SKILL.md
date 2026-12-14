@@ -60,7 +60,7 @@ g = GNNGraph(src, dst;
 ## GCN Example
 
 ```julia
-using GraphNeuralNetworks, Lux, Random
+using GNNLux, Lux, Random   # GNNLux (explicit parameters), not the Flux-backed GraphNeuralNetworks
 
 # Build GCN model with GNNChain
 model = GNNChain(
@@ -186,15 +186,17 @@ Use `MLDatasets` for canonical graph benchmarks (Cora, CiteSeer, PubMed, OGB-arX
 using MLDatasets, OneHotArrays
 
 data = Cora()
-g = data[:]                                # GNNGraph with x, y, train_mask, val_mask, test_mask
-y_onehot = onehotbatch(g.y, 1:7)          # 7 classes for Cora
+g = mldataset2gnngraph(data)               # MLDatasets.Graph -> GNNGraph; features/targets/masks land in g.ndata
+classes = data.metadata["classes"]         # 7 classes for Cora
+y_onehot = onehotbatch(g.ndata.targets, classes)
 
-# After model forward pass:
-preds = onecold(y_hat, 1:7)
-accuracy = mean(preds .== g.y)
+# After model forward pass (inputs: g.ndata.features; select nodes with g.ndata.train_mask / val_mask / test_mask):
+preds = onecold(y_hat, classes)
+mask = g.ndata.test_mask   # or val_mask: score only the chosen split
+accuracy = mean(preds[mask] .== g.ndata.targets[mask])
 ```
 
-`MLDatasets` returns ready-to-use `GNNGraph`s with feature matrices and split masks already attached.
+`MLDatasets` returns its own `MLDatasets.Graph`, not a `GNNGraph`; convert it explicitly (as above) and read features, labels, and split masks from `g.ndata`.
 
 ## GPU backend portability
 
