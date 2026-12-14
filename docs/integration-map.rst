@@ -95,7 +95,7 @@ All 46 registered skills (hubs and workflow skills) route to 176 sub-skills with
 Official Plugin Agents
 ----------------------
 
-18 agents from 8 official plugins complement the 20 MyClaude domain experts.
+18 agents from 8 official plugins complement the 27 MyClaude agents.
 
 Key integration patterns:
 

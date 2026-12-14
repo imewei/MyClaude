@@ -16,7 +16,7 @@ uv sync            # installs dev + docs + science dependency groups
 | `uv run pytest` | Run test suite (tests live in `tools/tests/`) |
 | `uv run pytest tools/tests/test_x.py -v` | Run a single test file |
 | `uv run ruff check .` | Lint |
-| `uv run mypy tools/` | Type-check (excludes `plugins/*/hooks/`, `plugins/*/examples/`) |
+| `uv run mypy --ignore-missing-imports tools/ plugins/` | Type-check, as `make lint` and CI do (excludes `plugins/*/hooks/`, `plugins/*/examples/`) |
 <!-- AUTO-GENERATED from Makefile `## ` target comments — regenerate with /ecc:update-docs, do not hand-edit -->
 | `make clean` | Clean Python artifacts, cache, and reports |
 | `make clean-all` | Deep clean: everything including documentation builds |
@@ -30,6 +30,7 @@ uv sync            # installs dev + docs + science dependency groups
 | `make validate` | Validate plugin.json, command file structure, doc cross-links, skill context budget + agent prompt size, marketplace.json, trigger routing, and `claude plugin validate` |
 | `make test` | Run tests with pytest |
 | `make test-coverage` | Run tests with coverage report |
+| `make eval-triggers` | Skill-triggering eval (spends API tokens; needs a logged-in claude CLI; not part of verify) |
 | `make verify` | Full local CI (lint + validate + tests) — run before push |
 | `make verify-fast` | Quick verification (lint + validate only, no tests) |
 | `make audit` | Run full audit (deps + secrets + SAST + dead code) |
@@ -39,6 +40,10 @@ uv sync            # installs dev + docs + science dependency groups
 | `make audit-deadcode` | vulture: dead-code detection (--min-confidence 80) |
 | `make plugin-count` | Count plugins and show breakdown |
 | `make plugin-list` | List all plugins with their versions |
+| `make plugin-enable-all` | Enable all plugins in Claude Code (requires restart) |
+| `make info` | Show repository information |
+| `make version` | Show current version |
+| `make nuke` | Nuclear option: remove everything that can be regenerated |
 | `make help` | List all Makefile targets (including clean-*/audit-*/git-* subtargets not listed here) |
 <!-- END AUTO-GENERATED -->
 
