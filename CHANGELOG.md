@@ -9,6 +9,13 @@
 - science-suite session start probes Julia with `julia --version` (about 20 ms) instead of starting the runtime (about 250 ms).
 - Not measured: whether triggering changed. No prompt eval was run.
 
+### Agent standards package
+- New `agent-standards/` folder: the `scientific-agent-standards` package (1.0.0-rc.3), separate from the plugins. It is not a plugin and registers nothing in any `plugin.json`.
+- `agent-standards/scripts/install.py` adds the rules to user-level files (Claude Code, Codex, Antigravity; OMP on request) and to a repository's `AGENTS.md` and `CLAUDE.md` as a marked block. Existing content is kept; a missing file is created; `--remove` and `rollback <stamp>` undo it. Dry run by default.
+- CI and `make test` run the package's installer and validator tests (79). Its JAX and Julia probes are not part of MyClaude's checks.
+- Guide: `docs/guides/agent-standards.rst`.
+- Not verified: that each tool loads the installed files (manual checks in `agent-standards/tests/agent-loading/`).
+
 ### dev-suite: `jev-skill-router` ranks one code-review skill
 - When `dev-suite:code-review` is in the catalog, four other code-review skills (`code-review-and-quality`, `mattpocock-skills:code-review`, `superpowers:requesting-code-review`, `ponytail:ponytail-review`) are left out of the ranking. With all five present the best one got probability 0.54 and the request stayed `REVIEW`; with one it got 0.79 to 0.96 and routed.
 - The four are ranked again when `dev-suite:code-review` is absent, excluded or already loaded.

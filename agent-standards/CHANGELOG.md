@@ -1,0 +1,124 @@
+# Changelog
+
+## Unreleased
+
+- The installer is now `scripts/install.py` with `user`, `project` and `rollback` subcommands; `install_user_level.py` is gone.
+- Rules are installed as a managed block inside each file, so existing content is kept. Only `~/.config/agent-standards/AGENTS.md` is still written whole.
+- New project-level install: `install.py project <repo> --profile <name>`.
+- New `--remove`, which deletes only the block.
+- Backups moved from beside each file to `~/.config/agent-standards/backups/<stamp>/`.
+- Rollback compares bytes, leaves a file deleted since the install alone, and can be rerun after a partial rollback. A failed record write now rolls the run back.
+
+## 1.0.0-rc.3 — 2026-12-13
+
+Responds to the RC2 technical review. Every finding was checked before acting. Probes were rerun where a claim was testable; the rest were checked against official documentation.
+
+### High-priority findings
+| ID | Disposition |
+|---|---|
+| H01 CUDA macro on CPU-only machines | **Accepted.** `CUDA.@allowscalar` in `runtests.jl` would fail macro expansion without CUDA and abort the suite. GPU probes moved to `tests/julia/gpu.jl`, included only after `using CUDA` succeeds and `CUDA.functional()` is true. The probe now sets `allowscalar(false)` explicitly and checks the error message. |
+| H02 JX-12 overgeneralized `lax.cond` | **Accepted, with a correction to the review's proposal.** Probes confirm that `lax.cond` gives finite gradients where `jnp.where` and `lax.select` give NaN. The review's suggested wording called vmapped `cond` "selection-like" for gradients. In probes, though, vmapped `cond` also gave finite gradients in every transform order (`grad∘vmap`, `vmap∘grad`, `jacrev∘vmap`), while it does evaluate both branches. JX-12 now states exactly that. |
+| H03 Diffrax skip hid all JAX probes | **Accepted.** Split into `test_jax_core.py` and `test_diffrax.py`. Imports are unconditional, so a missing dependency fails collection instead of skipping quietly. |
+| H04 No reproducible environments | **Accepted.** Added `pyproject.toml` and `uv.lock` (pinned to the recorded versions; all 23 JAX probes reproduce from the lock), and `tests/julia/Project.toml` with exact UUIDs and compat bounds taken from each package's repository. A Julia Manifest can only be written by running Julia; that step is documented and still open. |
+| H05 Partial installs | **Accepted.** Every finding is checked before any write; then come verified backups, atomic per-file replacement, read-back verification, automatic rollback on any failure, an install record, and `--rollback`. |
+| H06 Permissions marked done | **Accepted.** Status is now "partial". The settings are described as a starter configuration. Added ask rules for `gh pr create` and `gh release`, which bring the settings closer to U-16; commits and deployments are deliberately left to the normal permission mode. |
+
+### Medium-priority findings
+All of M01–M12 were accepted. The rules changed as follows:
+- **JX-06 (M01):** probes show that `mode="clip"` on a write silently overwrites the boundary element. That was not in rc.2 or the review.
+- **JX-11 (M02):** failed members "can" look plausible, not "do".
+- **JL-04 (M03):** test the AD backends the code supports.
+- **JL-03 (M04):** closure advice now tied to checking inference.
+- **JL-11 (M05):** `evals=1` for mutating benchmarks, plus GPU synchronization from the CUDA.jl profiling docs.
+- **MX-04 (M06):** compare only the quantities relevant to the problem, at common physical times.
+- **VF-04 (M07):** test the applicable edge cases, and documented rejection of out-of-domain inputs.
+- **SC-08 (M08):** distinguishes structural from practical identifiability.
+- **SC-09 (M09):** scoped to consequential results.
+- **NI-04 (M10):** aggregate statistics or references are acceptable for large ensembles or confidential inputs.
+- **U-21 (M11):** designated task sources are followed; attempts to redirect the task are not.
+- **U-27, AG-03 (M12):** independent verification is mandatory; a different model is preferred.
+
+### Other review items
+- **AGY/OMP routing (§4):** accepted. The default team is defined once, in U-26. AG-06 is now substitution-only, because project files reach collaborators who use other tools.
+- **Test quality (§5):** all eight items addressed:
+  - precision tests run in a fresh process;
+  - the flaky timing assertion was replaced by an AOT compile/execute separation check;
+  - the Diffrax failure assertion now names `EquinoxRuntimeError` and matches its message;
+  - Julia tests check solver status before using any numbers, and the GPU error check matches the message;
+  - the PRNG test was renamed to `..._split_keys_differ`;
+  - softplus is now the stable `logaddexp` form.
+- **Missing coverage (§5):** added probes for:
+  - dynamic `fori_loop`;
+  - scalar vs vmapped `cond`;
+  - explicit indexing modes;
+  - `custom_vjp`, with a deliberately wrong rule that must be rejected;
+  - a batched-failure aggregate (NI-04), showing an unchecked mean stays finite but is wrong;
+  - CPU-only Julia loading;
+  - the BenchmarkTools setup-per-sample behavior;
+  - a shared Julia/JAX reference problem (`tests/fixtures/decay.toml`).
+
+  The JAX gradient checks run in float64: in float32 the finite-difference reference was itself off by about 0.5%.
+- **Validator (§6):** all six items addressed:
+  - a bold keyword outside a rule is now an error, and so are `*` or `+` bullets;
+  - `EVIDENCE.md` is checked for structure: basis, status, URLs, probe existence, duplicates, and orphans;
+  - stray generated files are reported;
+  - every generated `AGENTS.md` is checked against Antigravity's 24 KB limit;
+  - the Codex figure is now labeled an estimate;
+  - 17 negative tests each break a copy of the repository.
+
+  Writing the negative tests caught a validator bug: it searched for probe names in every test file, so a name that appeared only inside a test would count as an existing probe. Probe lookup now covers only `tests/jax` and `tests/julia`.
+- **Installer (§7):** IN-01 to IN-08 addressed:
+  - backup names are unique;
+  - writes are atomic;
+  - nested `~/.claude/rules` files are found;
+  - personal content is flagged for every tool;
+  - generated files must be fresh before installing;
+  - findings are reported before any write;
+  - `--only` installs a subset, and `--rollback` undoes an install;
+  - a symlinked destination blocks the install.
+- **Loading test (§8):** accepted, with one correction to the review. It recommended `/memory` for inspecting loaded instructions, but Claude Code's documentation says `/memory` lists locations, including files that don't exist. The documented check for what actually loaded is `/context all` → Memory files. The test now separates discovery, precedence, and compliance, and runs in isolated configuration directories (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`).
+- **Policy overlap (§9):** accepted as recommended. Project templates stay self-contained, the two deployment modes are documented, and the validator's `EQUIVALENTS` list keeps the paired rules from disappearing silently.
+- **New rules (§10):** the review recommended stopping rule growth, so only four of its nine suggestions became new rules:
+  - SC-12: shape and broadcasting checks;
+  - VF-10: residual-based quality checks;
+  - MX-07: compare stochastic implementations statistically;
+  - JL-11 extended with GPU synchronization.
+
+  JAX type promotion was folded into JX-09, and device-specific claims into VF-09. Data leakage was already covered by NI-06. Adaptive solver output alignment went into MX-04. Gradient conditioning was not added.
+- **Evidence map (§11):** accepted. Basis and status are now separate columns, each row cites an exact URL, statuses include `PARTIAL`, and the recorded environment points at the lockfile.
+
+## 1.0.0-rc.2 — 2026-12-13
+
+### Added: user level
+- `user/core.md`: 30 user-level rules (U-01 to U-30) for every repository, plus Claude Code (UC), Codex (UX), and Antigravity (UA) adapters. They were consolidated from the 60-principle catalogue and its 15-section template, keeping only rules that change agent behavior; lines that restate what the agents already do by default were dropped.
+- The generator writes `generated/user/`. `install_user_level.py` installs it: dry run by default, a backup before any replacement, a refusal while a Codex `AGENTS.override.md` exists, and warnings for other global rule files that also load.
+- The validator now checks the user-level budget (core under 8,000 bytes, each adapter under 1,600), rejects language-specific terms in user files, checks Antigravity's 24 KB per-file limit, and checks that the Codex user file plus the largest project file stay under 32 KiB.
+- Agent-loading cases U1–U3 cover user-level loading, with a separate canary (`Policy: agent-standards-user`).
+
+### Fixed
+- Antigravity precedence: rc.1 said a `GEMINI.md` takes precedence over `AGENTS.md`. Antigravity's rules documentation says rules are cumulative and states no precedence; README and loading case C are corrected.
+- OMP identified as Oh My Pi. It reads project `AGENTS.md`/`CLAUDE.md` and does not read other tools' home-directory configs; its global location stays unverified.
+
+## 1.0.0-rc.1 — 2026-12-13
+
+First single-source release. It supersedes `reviewed/` and the original four templates.
+
+### Structure
+- Shared rules now live once in `policies/`; three profiles are generated from them, including a new mixed Julia–JAX profile.
+- Every rule carries an RFC keyword and an ID; `validate_templates.py` enforces both, checks evidence coverage and size limits, and detects stale generated files.
+- Added Claude Code permission rules (`adapters/claude-settings.json`) and a manual agent-loading canary test.
+
+### Rules changed from `reviewed/`
+- Diffrax batched failures (JX-11, NI-04): replaced "mask failed members" with "inspect each member and handle failures under a stated policy" (reject the batch, retry, documented penalty, or exclude and report, with the bias risk stated). Masking alone could bias results.
+- Conditional gradients (JX-12): any fix that keeps every branch's values and derivatives valid is acceptable. The double-`where` pattern is one option, not the rule.
+- Out-of-bounds indexing (JX-06): added `checkify` index checks as an option; a probe confirms they fire under `jit`.
+- Custom derivatives (JX-13): any independent reference is acceptable, not only `check_grads`; a probe confirms `check_grads` rejects a wrong rule.
+- SciML return codes (JL-09) and GPU scalar indexing (JL-07): wording sharpened; meaning unchanged.
+
+### Rules added
+- SCI-01–SCI-12 from the review, merged into existing rules where they overlapped rather than added twice: SC-02 (assumptions before algorithms), SC-03 (precision, units, scaling), SC-07 (nondifferentiable operations), SC-08 (identifiability), VF-01 (three verification levels; convergence is not validity), VF-02 (no self-reference), VF-03 (simple reference implementation), VF-04 (degenerate cases), VF-05 (error types), NI-04 (failures as outcomes), NI-06 (negative results and exclusions).
+
+### Evidence
+- JAX probes: 13 passed on JAX 0.12.1, Diffrax 0.7.2, Equinox 0.13.8, CPU.
+- Julia probes: written, not run (Julia could not be installed in the review environment).
+- Agent loading: procedure written, not run.

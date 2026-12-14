@@ -34,6 +34,11 @@ jobs:
       - name: Run tests
         run: uv run pytest tools/tests/ -v --tb=short
 
+      - name: Agent standards (installer, validator)
+        run: |
+          uv run python agent-standards/scripts/validate_templates.py
+          uv run pytest agent-standards/tests --ignore=agent-standards/tests/jax -q
+
   lint:
     name: Lint & Type Check
     runs-on: ubuntu-latest

@@ -1,0 +1,8 @@
+# Shared reference problem for the Julia and JAX probes (MX-03): du/dt = -rate * u.
+# Both suites read this file; neither copies the numbers by hand.
+rate = 0.5
+u0 = 1.0
+t_end = 10.0
+analytic_u_end = 0.006737946999085467       # u0 * exp(-rate * t_end)
+event_threshold = 0.5
+analytic_event_time = 1.3862943611198906 # log(u0 / threshold) / rate

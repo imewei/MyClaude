@@ -173,7 +173,9 @@ validate: ## Validate plugin.json, command file structure, doc cross-links, skil
 test: ## Run tests with pytest
 	@echo "Running tests..."
 	@if command -v uv >/dev/null 2>&1; then \
-		uv run pytest tools/tests/ -v; \
+		uv run pytest tools/tests/ -v && \
+		uv run python agent-standards/scripts/validate_templates.py && \
+		uv run pytest agent-standards/tests --ignore=agent-standards/tests/jax -q; \
 	elif command -v pytest >/dev/null 2>&1; then \
 		pytest tools/tests/ -v || true; \
 	else \
