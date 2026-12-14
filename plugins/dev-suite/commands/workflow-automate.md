@@ -1,6 +1,6 @@
 ---
 name: workflow-automate
-description: Use when asked to set up or extend CI/CD for a repo. Scans existing workflows and manual steps, then generates GitHub Actions or GitLab CI files (test, release, security scan). For a failing run, tell the user to run /fix-commit-errors.
+description: Use when asked to set up or extend CI/CD for a repo. Scans existing workflows and manual steps, then generates GitHub Actions or GitLab CI files (test, release, security scan). For a failing GitHub Actions run, tell the user to run /fix-commit-errors; for a failing GitLab job use the ci-cd-pipelines skill.
 argument-hint: "[--mode=quick-start|standard|enterprise] [--platform=github|gitlab|both]"
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, CronCreate, ScheduleWakeup]
 ---

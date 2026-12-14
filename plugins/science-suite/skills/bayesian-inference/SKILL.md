@@ -1,6 +1,6 @@
 ---
 name: bayesian-inference
-description: Meta-orchestrator for Bayesian inference and probabilistic programming. Routes to NumPyro, Turing.jl, Pigeons consensus MCMC, Bayesian UDE workflows, Bayesian PINNs, point-process / Hawkes inference, variational inference, and MCMC diagnostics skills. Use when building probabilistic models with NumPyro or Turing.jl, sampling multimodal posteriors with parallel tempering, fitting Bayesian neural ODEs or PINNs, modeling self-exciting event data, running MCMC inference, implementing variational inference, or diagnosing sampler convergence.
+description: Meta-orchestrator for Bayesian inference and probabilistic programming. Routes to NumPyro, Turing.jl, Pigeons parallel tempering, Bayesian UDE, Bayesian SINDy, Bayesian PINN, point-process / Hawkes, variational inference, and MCMC diagnostics skills. Use when building probabilistic models with NumPyro or Turing.jl, choosing priors, sampling multimodal posteriors, fitting Bayesian neural ODEs or PINNs, putting credible intervals on discovered equations, modeling self-exciting event data, running variational inference, or diagnosing sampler convergence (R-hat, ESS, divergences). For JIT or transformation problems inside a model use jax-computing.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -75,12 +75,6 @@ The analysis-doc-aligned picture of the active Python / JAX Bayesian stack — e
 ```
 What is the Bayesian inference task?
 |
-+-- Python / JAX-based Bayesian modeling?
-|   --> science-suite:numpyro-core-mastery
-|
-+-- Julia-based Bayesian modeling?
-|   --> science-suite:turing-model-design
-|
 +-- Multimodal posterior (separated modes found via mcmc-diagnostics; high R-hat is a symptom to diagnose, and agreeing chains can still miss a mode)?
 |   --> science-suite:consensus-mcmc-pigeons
 |
@@ -99,11 +93,17 @@ What is the Bayesian inference task?
 +-- Event-time / self-exciting / Hawkes data?
 |   --> science-suite:point-processes
 |
-+-- Approximate inference / scalable VI?
++-- Designing or scaling variational inference (basic NumPyro SVI setup: numpyro-core-mastery)?
 |   --> science-suite:variational-inference-patterns
 |
 +-- Diagnose MCMC convergence / posterior quality?
 |   --> science-suite:mcmc-diagnostics
+|
++-- General model building in Python / JAX (none of the above)?
+|   --> science-suite:numpyro-core-mastery
+|
++-- General model building in Julia (none of the above)?
+|   --> science-suite:turing-model-design
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to statistical-physicist for open-ended triage, or clarify the
@@ -114,7 +114,7 @@ What is the Bayesian inference task?
 
 | Task | Skill |
 |------|-------|
-| NumPyro models, NUTS, SVI | `science-suite:numpyro-core-mastery` |
+| NumPyro models, NUTS, basic SVI setup | `science-suite:numpyro-core-mastery` |
 | Turing.jl, Julia samplers | `science-suite:turing-model-design` |
 | Multimodal posterior, parallel tempering | `science-suite:consensus-mcmc-pigeons` |
 | Bayesian neural ODE / UDE (Julia) | `science-suite:bayesian-ude-workflow` |
@@ -122,7 +122,7 @@ What is the Bayesian inference task?
 | Bayesian SINDy with credible intervals | `science-suite:bayesian-sindy-workflow` |
 | Bayesian PINN (BPINN / BNNODE) | `science-suite:bayesian-pinn` |
 | Hawkes / self-exciting event data | `science-suite:point-processes` |
-| ELBO, flows, amortized VI | `science-suite:variational-inference-patterns` |
+| ELBO, flows, amortized VI, designing or scaling VI | `science-suite:variational-inference-patterns` |
 | R-hat, ESS, ArviZ plots | `science-suite:mcmc-diagnostics` |
 
 ## Checklist

@@ -8,7 +8,7 @@ allowed-tools: ["Read", "Write", "WebSearch", "WebFetch"]
 # /lit-review — Literature Review
 
 > **SEE ALSO:** For a general literature search without structured claim extraction or PRISMA/GRADE synthesis, use
-> `ecc:scientific-thinking-literature-review` or `ecc:deep-research`.
+> `ecc:scientific-thinking-literature-review` or `ecc:deep-research` (if the ecc plugin is installed).
 > Use this skill for research-suite's structured topic-scan pipeline (claim extraction, evidence synthesis, gap identification).
 
 Run the steps below in this session; for a large search dispatch agent `research-expert` with the topic, scope and output type. Only for `--scope broad`, also read `${CLAUDE_PLUGIN_ROOT}/skills/evidence-synthesis/SKILL.md` (slash-only, so the Skill tool will not load it).

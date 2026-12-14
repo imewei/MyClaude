@@ -1,6 +1,6 @@
 ---
 name: double-check
-description: Use when finished work needs a final check before it is called done or shipped. Verifies it against the original requirements, then runs lint, types, tests, a security scan and a review. To fix failing tests use /run-all-tests; to review a diff or PR use /code-review.
+description: Use when finished work needs a final check before it is called done or shipped. Verifies it against the original requirements, then runs lint, types, tests and a security scan, plus a manual review in standard and enterprise modes. To fix failing tests use /run-all-tests; to review a diff or PR use /code-review.
 argument-hint: "[work] [--deep] [--security] [--performance]"
 allowed-tools: [Bash, Read, Task, Grep]
 ---

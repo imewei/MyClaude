@@ -26,6 +26,8 @@ For long workflows, use TaskCreate to track phases (literature review, design, c
 
 ## Delegation Strategy
 
+You cannot dispatch these yourself; stop and ask the parent session to dispatch the named agent.
+
 | Delegate To | When |
 |-------------|------|
 | agent `ml-expert` (science-suite) | Implementing classical ML models for analysis (deep-learning architecture and training theory: agent `neural-network-master`; its framework code: `jax-pro` or `julia-ml-hpc`) |

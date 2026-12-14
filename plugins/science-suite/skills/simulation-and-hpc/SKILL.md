@@ -56,8 +56,14 @@ Control systems: PID, LQR, MPC, stability analysis, and reinforcement learning f
 ```
 What is the simulation / HPC task?
 |
-+-- Set up or run MD simulations?
++-- Run one MD simulation end to end now?
+|   --> the `/md-sim` workflow listed under the commands below
+|
++-- MD setup reference (input scripts, force fields, ensembles)?
 |   --> science-suite:md-simulation-setup
+|
++-- Running or scaling a Monte Carlo simulation?
+|   --> Delegate to simulation-expert (sampler choice: science-suite:statistical-physics)
 |
 +-- Analyze MD trajectories?
 |   --> science-suite:trajectory-analysis

@@ -1,6 +1,6 @@
 ---
 name: advanced-simulations
-description: Hub for advanced simulation workflows that combine MD setup, ML force fields, multiscale modeling, trajectory analysis, and non-equilibrium transport. Use when setting up molecular dynamics, choosing or training force fields, bridging atomistic-to-mesoscale models, analyzing trajectories, or computing transport properties. For general HPC/GPU/numerical-method routing, use simulation-and-hpc.
+description: Hub for multi-stage molecular simulation workflows, covering MD setup, ML force fields, coarse-graining and multiscale bridging, trajectory analysis, equilibrium Green-Kubo transport, and rare-event sampling (weighted ensemble, path sampling). Use when planning an MD study end to end, choosing or training a force field, bridging atomistic to mesoscale models, extracting transport coefficients, or estimating rare-event rates. To set up and run one simulation now use md-sim; for general HPC, GPU, or numerical-method routing use simulation-and-hpc.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

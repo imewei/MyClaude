@@ -1,6 +1,6 @@
 ---
 name: paper-implement
-description: Implement a paper's core method in JAX or Julia by parsing its equations, scaffolding the algorithm, wiring up a minimal experiment and smoke-running it; --section experiments (needs an existing implementation) adds an informal comparison with the paper's numbers. For per-claim pass/fail within a tolerance and a replication report, use /replicate.
+description: Implement a paper's core method in JAX or Julia by parsing its equations, scaffolding the algorithm and smoke-running it (--section methods); --section experiments (needs an existing implementation) wires up a minimal experiment and compares informally with the paper's numbers, and all (the default) does both. For per-claim pass/fail within a tolerance and a replication report, use /replicate.
 argument-hint: "[--paper path/to/pdf|arxiv-id] [--framework jax|julia] [--section methods|experiments|all]"
 allowed-tools: ["Read", "Write", "Edit", "Bash", "WebFetch"]
 ---
@@ -26,7 +26,7 @@ neural networks, NeuralPDE), or agent `science-suite:simulation-expert` (MD/HPC 
 
 1. Fetches or reads the paper (`--paper`)
 2. For `methods` or `all`, extracts core equations and algorithmic steps
-3. For `methods` or `all`, scaffolds implementation in `--framework` with proper structure
+3. For `methods` or `all`, scaffolds implementation in `--framework` with proper structure, then smoke-runs it
 4. For `experiments` or `all`, wires up a minimal experiment reproducing the paper's key result
 5. For `experiments` or `all`, notes any discrepancies with reported numbers
 
@@ -36,7 +36,7 @@ neural networks, NeuralPDE), or agent `science-suite:simulation-expert` (MD/HPC 
 |---|---|
 | `methods` | Equation extraction + implementation, then a smoke run (executes without error, finite outputs, expected shapes) |
 | `experiments` | Experiment setup + validation against reported numbers; requires an existing implementation of the method (if none, run `methods` first) |
-| `all` | Both phases sequentially |
+| `all` (default when `--section` is omitted) | Both phases sequentially |
 
 ## Framework Delegation
 

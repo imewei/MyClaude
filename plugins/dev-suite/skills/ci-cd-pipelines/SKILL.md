@@ -41,6 +41,9 @@ Systematic diagnosis of CI/CD pipeline failures, flaky CI tests, and build envir
 ```
 What is the CI/CD concern?
 |
++-- Julia package CI?
+|   --> Delegate to the julia-implementer agent (science-suite)
+|
 +-- GitHub Actions workflow / composite action?
 |   --> dev-suite:github-actions-templates
 |
@@ -57,9 +60,6 @@ What is the CI/CD concern?
 |   --> GitHub Actions: read ../fix-commit-errors/references/error-patterns.md (the /fix-commit-errors workflow itself is user-invoked)
 |   --> GitLab CI: read the job log and delegate to automation-engineer (gitlab-ci-patterns is configuration only, no triage; the GitHub reference's fixes edit workflow files)
 |
-+-- Julia package CI?
-|   --> Delegate to the julia-implementer agent (science-suite)
-|
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to automation-engineer for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
@@ -69,6 +69,7 @@ What is the CI/CD concern?
 
 | Trigger                               | Sub-skill                      |
 |---------------------------------------|--------------------------------|
+| Julia package CI                      | julia-implementer agent (science-suite)  |
 | .github/workflows, actions, matrix    | dev-suite:github-actions-templates       |
 | .gitlab-ci.yml, stages, needs, DAG    | dev-suite:gitlab-ci-patterns             |
 | Blue/green, canary, rollback, deploy  | dev-suite:deployment-pipeline-design     |

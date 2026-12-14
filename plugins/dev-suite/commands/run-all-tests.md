@@ -44,7 +44,7 @@ Failure Analysis below)
 
 1. **Baseline**: Total, passed, failed, skipped, pass rate
 2. **Failure Analysis**:
-   - Import/Module (20%): Install deps, fix paths
+   - Import/Module (20%): missing deps (ask before installing), fix paths
    - Assertion (35%): Fix the code by default. Rewriting the *expectation*
      instead requires `--allow-suppression` — it makes the test pass without
      proving the code is right, and is tracked separately from real fixes.
@@ -126,10 +126,10 @@ accurate as-is; the qualifier only appears when it's true.
 ## Safety
 
 - ✅ Non-destructive without `--fix`: dry-run analysis only
-- ✅ Incremental commits per iteration
+- ✅ Incremental commits per iteration, only when the user asked for commits
 - ✅ Suppression-class edits (assertion rewrites, snapshot updates) require
   explicit `--allow-suppression` and are never silently counted as fixes
 - ✅ Tests re-run every iteration before continuing
-- ⚠️ No automated rollback — commits are incremental so `git revert`/`git
+- ⚠️ No automated rollback — when commits were requested they are incremental so `git revert`/`git
   reset` work, but nothing here reverts automatically on regression
 - ✅ Manual fallback guide

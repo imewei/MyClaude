@@ -82,7 +82,7 @@ What is the architectural concern?
 | Nx, Turborepo, pnpm workspaces       | dev-suite:monorepo-management          |
 | CLI tools, concurrency, memory (C, C++, Rust, Go) | dev-suite:systems-cli-engineering      |
 | Dockerfile, compose, OCI images, Kubernetes, Helm | dev-suite:containerization-patterns    |
-| Terraform, CloudFormation, IaC       | dev-suite:cloud-provider-patterns      |
+| Terraform, IaC (CloudFormation: comparison only) | dev-suite:cloud-provider-patterns      |
 | Strangler Fig, legacy migration, 2to3 | dev-suite:modernization-migration     |
 
 ## Workflow Commands

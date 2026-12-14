@@ -106,16 +106,16 @@ What is the Julia task?
 +-- Package environment / dependency management?
 |   --> science-suite:package-management
 |
-+-- Creating or publishing a package?
++-- Registering / releasing a package (PkgTemplates, versioning, General registry)?
 |   --> science-suite:package-development-workflow
 |
 +-- Compiler / type inference / specialization?
 |   --> science-suite:compiler-patterns
 |
-+-- Profiling / allocation / SIMD?
++-- Micro-optimization idioms (@btime, SIMD, threading, in-place)?
 |   --> science-suite:performance-tuning
 |
-+-- Testing / CI?
++-- Test.jl idioms / property-based tests, or GitHub Actions CI?
 |   --> science-suite:julia-testing-patterns / science-suite:ci-cd-patterns
 |
 +-- Package lifecycle (create / develop / test / document / audit)?

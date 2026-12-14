@@ -56,7 +56,7 @@ What is the workflow concern?
 +-- Branch strategy / commits / merge conflicts?
 |   --> dev-suite:git-workflow
 |
-+-- README / API docs / ADRs / doc-as-code?
++-- README / docstrings / runbooks / API docs / ADRs / doc-as-code?
 |   --> dev-suite:documentation-standards
 |
 +-- Airflow DAG / task / sensor / pipeline?

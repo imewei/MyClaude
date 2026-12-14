@@ -1,6 +1,6 @@
 ---
 name: statistical-physicist
-description: Use this agent for statistical-mechanics theory. Typical triggers include analyzing a phase transition or critical behavior, working with Langevin or Fokker-Planck descriptions of stochastic dynamics, applying fluctuation theorems and correlation-function analysis, and reasoning about rare-event theory or MCMC convergence. Running the simulations themselves routes to simulation-expert.
+description: Use this agent for statistical-mechanics theory and the Bayesian and correlation analysis built on it. Typical triggers include phase transitions and critical behavior, Langevin or Fokker-Planck stochastic dynamics, fluctuation theorems, DLS, SAXS, or XPCS correlation data, and Bayesian inference workflow design or MCMC convergence. Running simulations routes to simulation-expert; NumPyro performance to jax-pro.
 model: opus
 color: blue
 effort: high

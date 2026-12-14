@@ -1,6 +1,6 @@
 ---
 name: docs
-description: Use when asked to generate an API reference page, README or Sphinx docs for a module or project, to update docs after code changes, or to sync CLAUDE.md with recent commits. Actions are generate (default), update and sync.
+description: Use when asked to generate an API reference page, README or Sphinx docs for a module, a pasted snippet or a whole project, to update docs after code changes, or to sync CLAUDE.md with recent commits. Actions are generate (default), update and sync.
 argument-hint: "<action> [--api] [--readme] [--sphinx] [--full]"
 allowed-tools: [Bash, Edit, Read, Write, Task]
 ---
@@ -42,6 +42,8 @@ flags, and the process live there, not on this page.
 | `generate` | `references/generate.md` |
 | `update` | `references/update.md` |
 | `sync` | `references/sync.md` |
+
+For a pasted snippet with no project, treat the snippet as the input and return only the requested documentation in the reply: skip project detection and file writes.
 
 For comprehensive mode, also read `references/automation.md` (GitHub Actions and pre-commit snippets).
 
