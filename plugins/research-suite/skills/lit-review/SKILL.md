@@ -13,6 +13,7 @@ allowed-tools: ["Read", "Write", "WebSearch", "WebFetch"]
 > identification) via the `research-practice` skill.
 
 Routes to `research-expert` via `research-suite:research-hub` → `research-practice`.
+That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/research-practice/SKILL.md`.
 
 **Arguments:** $ARGUMENTS
 
@@ -39,7 +40,7 @@ Routes to `research-expert` via `research-suite:research-hub` → `research-prac
 | `table` | Markdown table: paper, method, key result, limitation |
 | `annotated-bib` | BibTeX entries with 2-sentence annotation each |
 
-## Token Strategy
+## Reference
 
-PRISMA/GRADE checklist templates load only for `--scope broad` reviews. Narrow reviews use lightweight claim extraction
-only.
+PRISMA flow and GRADE grading apply to `--scope broad` reviews only; read
+`${CLAUDE_PLUGIN_ROOT}/skills/evidence-synthesis/SKILL.md` for the procedure. Narrow reviews use claim extraction alone.

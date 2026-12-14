@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: profile-jax
+runs: 3
+execution:
+  prompt: "My JAX training loop is slow. Profile it and separate JIT compile time from run time."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:benchmark|jax-computing|science-hub)"'
+    min: 1

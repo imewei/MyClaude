@@ -1,7 +1,7 @@
 ---
 name: dev-hub
 description: >-
-  Top-level router for software development lifecycle topics, with a dedicated track for scientific-computing code quality. Use for: FastAPI/asyncio backend services; full-stack web/mobile app development; system architecture (microservices/containers/cloud/CLI tools/Terraform/K8s); test automation/TDD/E2E/coverage/code review/plugin validation; numerical-precision and reproducibility validation for JAX/Julia scientific codebases; GitHub Actions/GitLab CI/deployment pipelines/security scanning/CI errors; Prometheus/Grafana/distributed tracing/SLOs/monitoring/observability/incident response; database schema/SQL optimization/caching/search/authentication/secrets management; Git workflow/technical documentation/Airflow data pipelines/systematic debugging; cross-model Claude+Codex review, verification, debugging and cross-analysis in Herdr TUI or Herdr GUI (second opinion, ask codex, cross-check).
+  Top-level router for software development lifecycle topics, with a dedicated track for scientific-computing code quality. Use for: FastAPI/asyncio backend services; full-stack web/mobile app development; system architecture (microservices/containers/cloud/CLI tools/Terraform/K8s); test automation/TDD/E2E/coverage/code review; numerical-precision and reproducibility validation for JAX/Julia scientific codebases; GitHub Actions/GitLab CI/deployment pipelines/security scanning/CI errors; Prometheus/Grafana/distributed tracing/SLOs/monitoring/observability/incident response; database schema/SQL optimization/caching/search/authentication/secrets management; Git workflow/technical documentation/Airflow data pipelines/scientific-computing debugging; cross-model Claude+Codex review, verification, debugging and cross-analysis in Herdr TUI or Herdr GUI (second opinion, ask codex, cross-check).
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -53,7 +53,7 @@ What is the primary concern?
 +-- Tests / quality gates / coverage / PR review / schema validation?
 |   --> dev-suite:testing-and-quality
 |
-+-- Build pipelines / deployment automation / SAST / security scanning / CI failure / flaky test?
++-- Build pipelines / deployment automation / SAST / security scanning / CI failure / flaky CI test?
 |   --> dev-suite:ci-cd-pipelines
 |
 +-- Metrics / alerting / SLOs / incidents?
@@ -82,6 +82,9 @@ What is the primary concern?
 |   Triggers: which skill should I use, route to a skill, pick a skill with Jev
 |   --> dev-suite:jev-skill-router
 |
++-- Web or mobile app UI (React, Next.js, Flutter, React Native, Swift, Kotlin)?
+|   --> Delegate to the app-developer agent (no hub covers this)
+|
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to software-architect for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
@@ -93,8 +96,8 @@ What is the primary concern?
 |---|---|
 | REST APIs, FastAPI, async Python services, message queues | dev-suite:backend-patterns |
 | Microservices, Terraform, K8s, clean arch | dev-suite:architecture-and-infra |
-| TDD, pytest, Playwright, Cypress, coverage, PR review, code review, schema validation, Pydantic, Zod, plugin manifest | dev-suite:testing-and-quality |
-| GitHub Actions, GitLab CI, deploy pipeline, SAST, Snyk, Trivy, SBOM, secrets scan, CI failure, flaky test, build error | dev-suite:ci-cd-pipelines |
+| TDD, pytest, Playwright, Cypress, coverage, PR review, code review, schema validation, Pydantic, Zod | dev-suite:testing-and-quality |
+| GitHub Actions, GitLab CI, deploy pipeline, SAST, Snyk, Trivy, SBOM, secrets scan, CI failure, flaky CI test, build error | dev-suite:ci-cd-pipelines |
 | Prometheus, Grafana, tracing, SLOs, oncall | dev-suite:observability-and-sre |
 | SQL, database design, migrations, Redis, caching, Elasticsearch, vector search, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
 | Git branching, docs, debugging, Airflow | dev-suite:dev-workflows |
@@ -103,6 +106,12 @@ What is the primary concern?
 | Two-brain flow, plan-build-review-ship with Claude and Codex only, no agy or OMP (Herdr GUI) | dev-suite:two-brain-flow |
 | Second opinion, ask codex, cross-check, cross-model review, adversarial verification, cross-analysis (Herdr TUI, `HERDR_ENV=1`) | dev-suite:two-brain-tui |
 | Second opinion, ask codex, cross-check, cross-model review, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:two-brain-gui |
+
+## Workflow Commands
+
+For an end-to-end run rather than reference material, use the matching command:
+
+- `/eng-feature-dev`: scientific feature development across science-suite and research-suite agents
 
 ## Checklist
 

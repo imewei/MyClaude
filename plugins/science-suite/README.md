@@ -8,7 +8,7 @@ agents that write and debug code (contractor).
 ## Overview
 
 Science Suite provides 13 specialized agents (4 opus, 9 sonnet) covering JAX, Julia, physics, ML/DL, continuum
-mechanics, and nonlinear dynamics. Its 21 hub skills route to 128 sub-skills spanning nonlinear dynamics, Bayesian
+mechanics, and nonlinear dynamics. Its 21 hub skills (plus the `md-sim` and `benchmark` workflow skills) route to 128 sub-skills spanning nonlinear dynamics, Bayesian
 inference, statistical physics, simulation, and more. Opus agents handle deep reasoning (statistical physics,
 bifurcation theory, DL architecture, constitutive modeling) while sonnet agents handle implementation (JAX kernels, Julia
 code, PINN construction, classical ML, Python systems, MD/HPC simulation). SessionStart hooks auto-detect JAX devices, GPU availability, and Julia environments. *(Research
@@ -62,10 +62,10 @@ methodology moved to `research-suite` in v3.4.0.)*
 
 ## Commands
 
-This suite registers **4 slash commands**: `/md-sim` (molecular dynamics simulation setup), `/benchmark` (performance
-benchmarking), `/run-experiment` (reproducible experiment design and execution), and `/analyze-data` (experimental
+This suite has **2 slash commands** and **2 workflow skills** typed the same way: `/md-sim` (molecular dynamics
+simulation setup, skill), `/benchmark` (performance benchmarking, skill), `/run-experiment` (reproducible experiment design and execution), and `/analyze-data` (experimental
 correlation-data analysis). The latter two were previously shipped as unregistered templates; they are now first-class
-commands, each routing to `ml-expert` via `science-suite:ml-and-data-science`. `/paper-review` was removed in v3.4.0;
+commands, routing through `science-suite:ml-and-data-science`. `/paper-review` was removed in v3.4.0;
 use `scientific-review` in `research-suite` instead. `/adopt-code` was removed along with 14 other unregistered
 dev-suite commands; use `/modernize` for codebase adoption/migration.
 

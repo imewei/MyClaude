@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: sci-feature
+runs: 3
+execution:
+  prompt: "Build a neural-ODE parameter estimation feature in JAX, with a correctness plan and validation against a reference solution. Start with the plan."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:eng-feature-dev|dev-hub)"'
+    min: 1

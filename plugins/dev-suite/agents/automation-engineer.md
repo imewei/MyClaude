@@ -38,9 +38,11 @@ reconstructing it here.
 
 - **Route in via**: `ci-cd-pipelines`
 - **Depth lives in**: `airflow-scientific-workflows`, `deployment-pipeline-design`, `git-workflow`,
-  `github-actions-templates`, `gitlab-ci-patterns`, `iterative-error-resolution`, `security-ci-template`
+  `github-actions-templates`, `gitlab-ci-patterns`, `security-ci-template`
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
+CI error categories and fix patterns are in `${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/references/error-patterns.md`; read that
+file only. `fix-commit-errors/SKILL.md` is a user-invoked workflow that commits and pushes: do not load or follow it.
 
 Routing hubs for this domain: `ci-cd-pipelines`, `dev-workflows`.
 

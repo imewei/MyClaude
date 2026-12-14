@@ -1,6 +1,6 @@
 ---
 name: architecture-and-infra
-description: Meta-orchestrator for software architecture and infrastructure. Routes to clean architecture, microservices, monorepo, systems/CLI, containers, and cloud patterns. Use when designing system architecture, implementing microservices, managing monorepos, building CLI tools, containerizing services, or deploying to cloud.
+description: Meta-orchestrator for software architecture and infrastructure. Routes to clean architecture, microservices, monorepo, systems/CLI, containers, and cloud patterns. Use when designing system architecture, implementing microservices, managing monorepos, building CLI tools, containerizing services, deploying to cloud, or modernizing and migrating legacy code.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -85,6 +85,12 @@ What is the architectural concern?
 | Dockerfile, compose, OCI images      | dev-suite:containerization-patterns    |
 | Terraform, CDK, CloudFormation, IaC  | dev-suite:cloud-provider-patterns      |
 | Strangler Fig, legacy migration, 2to3 | dev-suite:modernization-migration     |
+
+## Workflow Commands
+
+For an end-to-end run rather than reference material, use the matching command:
+
+- `/modernize`: migrate legacy code incrementally (Strangler Fig)
 
 ## Checklist
 

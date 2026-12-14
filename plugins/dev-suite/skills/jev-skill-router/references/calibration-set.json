@@ -144,7 +144,8 @@
   "expect": "ROUTE",
   "accept": [
    "science-suite:simulation-and-hpc",
-   "science-suite:advanced-simulations"
+   "science-suite:advanced-simulations",
+   "science-suite:md-sim"
   ],
   "split": "tune"
  },

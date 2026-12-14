@@ -1,6 +1,6 @@
 ---
 name: ml-and-data-science
-description: Meta-orchestrator for machine learning and data science. Routes to classical ML, data analysis, wrangling, statistics, visualization, curve fitting, and experiment tracking skills. Use when training classical ML models, analyzing experimental data, wrangling datasets, running statistical tests, creating scientific visualizations, or storing and converting large N-dimensional array data (Zarr, HDF5 or NetCDF to cloud-native Zarr, chunking and sharding). For tabular classical-model training use machine-learning; for production ML deployment and serving, see the ml-deployment hub.
+description: Meta-orchestrator for machine learning and data science. Routes to classical ML, data analysis, wrangling, statistics, visualization, curve fitting, and experiment tracking skills. Use when analyzing experimental data, wrangling datasets, running statistical tests, creating scientific visualizations, or storing and converting large N-dimensional array data (Zarr, HDF5 or NetCDF to cloud-native Zarr, chunking and sharding). For tabular classical-model training use machine-learning; for production ML deployment and serving, see the ml-deployment hub.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -84,6 +84,13 @@ What is the ML / data science task?
     --> Delegate to ml-expert for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
+
+## Workflow Commands
+
+For an end-to-end run rather than reference material, use the matching command:
+
+- `/analyze-data`: statistical analysis of a data file, with figures and a report
+- `/run-experiment`: design and run a reproducible experiment
 
 ## Checklist
 

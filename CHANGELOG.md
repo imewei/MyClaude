@@ -9,6 +9,17 @@
 - science-suite session start probes Julia with `julia --version` (about 20 ms) instead of starting the runtime (about 250 ms).
 - Not measured: whether triggering changed. No prompt eval was run.
 
+### Routing: six more commands become skills, cross-routing fixes
+- `/docs`, `/eng-feature-dev`, `/fix-commit-errors` (dev-suite), `/md-sim`, `/benchmark` (science-suite) and `/lit-review` (research-suite) are skills now, typed the same way. `docs` loads one reference file per action. `fix-commit-errors` absorbs the `iterative-error-resolution` sub-skill: `engine.py` lives in its directory and the old sub-skill text is `references/error-patterns.md`.
+- `/commit` and `/fix-commit-errors` are user-invoked only (`disable-model-invocation: true`); both commit, and the second pushes.
+- `/eng-feature-dev` is rewritten as the scientific workflow its description promised: it dispatches science-suite and research-suite agents by framework and feature, and falls back to the session when those plugins are absent.
+- Commands that route to a slash-only sub-skill give its Read path. Hubs list the workflow commands they own. `/analyze-data`, `/workflow-automate` and `/smart-debug` pick the sub-skill by data type, platform or failure type.
+- Hub descriptions: `ml-and-data-science` and `simulation-and-hpc` no longer claim a peer hub's triggers; `architecture-and-infra` covers legacy modernization and `dev-workflows` covers config cleanup; plugin-validation and general-debugging claims that no skill backed are removed.
+- Agents: `permissionMode` removed from four science-suite agents (ignored for plugin agents); `color: magenta` is `purple` on four agents (Claude Code 2.1.346 has no magenta subagent colour).
+- Counts: 13 registered commands, 46 registered skills, 176 sub-skills (dev-suite 9 commands and 18 registered skills, science-suite 2 and 23, research-suite 2 and 5).
+- `jev-skill-router` calibration re-measured on the new catalogue: thresholds unchanged, `md-sim` accepted for the GROMACS intent.
+- Not measured: whether Claude's own triggering changed. No prompt eval was run, and `/eng-feature-dev` has not been run end to end.
+
 ### research-suite: new `daily-research-journal` skill
 - Slash-only skill (`/research-suite:daily-research-journal [setup | preview | catchup | status | review]`) that catches up on journal RSS feeds in NetNewsWire, screens new articles against 40 research topics, and files evidence-graded paper notes plus a dated digest into an Obsidian vault. Registered as a fourth research-suite skill (39 -> 40 registered skills).
 - It depends on two projects this marketplace does not ship: the `netnewswire-mcp` server (macOS) and the `claude-obsidian` plugin. Every vault write goes through the claude-obsidian engine as one inspected, hash-approved transaction; the skill writes no vault file itself and refuses to run on a vault that is not adopted.

@@ -8,6 +8,8 @@ allowed-tools: [Read, Write, Bash, Task]
 # Scientific Test Generation
 
 Routes to `quality-specialist` via `dev-suite:testing-and-quality` → `testing-patterns`.
+That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/testing-patterns/SKILL.md`.
+`quality-specialist` reviews and diagnoses; it does not author. Make the edits in this session, then send it the result to review.
 
 > **SEE ALSO:** For the TDD discipline (write tests before implementation), use `superpowers:test-driven-development`.
 > For reviewing test coverage on a PR, use `/review-pr` (fans out to the local `pr-test-analyzer` agent among others).

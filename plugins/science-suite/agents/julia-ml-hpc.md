@@ -8,7 +8,6 @@ memory: project
 maxTurns: 40
 tools: Read, Write, Edit, Bash, Grep, Glob
 background: true
-permissionMode: acceptEdits
 ---
 
 # Julia ML/HPC - Machine Learning & High-Performance Computing Specialist

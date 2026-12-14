@@ -3,7 +3,7 @@ Scientific Computing Suite
 
 High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 128 sub-skills.
 
-**Version:** 4.1.0 | **13 Agents** | **4 Registered Commands** | **21 Hubs → 128 Sub-skills** | **5 Hook Events**
+**Version:** 4.1.0 | **13 Agents** | **2 Registered Commands** | **23 Registered Skills → 128 Sub-skills** | **5 Hook Events**
 
 .. note::
 
@@ -80,7 +80,8 @@ Agents
 Registered Commands
 -------------------
 
-Four slash commands are registered in ``plugin.json`` (``md-sim`` and ``benchmark`` since v3.5.0; ``analyze-data`` and ``run-experiment`` since v4.0.0):
+Two slash commands are registered in ``plugin.json`` (``analyze-data`` and ``run-experiment``, since v4.0.0).
+``md-sim`` and ``benchmark`` are typed the same way but are workflow skills since v4.1.0:
 
 .. command:: md-sim
    :description: Molecular dynamics simulation setup, running, and trajectory analysis (GROMACS/OpenMM/JAX-MD).
@@ -99,7 +100,7 @@ The legacy ``paper-review`` command moved to ``research-suite`` and was then rem
 Hub Skills
 ----------
 
-Skills use a hub architecture: 21 hub skills registered in ``plugin.json`` route to 128 specialized sub-skills. Hubs
+Skills use a hub architecture: 23 skills registered in ``plugin.json`` (21 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 128 specialized sub-skills. Hubs
 overlap by design — a sub-skill reachable from several hubs is listed under each; counts below are per-hub routing
 fan-out, not disjoint partitions. ``science-hub`` is the top-level router.
 

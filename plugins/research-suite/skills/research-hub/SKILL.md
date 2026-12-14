@@ -48,6 +48,9 @@ Whose manuscript / whose idea?
 |       +-- Draft a manuscript / report / poster       → research-suite:scientific-communication
 |       +-- Systematic review / meta-analysis / GRADE  → research-suite:evidence-synthesis
 |
++-- Catch up on journal feeds / new papers digest?
+|   --> user-invoked only: tell the user to run /research-suite:daily-research-journal
+|
 +-- None of the above / concern is ambiguous?
     --> Delegate to research-expert for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
@@ -61,10 +64,19 @@ Whose manuscript / whose idea?
 | Refine my idea, fundable plan, research spark pipeline, continue project, resume stage, back to X work, redo stage N, premortem the plan, novelty or literature check on my idea, rank my ideas, specific aims, minimum viable evidence | `research-suite:research-spark` |
 | Study design, reproduce paper, write manuscript, evidence synthesis, "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis, literature review | `research-suite:research-practice` |
 
+## Workflow Commands
+
+For an end-to-end run rather than reference material, use the matching command:
+
+- `/lit-review`: structured literature review (claims, evidence synthesis, gaps)
+- `/paper-implement`: implement a paper's core method in JAX or Julia
+- `/replicate`: reproduce a paper's reported numbers within tolerance
+- `/research-suite:daily-research-journal`: journal-feed catch-up into Obsidian. User-invoked only: tell the user to run it, do not start it.
+
 ## Checklist
 
 - [ ] Confirm whose work is in focus: *other people's manuscript* → `research-suite:scientific-review`; *user's own idea* → `research-suite:research-spark`.
 - [ ] If the user is mid-pipeline in `research-suite:research-spark`, resume at the correct stage rather than restarting.
 - [ ] For `research-suite:research-practice`, identify the lifecycle phase (design / evaluate / reproduce / write / synthesize) before loading a sub-skill.
 - [ ] Never route to `_research-commons` directly — it is an internal shared resource, not a user-facing skill.
-- [ ] For any figures or visualization needs, defer to `scientific-visualization` in `science-suite`.
+- [ ] For any figures or visualization needs, defer to the `science-suite:ml-and-data-science` hub, which routes to `scientific-visualization`.

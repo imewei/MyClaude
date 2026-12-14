@@ -6,8 +6,8 @@ cross-cutting concerns.
 
 .. note::
 
-   Since v3.1.0, skills use a two-tier :term:`Hub Skill` architecture (40 hubs
-   routing to 177 sub-skills as of v4.1.0). Cross-suite workflows invoke hub skills, which
+   Since v3.1.0, skills use a two-tier :term:`Hub Skill` architecture (46 registered skills
+   routing to 176 sub-skills as of v4.1.0). Cross-suite workflows invoke hub skills, which
    load the right sub-skill by reading its file. See :doc:`skill-routing`.
 
 Cross-Suite Delegation
@@ -46,5 +46,5 @@ Related
 -------
 
 - :doc:`/integration-map` — Suite dependencies, MCP roles, and skill coverage
-- :doc:`/suites/dev-suite` — CI/CD and automation (15 hubs → 35 sub-skills)
+- :doc:`/suites/dev-suite` — CI/CD and automation (18 registered skills → 34 sub-skills)
 - :doc:`/glossary` — Hub Skill, Sub-Skill, and Routing Decision Tree definitions

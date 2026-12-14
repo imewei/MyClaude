@@ -1,6 +1,6 @@
 ---
 name: dev-workflows
-description: Meta-orchestrator for development workflows and tooling. Routes to Git workflow, documentation standards, data pipeline orchestration (Airflow), and systematic debugging skills. Use when managing Git branches and commits, maintaining documentation workflow standards, orchestrating data pipelines with Airflow, systematically debugging runtime issues, or taking a change from plan to draft pull request with cross-model review in Herdr GUI. For writing scientific software docs or tutorials, use documentation-expert or /docs.
+description: Meta-orchestrator for development workflows and tooling. Routes to Git workflow, documentation standards, data pipeline orchestration (Airflow), scientific-computing debugging, and Claude Code config cleanup skills. Use when managing Git branches and commits, maintaining documentation workflow standards, orchestrating data pipelines with Airflow, debugging NaN/inf, JAX tracing, or Julia type-stability failures, cleaning up a bloated ~/.claude config, or taking a change from plan to draft pull request with cross-model review in Herdr GUI. For writing scientific software docs or tutorials, use documentation-expert or /docs.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -32,7 +32,7 @@ README structure, API docs, ADRs, and documentation-as-code with automated publi
 Airflow DAG design, task dependencies, sensor patterns, and data pipeline orchestration. Covers both scientific and general-purpose Airflow workflows.
 
 ### [Debugging Toolkit](../debugging-toolkit/SKILL.md)
-Systematic debugging methodology, profiler-guided diagnosis, and root cause analysis frameworks.
+Scientific-computing debugging: NaN/inf hunting, JAX tracer errors, Julia type instability, reproducibility isolation. General bugs go to `superpowers:systematic-debugging`.
 
 ### [Two-Brain TUI](../two-brain-tui/SKILL.md)
 Two-agent work in Herdr TUI: Claude implements and arbitrates, Codex audits read-only. Covers code review, implementation verification, root-cause debugging and cross-analysis.
@@ -63,8 +63,11 @@ What is the workflow concern?
 +-- Airflow DAG / task / sensor / pipeline?
 |   --> dev-suite:airflow-scientific-workflows
 |
-+-- Bug diagnosis / profiler / root cause?
++-- NaN/inf / JAX tracer error / Julia type instability?
 |   --> dev-suite:debugging-toolkit
+|
++-- Any other bug or failing test?
+|   --> superpowers:systematic-debugging (outside dev-suite; invoke it normally)
 |
 +-- Second opinion / ask codex / Codex review or debug (Herdr TUI)?
 |   --> dev-suite:two-brain-tui
@@ -93,11 +96,20 @@ What is the workflow concern?
 | Git branch, rebase, merge, conflict, tags             | dev-suite:git-workflow                    |
 | README, ADR, docstring, Sphinx, MkDocs                | dev-suite:documentation-standards         |
 | Airflow, DAG, task, XCom, sensor                      | dev-suite:airflow-scientific-workflows    |
-| Debugger, pdb, breakpoint, root cause                 | dev-suite:debugging-toolkit               |
+| NaN/inf, JAX tracer error, Julia type instability    | dev-suite:debugging-toolkit               |
+| Clean up config, audit ~/.claude, too many skills     | dev-suite:config-gc                       |
 | Codex, second opinion, cross-check, cross-model review or debug (Herdr TUI) | dev-suite:two-brain-tui |
 | Codex, second opinion, cross-check, cross-model review or debug (Herdr GUI) | dev-suite:two-brain-gui |
 | Plan-build-review-ship, multi-agent workflow, cross-model plan review, worktree build, draft PR delivery (Herdr GUI) | dev-suite:three-brain-flow |
 | Plan-build-review-ship with Claude and Codex only, Codex-reviewed plan and code, draft PR delivery (Herdr GUI) | dev-suite:two-brain-flow |
+
+## Workflow Commands
+
+For an end-to-end run rather than reference material, use the matching command:
+
+- `/commit`: atomic commit with a quality check. User-invoked only: tell the user to run it.
+- `/docs`: generate or sync project documentation
+- `/smart-debug`: debug numerical and scientific-computing failures
 
 ## Checklist
 

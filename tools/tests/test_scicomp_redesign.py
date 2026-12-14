@@ -147,24 +147,24 @@ class TestDescriptionTrimming:
 
 class TestScienceSuiteCommands:
     def test_md_sim_exists(self):
-        assert (SCIENCE / "commands/md-sim.md").exists()
+        assert (SCIENCE / "skills/md-sim/SKILL.md").exists()
 
     def test_benchmark_exists(self):
-        assert (SCIENCE / "commands/benchmark.md").exists()
+        assert (SCIENCE / "skills/benchmark/SKILL.md").exists()
 
     @pytest.mark.parametrize("cmd", ["md-sim", "benchmark"])
     def test_command_has_name(self, cmd):
-        fm = _frontmatter(SCIENCE / f"commands/{cmd}.md")
+        fm = _frontmatter(SCIENCE / f"skills/{cmd}/SKILL.md")
         assert fm.get("name") == cmd
 
     @pytest.mark.parametrize("cmd", ["md-sim", "benchmark"])
     def test_command_has_description(self, cmd):
-        fm = _frontmatter(SCIENCE / f"commands/{cmd}.md")
+        fm = _frontmatter(SCIENCE / f"skills/{cmd}/SKILL.md")
         assert fm.get("description"), f"{cmd} must have a description"
 
     @pytest.mark.parametrize("cmd", ["md-sim", "benchmark"])
     def test_command_has_argument_hint(self, cmd):
-        fm = _frontmatter(SCIENCE / f"commands/{cmd}.md")
+        fm = _frontmatter(SCIENCE / f"skills/{cmd}/SKILL.md")
         assert fm.get("argument-hint"), f"{cmd} must have an argument-hint"
 
 
@@ -177,25 +177,32 @@ class TestResearchSuiteCommands:
         assert (RESEARCH / "commands/paper-implement.md").exists()
 
     def test_lit_review_exists(self):
-        assert (RESEARCH / "commands/lit-review.md").exists()
+        assert (RESEARCH / "skills/lit-review/SKILL.md").exists()
 
     def test_replicate_exists(self):
         assert (RESEARCH / "commands/replicate.md").exists()
 
-    @pytest.mark.parametrize("cmd", ["paper-implement", "lit-review", "replicate"])
+    @pytest.mark.parametrize("cmd", ["paper-implement", "replicate"])
     def test_command_has_name(self, cmd):
         fm = _frontmatter(RESEARCH / f"commands/{cmd}.md")
         assert fm.get("name") == cmd
 
-    @pytest.mark.parametrize("cmd", ["paper-implement", "lit-review", "replicate"])
+    @pytest.mark.parametrize("cmd", ["paper-implement", "replicate"])
     def test_command_has_description(self, cmd):
         fm = _frontmatter(RESEARCH / f"commands/{cmd}.md")
         assert fm.get("description"), f"{cmd} must have a description"
 
-    @pytest.mark.parametrize("cmd", ["paper-implement", "lit-review", "replicate"])
+    @pytest.mark.parametrize("cmd", ["paper-implement", "replicate"])
     def test_command_has_argument_hint(self, cmd):
         fm = _frontmatter(RESEARCH / f"commands/{cmd}.md")
         assert fm.get("argument-hint"), f"{cmd} must have an argument-hint"
+
+    @pytest.mark.parametrize("field", ["name", "description", "argument-hint"])
+    def test_lit_review_skill_frontmatter(self, field):
+        fm = _frontmatter(RESEARCH / "skills/lit-review/SKILL.md")
+        assert fm.get(field), f"lit-review must have {field}"
+        if field == "name":
+            assert fm["name"] == "lit-review"
 
 
 # ---------------------------------------------------------------------------
@@ -213,11 +220,11 @@ class TestManifests:
 
     def test_science_suite_has_md_sim_command(self):
         plugin = _plugin_json(SCIENCE)
-        assert "./commands/md-sim.md" in plugin.get("commands", [])
+        assert "./skills/md-sim" in plugin.get("skills", [])
 
     def test_science_suite_has_benchmark_command(self):
         plugin = _plugin_json(SCIENCE)
-        assert "./commands/benchmark.md" in plugin.get("commands", [])
+        assert "./skills/benchmark" in plugin.get("skills", [])
 
     def test_research_suite_has_paper_implement(self):
         plugin = _plugin_json(RESEARCH)
@@ -225,7 +232,7 @@ class TestManifests:
 
     def test_research_suite_has_lit_review(self):
         plugin = _plugin_json(RESEARCH)
-        assert "./commands/lit-review.md" in plugin.get("commands", [])
+        assert "./skills/lit-review" in plugin.get("skills", [])
 
     def test_research_suite_has_replicate(self):
         plugin = _plugin_json(RESEARCH)

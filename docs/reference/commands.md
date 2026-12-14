@@ -1,6 +1,6 @@
 # Command Reference
 
-**19 Registered Commands** | **0 Skill-Invoked Commands** | **Version:** 4.1.0
+**13 Registered Commands** | **6 Workflow Skills** | **0 Skill-Invoked Commands** | **Version:** 4.1.0
 
 Commands fall into two categories:
 - **Registered commands** are declared in `plugin.json` and available as user-facing `/slash-commands`.
@@ -10,14 +10,11 @@ Commands fall into two categories:
 
 ## Registered Commands
 
-### Dev Suite (`dev-suite`) — 12 Commands
+### Dev Suite (`dev-suite`) — 9 Commands
 
 | Command | Description |
 |---------|-------------|
-| `/docs` | Unified documentation management — generate, update, and sync |
 | `/double-check` | Multi-dimensional validation with automated testing and security scanning |
-| `/eng-feature-dev` | End-to-end feature development with customizable methodologies |
-| `/fix-commit-errors` | Diagnose and fix CI/CD failures by analyzing logs and rerunning workflows |
 | `/modernize` | Legacy code migration using Strangler Fig pattern |
 | `/run-all-tests` | Iteratively run and fix all tests until zero failures; to write new tests use `/test-generate` |
 | `/smart-debug` | Intelligent debugging with multi-mode execution and automated RCA |
@@ -27,22 +24,35 @@ Commands fall into two categories:
 | `/commit` | Analyzed, quality-scored, atomic git commits with conventional commit format (restored from v3.4.1) |
 | `/refactor-clean` | Code refactoring toward SOLID principles and reduced code smell, standalone or path-scoped (restored from v3.4.1) |
 
-### Research Suite (`research-suite`) — 3 Commands
+### Research Suite (`research-suite`) — 2 Commands
 
 | Command | Description |
 |---------|-------------|
-| `/lit-review` | Systematic literature review with PRISMA-compliant search and evidence synthesis |
 | `/paper-implement` | Reproduce a research paper end-to-end: theory → code → validation |
 | `/replicate` | Computational replication of published experiments with deviation analysis |
 
-### Science Suite (`science-suite`) — 4 Commands
+### Science Suite (`science-suite`) — 2 Commands
 
 | Command | Description |
 |---------|-------------|
-| `/md-sim` | Molecular dynamics simulation setup, running, and trajectory analysis |
-| `/benchmark` | Scientific code benchmarking across backends and hardware targets |
 | `/analyze-data` | Analyze data files with statistical tests, visualization, and reporting |
 | `/run-experiment` | Design and execute computational experiments with hypothesis tracking |
+
+## Workflow Skills
+
+Typed the same way as commands, but each lives in a skill directory so it can carry reference files or scripts.
+Converted from commands in v4.1.0, alongside `/git-branch` and `/code-review`.
+
+| Skill | Suite | Description |
+|-------|-------|-------------|
+| `/docs` | `dev-suite` | Unified documentation management — generate, update, and sync |
+| `/eng-feature-dev` | `dev-suite` | Scientific feature development across science-suite and research-suite agents |
+| `/fix-commit-errors` | `dev-suite` | Diagnose and fix CI/CD failures by analyzing logs and rerunning workflows. User-invoked only |
+| `/lit-review` | `research-suite` | Systematic literature review with PRISMA-compliant search and evidence synthesis |
+| `/md-sim` | `science-suite` | Molecular dynamics simulation setup, running, and trajectory analysis |
+| `/benchmark` | `science-suite` | Scientific code benchmarking across backends and hardware targets |
+
+`/commit` is still a command but is user-invoked only (`disable-model-invocation: true`), as is `/fix-commit-errors`.
 
 ---
 
@@ -52,15 +62,15 @@ These commands exist on disk and are triggered by skills during workflows. They 
 
 ### Dev Suite — 0 Skill-Invoked
 
-No unregistered command files on disk. All 12 dev-suite commands are registered slash commands. `/git-branch` and `/code-review` are skills since v4.1.0: they are typed the same way, and load one reference file per action or mode.
+No unregistered command files on disk. All 9 dev-suite commands are registered slash commands. `/git-branch` and `/code-review` are skills since v4.1.0: they are typed the same way, and load one reference file per action or mode.
 
 ### Science Suite — 0 Skill-Invoked
 
-No unregistered command files on disk. `analyze-data` and `run-experiment` were registered in v4.0.0; all 4 science-suite commands are registered slash commands.
+No unregistered command files on disk. `analyze-data` and `run-experiment` were registered in v4.0.0; both remain registered slash commands; `md-sim` and `benchmark` are workflow skills.
 
 ### Research Suite — 0 Skill-Invoked
 
-No unregistered command files on disk. All 3 research-suite commands are registered slash commands (see above); everything else (`scientific-review`, the `research-spark` pipeline, `research-practice` hub) is skill-driven.
+No unregistered command files on disk. Both research-suite commands are registered slash commands (see above); everything else (`scientific-review`, the `research-spark` pipeline, `research-practice` hub) is skill-driven.
 
 ---
 

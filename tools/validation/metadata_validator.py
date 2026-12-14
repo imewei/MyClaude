@@ -578,6 +578,12 @@ class MetadataValidator:
         "jev-skill-router",  # dev-suite: advisory skill selection through TypeSafe Jev
         "git-branch",  # dev-suite: branch lifecycle, one reference file per action
         "code-review",  # dev-suite: local/PR review, one reference file per mode
+        "docs",  # dev-suite: documentation workflow, one reference file per action
+        "eng-feature-dev",  # dev-suite: scientific feature workflow across the three suites
+        "fix-commit-errors",  # dev-suite: CI failure fix loop with engine.py, slash-only
+        "md-sim",  # science-suite: molecular dynamics run workflow
+        "benchmark",  # science-suite: profiling workflow
+        "lit-review",  # research-suite: structured literature review workflow
         "scientific-review",  # research-suite: peer-review deliverable
         "daily-research-journal",  # research-suite: journal RSS to Obsidian vault notes, slash-only
         "research-spark",     # research-suite: hub for the 9-stage pipeline; stage skills are unregistered sub-skills

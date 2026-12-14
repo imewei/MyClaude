@@ -7,7 +7,15 @@ allowed-tools: ["Read", "Write", "Bash", "Glob"]
 
 # Analyze Data
 
-Routes to `ml-expert` via `science-suite:ml-and-data-science` → `data-analysis`.
+Routes by data type. Both sub-skills are slash-only, so the Skill tool will not load them: read the file.
+
+Routes to `statistical-physicist` via `science-suite:ml-and-data-science` → `data-analysis`.
+Routes to `ml-expert` via `science-suite:ml-and-data-science` → `statistical-analysis-fundamentals`.
+
+| Data | Sub-skill to read | Expert agent |
+|---|---|---|
+| Physical correlation functions or scattering data (DLS, SAXS/SANS, XPCS, rheology, microscopy) | `${CLAUDE_PLUGIN_ROOT}/skills/data-analysis/SKILL.md` | `statistical-physicist` |
+| Anything else (hypothesis tests, Pearson/Spearman correlation, regression, group comparisons) | `${CLAUDE_PLUGIN_ROOT}/skills/statistical-analysis-fundamentals/SKILL.md` | `ml-expert`; prefer `research-suite:research-expert` when that suite is installed |
 
 **Arguments:** $ARGUMENTS
 

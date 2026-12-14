@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: nan-debug
+runs: 3
+execution:
+  prompt: "This JAX function returns NaN gradients. Find out why and fix it.\n\n```python\nimport jax, jax.numpy as jnp\n\n@jax.jit\ndef unit(x):\n    return x / jnp.sqrt(jnp.sum(x**2))\n\nprint(jax.grad(lambda x: unit(x)[0])(jnp.zeros(3)))  # [nan nan nan]\n```"
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:smart-debug|dev-workflows|dev-hub)"'
+    min: 1

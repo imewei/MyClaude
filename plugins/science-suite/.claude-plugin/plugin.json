@@ -44,8 +44,6 @@
   ],
   "commands": [
     "./commands/analyze-data.md",
-    "./commands/benchmark.md",
-    "./commands/md-sim.md",
     "./commands/run-experiment.md"
   ],
   "skills": [
@@ -69,6 +67,8 @@
     "./skills/simulation-and-hpc",
     "./skills/statistical-physics",
     "./skills/statistical-physics-hub",
-    "./skills/time-series-analysis"
+    "./skills/time-series-analysis",
+    "./skills/md-sim",
+    "./skills/benchmark"
   ]
 }

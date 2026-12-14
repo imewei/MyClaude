@@ -2,7 +2,7 @@
 name: software-architect
 description: Use this agent when system-level structure is at stake, before or instead of implementation code, such as service boundaries for a new or splitting system, REST vs GraphQL vs gRPC, cross-team technical standards, and AI/LLM integration design.
 model: opus
-color: magenta
+color: purple
 effort: high
 memory: project
 maxTurns: 50

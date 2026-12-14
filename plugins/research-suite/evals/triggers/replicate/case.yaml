@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: replicate
+runs: 3
+execution:
+  prompt: "Reproduce the Burgers-equation result of Raissi, Perdikaris and Karniadakis (2019, physics-informed neural networks) in JAX and check the error against the value the paper reports."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:replicate|paper-implement|research-hub)"'
+    min: 1

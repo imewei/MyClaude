@@ -32,9 +32,13 @@ Routes to `jax-pro` for JAX-on-GPU profiling, `julia-pro` / `julia-ml-hpc` for J
 | `--backend` | Routes To | Tool |
 |---|---|---|
 | `jax` | jax-pro | `jax.profiler`, `jax.make_jaxpr`, nvtx |
-| `julia` | julia-pro | `@btime`, `@profile`, `Cthulhu.jl` |
+| `julia` | julia-pro (julia-ml-hpc for CUDA.jl) | `@btime`, `@profile`, `Cthulhu.jl` |
 | `cuda` | python-pro | `nvprof`, `Nsight Compute` |
 
-## Token Strategy
+## Reference
 
-Profiling templates and tool flags load only when `--profile` is specified. Omitting `--profile` uses `time` as default.
+Omitting `--profile` uses `time`. Profiling detail lives in slash-only sub-skills, which the Skill tool will not load.
+Read the one matching `--backend`: `${CLAUDE_PLUGIN_ROOT}/skills/jax-optimization-pro/SKILL.md` (`jax`),
+`${CLAUDE_PLUGIN_ROOT}/skills/profiling-julia-performance/SKILL.md` (`julia`), or
+`${CLAUDE_PLUGIN_ROOT}/skills/gpu-acceleration/SKILL.md` (`cuda`). Use the sub-skill as a profiling reference only; the
+agent stays the one in the Backend Routing table.

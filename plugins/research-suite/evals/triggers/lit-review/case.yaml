@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: lit-review
+runs: 3
+execution:
+  prompt: "Do a structured literature review on physics-informed neural networks for fluid dynamics, with a table of methods and gaps."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:lit-review|research-hub)"'
+    min: 1

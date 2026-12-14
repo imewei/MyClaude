@@ -3,7 +3,7 @@ Research Suite
 
 Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), and ``research-practice`` (general methodology hub).
 
-**Version:** 4.1.0 | **2 Agents** | **3 Registered Commands** | **4 Hubs → 14 Sub-skills** | **4 Hook Events**
+**Version:** 4.1.0 | **2 Agents** | **2 Registered Commands** | **5 Registered Skills → 14 Sub-skills** | **4 Hook Events**
 
 Created in v3.4.0 by extracting ``research-expert`` plus 5 methodology skills from ``science-suite`` and adding the research-spark pipeline (new orchestrator + 7 stage-specialist skills + ``_research-commons`` resource hub).
 
@@ -23,7 +23,8 @@ Agents
 Commands
 --------
 
-Three slash commands registered in v3.5.0:
+Two slash commands (``paper-implement``, ``replicate``) and one workflow skill (``lit-review``, a skill since v4.1.0),
+all typed the same way:
 
 .. command:: lit-review
    :description: Systematic literature review with PRISMA-compliant search, evidence synthesis, and gap analysis.

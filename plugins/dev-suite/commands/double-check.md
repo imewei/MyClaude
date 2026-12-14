@@ -8,6 +8,7 @@ allowed-tools: [Bash, Read, Task, Grep]
 # Comprehensive Validation
 
 Routes to `quality-specialist` via `dev-suite:testing-and-quality` → `comprehensive-validation`.
+That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/comprehensive-validation/SKILL.md`.
 
 $ARGUMENTS
 

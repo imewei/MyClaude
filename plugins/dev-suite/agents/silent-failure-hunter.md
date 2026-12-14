@@ -71,4 +71,4 @@ For each finding:
 ## Related Skills
 
 - `code-review` — the broader review process this narrow error-handling pass complements inside `/review-pr`'s fan-out.
-- `error-handling-patterns` — reference patterns for the fixes this agent recommends.
+- `error-handling-patterns` — reference patterns for the fixes this agent recommends. Slash-only: load it with Read on `${CLAUDE_PLUGIN_ROOT}/skills/error-handling-patterns/SKILL.md`.

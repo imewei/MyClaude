@@ -78,6 +78,13 @@ Re-measured on 2026-12-13, after `two-brain-flow` was added and `herdr-flow` bec
 - **Ten intents were run twice** (run 1 in the file). Scores differed by up to 0.12 and two outcomes changed, both the `needs_review` cases above.
 - **A sweep on this run proposes `review` 0.65 and `fit` 0.20** (two more correct on the tuning half, one on the held-out half). That is within the run-to-run variation, so the defaults were left alone.
 
+Re-measured on 2026-12-14, after six commands became skills (`docs`, `eng-feature-dev`, `fix-commit-errors`, `md-sim`, `benchmark`, `lit-review`) and five hub descriptions changed. `calibration-raw.jsonl` now holds this run: the same 64 intents, 113 skills, thresholds unchanged. The catalogue was the repository working tree, read through a temporary config directory, not an installed release.
+
+- **Result:** 27 of 32 correct on the tuning half and 24 of 32 on the held-out half, with no wrong or needless `ROUTE`. The shortlist held an acceptable skill for all 42 routable intents.
+- **One label changed.** "Set up a GROMACS molecular dynamics simulation of a solvated protein" now chooses `science-suite:md-sim`, a candidate only since the conversion. It was added to that intent's acceptable skills; without it this is the run's one wrong `ROUTE`.
+- **The same ten intents were run twice.** No outcome changed between the two runs.
+- **A sweep on this run proposes the same `review` 0.65 and `fit` 0.20** as the last one, so the defaults were left alone again.
+
 Limits: one catalogue, one model version, 60 intents (64 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 
 ```bash

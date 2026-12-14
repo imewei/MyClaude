@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: gromacs
+runs: 3
+execution:
+  prompt: "Set up a GROMACS molecular dynamics simulation of a solvated protein."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:md-sim|simulation-and-hpc|advanced-simulations|science-hub)"'
+    min: 1

@@ -2,13 +2,12 @@
 name: simulation-expert
 description: Use this agent for molecular simulation and HPC execution. Typical triggers include setting up or debugging a GROMACS, OpenMM, LAMMPS, or JAX-MD run, designing Monte Carlo or rare-event sampling, analyzing trajectories, and training or deploying machine-learned force fields on GPU or multi-node hardware. Underlying statistical-mechanics theory routes to statistical-physicist.
 model: sonnet
-color: magenta
+color: purple
 effort: high
 memory: project
 maxTurns: 50
 tools: Read, Write, Edit, Bash, Grep, Glob, EnterPlanMode, ExitPlanMode, TaskCreate
 background: true
-permissionMode: acceptEdits
 ---
 
 # Simulation Expert

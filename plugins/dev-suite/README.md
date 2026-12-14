@@ -7,8 +7,8 @@ suite for zero-friction cross-concern agent delegation.
 ## Overview
 
 Dev Suite covers the complete software development lifecycle with 12 specialized agents
-(2 opus, 8 sonnet, 2 haiku), 12 registered slash commands, and 15 hub skills routing to
-35 sub-skills. From architecture design through CI/CD to production debugging, every
+(2 opus, 8 sonnet, 2 haiku), 9 registered slash commands, and 18 registered skills (hubs and workflow skills) routing to
+34 sub-skills. From architecture design through CI/CD to production debugging, every
 engineering workflow is covered. Agents delegate across specializations automatically —
 software-architect delegates to quality-specialist for security audits, sre-expert hands
 off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-reviewer`,
@@ -18,8 +18,8 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 ## Quick Start / Usage Examples
 
 ```bash
-# End-to-end feature development with guided phases
-/eng-feature-dev "Add user authentication with OAuth2"
+# Scientific feature development with guided phases
+/eng-feature-dev build neural-ode-parameter-estimation --framework jax
 
 # Run all tests and auto-fix failures
 /run-all-tests
@@ -60,15 +60,12 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 | `type-design-analyzer` | sonnet | `/review-pr` fan-out: illegal-state-unrepresentable types |
 | `code-simplifier` | sonnet | `/review-pr` fan-out, or standalone via `/refactor-clean` |
 
-## Commands (12 registered)
+## Commands (9 registered)
 
 | Command | Description |
 |---------|-------------|
 | `/commit` | Analyzed, quality-scored, atomic git commits |
-| `/docs` | Documentation generation and sync |
 | `/double-check` | Multi-dimensional validation (security, perf, a11y) |
-| `/eng-feature-dev` | End-to-end guided feature development |
-| `/fix-commit-errors` | Auto-fix GitHub Actions failures |
 | `/modernize` | Legacy modernization and migration planning |
 | `/refactor-clean` | Refactor code toward SOLID principles and reduced code smell |
 | `/review-pr` | Multi-agent PR review: 6-agent parallel fan-out, report-only |
@@ -77,10 +74,12 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 | `/test-generate` | Generate comprehensive test suites |
 | `/workflow-automate` | Automate repeatable engineering workflows |
 
-## Skills (15 hubs → 35 sub-skills)
+## Skills (18 registered → 34 sub-skills)
 
 `/git-branch` (finish, clean, rollback, worktree) and `/code-review` (local diff or PR) are
-skills: typed like commands, each loads one reference file per action or mode.
+skills: typed like commands, each loads one reference file per action or mode. So are `/docs`
+(documentation generation and sync), `/eng-feature-dev` (scientific feature development) and
+`/fix-commit-errors` (fix failing GitHub Actions runs; user-invoked only).
 
 Covers the complete SDLC:
 

@@ -1,6 +1,6 @@
 ---
 name: testing-and-quality
-description: Meta-orchestrator for testing and code quality. Routes to test automation, testing patterns, E2E, validation, code review, and plugin validation skills. Use when writing tests, setting up test automation, implementing E2E testing, analyzing test coverage, designing test pyramids, validating code quality, conducting code reviews, or checking plugin structure.
+description: Meta-orchestrator for testing and code quality. Routes to test automation, testing patterns, E2E, validation, and code review skills. Use when writing tests, setting up test automation, implementing E2E testing, analyzing test coverage, designing test pyramids, validating code quality, or conducting code reviews.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -18,7 +18,7 @@ Orchestrator for testing strategy and code quality across the full development l
 
 - **`quality-specialist`**: Specialist for test architecture, quality gates, and systematic validation.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/quality-specialist.md`
-  - *Capabilities*: Test pyramid design, coverage analysis, E2E strategy, code review standards, and plugin integrity validation.
+  - *Capabilities*: Test pyramid design, coverage analysis, E2E strategy, and code review standards.
 
 ## Core Skills
 
@@ -42,7 +42,7 @@ Structured review checklists, PR feedback standards, and automated linting gates
 ```
 What is the quality concern?
 |
-+-- CI pipeline / test runner / automation setup?
++-- Test runner / framework / automation setup?
 |   --> dev-suite:test-automation
 |
 +-- Unit / integration / contract test design?
@@ -72,11 +72,20 @@ What is the quality concern?
 | Pydantic, zod, JSON schema, asserts  | dev-suite:comprehensive-validation     |
 | PR review, lint, code standards      | dev-suite:code-review                  |
 
+## Workflow Commands
+
+For an end-to-end run rather than reference material, use the matching command:
+
+- `/run-all-tests`: run and fix tests until none fail
+- `/test-generate`: write scientific test suites
+- `/double-check`: validate finished work (tests, security, review)
+- `/refactor-clean`: refactor for quality, maintainability, and SOLID
+- `/review-pr`: parallel six-agent PR review
+
 ## Checklist
 
 - [ ] Identify the test scope (unit / integration / E2E) before selecting a sub-skill
 - [ ] Confirm CI automation runs tests on every pull request
 - [ ] Verify coverage thresholds are enforced and not just reported
 - [ ] Check that E2E tests target realistic user flows, not implementation details
-- [ ] Validate plugin manifests pass syntax checks before merge
 - [ ] Ensure code review standards are documented and applied consistently

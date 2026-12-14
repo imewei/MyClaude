@@ -7,7 +7,9 @@ allowed-tools: ["Read", "Write", "Bash", "Edit", "Glob"]
 
 # /md-sim — Molecular Dynamics Simulation
 
-Routes to `simulation-expert` via `science-suite:simulation-and-hpc`.
+Routes to `simulation-expert` via `science-suite:simulation-and-hpc` → `md-simulation-setup`.
+That sub-skill is slash-only, so the Skill tool will not load it: for `gromacs` and `openmm` read
+`${CLAUDE_PLUGIN_ROOT}/skills/md-simulation-setup/SKILL.md`; for `jax-md` see Reference below.
 
 **Arguments:** $ARGUMENTS
 
@@ -35,7 +37,8 @@ Routes to `simulation-expert` via `science-suite:simulation-and-hpc`.
 | `openmm` | simulation-expert | Python OpenMM system builder |
 | `jax-md` | simulation-expert → jax-pro | JAX-MD + NVE/NVT ensemble |
 
-## Token Strategy
+## Reference
 
-Engine-specific reference sections (GROMACS MDP templates, OpenMM force field tables) load only when `--engine` is
-specified. Default invocation loads the routing tree only.
+For `gromacs` and `openmm`, force-field choice and the equilibration protocol are in the `md-simulation-setup`
+sub-skill named above; it names the `.mdp` settings but ships no template files. For `jax-md`, read
+`${CLAUDE_PLUGIN_ROOT}/skills/jax-physics-applications/SKILL.md` instead.
