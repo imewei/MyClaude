@@ -45,6 +45,7 @@ tools/
 │   ├── test_content_extraction.py
 │   ├── test_context_budget_checker.py
 │   ├── test_cross_suite_invariants.py
+│   ├── test_daily_research_journal.py
 │   ├── test_dev_suite_hook_payloads.py
 │   ├── test_dev_suite_integrity.py
 │   ├── test_doc_checker.py
@@ -52,6 +53,7 @@ tools/
 │   ├── test_iterative_error_resolution.py
 │   ├── test_metadata_validator.py
 │   ├── test_plugin_review.py
+│   ├── test_prompt_hook_errors.py
 │   ├── test_readme_safeguards.py
 │   ├── test_refactor_validator.py
 │   ├── test_research_suite_integrity.py
@@ -59,9 +61,19 @@ tools/
 │   ├── test_science_suite_functionality.py
 │   ├── test_science_suite_hook_payloads.py
 │   ├── test_science_suite_integrity.py
-│   ├── test_validators_on_repo.py
 │   ├── test_skill_validator.py
+│   ├── test_spark_experiment_designer.py
+│   ├── test_spark_falsifiable_claim.py
+│   ├── test_spark_landscape_scanner.py
+│   ├── test_spark_live_text.py
+│   ├── test_spark_numerical_prototype.py
+│   ├── test_spark_premortem_critique.py
+│   ├── test_spark_spark_articulator.py
+│   ├── test_spark_uncertainty.py
+│   ├── test_spark_workspace_check.py
 │   ├── test_supplementary_docs.py
+│   ├── test_two_brain_scripts.py
+│   ├── test_validators_on_repo.py
 │   └── test_xref_validator.py
 └── README.md
 ```
@@ -162,7 +174,7 @@ python3 tools/maintenance/enable_all_plugins.py
 
 ## Tests
 
-60 tests covering plugin integrity, validation logic, and documentation completeness.
+35 test files covering plugin integrity, hooks, validation logic, skill scripts, and documentation completeness.
 
 ```bash
 # Run all tests
@@ -181,16 +193,39 @@ uv run pytest tools/tests/ --cov=tools -v
 |-----------|-------|
 | `test_dev_suite_integrity.py` | dev-suite plugin structure and metadata |
 | `test_science_suite_integrity.py` | science-suite plugin structure and metadata |
+| `test_research_suite_integrity.py` | research-suite script and hook behavior |
 | `test_science_suite_functionality.py` | science-suite agent/skill functional checks |
-| `test_build_automation.py` | Build and packaging automation |
-| `test_category_pages.py` | Sphinx category page generation |
-| `test_content_extraction.py` | Skill/agent content extraction |
+| `test_cross_suite_invariants.py` | Invariants across the three suites (matching versions, shared conventions) |
+| `test_scicomp_redesign.py` | v4.0.0 redesign rules (description limits, manifest and `pyproject.toml` versions agree) |
+| `test_hook_integrity.py` | Hook registration and files across all suites |
+| `test_dev_suite_hook_payloads.py` | dev-suite hooks run against representative payloads |
+| `test_science_suite_hook_payloads.py` | science-suite hooks run against representative payloads |
+| `test_prompt_hook_errors.py` | Prompt-routing hook failures still emit valid JSON |
+| `test_metadata_validator.py` | `plugin.json` metadata validator |
+| `test_command_file_linter.py` | Command file structural linter |
+| `test_context_budget_checker.py` | Skill context-budget checker |
+| `test_validators_on_repo.py` | Marketplace and routing validators: clean on this repo, and catch what they claim |
 | `test_doc_checker.py` | Documentation validator tests |
+| `test_skill_validator.py` | Skill triggering validation tests |
+| `test_xref_validator.py` | Cross-reference validation tests |
 | `test_plugin_review.py` | Plugin review script tests |
 | `test_refactor_validator.py` | Refactoring validation logic |
-| `test_skill_validator.py` | Skill triggering validation tests |
+| `test_readme_safeguards.py` | README probe sanitization |
 | `test_supplementary_docs.py` | Guide and supplementary doc checks |
-| `test_xref_validator.py` | Cross-reference validation tests |
+| `test_build_automation.py` | Build and packaging automation |
+| `test_content_extraction.py` | Skill/agent content extraction |
+| `test_iterative_error_resolution.py` | Safety gates of the `/fix-commit-errors` engine |
+| `test_two_brain_scripts.py` | Self-checks of the two-brain, three-brain-flow and jev-skill-router skill scripts |
+| `test_daily_research_journal.py` | daily-research-journal self-check |
+| `test_spark_spark_articulator.py` | research-spark Stages 1-3 structure checks (`spark_check.py`) |
+| `test_spark_landscape_scanner.py` | research-spark Stages 4-5 (landscape-scanner) |
+| `test_spark_falsifiable_claim.py` | research-spark Stages 6-7 (`claim_check.py`) |
+| `test_spark_experiment_designer.py` | research-spark Stage 8 (`evidence_check.py`) |
+| `test_spark_premortem_critique.py` | research-spark Stage 9 gate (`review_check.py`) |
+| `test_spark_workspace_check.py` | research-spark whole-workspace gate (`workspace_check.py`) |
+| `test_spark_uncertainty.py` | Shared weakest-assumption validator |
+| `test_spark_live_text.py` | Comments and fenced examples do not count as artifact content |
+| `test_spark_numerical_prototype.py` | Smoke tests for the numerical-prototype invocation shapes |
 
 ## Output Directories (Auto-Generated)
 

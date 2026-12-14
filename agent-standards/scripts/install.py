@@ -162,7 +162,7 @@ def preflight(targets: list[Target], home: Path, remove: bool):
             if not t.src.is_file():
                 errors.append(f"{t.src} is missing: run scripts/generate_templates.py")
                 continue
-            if t.src.read_text() != t.rendered:
+            if t.src.read_bytes() != t.rendered.encode():
                 errors.append(f"{t.src} is stale (differs from its sources): run scripts/generate_templates.py")
                 continue
         if not writable(dest):
@@ -221,14 +221,21 @@ def preflight(targets: list[Target], home: Path, remove: bool):
     return plan, errors, blocking, warnings
 
 
+UMASK = os.umask(0)
+os.umask(UMASK)
+
+
 def atomic_write(dest: Path, data: bytes) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
+    # mkstemp makes an owner-only file: keep the mode the file had, or what a plain create would give
+    mode = dest.stat().st_mode & 0o7777 if dest.is_file() else 0o666 & ~UMASK
     fd, tmp = tempfile.mkstemp(dir=dest.parent, prefix=f".{dest.name}.tmp-")
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
+        os.chmod(tmp, mode)
         os.replace(tmp, dest)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
@@ -242,19 +249,30 @@ def as_left(dest: Path, installed_sha256: str | None) -> bool:
     return dest.is_file() and not dest.is_symlink() and sha(dest.read_bytes()) == installed_sha256
 
 
-def restore(entries: list[dict]) -> list[tuple[dict, str]]:
-    """Undo entries newest first. Returns (entry, problem) for each one left for the user to sort out."""
+def restore(entries: list[dict], same_run: bool = False) -> list[tuple[dict, str]]:
+    """Undo entries newest first. Returns (entry, problem) for each one left for the user to sort out.
+
+    same_run: the run that recorded the entries is undoing them. It records each one just before its
+    write, so the last one may never have been written; a created file that is absent is then no problem.
+    """
     problems = []
     for e in reversed(entries):
         dest = Path(e["dest"])
         try:
             if not as_left(dest, e["installed_sha256"]):  # the user got there first: theirs wins
-                problems.append((e, f"{dest} changed after installation; left as is"))
+                # ...unless it is the original already: never written, or put back by an interrupted rollback.
+                # A created file that is gone stays a problem in a later rollback (the user removed it).
+                if not ((same_run or e.get("backup_sha256")) and as_left(dest, e.get("backup_sha256"))):
+                    problems.append((e, f"{dest} changed after installation; left as is"))
             elif e["backup"]:
                 if not dest.parent.is_dir():
                     problems.append((e, f"{dest.parent} no longer exists; {dest} not restored"))
                     continue
-                atomic_write(dest, Path(e["backup"]).read_bytes())
+                original = Path(e["backup"]).read_bytes()
+                if e.get("backup_sha256") and sha(original) != e["backup_sha256"]:  # records before this field have none
+                    problems.append((e, f"backup {e['backup']} changed since the install; {dest} not restored"))
+                    continue
+                atomic_write(dest, original)
                 print(f"restored   {dest}")
             elif dest.is_file():
                 dest.unlink()
@@ -282,12 +300,15 @@ def apply(plan: list[dict], home: Path) -> int:
                 if backup.read_bytes() != now:
                     raise OSError(f"backup of {dest} did not verify")
                 print(f"backup     {dest} -> {backup}")
+            # Recorded before the write: an interrupt between the write and the record would leave a
+            # changed file that the rollback does not know about.
+            entries.append({"dest": str(dest), "backup": str(backup) if backup else None,
+                            "backup_sha256": sha(now) if backup else None, "action": item["action"],
+                            "installed_sha256": None if item["text"] is None else sha(item["text"])})
             if item["text"] is None:
                 dest.unlink()
             else:
-                atomic_write(dest, item["text"])  # all-or-nothing per file, so record it only once written
-            entries.append({"dest": str(dest), "backup": str(backup) if backup else None, "action": item["action"],
-                            "installed_sha256": None if item["text"] is None else sha(item["text"])})
+                atomic_write(dest, item["text"])
             print(f"{item['action']:<12} {dest}")
         for e in entries:
             if not as_left(Path(e["dest"]), e["installed_sha256"]):
@@ -297,8 +318,9 @@ def apply(plan: list[dict], home: Path) -> int:
             atomic_write(base / "installs" / f"{stamp}.json", json.dumps(record, indent=2).encode())
     except (Exception, KeyboardInterrupt) as exc:  # noqa: BLE001 - any failure, Ctrl-C included, must roll back what was written
         print(f"error: {exc or type(exc).__name__}\nrolling back this run's changes")
-        for _, p in restore(entries):
+        for _, p in restore(entries, same_run=True):
             print("ROLLBACK PROBLEM:", p)
+        (base / "installs" / f"{stamp}.json").unlink(missing_ok=True)  # an interrupt can land just after the record is written
         return 3
     if entries:
         print(f"done; undo with: python scripts/install.py rollback {stamp}")

@@ -69,6 +69,9 @@ research-practice) stays skill-driven — no command needed.
 
 ## Skills
 
+`research-hub` is the registered entry router: it sends a request to `scientific-review`, `research-spark`,
+`lit-review`, the `research-practice` methodology hub, or the paper-reproduction commands.
+
 ### Stand-alone workflows
 
 | Skill | Role |

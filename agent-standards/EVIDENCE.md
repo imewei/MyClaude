@@ -41,7 +41,7 @@ Each language-specific rule has one row. `validate_templates.py` enforces this t
 | JX-15 | policy | — | — | NOT_APPLICABLE |
 | JX-16 | policy | — | — | NOT_APPLICABLE |
 | MX-01 | convention | — | — | NOT_APPLICABLE |
-| MX-02 | docs | https://docs.jax.dev/en/latest/101/default_dtypes.html | test_JX09_default_precision_is_float32_and_float64_request_is_truncated | PASS |
+| MX-02 | docs | https://docs.jax.dev/en/latest/101/default_dtypes.html | test_JX09_default_precision_is_float32_and_float64_request_is_truncated; MX-02 Julia defaults to Float64 | PARTIAL |
 | MX-03 | convention | — | test_MX03_shared_fixture_analytic_end_state; MX-03 shared fixture: analytic end state | PARTIAL |
 | MX-04 | convention | — | — | NOT_APPLICABLE |
 | MX-05 | inference | — | — | NOT_APPLICABLE |

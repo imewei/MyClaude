@@ -93,7 +93,8 @@ for n, line in enumerate((ROOT / "EVIDENCE.md").read_text().splitlines(), 1):
         errors.append(f"{where}: DOC_ONLY requires basis 'docs'")
     if has_probe:
         for name in (p.strip() for p in probe.split(";")):
-            if name not in tests_text:
+            # a whole name, not a prefix of one; '' would be in every string
+            if not name or not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", tests_text):
                 errors.append(f"{where}: probe '{name}' not found in tests/")
 for rid in ids:
     if rid.split("-")[0] in EVIDENCE_REQUIRED and rid not in seen:
@@ -107,7 +108,7 @@ for path in sorted(actual - set(expected)):
     errors.append(f"{path} is not produced by the generator: delete it")
 for path, text in expected.items():
     f = ROOT / path
-    if not f.is_file() or f.read_text() != text:
+    if not f.is_file() or f.read_bytes() != text.encode():  # bytes: a CRLF copy is drift too
         errors.append(f"{path} is stale or missing: run scripts/generate_templates.py")
     if path.endswith("AGENTS.md") and len(text.encode()) > AGY_FILE_BYTES:
         errors.append(f"{path}: {len(text.encode())} bytes, over Antigravity's 24 KB per-file limit")
