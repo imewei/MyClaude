@@ -1,6 +1,6 @@
 # Failure modes of reviewer terminals under `hc`
 
-Read this when a reviewer does not produce a complete reply, or before changing how reviewers are launched or collected. The lessons come from `hc --skill`, from `three-brain-gui`'s tested launch lines, and from henrywang/herdr-workflow's `docs/behaviors.md` (MIT).
+Read this when a reviewer does not produce a complete reply, or before changing how reviewers are launched or collected. The lessons come from `hc --skill`, from `two-brain-gui`'s tested launch lines, and from henrywang/herdr-workflow's `docs/behaviors.md` (MIT).
 
 ## Classify a reviewer that did not finish
 
@@ -44,6 +44,6 @@ Do not guess a state from the status word alone: read the screen. The four failu
 
 - Run live once (scratch repository, 2026-12-13): `round`, `dispatch`, `collect`, `rule`, `worktree`, `tested` and the `ship` gates, with real Codex and `agy` reviewers on a plan round and a code round. Not run live: failover, OMP, a push, a PR or MR.
 - The OMP launch line (`--tools=read,grep,glob --no-lsp --only-mcp=herdr-flow-none`) has not been run under `hc`. On first use, read its screen: confirm it started, took the prompt, and reports a status. If it reports none, completion still comes from the END marker.
-- `agy` staying inside the workspace and the run folder is set by `--settings` and was not tested.
+- `agy` is launched with `--settings` because the user's saved settings may auto-approve everything. Deny rules hold in every mode and these apply to this session only; `--mode plan` and `--sandbox` are not substitutes. Staying inside the workspace and the run folder is set there too and was not tested.
 - The GitLab path (`glab mr create`, `glab mr update`) was checked against `glab` 1.36 help text only; the MR URL is scraped from `glab`'s output.
 - `scripts/test-flow.sh` uses fake `hc`, `gh`, `glab`, `codex`, `agy` and `omp`; it proves the state machine, not the CLIs.

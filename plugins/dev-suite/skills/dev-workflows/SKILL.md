@@ -34,11 +34,11 @@ Airflow DAG design, task dependencies, sensor patterns, and data pipeline orches
 ### [Debugging Toolkit](../debugging-toolkit/SKILL.md)
 Systematic debugging methodology, profiler-guided diagnosis, and root cause analysis frameworks.
 
-### [Three-Brain TUI](../three-brain-tui/SKILL.md)
-Three-agent work in Herdr TUI: Claude implements and arbitrates, Codex and OMP audit read-only. Covers code review, implementation verification, root-cause debugging and cross-analysis.
+### [Two-Brain TUI](../two-brain-tui/SKILL.md)
+Two-agent work in Herdr TUI: Claude implements and arbitrates, Codex audits read-only. Covers code review, implementation verification, root-cause debugging and cross-analysis.
 
-### [Three-Brain GUI](../three-brain-gui/SKILL.md)
-The same four modes in Herdr GUI on a laptop or desktop: Codex and Antigravity (agy) audit read-only through `hc`.
+### [Two-Brain GUI](../two-brain-gui/SKILL.md)
+The same four modes in Herdr GUI on a laptop or desktop: Codex audits read-only through `hc`.
 
 ### [Herdr Flow](../herdr-flow/SKILL.md)
 Request-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, bounded review rounds by Codex plus agy or OMP (quota-aware, with failover), draft pull request.
@@ -63,11 +63,11 @@ What is the workflow concern?
 +-- Bug diagnosis / profiler / root cause?
 |   --> dev-suite:debugging-toolkit
 |
-+-- Second opinion / ask codex / ask omp / three-agent review or debug (Herdr TUI)?
-|   --> dev-suite:three-brain-tui
++-- Second opinion / ask codex / Codex review or debug (Herdr TUI)?
+|   --> dev-suite:two-brain-tui
 |
-+-- Second opinion / ask codex / ask agy / three-agent review or debug (Herdr GUI)?
-|   --> dev-suite:three-brain-gui
++-- Second opinion / ask codex / Codex review or debug (Herdr GUI)?
+|   --> dev-suite:two-brain-gui
 |
 +-- Plan, build, review and open a PR with several agents (Herdr GUI)?
 |   --> dev-suite:herdr-flow
@@ -88,8 +88,8 @@ What is the workflow concern?
 | README, ADR, docstring, Sphinx, MkDocs                | dev-suite:documentation-standards         |
 | Airflow, DAG, task, XCom, sensor                      | dev-suite:airflow-scientific-workflows    |
 | Debugger, pdb, breakpoint, root cause                 | dev-suite:debugging-toolkit               |
-| Codex, OMP, second opinion, cross-check, all three, three-agent review or debug (Herdr TUI) | dev-suite:three-brain-tui |
-| Codex, agy, Antigravity, second opinion, cross-check, all three, three-agent review or debug (Herdr GUI) | dev-suite:three-brain-gui |
+| Codex, second opinion, cross-check, cross-model review or debug (Herdr TUI) | dev-suite:two-brain-tui |
+| Codex, second opinion, cross-check, cross-model review or debug (Herdr GUI) | dev-suite:two-brain-gui |
 | Plan-build-review-ship, multi-agent workflow, cross-model plan review, worktree build, draft PR delivery (Herdr GUI) | dev-suite:herdr-flow |
 
 ## Checklist
@@ -100,4 +100,4 @@ What is the workflow concern?
 - [ ] Check Airflow DAGs have idempotent tasks before scheduling in production
 - [ ] Validate debugging sessions start with hypothesis formation, not random changes
 - [ ] Ensure debugging findings are documented to prevent regression
-- [ ] Route high-risk paths (auth, billing, migrations, infra) or repeated failures via dev-suite:three-brain-tui (Herdr TUI) or dev-suite:three-brain-gui (Herdr GUI)
+- [ ] Route high-risk paths (auth, billing, migrations, infra) or repeated failures via dev-suite:two-brain-tui (Herdr TUI) or dev-suite:two-brain-gui (Herdr GUI)

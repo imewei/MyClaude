@@ -36,6 +36,11 @@ with ``/dev-suite:review-pr``. ``flow.sh``
 enforces the round caps and the ship gate and writes lost review coverage into the PR
 body. Tested offline with fake CLIs only.
 
+**dev-suite: three-brain skills become two-brain-gui and two-brain-tui.** Claude leads
+and Codex is the only auditor, covering both the correctness and the structure lens;
+Antigravity (``agy``) and OMP are removed from both skills (``herdr-flow`` still uses
+them). ``/dev-suite:three-brain-gui`` and ``/dev-suite:three-brain-tui`` no longer exist.
+
 **dev-suite: new three-brain-gui skill for Herdr GUI.** ``three-brain-tui`` is the
 Herdr TUI skill for supercomputers. On a laptop or desktop, Claude leads and Codex
 and Antigravity (``agy``) audit a frozen diff read-only through ``hc``. The two

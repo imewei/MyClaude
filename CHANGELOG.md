@@ -38,6 +38,12 @@
 - Run live once on a scratch repository with real Codex and `agy` reviewers (plan and code rounds, ship gates). Fixed from that run: `agy` is now launched with a pinned Gemini model (`HERDR_FLOW_AGY_MODEL`), because its saved default can be a Claude model, the author's own family; folder-trust dialogs are documented; `ship` reports a missing `origin` remote.
 - Still not run live: failover, the OMP launch line, a push, a PR or MR, and the GitLab path.
 
+### dev-suite: `three-brain` skills become `two-brain-gui` and `two-brain-tui`
+- Renamed: `/dev-suite:three-brain-gui` and `/dev-suite:three-brain-tui` no longer exist. Claude leads and Codex is the only auditor; Antigravity `agy` and OMP are removed from both skills. `herdr-flow` still uses them.
+- Codex now covers both lenses (correctness, and structure and contracts). The cross-examination between two auditors becomes one challenge pass to Codex. A round with no Codex reply ends the loop instead of continuing with the other auditor.
+- Run directories move to `~/.cache/two-brain-gui` and `$SCRATCH/two-brain-tui`; the TUI pane record is `two-brain-panes`.
+- Not measured: triggering of the new descriptions, and the Jev calibration set was relabelled, not re-run. `two-brain-tui` was not run (HPC only).
+
 ### dev-suite: new `three-brain-gui` skill for Herdr GUI
 - Separate from `three-brain-tui`, which stays the Herdr TUI skill for supercomputers. For a laptop or desktop: Claude leads; Codex (correctness) and Antigravity `agy` (structure and contracts) audit a frozen diff through `hc`.
 - Auditors are fresh child terminals started read-only (`codex --no-daemon --sandbox read-only` with hooks, connectors, plugins, web search and MCP servers switched off; `agy` with per-session deny rules for writes, commands, MCP and URLs). The skill shares no files with `three-brain-tui`.

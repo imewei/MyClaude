@@ -53,8 +53,8 @@
   ],
   "skills": [
     "./skills/dev-hub",
-    "./skills/three-brain-tui",
-    "./skills/three-brain-gui",
+    "./skills/two-brain-tui",
+    "./skills/two-brain-gui",
     "./skills/herdr-flow",
     "./skills/jev-skill-router",
     "./skills/git-branch",
