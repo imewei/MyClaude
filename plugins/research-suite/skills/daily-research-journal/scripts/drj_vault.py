@@ -12,9 +12,13 @@ import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import drj_nnw as nnw
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
 TESTED_ENGINE = "3.1"  # major.minor of the engine the bundle shape was run against
 STATUSES = {
     "seed",
@@ -135,12 +139,67 @@ def readiness(engine: Engine, vault: Path) -> tuple[list[str], list[str]]:
     return problems, warnings
 
 
-def ledger_ids(vault: Path) -> set[str]:
-    return set(
-        json.loads((vault / SOURCE_LEDGER).read_text(encoding="utf-8")).get(
-            "sources", {}
+def filed_check(engine: Engine, sources: Any) -> Callable[[str, str], bool]:
+    """(key, url) -> is this publication in the source ledger already?
+
+    Another tool may have filed it under its publisher URL, so the DOI or arXiv id inside each
+    ledger locator counts as well as the engine's own id.
+    """
+    aliases = set()
+    for rec in sources.values():
+        loc = str((rec.get("origin") or {}).get("locator", ""))
+        if loc.startswith("http"):
+            ids = nnw.identify("", loc)
+            aliases |= {f"{k}:{ids[k]}" for k in ("doi", "arxiv") if ids[k]}
+
+    def filed(key: str, url: str) -> bool:
+        # by its identity, and by its own URL: an earlier filing may not have known the DOI
+        keys = [key, f"url:{nnw.canonical_url(url)}"] if url else [key]
+        return key in aliases or any(
+            engine.source_id(*nnw.locator(k, url)) in sources for k in keys
         )
+
+    return filed
+
+
+def ledger_sources(vault: Path) -> dict[str, Any]:
+    text = (vault / SOURCE_LEDGER).read_text(encoding="utf-8")
+    return dict(json.loads(text).get("sources", {}))
+
+
+def checked_text(text: str) -> str:
+    """The note without HTML comments and without the user's own "Journal reflection" section."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    # a heading or template line quoted in a code block is only text
+    text = re.sub(r"^```.*?^```[ \t]*$", "code", text, flags=re.MULTILINE | re.DOTALL)
+    return re.sub(
+        r"^## Journal reflection[ \t]*$.*?(?=^#{1,2} |\Z)",
+        "",
+        text,
+        flags=re.MULTILINE | re.DOTALL,
     )
+
+
+def empty_sections(text: str) -> list[str]:
+    """Headings with nothing under them before the next heading of the same or a higher level."""
+    lines = [line for line in text.split("\n") if line.strip()]
+    empty = []
+    for line, after in zip(lines, [*lines[1:], ""], strict=True):
+        h, n = re.match(r"(#{2,6}) (.*)", line), re.match(r"(#{1,6}) ", after)
+        if h and (not after or (n and len(n[1]) <= len(h[1]))):
+            empty.append(h[2].strip())
+    return empty
+
+
+def template_lines(page_type: str) -> set[str]:
+    """Body lines of the note template that a finished note must have replaced."""
+    name = "paper.md" if page_type == "source" else "digest.md"
+    body = (ASSETS / name).read_text(encoding="utf-8").split("\n---\n", 1)[1]
+    return {
+        line.strip()
+        for line in body.split("\n")
+        if line.strip() and not line.startswith("##")
+    }
 
 
 def page_name(title: str, key: str) -> str:
@@ -190,6 +249,13 @@ def check_note(
             problems.append(f"{k} is not a date")
     if "YYYY-MM-DD" in text:
         problems.append("template placeholder YYYY-MM-DD left in the note")
+    ours = checked_text(text)
+    left = template_lines(page_type) & {line.strip() for line in ours.split("\n")}
+    problems += [f"template text left in the note: {line!r}" for line in sorted(left)]
+    problems += [
+        f"empty section {name!r}: fill it or delete the heading"
+        for name in empty_sections(ours)
+    ]
     if page_type == "source":
         level = fm.get("evidence_level", "")
         if level not in EVIDENCE:
@@ -285,15 +351,29 @@ def build_bundle(
 ) -> dict[str, Any]:
     """One ingest transaction: paper notes, raw captures, digest, catalog, log, hot cache, ledgers.
 
-    Each paper: {key, title, page, note, kind, locator, capture}. Raises VaultError on any
+    Each paper: {key, title, url, page, note, kind, locator, capture}. Raises VaultError on any
     conflict with what is already in the vault.
     """
     writes: list[dict[str, str]] = []
     expected: dict[str, str | None] = {}
+    snapshot: dict[str, bytes | None] = {}
+
+    def raw_bytes(rel: str) -> bytes | None:
+        """One read per file: new content and expected hash come from the same bytes."""
+        if rel not in snapshot:
+            target = vault / rel
+            snapshot[rel] = target.read_bytes() if target.is_file() else None
+        return snapshot[rel]
+
+    def read(rel: str) -> str:
+        data = raw_bytes(rel)
+        if data is None:
+            raise VaultError(f"{rel} is missing")
+        return data.decode("utf-8").replace("\r\n", "\n")
 
     def write(rel: str, content: str, create_only: bool = False) -> None:
-        target = vault / rel
-        current = _sha(target.read_bytes()) if target.is_file() else None
+        data = raw_bytes(rel)
+        current = None if data is None else _sha(data)
         if current and create_only:
             raise VaultError(f"{rel} already exists and would be overwritten")
         expected[rel] = current
@@ -305,14 +385,20 @@ def build_bundle(
             }
         )
 
-    ledger = json.loads((vault / SOURCE_LEDGER).read_text(encoding="utf-8"))
-    pages = []
+    ledger = json.loads(read(SOURCE_LEDGER))
+    filed = filed_check(engine, ledger["sources"])
+    pages: list[str] = []
+    urls: set[str] = set()
     for p in papers:
         sid = engine.source_id(p["kind"], p["locator"])
-        if sid in ledger["sources"]:
+        if sid in ledger["sources"] or filed(p["key"], p.get("url", "")):
             raise VaultError(
-                f"{p['key']} is already in the source ledger as {sid}: drop it from the plan"
+                f"{p['key']} is already in the source ledger: drop it from the plan"
             )
+        url = nnw.canonical_url(p["url"]) if p.get("url") else ""
+        if url in urls:
+            raise VaultError(f"{p['key']}: another paper in this plan has the same URL")
+        urls |= {url} - {""}
         write(p["page"], p["note"], create_only=True)
         raw = f".raw/research-journal/{local_date}/{re.sub(r'[^A-Za-z0-9.-]+', '_', p['key'])[:120]}.md"
         captured = p["capture"].encode()
@@ -344,20 +430,16 @@ def build_bundle(
                 f"the digest does not link [[{page[:-3]}]] (links must carry the wiki/ path)"
             )
     write(digest_page, digest_text)
-    index = (vault / INDEX).read_text(encoding="utf-8")
+    index = read(INDEX)
     index = _insert_links(index, "Sources", [p[:-3] for p in pages])
     write(INDEX, _insert_links(index, "Sessions", [digest_page[:-3]]))
     kind = (
         "ingest" if pages else "save"
     )  # a digest with no new source is a save: ingest needs a ledger change
     entry = f"## [{utc_date}] {kind} | Daily research journal {local_date}: {len(pages)} paper note(s)\n\n- Digest: [[{digest_page[:-3]}]]\n"
-    write(LOG, _log_entry((vault / LOG).read_text(encoding="utf-8"), entry))
+    write(LOG, _log_entry(read(LOG), entry))
     section = f"{local_date}: {len(pages)} paper note(s) filed; digest [[{digest_page[:-3]}]]."
-    hot = (
-        hot_text
-        if hot_text is not None
-        else _hot((vault / HOT).read_text(encoding="utf-8"), section)
-    )
+    hot = hot_text if hot_text is not None else _hot(read(HOT), section)
     body = re.sub(r"\A---\r?\n.*?\r?\n---\r?\n", "", hot, flags=re.DOTALL)
     if len(body.split()) > HOT_WORDS or len(hot.encode()) > HOT_BYTES:
         raise VaultError(
@@ -369,7 +451,7 @@ def build_bundle(
         json.dumps(ledger, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
     )
     # The engine wants both ledgers written; no claim is added, because none was checked.
-    write(CLAIM_LEDGER, (vault / CLAIM_LEDGER).read_text(encoding="utf-8"))
+    write(CLAIM_LEDGER, read(CLAIM_LEDGER))
     return {
         "schema": "claude-obsidian.transaction.v1",
         "operation_id": operation_id,

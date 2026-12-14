@@ -28,6 +28,18 @@ ARXIV = re.compile(
     r"arxiv\.org[:/](?:abs/|pdf/)?(\d{4}\.\d{4,5})(v\d+)?", re.IGNORECASE
 )
 PII = re.compile(r"/pii/([SB][0-9X]{16})", re.IGNORECASE)
+# A DOI in running text may be a cited work or a dataset: only the publisher's own label counts.
+OWN_DOI = re.compile(
+    r"(?:^[ \t]*DOI|Published online:[^\n]{0,80}?\bdoi)[ \t]*:\s*(?:https?://(?:dx\.)?doi\.org/)?"
+    r"(10\.\d{4,9}/[^\s\"<>|?#&]+)",
+    re.IGNORECASE | re.MULTILINE,
+)
+BLOCK_TAGS = frozenset(
+    "address article aside blockquote br caption dd div dl dt figcaption figure footer h1 h2 h3 h4 h5 h6 header hr li ol p pre section table tr ul".split()  # noqa: SIM905
+)
+DOI_HEADER = 400  # characters: a publisher's own DOI line opens the text, a data citation does not
+HTMLISH = re.compile(r"</[a-z][a-z0-9]*>|<br\s*/?>", re.IGNORECASE)
+SCRIPTS = {"sup": "^(", "sub": "_("}
 DATE_FORMATS = (
     "%A, %B %d, %Y at %I:%M:%S %p",
     "%A, %B %d, %Y at %H:%M:%S",
@@ -70,15 +82,19 @@ class NnwClient:
             raise NnwError(
                 f"cannot start the NetNewsWire MCP server {command}: {e}"
             ) from e
-        self._request(
-            "initialize",
-            {
-                "protocolVersion": "2025-03-26",
-                "capabilities": {},
-                "clientInfo": {"name": "daily-research-journal", "version": "0.2"},
-            },
-        )
-        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        try:
+            self._request(
+                "initialize",
+                {
+                    "protocolVersion": "2025-03-26",
+                    "capabilities": {},
+                    "clientInfo": {"name": "daily-research-journal", "version": "0.2"},
+                },
+            )
+            self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        except BaseException:
+            self.__exit__()  # no `with` block is entered yet, so nothing else would reap it
+            raise
 
     def __enter__(self) -> Self:
         return self
@@ -228,13 +244,19 @@ def identify(article_id: str, url: str, text: str = "") -> dict[str, Any]:
         "arxiv_version": None,
         "pii": None,
     }
-    for source in (article_id, url, text):
-        m = DOI.search(unquote(source or ""))
-        if m:
-            out["doi"] = re.sub(
-                r"/(full|abstract|pdf|epdf)$", "", m.group(0).rstrip(".,;:)]}'")
-            ).lower()
-            break
+    plain = html_text(text) if "<" in text else text
+    own = OWN_DOI.search(plain)
+    if own and own.start() >= DOI_HEADER:
+        own = None
+    m = (
+        DOI.search(unquote(article_id or ""))
+        or DOI.search(unquote(url or ""))
+        or (DOI.search(own.group(1)) if own else None)
+    )
+    if m:
+        out["doi"] = re.sub(
+            r"/(full|abstract|pdf|epdf)$", "", m.group(0).rstrip(".,;:)]}'")
+        ).lower()
     for source in (article_id, url):
         m = ARXIV.search(source or "")
         if m:
@@ -304,12 +326,11 @@ def normalize(raw: dict[str, Any], feed_url: str | None = None) -> dict[str, Any
     elif good_url:
         key = f"url:{canonical_url(good_url)}"
     else:
-        key = (
-            "title:"
-            + hashlib.sha256(f"{title_key}\0{feed_url or feed}".encode()).hexdigest()[
-                :20
-            ]
+        # The article id keeps two broken records with the same (often cut) title apart.
+        seed = f"{title_key}\0{feed_url or feed}" + (
+            f"\0{field('id')}" if field("id") else ""
         )
+        key = "title:" + hashlib.sha256(seed.encode()).hexdigest()[:20]
     return {
         "key": key,
         "nnw_ids": [field("id")] if field("id") else [],
@@ -339,9 +360,22 @@ class _Text(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self._skip += tag in ("script", "style")
+        self._mark(tag, SCRIPTS.get(tag))
 
     def handle_endtag(self, tag: str) -> None:
         self._skip -= tag in ("script", "style") and self._skip > 0
+        self._mark(tag, ")" if tag in SCRIPTS else None)
+
+    def _mark(self, tag: str, script: str | None) -> None:
+        """Keep line breaks between blocks, cells apart, and 10<sup>3</sup> from reading as 103."""
+        if self._skip:
+            return
+        if script:
+            self.parts.append(script)
+        elif tag in BLOCK_TAGS:
+            self.parts.append("\n")
+        elif tag in ("td", "th"):
+            self.parts.append(" ")
 
     def handle_data(self, data: str) -> None:
         if not self._skip:
@@ -351,17 +385,18 @@ class _Text(HTMLParser):
 def html_text(html: str) -> str:
     parser = _Text()
     parser.feed(html)
-    return re.sub(
-        r"[ \t\r\f\v]+", " ", "\n".join(p.strip() for p in parser.parts if p.strip())
-    ).strip()
+    parser.close()  # flushes a trailing text run
+    lines = re.sub(r"[ \t\r\f\v\xa0]+", " ", "".join(parser.parts)).split("\n")
+    return "\n".join(line.strip() for line in lines if line.strip())
 
 
 def article_text(article: dict[str, Any]) -> str:
     """The longest body read_article returned: plain text, the HTML as text, or the summary."""
+    summary = str(article.get("summary") or "")
     options = [
         str(article.get("text") or ""),
         html_text(str(article.get("html") or "")),
-        str(article.get("summary") or ""),
+        html_text(summary) if HTMLISH.search(summary) else summary,
     ]
     return max(options, key=len).strip()
 

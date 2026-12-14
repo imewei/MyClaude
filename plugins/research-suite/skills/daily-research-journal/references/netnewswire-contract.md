@@ -47,12 +47,22 @@ The AppleScript bridge joins fields with `|` and records with a line break, and 
 | In the feed | What arrives | Helper |
 |---|---|---|
 | `\|` in a title | later fields shift: `url` holds the rest of the title, the date lands in `feed` | `bad-url`: malformed, URL discarded, shifted text still used for topic matching, recovered by `read_article` |
-| line break in a title | title cut, `url`, `feed` and date empty | malformed, recovered by `read_article` |
+| line break in a title | title cut, `url`, `feed` and date empty | malformed, recovered by `read_article`; read even when the text left matches no topic |
 | `\|` or line break in a summary | summary cut | used as far as it goes |
 | `\|` in a feed name (`list_feeds`) | `url` is not a URL | feed marked `MALFORMED`, cannot be approved |
 | no publication date | `""` | publication date unknown; discovery date recorded separately |
 | a value AppleScript cannot read as text | possibly the literal `missing value` (**unverified**) | treated as absent |
 | one unreadable article in a feed | the whole `get_articles` call fails | feed `FAILED`, retried next run |
+
+## Identity and text
+
+- A DOI identifies the article only when it is in the record's `id` or `url`, or on the publisher's own
+  labelled line (`DOI: …`, `Published online: …; doi:…`) near the start of the text. A DOI anywhere else
+  is taken as a cited work or a dataset. The labelled forms are **unverified**: no recorded feed showed one.
+- A record with no DOI, arXiv id, PII or URL is keyed by its title, feed and article id, so two cut
+  records with the same words stay two.
+- HTML is reduced to text with block elements on their own lines, `<sup>` as `^(…)` and `<sub>` as
+  `_(…)`: `10^(3) Pa`, never `103 Pa`.
 
 ## Coverage status
 
@@ -62,7 +72,7 @@ The AppleScript bridge joins fields with `|` and records with a line break, and 
 | `STALE_SUSPECTED` | the newest article is older than `stale_after_days`: a warning, not proof the feed is broken |
 | `SATURATED` | the limit was reached; older unseen articles may exist |
 | `MALFORMED` | at least one record arrived broken |
-| `FAILED` | the call failed |
+| `FAILED` | the call failed (a failed search prints `SEARCH_FAILED` with the phrase) |
 | `UNKNOWN` | no record carried a readable date, or the feed returned nothing |
 
 "No relevant articles in what was retrieved" is all a run can say. It cannot say that a publisher

@@ -33,6 +33,25 @@ named in the plan entry as `external_evidence`.
 A highly relevant paper with no abstract belongs in the reading queue. Do not drop it and do not invent a
 summary for it.
 
+## Priority
+
+The digest groups papers A, B and C. Priority is your judgement of how soon the user should read a
+paper. It is not the helper's `score`, which only orders the read budget, and not a probability. Judge
+on what the retrieved text shows, in this order: does it bear on a `core` topic (physical learning,
+directed aging, material memory, adaptive materials); does it concern the materials and dynamics the
+topics name; does it offer a method or theory the user could apply, above all one that links two of
+these; how recent is it (least weight).
+
+- **A, must read**: a core topic is the paper's own question or main result, not a passing mention; or,
+  outside the core, the result would change how a material or dynamics question in the topics is studied
+  or read. Expect few.
+- **B, worth reading**: clearly useful otherwise, including an ordinary pairing of a material or dynamics
+  question with a suitable method.
+- **C, reading queue**: may matter, but only metadata was retrieved or it is not read yet.
+
+Put the letter in the note's `priority` and one line on why in `relevance`. Evidence depth never raises
+or lowers priority: it limits what you may write.
+
 ## Writing rules
 
 - Keep three voices apart, each under its own heading: what the authors report, what you infer, and what
@@ -47,6 +66,10 @@ summary for it.
 - Leave `doi` and `url` empty when the record had none. Do not construct an identifier from a pattern.
 - Paraphrase briefly and point to the source. Do not paste abstracts into the note: the retrieved text is
   kept in the vault's `.raw/research-journal/` capture, which the note's provenance section names.
+
+- A cross-paper statement (support, contradiction, complementary method) needs two distinct works, each
+  linked, and is labelled as your interpretation. A preprint and its journal version, or two revisions
+  of one preprint, are one work. With fewer than two, write "none today".
 
 ## Claims
 

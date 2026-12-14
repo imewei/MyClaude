@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### daily-research-journal
+- Fixed: a second `read` could overwrite another paper's captured text; a DOI merely cited in a summary could become a paper's identity; cut records sharing a title were merged; `<sup>`/`<sub>` were flattened (`10^3` read as "10 3"); papers filed under a publisher URL could be filed again; failed searches and new versions of filed papers went unreported.
+- `plan` now refuses leftover template text and empty sections (the user's "Journal reflection" is exempt).
+- Added priority A/B/C criteria and the two-distinct-works rule for cross-paper statements.
+- Checked against the stub engine only; no run against a real claude-obsidian checkout or a live NetNewsWire.
+
 ## v4.1.0 (2026-12-12)
 
 ### Routing: fewer overlapping hubs, two commands become skills

@@ -1,6 +1,16 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+**daily-research-journal.** A second ``read`` can no longer overwrite another paper's captured
+text, a DOI merely cited in a summary no longer becomes a paper's identity, cut records sharing
+a title stay apart, ``<sup>``/``<sub>`` survive text extraction, papers filed under a publisher
+URL are not filed again, and failed searches and new versions of filed papers are reported.
+``plan`` refuses leftover template text and empty sections. Priority A/B/C criteria and a
+two-works rule for cross-paper statements are new. Checked against the stub engine only.
+
 v4.1.0 (2026-12-12)
 -------------------
 
