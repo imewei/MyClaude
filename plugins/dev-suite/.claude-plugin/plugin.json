@@ -52,6 +52,8 @@
     "./skills/dev-hub",
     "./skills/two-brain-tui",
     "./skills/two-brain-gui",
+    "./skills/three-brain-tui",
+    "./skills/three-brain-gui",
     "./skills/three-brain-flow",
     "./skills/two-brain-flow",
     "./skills/jev-skill-router",

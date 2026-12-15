@@ -1,7 +1,7 @@
 [project]
 name = "myclaude"
 version = "4.1.0"
-description = "Claude Code plugin suite with 27 expert agents, 13 registered commands, and 46 registered skills (hubs and workflow skills) routing to 176 sub-skills for AI-powered development, scientific computing, and research workflows"
+description = "Claude Code plugin suite with 27 expert agents, 13 registered commands, and 48 registered skills (hubs and workflow skills) routing to 176 sub-skills for AI-powered development, scientific computing, and research workflows"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

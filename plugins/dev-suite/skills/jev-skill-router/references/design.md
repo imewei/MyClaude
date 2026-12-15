@@ -84,6 +84,7 @@ Re-measured on 2026-12-14, after six commands became skills (`docs`, `eng-featur
 - **One label changed.** "Set up a GROMACS molecular dynamics simulation of a solvated protein" now chooses `science-suite:md-sim`, a candidate only since the conversion. It was added to that intent's acceptable skills; without it this is the run's one wrong `ROUTE`.
 - **The same ten intents were run twice.** No outcome changed between the two runs.
 - **A sweep on this run proposes the same `review` 0.65 and `fit` 0.20** as the last one, so the defaults were left alone again.
+- **Label corrected after this run.** `three-brain-gui` was restored, so "Get a second opinion from Codex and agy on this diff" now accepts it instead of `two-brain-gui`. The run did not have that skill in its catalogue: replayed against the new label, shortlist recall is 41 of 42 and the correct counts above are unchanged. Not re-measured.
 
 Limits: one catalogue, one model version, 60 intents (64 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 

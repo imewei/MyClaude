@@ -1,7 +1,7 @@
 Dev Suite
 =========
 
-Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 18 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
+Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 20 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
 **Version:** 4.1.0 | **12 Agents** | **9 Registered Commands** | **18 Registered Skills → 34 Sub-skills** | **7 Hook Events**
 
@@ -114,7 +114,7 @@ user-invoked only.
 Hub Skills
 ----------
 
-Skills use a hub architecture: 18 registered skills (hubs and workflow skills) route to 34 specialized sub-skills.
+Skills use a hub architecture: 20 registered skills (hubs and workflow skills) route to 34 specialized sub-skills.
 
 Hub: dev-hub (top-level router)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -122,7 +122,8 @@ Hub: dev-hub (top-level router)
 Entry-point router for the whole suite. Dispatches to the 12 domain hubs below
 (``architecture-and-infra``, ``backend-patterns``, ``ci-cd-pipelines``,
 ``data-and-security``, ``dev-workflows``, ``observability-and-sre``,
-``testing-and-quality``, ``two-brain-tui``, ``two-brain-gui``, ``three-brain-flow``,
+``testing-and-quality``, ``two-brain-tui``, ``two-brain-gui``, ``three-brain-tui``, ``three-brain-gui``,
+``three-brain-flow``,
 ``two-brain-flow``, ``jev-skill-router``).
 
 Hub: two-brain-tui (leaf hub)
@@ -140,6 +141,22 @@ The same four modes inside Herdr GUI on a laptop or desktop: Claude implements
 and arbitrates while Codex audits read-only through
 ``hc``. It does not run under the Herdr TUI and shares no files with
 ``two-brain-tui``. Also reachable from ``dev-workflows``.
+
+Hub: three-brain-tui (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Three-agent work inside Herdr TUI, including on HPC clusters: Claude implements
+and arbitrates while Codex and OMP audit the same frozen change read-only, for
+review, verification, debugging and cross-analysis. It does not run in the
+Herdr GUI. Also reachable from ``dev-workflows``.
+
+Hub: three-brain-gui (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The same four modes inside Herdr GUI on a laptop or desktop: Claude implements
+and arbitrates while Codex and Antigravity (``agy``) audit read-only through
+``hc``. It does not run under the Herdr TUI and shares no files with
+``three-brain-tui``. Also reachable from ``dev-workflows``.
 
 Hub: three-brain-flow (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -259,7 +276,8 @@ Hub: dev-workflows (5 sub-skills + 4 hubs)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Git, documentation, Airflow pipelines, and debugging. Also routes to the
-``two-brain-tui``, ``two-brain-gui``, ``three-brain-flow`` and ``two-brain-flow`` hubs.
+``two-brain-tui``, ``two-brain-gui``, ``three-brain-tui``, ``three-brain-gui``,
+``three-brain-flow`` and ``two-brain-flow`` hubs.
 
 - ``git-workflow`` — Branch strategies, commit conventions, conflict resolution
 - ``documentation-standards`` — README structure, API docs, ADRs

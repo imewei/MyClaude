@@ -1,7 +1,7 @@
 ---
 name: two-brain-tui
 description: |
-  This skill should be used inside the Herdr TUI (`HERDR_ENV=1`), typically on a supercomputer or HPC cluster, to orchestrate two agents: Claude Code (lead) and Codex (read-only auditor). Use it for cross-model code review, implementation verification, root-cause debugging and cross-analysis: "ask codex", "codex review", "second opinion", "cross-check", "verify this against the spec", a high-risk change (auth, billing, migrations, secrets, infra), or the same bug failing twice. Do NOT use when `HC_TERMINAL_ID` is set (that is the Herdr GUI on a laptop or desktop: use two-brain-gui), or for ordinary Q&A and simple edits.
+  This skill should be used inside the Herdr TUI (`HERDR_ENV=1`), typically on a supercomputer or HPC cluster, to orchestrate two agents: Claude Code (lead) and Codex (read-only auditor). Use it only when the user asks for Codex alone or for two-brain ("two-brain review", "codex only", "just codex"), for cross-model code review, implementation verification, root-cause debugging or cross-analysis. Do NOT use when `HC_TERMINAL_ID` is set (that is the Herdr GUI on a laptop or desktop: use two-brain-gui), for a general "ask codex", "second opinion" or "cross-check" (that is three-brain-tui), or for ordinary Q&A and simple edits.
 compatibility: Herdr TUI (https://herdr.dev/tui/docs/) with `herdr`, `jq`, `git` and `codex` on PATH.
 ---
 
