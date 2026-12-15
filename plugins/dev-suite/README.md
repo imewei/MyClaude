@@ -7,7 +7,7 @@ suite for zero-friction cross-concern agent delegation.
 ## Overview
 
 Dev Suite covers the complete software development lifecycle with 12 specialized agents
-(2 opus, 8 sonnet, 2 haiku), 9 registered slash commands, and 18 registered skills (hubs and workflow skills) routing to
+(2 opus, 8 sonnet, 2 haiku), 9 registered slash commands, and 20 registered skills (hubs and workflow skills) routing to
 34 sub-skills. From architecture design through CI/CD to production debugging, every
 engineering workflow is covered. Agents delegate across specializations automatically —
 software-architect delegates to quality-specialist for security audits, sre-expert hands
@@ -74,7 +74,7 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 | `/test-generate` | Generate comprehensive test suites |
 | `/workflow-automate` | Automate repeatable engineering workflows |
 
-## Skills (18 registered → 34 sub-skills)
+## Skills (20 registered → 34 sub-skills)
 
 `/git-branch` (finish, clean, rollback, worktree) and `/code-review` (local diff or PR) are
 skills: typed like commands, each loads one reference file per action or mode. So are `/docs`
@@ -93,6 +93,8 @@ Covers the complete SDLC:
 - **Documentation**: Standards and best practices
 - **Cross-model review**: `two-brain-tui` (Herdr TUI on supercomputers) and
   `two-brain-gui` (Herdr GUI on a laptop or desktop): Claude leads, Codex audits read-only
+- **Three-agent review**: `three-brain-tui` (Herdr TUI: Codex + OMP) and `three-brain-gui`
+  (Herdr GUI: Codex + Antigravity): Claude leads, both audit read-only
 - **Multi-agent delivery**: `three-brain-flow` (Herdr GUI: reviewed plan, worktree build, bounded
   review by Codex plus agy or OMP, draft PR) and `two-brain-flow` (the same with Claude and
   Codex only)

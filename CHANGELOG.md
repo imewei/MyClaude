@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### dev-suite: three-brain-gui and three-brain-tui restored
+- Both are back alongside `two-brain-gui` and `two-brain-tui`. Removing them was a mistake.
+- "ask codex", "second opinion" and "cross-check" route to three-brain; two-brain loads only when Codex alone or two-brain is asked for.
+- The restored skills gain the later two-brain fixes: 20-round limits, and an assessment-only request edits nothing.
+- The jev-skill-router calibration was measured without the two restored catalogue entries.
+
 ### daily-research-journal
 - Fixed: a second `read` could overwrite another paper's captured text; a DOI merely cited in a summary could become a paper's identity; cut records sharing a title were merged; `<sup>`/`<sub>` were flattened (`10^3` read as "10 3"); papers filed under a publisher URL could be filed again; failed searches and new versions of filed papers went unreported.
 - `plan` now refuses leftover template text and empty sections (the user's "Journal reflection" is exempt).

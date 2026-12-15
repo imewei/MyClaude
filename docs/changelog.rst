@@ -4,6 +4,12 @@ Changelog
 Unreleased
 ----------
 
+**dev-suite: three-brain-gui and three-brain-tui restored** alongside ``two-brain-gui`` and
+``two-brain-tui``. "ask codex", "second opinion" and "cross-check" route to three-brain;
+two-brain loads only when Codex alone or two-brain is asked for. The restored skills gain the
+20-round limits and the assessment-only rule. The jev-skill-router calibration was measured
+without the two restored catalogue entries.
+
 **daily-research-journal.** A second ``read`` can no longer overwrite another paper's captured
 text, a DOI merely cited in a summary no longer becomes a paper's identity, cut records sharing
 a title stay apart, ``<sup>``/``<sub>`` survive text extraction, papers filed under a publisher
