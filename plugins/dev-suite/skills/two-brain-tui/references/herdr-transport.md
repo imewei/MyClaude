@@ -22,7 +22,7 @@ Always start a fresh pane, and never prompt a pane this task did not start: it c
 Take the pane id from `.result.pane.pane_id`; never guess ids.
 
 ```bash
-herdr pane split --current --direction right --cwd "$PWD" --no-focus
+herdr pane split --current --direction right --cwd "<review worktree>" --no-focus
 ```
 
 Record the pane (below), then start Codex. Codex's connectors, hooks, web search and MCP servers run outside its sandbox, so switch them off. The arrays do not survive between Bash calls, so run this block in one call:
@@ -64,7 +64,7 @@ Herdr does not document how it passes the arguments after `--`, so keep every on
 Prompts are files, so there is no shell quoting and the run is reproducible. `--wait` blocks until Codex settles. Run this as one background Bash call:
 
 ```bash
-RUN="<run directory>"
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 [ -s "$RUN/codex.md" ] || { echo "missing prompt file in RUN=$RUN: nothing sent"; exit 1; }
 herdr agent prompt <codex> "Read $RUN/codex.md and follow it." --wait --timeout 900000 > "$RUN/codex.status.json" 2>&1; rc=$?
 echo "codex exit=$rc"; exit "$rc"

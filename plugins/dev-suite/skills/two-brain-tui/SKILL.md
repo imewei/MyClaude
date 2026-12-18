@@ -31,7 +31,7 @@ Read `references/herdr-transport.md` before the first `herdr` command. It has th
 | Step | Command |
 |---|---|
 | List agents | `herdr agent list` |
-| New pane | `herdr pane split --current --direction right --cwd "$PWD" --no-focus` |
+| New pane | `herdr pane split --current --direction right --cwd "<review worktree>" --no-focus` |
 | Start agent | `herdr agent start <name> --kind codex --pane <id> -- <read-only flags>` |
 | Prompt and wait | `herdr agent prompt <target> "<text>" --wait --timeout 900000` |
 | Wait only | `herdr agent wait <target> --timeout 600000` |
@@ -51,25 +51,27 @@ For code in Review, Verify or Debug, read `references/lead-skills.md` before dis
 
 ## 3. Freeze the target
 
-Run from the repository root. Create a private run directory **outside the worktree on a shared filesystem**, and reuse the path it prints. Shell variables do not survive between Bash calls, so every block below that uses `$RUN` or `$BASE` sets them on its first line: put the literal values there.
-
-```bash
-umask 077; mkdir -p "${SCRATCH:-$HOME/.cache}/two-brain-tui"; mktemp -d "${SCRATCH:-$HOME/.cache}/two-brain-tui/$(basename "$PWD")-$(date +%Y%m%d-%H%M%S)-XXXXXX"
-```
+Run from the repository root. The auditors review a **detached git worktree** under `.claude/worktrees/`, never your checkout and never a folder outside the repository. It holds the frozen change, and its `.run/` folder holds the run files (`$RUN`). It sits on the repository's own filesystem, so every node that sees the repository sees it. Shell variables do not survive between Bash calls, so every block below that uses `$REVIEW`, `$RUN` or `$BASE` sets them on its first line: put the literal values there.
 
 - **Frozen** means `git diff --quiet -- <paths of the change>` succeeds and no untracked file belongs to the change. Stage the change's files by name. Commit only if the user asked. Leave unrelated edits alone: never stage or stash them; mention them in the report, since the tests and the auditor see the working tree.
 - **BASE** is `HEAD` for uncommitted work, or the merge-base with the target branch for a branch.
 - Before every diff, run the tests (below) into `$RUN/test.log` and, in Debug, the failing command into `$RUN/failure.log`, and wait for a scheduler job to return. A run that rewrites a tracked file after the diff would leave the auditor a stale one.
 
+Create the review worktree once per task, at BASE, with the first block in [references/review-worktree.md](references/review-worktree.md), and reuse the path it prints as `<review worktree>` below. It must run outside the Bash sandbox.
+
 ```bash
-RUN="<run directory>" BASE=<base sha>
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"; BASE=<base sha>
 git diff --quiet -- <paths of the change> || { echo "not frozen (did the tests rewrite a file?): stage it and rerun the tests"; exit 1; }
 EXCLUDE=(); for p in '.env*' '*.env' 'secrets/**' 'secrets.y*ml' 'secrets.toml' 'secrets.json' 'secrets.ini' \
   '*credential*' '*credential*/**' '.netrc' 'id_rsa*' 'id_ed25519*' '*.pem' '*.key' '*.p12' '*.pfx'; do
   EXCLUDE+=(":(exclude,glob,icase)**/$p"); done
 git diff --cached "$BASE" -- <paths of the change> "${EXCLUDE[@]}" > "$RUN/review.diff"
 git diff --cached --name-only "$BASE" -- <paths of the change> "${EXCLUDE[@]}"
+# Rebuild the review worktree as BASE plus this diff (this discards any auditor writes).
+git -C "$REVIEW" reset -q --hard "$BASE" && git -C "$REVIEW" clean -fdq -e .run && git -C "$REVIEW" apply --binary "$RUN/review.diff"
 ```
+
+The worktree now holds the change as uncommitted edits; excluded files stay at BASE. If a `git -C "$REVIEW"` command fails with a read-only file system error, rerun it outside the sandbox.
 
 Read that file list before dispatch: name patterns cannot catch every secret. Compare it with the same command without `"${EXCLUDE[@]}"` and name the excluded files in the report, because an excluded source file has not been reviewed. Read-only stops writes, not reads: Codex can read any file your account can, inside or outside the repository, and sends what it reads off the cluster to its provider (OpenAI). So the exclusions also go into the prompt. If the change sits entirely in secret files, or the code may not leave the cluster or be shared with that provider (export-controlled, licensed or embargoed work), do not dispatch. Redact tokens and connection strings from logs before writing them to `$RUN`.
 
@@ -91,19 +93,19 @@ With a scheduler and no allocation, submit the project's job script with a block
 3. Snapshot the tree, then prompt Codex (`<skill-dir>` is this skill's base directory):
 
 ```bash
-RUN="<run directory>"
-bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.before"
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"
+{ bash <skill-dir>/scripts/tree-fingerprint.sh && echo "== review worktree" && (cd "$REVIEW" && bash <skill-dir>/scripts/tree-fingerprint.sh ':(exclude).run'); } > "$RUN/tree.before"
 ```
 
 If the script exits non-zero, stop: without a fingerprint there is no check. Edit nothing until Codex settles. Then confirm the tree did not move:
 
 ```bash
-RUN="<run directory>"
-bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"
+{ bash <skill-dir>/scripts/tree-fingerprint.sh && echo "== review worktree" && (cd "$REVIEW" && bash <skill-dir>/scripts/tree-fingerprint.sh ':(exclude).run'); } > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
 diff "$RUN/tree.before" "$RUN/tree.after" > "$RUN/tree.diff"; echo "diff exit=$?"; wc -l < "$RUN/tree.diff"
 ```
 
-Nothing changed only if `diff` exits 0 with 0 lines. Any other exit than 0 or 1, or `FINGERPRINT FAILED`, means the check did not run; say so. On exit 1, read all of `$RUN/tree.diff`, in parts if it is long: every line must be accounted for before continuing (a scheduler log appearing is one thing, an edited source file is another). The fingerprint covers tracked, untracked and ignored files, branches and the worktree list, but not the rest of `.git`, nested repositories or anything outside the worktree. Take both snapshots the same way (both inside the Bash sandbox, or both outside): the sandbox adds placeholder dotfiles. Report an auditor write to the user; do not revert it silently.
+Nothing changed only if `diff` exits 0 with 0 lines. Any other exit than 0 or 1, or `FINGERPRINT FAILED`, means the check did not run; say so. On exit 1, read all of `$RUN/tree.diff`, in parts if it is long: every line must be accounted for before continuing (a scheduler log appearing is one thing, an edited source file is another). The fingerprint covers tracked, untracked and ignored files, branches and the worktree list, but not the rest of `.git`, nested repositories or anything outside the worktree. It runs twice: in your checkout, which skips `.claude/worktrees/`, and in the review worktree, which skips `.run/`. Take both snapshots the same way (both inside the Bash sandbox, or both outside): the sandbox adds placeholder dotfiles. Report an auditor write to the user; do not revert it silently.
 
 ## 5. Cross-analyze and verify
 
@@ -129,7 +131,7 @@ To start another round:
 1. After step 5's fixes, keep the last round's files, then freeze again (section 3): stage by name, rerun into `test.log` (Debug: `failure.log` too), and take `review.diff` against the same BASE.
 
    ```bash
-   RUN="<run directory>"
+   REVIEW="<review worktree>"; RUN="$REVIEW/.run"
    mkdir -p "$RUN/round-<r>" && for f in "$RUN"/*; do if [ -f "$f" ]; then cp -p "$f" "$RUN/round-<r>/"; fi; done
    ```
 
@@ -150,6 +152,8 @@ Only confirmed findings about the target (the failure, the change and what the f
 
 Close only the pane this lead session started (see the transport reference). Leave the user's panes running.
 
+Then remove the review worktree with the second block in [references/review-worktree.md](references/review-worktree.md), unless the user wants to inspect it. `$RUN` goes with it, so put anything worth keeping in the report first.
+
 ```text
 [two-brain-tui] <mode> of <target> (BASE..HEAD or staged)
 Auditor: codex <answered | failed>
@@ -158,7 +162,7 @@ Auditor: codex <answered | failed>
 ## Result
 confirmed and fixed: N · rejected: N (reasons) · unverified: N
 Rounds: <r> of <limit>; ended: clean | limit | no reply | tree check failed; open: <findings or none>
-Tests: <command, job id, exit code>   Run files: <RUN path>
+Tests: <command, job id, exit code>   Review worktree: <REVIEW> (removed | kept)
 Not enforced: <launch restrictions that could not be applied, or none>
 Secrets: excluded from the diff and prompt only; read-only does not confine reading, so the auditor could open other files
 ```

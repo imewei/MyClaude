@@ -34,14 +34,14 @@ Run every script command as `bash <skill-dir>/scripts/flow.sh <command> <slug> â
 ## Stage 1: Plan
 
 1. **Requirements.** Load `superpowers:brainstorming` and settle scope and acceptance criteria with the user.
-2. `flow.sh init <slug> [repo]` prints the run folder `RUN` (under `~/.cache/three-brain-flow/`, outside the repository). Write the agreed spec to `RUN/request.md`.
+2. `flow.sh init <slug> [repo]` prints the run folder `RUN` (under `<repo>/.claude/flow/`: inside the repository, git-ignored through `.git/info/exclude`). Write the agreed spec to `RUN/request.md`.
 3. **Plan.** Load `superpowers:writing-plans` and write the plan to `RUN/plan.md`: objective, approach, files, tests, risks, open questions.
 4. **Review-fix loop** (below) with kind `plan`, until this session, Codex and the adaptive reviewer all confirm that the spec and plan are ready for implementation.
 5. **Stop and ask the user whether to build**, showing the objective, approach, open questions and each agent's sign-off. This is the cheap place to disagree. If the cap was hit, list the open items; only the user may choose to build anyway (`worktree --unreviewed-plan`, which is disclosed in the PR).
 
 ## Stage 2: Build
 
-1. `flow.sh worktree <slug>` creates branch `flow/<slug>` in `<repo>-worktrees/<slug>` from the base the repository reports and records the base commit. It replaces `superpowers:using-git-worktrees` here, because the state file must own the path.
+1. `flow.sh worktree <slug>` creates branch `flow/<slug>` in `<repo>/.claude/worktrees/flow-<slug>` (inside the repository, git-ignored) from the base the repository reports and records the base commit. It replaces `superpowers:using-git-worktrees` here, because the state file must own the path.
 2. Build in that worktree only. Load `superpowers:subagent-driven-development` to run the plan task by task, with `superpowers:test-driven-development` for every task; use `superpowers:executing-plans` instead when the tasks are tightly coupled or the user chose inline execution. Subagents are Claude: they build, they are not reviewers. On an unexpected failure, load `superpowers:systematic-debugging` before changing code.
 3. Commit, then `flow.sh tested <slug> <test command>`; it writes `RUN/test.log`, which reviewers read. Reviewers only see committed work. `tested` needs a clean tree before and after the run, so test caches and build output must be git-ignored; give several words to run a command as written, or one quoted argument for a shell line.
 4. Run the **review-fix loop** with kind `code`, until all three agents confirm the implementation is complete, correct and accurate against the plan.

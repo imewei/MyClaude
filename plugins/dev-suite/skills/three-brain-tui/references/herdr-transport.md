@@ -24,8 +24,8 @@ Always start fresh panes, and never prompt a pane this task did not start: it ca
 One new pane per agent. Take each pane id from `.result.pane.pane_id`; never guess ids.
 
 ```bash
-herdr pane split --current --direction right --cwd "$PWD" --no-focus   # Codex pane
-herdr pane split --current --direction down --cwd "$PWD" --no-focus    # OMP pane
+herdr pane split --current --direction right --cwd "<review worktree>" --no-focus   # Codex pane
+herdr pane split --current --direction down --cwd "<review worktree>" --no-focus    # OMP pane
 ```
 
 Record each pane (below), then start the agents. Codex's connectors, hooks, web search and MCP servers run outside its sandbox, so switch them off. The arrays do not survive between Bash calls, so run this block in one call:
@@ -81,7 +81,7 @@ Herdr does not document how it passes the arguments after `--`, so keep every on
 Prompts are files, so there is no shell quoting and the run is reproducible. `--wait` blocks until that agent settles, so start both and wait for both. Run this as one background Bash call:
 
 ```bash
-RUN="<run directory>"
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 [ -s "$RUN/codex.md" ] && [ -s "$RUN/omp.md" ] || { echo "missing prompt file in RUN=$RUN: nothing sent"; exit 1; }
 herdr agent prompt <codex> "Read $RUN/codex.md and follow it." --wait --timeout 900000 > "$RUN/codex.status.json" 2>&1 & c=$!
 herdr agent prompt <omp>   "Read $RUN/omp.md and follow it."   --wait --timeout 900000 > "$RUN/omp.status.json" 2>&1 & o=$!

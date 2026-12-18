@@ -41,25 +41,27 @@ For code in Review, Verify or Debug, read `references/lead-skills.md` before dis
 
 ## 3. Freeze the target
 
-Run from the repository root. Create a private run directory **outside the worktree** and reuse the path it prints. Shell variables do not survive between Bash calls, so every block below that uses `$RUN` or `$BASE` sets them on its first line: put the literal values there.
-
-```bash
-umask 077; mkdir -p "$HOME/.cache/two-brain-gui"; mktemp -d "$HOME/.cache/two-brain-gui/$(basename "$PWD")-$(date +%Y%m%d-%H%M%S)-XXXXXX"
-```
+Run from the repository root. The auditors review a **detached git worktree** under `.claude/worktrees/`, never your checkout and never a folder outside the repository. It holds the frozen change, and its `.run/` folder holds the run files (`$RUN`). Shell variables do not survive between Bash calls, so every block below that uses `$REVIEW`, `$RUN` or `$BASE` sets them on its first line: put the literal values there.
 
 - **Frozen** means `git diff --quiet -- <paths of the change>` succeeds and no untracked file belongs to the change. Stage the change's files by name. Commit only if the user asked. Leave unrelated edits alone and mention them in the report, since the tests and the auditor see the working tree.
 - **BASE** is `HEAD` for uncommitted work, or the merge-base with the target branch for a branch.
 - Before every diff, run the tests into `$RUN/test.log` and, in Debug, the failing command into `$RUN/failure.log`. A run that rewrites a tracked file after the diff would leave the auditor a stale one.
 
+Create the review worktree once per task, at BASE, with the first block in [references/review-worktree.md](references/review-worktree.md), and reuse the path it prints as `<review worktree>` below. It must run outside the Bash sandbox.
+
 ```bash
-RUN="<run directory>" BASE=<base sha>
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"; BASE=<base sha>
 git diff --quiet -- <paths of the change> || { echo "not frozen (did the tests rewrite a file?): stage it and rerun the tests"; exit 1; }
 EXCLUDE=(); for p in '.env*' '*.env' 'secrets/**' 'secrets.y*ml' 'secrets.toml' 'secrets.json' 'secrets.ini' \
   '*credential*' '*credential*/**' '.netrc' 'id_rsa*' 'id_ed25519*' '*.pem' '*.key' '*.p12' '*.pfx'; do
   EXCLUDE+=(":(exclude,glob,icase)**/$p"); done
 git diff --cached "$BASE" -- <paths of the change> "${EXCLUDE[@]}" > "$RUN/review.diff"
 git diff --cached --name-only "$BASE" -- <paths of the change> "${EXCLUDE[@]}"
+# Rebuild the review worktree as BASE plus this diff (this discards any auditor writes).
+git -C "$REVIEW" reset -q --hard "$BASE" && git -C "$REVIEW" clean -fdq -e .run && git -C "$REVIEW" apply --binary "$RUN/review.diff"
 ```
+
+The worktree now holds the change as uncommitted edits; excluded files stay at BASE. If a `git -C "$REVIEW"` command fails with a read-only file system error, rerun it outside the sandbox.
 
 Read that file list before dispatch: name patterns cannot catch every secret. Compare it with the same command without `"${EXCLUDE[@]}"` and name the excluded files in the report, because they were not reviewed. Read-only stops writes, not reads: Codex can read any file your account can, inside or outside the repository, and sends what it reads to its provider (OpenAI), so the exclusions also go into the prompt. If the change sits entirely in secret files, or the user may not share this code with that provider, do not dispatch. Redact tokens from logs before writing them to `$RUN`.
 
@@ -68,8 +70,8 @@ Read that file list before dispatch: name patterns cannot catch every secret. Co
 Write `$RUN/codex.md` from `references/dispatch-templates.md`, with absolute paths. Snapshot the tree (`<skill-dir>` is this skill's base directory):
 
 ```bash
-RUN="<run directory>"
-bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.before"
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"
+{ bash <skill-dir>/scripts/tree-fingerprint.sh && echo "== review worktree" && (cd "$REVIEW" && bash <skill-dir>/scripts/tree-fingerprint.sh ':(exclude).run'); } > "$RUN/tree.before"
 ```
 
 If the script exits non-zero, stop: without a fingerprint there is no check. Take both snapshots the same way, inside the Bash sandbox: it adds placeholder dotfiles that an unsandboxed run would not see.
@@ -77,14 +79,13 @@ If the script exits non-zero, stop: without a fingerprint there is no check. Tak
 The auditor is a **child terminal of this session**, named `tb-codex-$HC_TERMINAL_ID`.
 
 ```bash
-RUN="<run directory>"
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 [ -s "$RUN/codex.md" ] || { echo "missing prompt file in RUN=$RUN: nothing started"; exit 1; }
-ROOT=$(git rev-parse --show-toplevel)
 OFF=(); for f in hooks apps plugins browser_use browser_use_external computer_use in_app_browser image_generation; do OFF+=(--disable $f); done
 json=$(codex mcp list --json) && jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; .name | type == "string"))' <<<"$json" >/dev/null ||
   { echo "cannot read the MCP server list: nothing started"; exit 1; }
 MCP=(); for s in $(jq -r '.[].name' <<<"$json"); do MCP+=(-c "mcp_servers.$s.enabled=false"); done
-hc run --bg --name "tb-codex-$HC_TERMINAL_ID" --label owner=two-brain-gui --cwd "$ROOT" \
+hc run --bg --name "tb-codex-$HC_TERMINAL_ID" --label owner=two-brain-gui --cwd "$REVIEW" \
   env "PATH=$PATH" codex --no-daemon --sandbox read-only --ask-for-approval never "${OFF[@]}" "${MCP[@]}" -c 'web_search="disabled"' --no-alt-screen "$(cat "$RUN/codex.md")"
 ```
 
@@ -124,12 +125,12 @@ No end marker for `<n>`: still running or stopped early. No start marker: the to
 Edit nothing until Codex settles. Then confirm the tree did not move:
 
 ```bash
-RUN="<run directory>"
-bash <skill-dir>/scripts/tree-fingerprint.sh > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"
+{ bash <skill-dir>/scripts/tree-fingerprint.sh && echo "== review worktree" && (cd "$REVIEW" && bash <skill-dir>/scripts/tree-fingerprint.sh ':(exclude).run'); } > "$RUN/tree.after" || echo "FINGERPRINT FAILED"
 diff "$RUN/tree.before" "$RUN/tree.after" > "$RUN/tree.diff"; echo "diff exit=$?"; wc -l < "$RUN/tree.diff"
 ```
 
-Nothing changed only if `diff` exits 0 with 0 lines. On exit 1, read all of `$RUN/tree.diff` and account for every line. Any other exit, or `FINGERPRINT FAILED`, means the check did not run; say so. The fingerprint covers tracked, untracked and ignored files, branches and the worktree list, but not the rest of `.git`, nested repositories or anything outside the worktree. Report an auditor write to the user; do not revert it silently.
+Nothing changed only if `diff` exits 0 with 0 lines. On exit 1, read all of `$RUN/tree.diff` and account for every line. Any other exit, or `FINGERPRINT FAILED`, means the check did not run; say so. The fingerprint covers tracked, untracked and ignored files, branches and the worktree list, but not the rest of `.git`, nested repositories or anything outside the worktree. It runs twice: in your checkout, which skips `.claude/worktrees/`, and in the review worktree, which skips `.run/`. Report an auditor write to the user; do not revert it silently.
 
 ## 6. Cross-analyze and verify
 
@@ -155,7 +156,7 @@ To start another round:
 1. After step 5's fixes, keep the last round's files, then freeze again (section 3): stage by name, rerun into `test.log` (Debug: `failure.log` too), and take `review.diff` against the same BASE.
 
    ```bash
-   RUN="<run directory>"
+   REVIEW="<review worktree>"; RUN="$REVIEW/.run"
    mkdir -p "$RUN/round-<r>" && for f in "$RUN"/*; do if [ -f "$f" ]; then cp -p "$f" "$RUN/round-<r>/"; fi; done
    ```
 
@@ -164,7 +165,7 @@ To start another round:
 4. Check the findings as in steps 1-4 and add them to `$RUN/verdicts.md` under the round number.
 
 ```bash
-RUN="<run directory>"
+REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 [ -s "$RUN/codex.md" ] && hc send --wait "tb-codex-$HC_TERMINAL_ID" "Read $RUN/codex.md and follow it." --timeout 100
 ```
 
@@ -179,31 +180,7 @@ Only confirmed findings about the target (the failure, the change and what the f
 
 ## 7. Clean up and report
 
-Close only the terminal this session started, unless the user wants to keep it open in the GUI:
-
-```bash
-t=$(hc get "tb-codex-$HC_TERMINAL_ID" --json 2>/dev/null | jq -r --arg me "$HC_TERMINAL_ID" \
-  'select(.parent == $me and .labels.owner == "two-brain-gui") | .address')
-[ -n "$t" ] && hc kill "$t" >/dev/null && hc rm "$t" >/dev/null
-```
-
-The name alone does not prove ownership; the filter also requires this session as parent and the skill's label.
-
-Never `hc server stop` or `restart`.
-
-```text
-[two-brain-gui] <mode> of <target> (BASE..HEAD or staged)
-Auditor: codex <answered | failed>
-## Codex Code Review
-<findings with verdicts>
-## Result
-confirmed and fixed: N · rejected: N (reasons) · unverified: N
-Rounds: <r> of <limit>; ended: clean | limit | no reply | tree check failed; open: <findings or none>
-Tests: <command, exit code>   Run files: <RUN path>
-Secrets: excluded from the diff and prompt only; read-only does not confine reading, so the auditor could open other files on this machine
-```
-
-If Codex failed or was skipped, say so. Never write a review section for a model that did not answer, and never stand in for it yourself without labelling the section `[Claude Fallback]`.
+Before ending the run, read [references/report.md](references/report.md) and follow it.
 
 ## When to route without being asked
 

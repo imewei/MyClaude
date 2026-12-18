@@ -78,7 +78,7 @@ Environment variables, or `KEY=value` lines in `~/.config/three-brain-flow/env` 
 | `THREE_BRAIN_FLOW_PLAN_ROUNDS`, `THREE_BRAIN_FLOW_CODE_ROUNDS` | `20`, `20` | round caps |
 | `THREE_BRAIN_FLOW_FORGE` | from the origin URL | `github` (`gh`, pull request) or `gitlab` (`glab`, merge request); set it for a self-hosted GitLab whose host name lacks "gitlab". Unset, an `origin` that is a local path stops `ship` before it pushes |
 | `THREE_BRAIN_FLOW_READ_LINES` | `400` | screen lines `collect` reads |
-| `THREE_BRAIN_FLOW_ROOT` | `~/.cache/three-brain-flow` | where run folders live |
+| `THREE_BRAIN_FLOW_ROOT` | `<repo>/.claude/flow` | where run folders live; set it only to move them, and keep it inside the repository |
 
 A user's explicit choice ("use omp for this one") is `THREE_BRAIN_FLOW_ADAPTIVE=omp` on the `round` command.
 

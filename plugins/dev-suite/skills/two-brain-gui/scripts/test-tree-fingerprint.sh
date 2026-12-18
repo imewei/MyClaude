@@ -27,6 +27,14 @@ detects "edit to a tracked file"             'echo 2 >> tracked'
 detects "second edit to a modified file"     'echo 3 >> tracked'
 detects "new branch"                         'git branch side'
 detects "new worktree"                       'git worktree add -q --detach "$PWD/.git/wt"'
+mkdir -p .claude/worktrees/rev .run; echo 0 > .claude/worktrees/rev/seed; echo 0 > .run/seed
+before=$(bash "$script"); echo 1 > .claude/worktrees/rev/x
+if [ "$before" = "$(bash "$script")" ]; then pass=$((pass+1)); echo "ok   skips files under .claude/worktrees"
+else fail=$((fail+1)); echo "FAIL skips files under .claude/worktrees"; fi
+before=$(bash "$script" ':(exclude).run'); echo 1 > .run/x
+if [ "$before" = "$(bash "$script" ':(exclude).run')" ]; then pass=$((pass+1)); echo "ok   skips an extra pathspec"
+else fail=$((fail+1)); echo "FAIL skips an extra pathspec"; fi
+detects "a file the extra pathspec does not cover" 'echo 2 >> .run/x'
 # Flag the file before the first snapshot, so only the content changes between the two.
 git update-index --assume-unchanged tracked
 detects "edit to an assume-unchanged file"   'echo 5 >> tracked'
