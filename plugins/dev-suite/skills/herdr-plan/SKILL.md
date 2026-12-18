@@ -27,7 +27,7 @@ The default roster is Claude and Codex. "Add agy", "with omp" or "use all three"
 6. **Never invent quota.** Backend states come from the script; do not work around a provider limit. A blocked reviewer is dropped and the loss is disclosed.
 7. **Slow commands** go in a background Bash call, one `hc wait` per tool call with `--timeout 100`. Never sleep or poll.
 
-Run every script command as `bash <skill-dir>/scripts/herdr-flow.sh <command> <slug> …` (`<flow>` below). Slugs are `[a-z0-9_-]`, at most 32 characters. Shell variables do not survive between Bash calls: write literal paths. The superpowers skills below save files and commit in their own way; read `references/lead-skills.md` before Stage 2 for where this skill overrides them, and for how to commit.
+Run every script command as `bash <skill-dir>/scripts/herdr-flow.sh <command> <slug> …` (`<flow>` below), from inside the repository: a run is found from the current repository, and only `init` takes the repository path. Slugs are `[a-z0-9_-]`, at most 32 characters. Shell variables do not survive between Bash calls: write literal paths. The superpowers skills below save files and commit in their own way; read `references/lead-skills.md` before Stage 2 for where this skill overrides them, and for how to commit.
 
 ## Stage 1: Set up
 

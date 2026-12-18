@@ -54,8 +54,8 @@ tp_launch() { # $1 backend, $2 prompt file. Same flags as herdr-review/reference
       cmd+=("$(cat "$p")");;
     agy)
       cmd=(agy --model "$AGY_MODEL" --add-dir "$RUN" --settings '{"agentMode":"","toolPermission":"request-review","allowNonWorkspaceAccess":false,"permissions":{"deny":["write_file(*)","command(*)","unsandboxed(*)","mcp(*)","read_url(*)","execute_url(*)","download_url(*)"]}}' -i "$(cat "$p")");;
-    omp) # not yet run under hc: confirm the first launch on screen
-      cmd=(omp "--tools=read,grep,glob" --no-lsp --only-mcp=herdr-flow-none --add-dir "$RUN" "$(cat "$p")");;
+    omp) # ran once under hc (started, took the prompt); no --model unless HERDR_FLOW_OMP_MODEL is set, so omp uses its own default
+      cmd=(omp "--tools=read,grep,glob" --no-lsp --only-mcp=herdr-flow-none ${OMP_MODEL:+"--model=$OMP_MODEL"} --add-dir "$RUN" "$(cat "$p")");;
   esac
   hc run --bg --name "$name" --label owner=herdr-flow --label "run=$SLUG" --cwd "$cwd" env "PATH=$PATH" "${cmd[@]}" >/dev/null ||
     die "launch failed for $b" "if hc reports a read-only file system, rerun this command outside the Bash sandbox"

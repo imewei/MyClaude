@@ -14,6 +14,7 @@ Read this when a reviewer does not produce a complete reply, or before changing 
 | a login or expired-token message | needs the user, who must sign in on the cluster | `failover … AUTH_REQUIRED`, and tell the user |
 | an approval, permission or directory-trust dialog (`agent_blocked`, `agent_not_ready`) | a person must decide | show it to the user; never answer it yourself |
 | a crash, or the agent is gone | backend broken | `failover … UNAVAILABLE`; never relaunch with fewer restrictions |
+| a model or API error such as `410 Gone` (the model reached end of life) | that CLI's model is gone, or the CLI fell back to it because its own default has no API key in this terminal (seen under the GUI series with omp: `GEMINI_API_KEY` was exported only in `.zshrc`, so `hc` terminals lacked it) | `failover … UNAVAILABLE`, then tell the user to get the key into the terminal's environment (omp `/login`, or start Herdr from a shell that exports it) |
 | idle, BEGIN marker cut off the top | reply longer than the read | rerun `collect` with `HERDR_FLOW_READ_LINES=1000` |
 | idle, reply present but no markers, or no `VERDICT:` line | the reviewer ignored the format | `herdr agent prompt <name> "Repeat your findings in the required format, with both marker lines."`, then `collect` |
 | `agent_prompt_stalled` | submitted, no activity seen | `herdr agent get <name>` and read the pane before deciding |

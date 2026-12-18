@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### dev-suite: herdr-* skills checked against live tools
+- Trigger evals run (7 cases, 3 runs each, all pass; a one-run rerun with traces showed each case fired its own `dev-suite:herdr-*` skill, none fired on the small-edit case).
+- jev-skill-router re-measured on the working-tree catalogue (109 skills, `jev-1.14.0`, 70 intents): 31 of 35 correct on the tuning half and 26 of 35 on the held-out half, no wrong or needless route. The two "plan, build and ship" intents end in `REVIEW` because no skill does both. Thresholds unchanged.
+- Run live in the Herdr GUI (scratch repository): plan and build modes with real Codex reviewers, an omp failover, `tested`, a task sign-off, a ship refusal, and the `herdr-review` Codex launch block. omp ran on a retired fallback model (`410 Gone`) because its API key was missing from the terminal, so no omp review finished. Not run: anything in the TUI series (cluster only), `agy`, a push, a PR or MR.
+- omp: optional `HERDR_FLOW_OMP_MODEL` adds `--model=<value>`; unset, omp keeps its own default. The `410 Gone` seen live was a fallback: omp's default (`google/gemini-4-hydrogen`) needs `GEMINI_API_KEY`, which `hc` terminals do not inherit from `.zshrc`. With the key present and no `--model`, omp ran on Gemini 4 Hydrogen.
+- Docs: failure-modes gains a "model gone" row and a verified-live section; the skills say to run the script from inside the repository.
 ### dev-suite: three-brain-* and two-brain-* skills removed
 - Removed `three-brain-gui`, `three-brain-tui`, `three-brain-flow`, `two-brain-gui`, `two-brain-tui` and `two-brain-flow`. The `herdr-plan`, `herdr-build` and `herdr-review` skills and their `herdr-tui-*` twins replace them: "ask codex", "second opinion" and "cross-check" now route to `herdr-review`, and plan-to-PR delivery is `herdr-plan` followed by `herdr-build`.
 - Registered skills go from 26 back to 20. `test_two_brain_scripts.py` became `test_herdr_scripts.py` and now runs the herdr-* self-checks, which `make verify` did not run before.

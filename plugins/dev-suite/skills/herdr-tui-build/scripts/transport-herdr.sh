@@ -87,6 +87,7 @@ tp_launch() { # $1 backend, $2 prompt file
     omp)   # add only the flags the installed version has; --no-tools and --no-extensions would break Herdr's OMP integration
       omphelp=$(omp --help) || die "cannot read omp --help: omp not started"
       args=(--tools=read,grep,glob)
+      [ -z "$OMP_MODEL" ] || { tp_nospace "$OMP_MODEL" "HERDR_FLOW_OMP_MODEL"; args+=("--model=$OMP_MODEL"); }   # unset: omp keeps its own default
       for f in --only-mcp=herdr-flow-none --no-lsp; do
         if grep -qe "${f%%=*}" <<<"$omphelp"; then args+=("$f"); else log "not an omp flag here: ${f%%=*}"; fi
       done

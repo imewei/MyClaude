@@ -86,9 +86,13 @@ Re-measured on 2026-12-14, after six commands became skills (`docs`, `eng-featur
 - **A sweep on this run proposes the same `review` 0.65 and `fit` 0.20** as the last one, so the defaults were left alone again.
 - **Label corrected after this run.** `three-brain-gui` was restored, so "Get a second opinion from Codex and agy on this diff" now accepts it instead of `two-brain-gui`. The run did not have that skill in its catalogue: replayed against the new label, shortlist recall is 41 of 42 and the correct counts above are unchanged. Not re-measured.
 
-The six `three-brain-*` and `two-brain-*` skills were then removed. Their raw rows for the five intents that named them as the acceptable skill (indices 37 and 60 to 63) were deleted and the intents relabelled to `herdr-review` and `herdr-plan` or `herdr-build`, so those five are ungraded until `collect` runs again. The other raw rows still come from a catalogue that held the removed skills, so the 2026-12-13 and 2026-12-14 numbers above describe that catalogue, not today's.
-Six labelled intents were added after the six `herdr-*` skills were registered (`herdr-plan`, `herdr-build`, `herdr-review` and their `herdr-tui-*` twins): 70 intents, 35 per half. **Not re-measured:** `calibration-raw.jsonl` still holds the 64-intent run above, so `sweep` ignores the six new intents, and the older flow and review intents are graded against a catalogue without the `herdr-*` skills. Those skills overlap `three-brain-*` and `two-brain-*` in what they do, so expect some of the older intents to choose a `herdr-*` skill; run `collect` and `sweep`, then adjust the labels, before trusting the numbers.
-Limits: one catalogue, one model version, 60 intents (64 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
+Re-measured on 2026-12-18, after the six `herdr-*` skills replaced the six `three-brain-*` and `two-brain-*` skills. `calibration-raw.jsonl` now holds this run, collected fresh: 70 intents (the 64 above, with five relabelled, plus six for the `herdr-*` skills), 109 skills, model `jev-1.14.0`, thresholds unchanged. The catalogue was the repository working tree read through a temporary config directory (the installed plugin was still the older release). Five intents that named a removed skill as acceptable were relabelled to `herdr-review` (37) and to `herdr-plan` or `herdr-build` (60 to 63); no label was changed after seeing a result.
+- **Result:** 31 of 35 correct on the tuning half and 26 of 35 on the held-out half, with no wrong or needless `ROUTE`. The shortlist held an acceptable skill for 46 of 48 routable intents.
+- **The `herdr-*` intents (11):** nine routed to an accepted skill (0.74 to 1.00). Two ended in `REVIEW`: both ask to "plan, build and ship" in one request, and with no all-in-one skill left the router asks which of `herdr-plan` and `herdr-build` is wanted (60: `clarification_required`; 63: `herdr-build` at 0.47, `low_confidence`). That is the intended behaviour, so the labels were left alone.
+- **The same ten intents were run twice.** No outcome or chosen skill changed; scores differed by up to 0.13.
+- **A sweep on this run proposes `confidence` 0.60 instead of 0.65** (one more correct on the tuning half, none on the held-out half). That is within the run-to-run variation, so the defaults were left alone.
+- The 2026-12-13 and 2026-12-14 numbers above describe the catalogue of those dates, which held the removed skills; `calibration-raw-exclude.jsonl` is still the earlier run.
+Limits: one catalogue, one model version, 60 intents (70 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 
 ```bash
 python3 scripts/calibrate.py collect   # live: two requests per intent, skips intents already recorded
@@ -118,7 +122,7 @@ The credential patterns are a backstop, not a guarantee: they catch common key f
 
 ## Relation to multi-agent workflows
 
-Skill routing answers "which procedure applies". It does not choose an agent, a model, a tool or a workflow, and it does not read quota state. A workflow such as `three-brain-flow` keeps its own gates: a route, a declined route or an unavailable router changes none of them.
+Skill routing answers "which procedure applies". It does not choose an agent, a model, a tool or a workflow, and it does not read quota state. A workflow such as `herdr-build` keeps its own gates: a route, a declined route or an unavailable router changes none of them.
 
 ## Published evidence, with its limits
 
