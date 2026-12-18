@@ -1,0 +1,183 @@
+[
+  {
+    "intent": "Profile why our Next.js dashboard takes 3 seconds to first paint and cut the bundle size.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:app-developer"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Write a GitLab CI pipeline with a release stage and a security scan.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:automation-engineer"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Instrument our checkout service with traces and metrics and set an error budget.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:sre-expert"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Propose how to split this monolith into services and which events they publish.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:software-architect"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Write a tutorial and a changelog for the new subcommands of our CLI.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:documentation-expert"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Clean up this 300-line function by pulling out the duplicated logic.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:code-simplifier"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Check this Julia code for type instability and allocation problems. Report only, make no edits.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:quality-specialist",
+      "science-suite:julia-implementer"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Port this NumPy simulation loop to JAX with lax.scan and make it jit-safe.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:jax-pro"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Find the cause of the memory growth in my CUDA.jl training loop.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:julia-ml-hpc"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "My random forest overfits. Fix the validation design and add SHAP explanations.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:ml-expert"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Choose between a diffusion model and a normalizing flow for molecule generation and derive the loss.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:neural-network-master"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Detect chimera states in this Kuramoto network and quantify the synchronization.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:nonlinear-dynamics-expert"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Train a DeepONet on this parametric PDE and compare it with an FNO.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:pinn-engineer"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Speed up the asyncio part of this data pipeline and add type hints at the API boundary.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:python-pro"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Equilibrate a LAMMPS polymer melt and analyse the radial distribution function.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:simulation-expert"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Derive the fluctuation-dissipation relation for this Langevin system.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:statistical-physicist"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Model the stress relaxation of a vitrimer network from rheology data.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:continuum-mechanics-engineer"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Design the experiment and sample size for a randomized trial, then plan the meta-analysis.",
+    "expect": "ROUTE",
+    "accept": [
+      "research-suite:research-expert"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "What is the capital of Australia?",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "Change the port number in config.yaml from 8000 to 8080.",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "Show me the contents of the last file we edited.",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "Improve everything about the app.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "Fix the bug.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "Do the usual thing with the data.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "fresh"
+  }
+]

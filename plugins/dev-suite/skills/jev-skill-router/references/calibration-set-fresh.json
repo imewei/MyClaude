@@ -1,0 +1,199 @@
+[
+  {
+    "intent": "Set up a GitHub Actions workflow that builds and publishes our Python package when a tag is pushed.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:ci-cd-pipelines"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Help me write unit tests and edge-case tests for this date parsing function with pytest.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:testing-and-quality"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Design a REST API for a library catalogue with pagination and clear error responses.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:backend-patterns"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Add Prometheus alert rules and a Grafana dashboard for request latency.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:observability-and-sre"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "My branch is finished: merge it, delete it and clean up the worktree.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:git-branch"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Review my uncommitted changes for bugs before I commit them.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:code-review",
+      "code-review-and-quality"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Fit a hierarchical Bayesian model with NumPyro and check R-hat and effective sample size.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:bayesian-inference"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Write a JAX function and make it faster with jit and vmap.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:jax-computing"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Solve this stiff ODE system in Julia with DifferentialEquations.jl.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:sciml-and-diffeq"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Set up a LAMMPS simulation of a polymer melt and analyse the trajectory.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:simulation-and-hpc",
+      "science-suite:advanced-simulations",
+      "science-suite:science-hub"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Forecast monthly sales with ARIMA and test the series for stationarity.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:time-series-analysis"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Discover the governing equations from this noisy trajectory with SINDy.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:nonlinear-dynamics",
+      "science-suite:sciml-and-diffeq"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Peer review this manuscript and write the referee comments.",
+    "expect": "ROUTE",
+    "accept": [
+      "research-suite:scientific-review"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Turn my rough research notes into a concept note.",
+    "expect": "ROUTE",
+    "accept": [
+      "research-suite:research-spark",
+      "research-suite:research-hub"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Create a Claude Code hook that blocks dangerous bash commands.",
+    "expect": "ROUTE",
+    "accept": [
+      "plugin-dev:hook-development"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Build an MCP server that wraps our internal REST API.",
+    "expect": "ROUTE",
+    "accept": [
+      "mcp-server-dev:build-mcp-server"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Review this QML file for binding loops and slow delegates.",
+    "expect": "ROUTE",
+    "accept": [
+      "qt-development-skills:qt-qml-review"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Brainstorm the design of a new feature with me before any code is written.",
+    "expect": "ROUTE",
+    "accept": [
+      "superpowers:brainstorming"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "A test started failing after yesterday's merge. Find out why.",
+    "expect": "ROUTE",
+    "accept": [
+      "superpowers:systematic-debugging",
+      "debugging-and-error-recovery",
+      "mattpocock-skills:diagnosing-bugs"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Draw an architecture diagram of our three services.",
+    "expect": "ROUTE",
+    "accept": [
+      "diagram-design:diagram-design"
+    ],
+    "split": "fresh"
+  },
+  {
+    "intent": "Explain the difference between a mutex and a semaphore.",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "Fix the typo on line 3 of the README.",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "What is idempotency?",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "Make this better.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "fresh"
+  },
+  {
+    "intent": "Help me with the project.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "fresh"
+  }
+]

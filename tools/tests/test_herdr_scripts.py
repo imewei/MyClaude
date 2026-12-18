@@ -18,6 +18,7 @@ CHECKS = [
     "herdr-tui-build/scripts/test-transport-herdr.sh",
     "herdr-tui-plan/scripts/test-transport-herdr.sh",
     "jev-skill-router/scripts/selftest.py",
+    "jev-agent-router/scripts/selftest_agents.py",
 ]
 
 

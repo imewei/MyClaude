@@ -1,7 +1,7 @@
 ---
 name: jev-skill-router
 description: |
-  This skill should be used to pick which installed skill, if any, fits a task when several could apply or the right one is unclear, by asking TypeSafe Jev (a fast decision model) to rank the installed skill catalog. Use it for "which skill should I use", "route this to a skill", "pick a skill with Jev", "suggest a skill for this", "is there a skill for this", choosing a procedure for one subtask of a larger plan, or when asked to check, tune or measure Jev skill routing. Do NOT use when the user names the skill to use, when a loaded skill already covers the task, for ordinary Q&A and simple edits, or to choose an agent, model or tool (it selects skills only).
+  This skill should be used to pick which installed skill, if any, fits a task when several could apply or the right one is unclear, by asking TypeSafe Jev (a fast decision model) to rank the installed skill catalog. Use it for "which skill should I use", "route this to a skill", "pick a skill with Jev", "suggest a skill for this", "is there a skill for this", choosing a procedure for one subtask of a larger plan, or when asked to check, tune or measure Jev skill routing. Do NOT use when the user names the skill to use, when a loaded skill already covers the task, for ordinary Q&A and simple edits, or to choose a model or tool (it selects skills only). To choose a subagent use jev-agent-router.
 compatibility: python3 3.10+ and a TYPESAFE_API_KEY for https://api.typesafe.ai. Without the key it reports UNAVAILABLE and normal skill selection continues.
 ---
 

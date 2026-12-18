@@ -32,6 +32,13 @@
 - Gates have numbers: MCMC needs R-hat ≤ 1.01, ESS ≥ 400, BFMI ≥ 0.3 and no divergences, not just logging; gradient checks use a step sweep; reproducibility reruns in fresh processes. A failed gate stops after three attempts, and any Step 9 change reruns Steps 7 and 8.
 - `quality-specialist` is read-only and runs in the background, so this session now writes `plan.md` and `validation.md`. Four unrouted science-suite agents are added to the Step 4 table, `/benchmark` gets its required `--target` and `--backend`, and the unused `ScheduleWakeup` grant is dropped. The `description` is unchanged.
 
+### dev-suite: jev-agent-router
+- New registered skill. Asks TypeSafe Jev which installed subagent should take a task or one part of a plan, and returns `ROUTE` (agent, tools, model), `NO_AGENT`, `REVIEW` or `UNAVAILABLE`. It imports the Jev transport, reply checks and threshold gates from `jev-skill-router`; only the catalogue (enabled-plugin, project and user agents), the question wording and the `review` default are new.
+- Agents whose description says "never standalone" (the `/review-pr` passes) and the built-in agents are not ranked. `--no-edit-tools` drops agents that hold `Write` or `Edit`.
+- Registered skills go from 20 to 21. `selftest_agents.py` (46 checks, fake Jev, no network) runs under `make verify`.
+- Calibrated on 43 labelled agent intents plus 24 fresh ones (`jev-agent-router/references/calibration.md`). Jev's choice was always an acceptable agent on a routable intent (one uncovered request picked an agent that only the `confidence` and `probability` gates stopped, so those stay), but the skill router's `review` 0.60 sent 10 of 32 clear delegations to `REVIEW`; `review` is now 0.85 for this skill (fresh set 21 to 23 correct of 24, no wrong route). The other six thresholds are unchanged, and `calibrate_agents.py` collects the replies.
+- `jev-skill-router`: its thresholds are unchanged; `calibrate.py` gains `compare` (score a whole set under fixed thresholds) and `collect` no longer records or hides a failed request (it exits 1, and its default output follows `--set`). The 25 fresh intents (`calibration-set-fresh.json`) scored 21 correct with no wrong route, and no candidate change met the rule of two more correct intents (`jev-skill-router/references/design.md`).
+
 ## v4.1.0 (2026-12-12)
 
 ### Routing: fewer overlapping hubs, two commands become skills

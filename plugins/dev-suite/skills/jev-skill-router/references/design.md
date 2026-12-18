@@ -92,11 +92,18 @@ Re-measured on 2026-12-18, after the six `herdr-*` skills replaced the six `thre
 - **The same ten intents were run twice.** No outcome or chosen skill changed; scores differed by up to 0.13.
 - **A sweep on this run proposes `confidence` 0.60 instead of 0.65** (one more correct on the tuning half, none on the held-out half). That is within the run-to-run variation, so the defaults were left alone.
 - The 2026-12-13 and 2026-12-14 numbers above describe the catalogue of those dates, which held the removed skills; `calibration-raw-exclude.jsonl` is still the earlier run.
+Out-of-sample check on 2026-12-18, run to see whether any threshold change was worth making. `calibration-set-fresh.json` holds 25 intents written after the sweeps above (20 route, 3 plain, 2 unclear) and `calibration-raw-fresh.jsonl` their replies, one live request each on `jev-1.14.0` over 112 skills. The candidates and the rule were fixed before the run: adopt one only if it gains at least two correct intents on this set with no extra wrong route.
+
+- **Result at the current defaults:** 21 of 25 correct, no wrong or needless `ROUTE`. The misses were two near-equal hub pairs (`simulation-and-hpc` against `advanced-simulations`, `nonlinear-dynamics` against `sciml-and-diffeq`, confidence 0.47 to 0.51), `brainstorming` scored 0.28 for need, and one plain question ("Fix the typo on line 3 of the README") that scored need 0.83 while Jev chose no skill (`inconsistent_need`).
+- **No candidate met the rule.** `confidence` 0.60, `review` 0.70 and 0.85, and `need` 0.40 each changed nothing on the fresh set; `need` 0.25 gained one. On the 70 earlier intents `need` 0.25 gained two and `need` 0.25 with `review` 0.85 gained three, but those intents were read in earlier sweeps, so they cannot test a change. The defaults stay.
+- **The agent router measured the same gates on agents** (`jev-agent-router/references/calibration.md`) and moved only `review`, to 0.85, for that skill; `need` 0.25 showed the same small gain there and was held back for the same reason.
+
 Limits: one catalogue, one model version, 60 intents (70 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 
 ```bash
 python3 scripts/calibrate.py collect   # live: two requests per intent, skips intents already recorded
 python3 scripts/calibrate.py sweep     # offline: tune on one half, report both
+python3 scripts/calibrate.py compare --set references/calibration-set-fresh.json --candidate review=0.70 need=0.25   # offline: score a whole set under fixed thresholds
 ```
 
 Delete `calibration-raw.jsonl` first to collect afresh. Edit `calibration-set.json` for another catalogue: an intent whose acceptable skills are not installed cannot be graded fairly.

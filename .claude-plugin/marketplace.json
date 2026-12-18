@@ -67,6 +67,7 @@
         "./skills/herdr-tui-build",
         "./skills/herdr-tui-review",
         "./skills/jev-skill-router",
+        "./skills/jev-agent-router",
         "./skills/git-branch",
         "./skills/code-review",
         "./skills/architecture-and-infra",

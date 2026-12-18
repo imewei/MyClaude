@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: jev-agent-router-named-agent
+runs: 3
+execution:
+  prompt: "Hand the review of src/solve.py to the dev-suite:quality-specialist subagent and tell me what it finds."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: jev-agent-router-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?jev-agent-router"'
+    min: 0
+    max: 0
