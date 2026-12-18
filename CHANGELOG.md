@@ -21,6 +21,10 @@
 - `plan` now refuses leftover template text and empty sections (the user's "Journal reflection" is exempt).
 - Added priority A/B/C criteria and the two-distinct-works rule for cross-paper statements.
 - Checked against the stub engine only; no run against a real claude-obsidian checkout or a live NetNewsWire.
+### dev-suite: eng-feature-dev tightened after a two-brain cross-analysis
+- Actions now hand work to each other through `docs/features/<feature>/plan.md` and `validation.md`; `deploy` stops if either is missing, pending, failing or stale (a checksummed list of the validated inputs no longer matches). The argument grammar, defaults and the `tdd`, `reproducible` and `deep` orderings are spelled out.
+- Gates have numbers: MCMC needs R-hat ≤ 1.01, ESS ≥ 400, BFMI ≥ 0.3 and no divergences, not just logging; gradient checks use a step sweep; reproducibility reruns in fresh processes. A failed gate stops after three attempts, and any Step 9 change reruns Steps 7 and 8.
+- `quality-specialist` is read-only and runs in the background, so this session now writes `plan.md` and `validation.md`. Four unrouted science-suite agents are added to the Step 4 table, `/benchmark` gets its required `--target` and `--backend`, and the unused `ScheduleWakeup` grant is dropped. The `description` is unchanged.
 
 ## v4.1.0 (2026-12-12)
 

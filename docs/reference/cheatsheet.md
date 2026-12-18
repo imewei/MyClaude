@@ -58,7 +58,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 
 ### Engineering Feature Development
 1. `@software-architect` — design the system
-2. `/eng-feature-dev` — implement the core logic
+2. `/eng-feature-dev` — scientific-computing feature: `plan`, `build`, `deploy` or `full`
 3. `/test-generate` — create tests
 4. `/double-check` — validate before submitting
 
