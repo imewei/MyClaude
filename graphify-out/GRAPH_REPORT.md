@@ -1,7 +1,7 @@
 # Graph Report - herdr-verify  (2026-12-18)
 
 ## Corpus Check
-- 683 files · ~615,896 words
+- 683 files · ~616,662 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 6, .jsonl 2, .tsv 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9b6b70ca`
+- Built from commit: `a02ef144`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1890,14 +1890,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Full Valid Hook Event List (v2.1.126 schema)` --references--> `Stop`  [INFERRED]
   docs/claude-code-spec-compliance.md → plugins/research-suite/skills/daily-research-journal/scripts/drj.py
-- `Levels` --references--> `evidence_level()`  [INFERRED]
-  plugins/research-suite/skills/daily-research-journal/references/evidence-policy.md → plugins/research-suite/skills/daily-research-journal/scripts/drj_nnw.py
 - `Python ecosystem` --references--> `Engine`  [INFERRED]
   plugins/science-suite/skills/rare-events-sampling/SKILL.md → plugins/research-suite/skills/daily-research-journal/scripts/drj_vault.py
+- `Levels` --references--> `evidence_level()`  [INFERRED]
+  plugins/research-suite/skills/daily-research-journal/references/evidence-policy.md → plugins/research-suite/skills/daily-research-journal/scripts/drj_nnw.py
 - `Best Practices` --references--> `init_params()`  [INFERRED]
   plugins/science-suite/skills/turing-model-design/SKILL.md → plugins/science-suite/skills/jax-optimization-pro/examples/pure-functional-patterns.py
-- `Knowledge Base` --references--> `KnowledgeBase`  [INFERRED]
-  plugins/dev-suite/skills/fix-commit-errors/references/error-patterns.md → plugins/dev-suite/skills/fix-commit-errors/engine.py
+- `Core rules` --references--> `State`  [INFERRED]
+  plugins/research-suite/skills/_research-commons/code_architecture/julia_first_rules.md → plugins/research-suite/skills/numerical-prototype/templates/prototype_skeleton.py
 
 ## Import Cycles
 - None detected.
@@ -4295,7 +4295,7 @@ Nodes (3): Lead skills, Where `SKILL.md` wins, Which skills
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `main()` connect `main` to `bnn.py`, `numpy`, `result_enhancements_demo.py`, `jax_numpy`, `matplotlib_pyplot`, `jax`, `vqe_hydrogen.py`, `sys`, `callbacks_demo.py`, `time`, `hierarchical_model_template.py`, `concept_extractor.py`, `cfd_taylor_green.py`, `capture_recapture.py`, `formalism_code_reconcile.py`, `artifact_diff.py`, `baseball.py`, `dais_demo.py`, `dedupe_refs.py`, `compare_training_runs.py`, `bayesian-inference`, `bayesian_workflow_template.py`, `argparse`, `numpyro_example.py`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `HERDR_FLOW_ROOT`, `HERDR_FLOW_CONFIG`, `HC_TERMINAL_ID` to the rest of the system?**
@@ -4303,7 +4303,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `numpy` be split into smaller, more focused modules?**
   _Cohesion score 0.03986562150055991 - nodes in this community are weakly interconnected._
 - **Why does `mcmc-diagnostics skill` connect `bayesian-inference` to `bayesian-pinn`, `julia-mastery skill`, `statistical-physicist`, `julia-pro.md`, `bayesian-ude-workflow`?**
-  _High betweenness centrality (0.112) - this node is a cross-community bridge._
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
