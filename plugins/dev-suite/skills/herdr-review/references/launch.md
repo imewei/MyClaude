@@ -22,14 +22,14 @@ hc run --bg --name "hr-agy-$HC_TERMINAL_ID" --label owner=herdr-review --cwd "$R
 
 ## omp
 
-Run live once under `hc` (2026-12-18, through the herdr-flow transport, same flags): it started and took the prompt, but its configured default model had reached end of life (`410 Gone`), so no review finished. Confirm the first launch on screen. `--tools` limits OMP's built-in tools to reading, so it has no shell; `--only-mcp` loads only the named servers, so a name that matches none loads none; `--no-lsp` drops LSP tools. Do not add `--no-tools` or `--no-extensions`: Herdr reads OMP's state through an extension. Omit a flag the installed version rejects (`omp --help`) and list it in the report as not enforced.
+Run live once under `hc` (2026-12-18, through the herdr-flow transport, same flags): it started and took the prompt, but it ran on a retired model (`410 Gone`) because `GEMINI_API_KEY`, which its own default needs, was not in the `hc` terminal's environment, so no review finished. Confirm the first launch on screen. `--tools` limits OMP's built-in tools to reading, so it has no shell; `--only-mcp` loads only the named servers, so a name that matches none loads none; `--no-lsp` drops LSP tools. Do not add `--no-tools` or `--no-extensions`: Herdr reads OMP's state through an extension. Omit a flag the installed version rejects (`omp --help`) and list it in the report as not enforced.
 
 ```bash
 REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 hc run --bg --name "hr-omp-$HC_TERMINAL_ID" --label owner=herdr-review --cwd "$REVIEW" \
   env "PATH=$PATH" omp --tools=read,grep,glob --no-lsp --only-mcp=herdr-review-none "$(cat "$RUN/omp.md")"
 ```
-No `--model` is passed, so OMP uses its own default. If that model is gone (`410 Gone`) or has no API key (`No API key found for <provider>`), add `--model=<value>` for a model OMP has credentials for. OMP has no list-models flag: ask the user, and do not guess.
+No `--model` is passed, so OMP uses its own default. If OMP runs on an unexpected or retired model, check that the API key its default needs is in the terminal's environment: an `hc` terminal does not read `.zshrc`, and `/login` in OMP stores a key where it finds it.
 
 ## codex
 

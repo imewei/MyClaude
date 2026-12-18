@@ -88,7 +88,7 @@ for f in --only-mcp=herdr-tui-review-none --no-lsp; do
 done
 herdr agent start omp-<slug>-<HHMMSS> --kind omp --pane <pane> -- "${OMPF[@]}"
 ```
-No `--model` is passed, so OMP uses its own default. If that model is gone (`410 Gone`) or has no API key, add `--model=<value>` (no spaces) to `OMPF` for a model OMP has credentials for. OMP has no list-models flag: ask the user, and do not guess.
+No `--model` is passed, so OMP uses its own default. If OMP runs on an unexpected or retired model, check that the API key its default needs is in the pane's environment, or store it with `/login` in OMP.
 
 `--tools` limits OMP's built-in tools to reading, so it has no shell to run `git` and the diff is prepared as a file. `--only-mcp` loads only the named servers, so a name that matches none should load none; not confirmed on a cluster. Do not add `--no-tools` or `--no-extensions`: Herdr reads OMP's state through an extension. OMP extensions and custom tools may still load.
 

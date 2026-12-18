@@ -15,7 +15,7 @@ Read this when a reviewer does not produce a complete reply, or before changing 
 | `blocked` or `error` on a login or expired-token message | needs the user | `herdr-flow.sh failover … AUTH_REQUIRED`, and tell the user |
 | `blocked` on a trust or permission question | a person must decide | ask the user; never `hc send --force` |
 | terminal finished, crash text, launch rejected | backend broken | `herdr-flow.sh failover … UNAVAILABLE` |
-| `error` with a model or API error such as `410 Gone` (the model reached end of life) | that CLI's configured model is gone: not a fault of this skill | `herdr-flow.sh failover … UNAVAILABLE`, then tell the user to change that CLI's default model, or for omp set `HERDR_FLOW_OMP_MODEL=<model omp has a key for>` in `~/.config/herdr-flow/env` (seen live with omp) |
+| `error` with a model or API error such as `410 Gone` (the model reached end of life) | that CLI's model is gone, or the CLI fell back to it because its own default has no API key in this terminal (seen live with omp: `GEMINI_API_KEY` was exported only in `.zshrc`, so `hc` terminals lacked it) | `herdr-flow.sh failover … UNAVAILABLE`, then tell the user to get the key into the terminal's environment (omp `/login`, or start Herdr from a shell that exports it) |
 | `idle` or `done`, BEGIN marker cut off the top | reply longer than the read | rerun `collect` with `HERDR_FLOW_READ_LINES=1000` |
 | `idle` or `done`, reply present but no markers, or no `VERDICT:` line | the reviewer ignored the format | `hc send --wait <name> "Repeat your findings in the required format, with both marker lines."`, then `collect` |
 
@@ -44,14 +44,14 @@ Do not guess a state from the status word alone: read the screen. The four failu
 ## Verified live (2026-12-18, Herdr GUI, scratch repository with a local bare origin)
 
 - Plan mode with Codex and omp: `init`, `worktree`, `round`, `dispatch`, `collect`, `rule blocking`, a second round and `clean`. Codex returned two real reviews and the findings and verdict line were collected. On its first launch in a new repository Codex stopped at a folder-trust dialog, which the user accepted.
-- Failover: omp started and took the prompt, then failed with `410 Gone` because its configured default model had reached end of life. `failover … UNAVAILABLE` dropped it and closed its terminal, and the next round disclosed the reduced coverage.
+- Failover: omp started and took the prompt, then ran on a retired model (`410 Gone`) because the API key its own default needs was not in the terminal's environment. `failover … UNAVAILABLE` dropped it and closed its terminal, and the next round disclosed the reduced coverage.
 - Build mode with Codex: `tested` (it caught a `__pycache__` folder the test run left behind, as designed), a task round, a clean ruling that signed the task off, and a `ship` refusal after a later commit with no passing test run (nothing was pushed).
 - `clean` closed every `hf-*` terminal.
-- omp accepts `--model=gemini-4-hydrogen` but failed with `No API key found for google`: a pin only helps with a model whose provider omp has a key for. With `HERDR_FLOW_OMP_MODEL` unset, omp uses its own default.
+- omp's own default (`google/gemini-4-hydrogen` in its config) needs `GEMINI_API_KEY`, which an `hc` terminal does not inherit from `.zshrc`. Without the key omp ran on a retired model (`410 Gone`); with the key loaded and no `--model`, it ran on Gemini 4 Hydrogen (stopped at 30 s, so no finished review yet). No model pin is needed: the key has to reach the terminal.
 
 ## Not yet verified against live tools
 
-- Never completed live: an omp review (its model was dead), an `agy` round under these scripts, `round final`, a clean plan ruling, `ship` through to a push and a PR or MR, failover after a rate-limit or quota message, and a round with three reviewers.
+- Never completed live: an omp review (the first run hit the retired model; the run with the key was stopped before it replied), an `agy` round under these scripts, `round final`, a clean plan ruling, `ship` through to a push and a PR or MR, failover after a rate-limit or quota message, and a round with three reviewers.
 - The OMP launch line (`--tools=read,grep,glob --no-lsp --only-mcp=herdr-flow-none`) ran once under `hc`: it started and took the prompt, but no review finished. On the first successful use, read its screen and confirm it reports a status; if it reports none, completion still comes from the END marker.
 - `agy` is launched with `--settings` because the user's saved settings may auto-approve everything. Deny rules hold in every mode and these apply to this session only; `--mode plan` and `--sandbox` are not substitutes. Staying inside the workspace and the run folder is set there too and was not tested.
 - The GitLab path (`glab mr create`, `glab mr update`) was checked against `glab` 1.36 help text only; the MR URL is scraped from `glab`'s output.
