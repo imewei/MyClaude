@@ -33,7 +33,9 @@ def collect(args: argparse.Namespace) -> int:
         print("jev-skill-router is missing", file=sys.stderr)
         return 1
     agents = ra.build_catalog(
-        ra.claude_agent_sources(args.config, args.project), frozenset(args.exclude)
+        ra.claude_agent_sources(args.config, args.project),
+        frozenset(args.exclude),
+        args.no_edit_tools,
     )
     cfg = replace(ra.agent_defaults(), model=args.model, timeout=args.timeout)
     return cal.collect_into(args, agents, ra.route, cfg)
@@ -51,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--run", type=int, default=0, help="repeat number (0 is the set)")
     c.add_argument(
         "--exclude", nargs="+", default=[], help="agent names or ids to leave out"
+    )
+    c.add_argument(
+        "--no-edit-tools",
+        action="store_true",
+        help="rank only agents without Write or Edit, as route_agents.py does",
     )
     c.add_argument(
         "--config",

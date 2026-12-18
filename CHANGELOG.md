@@ -32,10 +32,20 @@
 - Gates have numbers: MCMC needs R-hat ≤ 1.01, ESS ≥ 400, BFMI ≥ 0.3 and no divergences, not just logging; gradient checks use a step sweep; reproducibility reruns in fresh processes. A failed gate stops after three attempts, and any Step 9 change reruns Steps 7 and 8.
 - `quality-specialist` is read-only and runs in the background, so this session now writes `plan.md` and `validation.md`. Four unrouted science-suite agents are added to the Step 4 table, `/benchmark` gets its required `--target` and `--backend`, and the unused `ScheduleWakeup` grant is dropped. The `description` is unchanged.
 
+### dev-suite: jev-skill-router and jev-agent-router hardening
+- A reply whose `choice` was a list or object crashed `ask()` with a `TypeError`; it is now `UNAVAILABLE` (`invalid_response`) in both routers.
+- An excluded catalogue entry no longer hides a symlinked alias of the same file, in both catalogues.
+- `calibrate.py sweep` refuses replies saved for a different label set or past the last label and reports how many labelled intents have no reply; the check is shared with `compare` and `collect`. A reply saved before hashes were recorded (the bundled `calibration-raw-exclude.jsonl`) is matched by index alone. `collect` also refuses to resume into a file written for a different catalogue size, so a filtered and an unfiltered collection cannot mix.
+- `calibrate_agents.py collect` takes `--no-edit-tools`, so a calibration can match a filtered catalogue.
+- `jev-agent-router` now advises routing without `--no-edit-tools` for ordinary read-only work (the filter also hides `julia-implementer`, whose description supports read-only audits) and stating "report only" in the agent's prompt.
+- `jev-skill-router` design notes show the shipped thresholds (`review` 0.60, `need` 0.55, `fit` 0.25) and SKILL.md distinguishes `sweep` (tunes) from `compare` (fixed replay).
+- Selftests: skill router 41 checks, agent router 53.
+- Open, each needs new live replies: the `need` question wording (a correct choice scored 0.28 to 0.51 on `need`), near-duplicate hub skills splitting probability, separating "unclear goal" from "no skill covers this", why two routable skills missed the shortlist, and a one-request path for small catalogues.
+
 ### dev-suite: jev-agent-router
 - New registered skill. Asks TypeSafe Jev which installed subagent should take a task or one part of a plan, and returns `ROUTE` (agent, tools, model), `NO_AGENT`, `REVIEW` or `UNAVAILABLE`. It imports the Jev transport, reply checks and threshold gates from `jev-skill-router`; only the catalogue (enabled-plugin, project and user agents), the question wording and the `review` default are new.
 - Agents whose description says "never standalone" (the `/review-pr` passes) and the built-in agents are not ranked. `--no-edit-tools` drops agents that hold `Write` or `Edit`.
-- Registered skills go from 20 to 21. `selftest_agents.py` (46 checks, fake Jev, no network) runs under `make verify`.
+- Registered skills go from 20 to 21. `selftest_agents.py` (53 checks, fake Jev, no network) runs under `make verify`.
 - Calibrated on 43 labelled agent intents plus 24 fresh ones (`jev-agent-router/references/calibration.md`). Jev's choice was always an acceptable agent on a routable intent (one uncovered request picked an agent that only the `confidence` and `probability` gates stopped, so those stay), but the skill router's `review` 0.60 sent 10 of 32 clear delegations to `REVIEW`; `review` is now 0.85 for this skill (fresh set 21 to 23 correct of 24, no wrong route). The other six thresholds are unchanged, and `calibrate_agents.py` collects the replies.
 - `jev-skill-router`: its thresholds are unchanged; `calibrate.py` gains `compare` (score a whole set under fixed thresholds) and `collect` no longer records or hides a failed request (it exits 1, and its default output follows `--set`). The 25 fresh intents (`calibration-set-fresh.json`) scored 21 correct with no wrong route, and no candidate change met the rule of two more correct intents (`jev-skill-router/references/design.md`).
 

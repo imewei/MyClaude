@@ -196,7 +196,6 @@ def build_catalog(
         )  # one file may be reachable through a symlink and a manifest
         if real in paths:
             continue
-        paths.add(real)
         agent = read_agent(file, prefix)
         if (
             agent is None
@@ -205,7 +204,8 @@ def build_catalog(
             or agent.id in exclude
             or (no_edit and has_edit_tools(agent))
         ):
-            continue
+            continue  # an excluded entry must not hide a symlinked alias of its file
+        paths.add(real)
         ids.add(agent.id)
         agents.append(agent)
     return sorted(agents, key=lambda a: a.id)

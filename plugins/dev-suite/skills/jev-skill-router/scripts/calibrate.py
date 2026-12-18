@@ -58,6 +58,18 @@ def intent_hash(text: str) -> str:
     return hashlib.sha1(text.encode()).hexdigest()[:10]
 
 
+def foreign(items: list[dict[str, Any]], recs: list[dict[str, Any]]) -> bool:
+    """True when a saved reply belongs to a different intent than the label at its index.
+    Replies saved before hashes were recorded carry none, so an in-range one is matched
+    by index alone; an index outside the labels is always foreign."""
+    return any(
+        not 0 <= rec["i"] < len(items)
+        or rec.get("h", intent_hash(items[rec["i"]]["intent"]))
+        != intent_hash(items[rec["i"]]["intent"])
+        for rec in recs
+    )
+
+
 def collect_into(
     args: argparse.Namespace,
     catalog: list[Any],
@@ -76,11 +88,15 @@ def collect_into(
         print(f"--only needs indexes 0 to {len(items) - 1}", file=sys.stderr)
         return 2
     saved = load_raw(args.out)
-    for rec in saved:
-        want = intent_hash(items[rec["i"]]["intent"]) if rec["i"] < len(items) else None
-        if rec.get("h", want) != want:
-            print(f"{args.out} holds replies for a different set", file=sys.stderr)
-            return 2
+    if foreign(items, saved):
+        print(f"{args.out} holds replies for a different set", file=sys.stderr)
+        return 2
+    if any(rec.get("eligible", len(catalog)) != len(catalog) for rec in saved):
+        print(
+            f"the catalogue changed since {args.out} was written: use a new --out",
+            file=sys.stderr,
+        )
+        return 2
     done = {(rec["i"], rec["run"]) for rec in saved}
     failed = 0
     text = args.out.read_text() if args.out.exists() else ""
@@ -205,7 +221,11 @@ def tune(pairs: list[tuple[dict[str, Any], dict[str, Any]]]) -> r.Config:
 
 def sweep(args: argparse.Namespace) -> int:
     items = json.loads(args.set.read_text())
-    recs = {rec["i"]: rec for rec in load_raw(args.raw) if rec["run"] == 0}
+    saved = load_raw(args.raw)
+    if foreign(items, saved):
+        print(f"{args.raw} holds replies for a different set", file=sys.stderr)
+        return 2
+    recs = {rec["i"]: rec for rec in saved if rec["run"] == 0}
     pairs = [(items[i], recs[i]) for i in sorted(recs)]
     routable = [(it, rec) for it, rec in pairs if it["expect"] == "ROUTE"]
     in_shortlist = sum(
@@ -232,6 +252,7 @@ def sweep(args: argparse.Namespace) -> int:
     ]
     report = {
         "intents": len(pairs),
+        "missing": len(items) - len(pairs),
         "models": sorted({rec.get("model", "none") for rec in recs.values()}),
         "shortlist_recall": f"{in_shortlist}/{len(routable)}",
         "tuned": thresholds,
@@ -252,16 +273,14 @@ def compare(args: argparse.Namespace) -> int:
     """Score every run-0 reply of a set under fixed configs; nothing is tuned."""
     items = json.loads(args.set.read_text())
     raw = args.raw or default_out(args.set)
+    saved = load_raw(raw)
+    if foreign(items, saved):
+        print(f"{raw} holds replies for a different set", file=sys.stderr)
+        return 2
     first: dict[int, dict[str, Any]] = {}
-    for rec in load_raw(raw):
-        if rec["run"] == 0 and rec["i"] < len(items):
+    for rec in saved:
+        if rec["run"] == 0:
             first.setdefault(rec["i"], rec)
-    for i, rec in first.items():
-        if rec.get("h", intent_hash(items[i]["intent"])) != intent_hash(
-            items[i]["intent"]
-        ):
-            print(f"{raw} holds replies for a different set", file=sys.stderr)
-            return 2
     pairs = [(items[i], first[i]) for i in sorted(first)]
     configs = {"default": r.Config()}
     for spec in args.candidate:

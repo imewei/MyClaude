@@ -257,6 +257,48 @@ def main() -> int:
         out["reason"] == "invalid_response",
     )
 
+    def serve(reply: Any) -> Any:
+        def send(_payload: Any) -> Any:
+            return reply
+
+        return send
+
+    odd_choices: list[Any] = [[], {}, ["c0"], 7]
+    for odd in odd_choices:
+        reply = {
+            "model": "m",
+            "answers": {
+                "q": {
+                    "type": "choice",
+                    "choice": odd,
+                    "confidence": 0.9,
+                    "probabilities": {"c0": 0.6, "c1": 0.4},
+                }
+            },
+        }
+        question = {"q": {"type": "choice", "criteria": {"c0": "a", "c1": "b"}}}
+        try:
+            r.ask(serve(reply), "m", "hi", question)
+            rejected = False
+        except r.Unavailable:
+            rejected = True
+        except TypeError:
+            rejected = False
+        check(f"a choice of {odd!r} is invalid_response, not a crash", rejected)
+
+    real = tmp / "alias/real"
+    real.mkdir(parents=True)
+    (real / "SKILL.md").write_text(
+        "---\nname: eps\ndescription: Alias test.\n---\nbody"
+    )
+    os.symlink(real, tmp / "alias/link")
+    pair = [("demo:", real / "SKILL.md"), ("", tmp / "alias/link/SKILL.md")]
+    check(
+        "an excluded entry does not hide its symlinked alias",
+        [s.id for s in r.build_catalog(pair, frozenset({"demo:eps"}))] == ["eps"]
+        and [s.id for s in r.build_catalog(pair, frozenset())] == ["demo:eps"],
+    )
+
     fake = Fake("on:beta")
     out = r.route(f"use {SECRETISH} to log in", skills, lambda: fake)
     check(

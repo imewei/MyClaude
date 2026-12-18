@@ -93,7 +93,8 @@ Only the Claude Code layout has been checked. Codex, agy and OMP folders are unt
 ```bash
 python3 <skill-dir>/scripts/route.py catalog      # what would be ranked, and under which ids
 python3 <skill-dir>/scripts/selftest.py           # offline self-check, no key or network
-python3 <skill-dir>/scripts/calibrate.py sweep    # replay the labelled set under the current thresholds
+python3 <skill-dir>/scripts/calibrate.py sweep    # tune on the tune half, report tune and held
+python3 <skill-dir>/scripts/calibrate.py compare --candidate review=0.70   # replay a whole set under fixed thresholds
 ```
 
 When a skill that should win is missed, fix its description before touching a threshold: the first ranking stage reads the first 300 characters of each description and nothing else (the final selection also sees full descriptions and body excerpts of the shortlist). Read `references/design.md` before changing thresholds or batch sizes, measuring accuracy, or wiring the router into a hook; it lists what is sent, where the defaults come from, and what has not been verified.
