@@ -85,7 +85,7 @@ user-invoked only.
    :description: Multi-dimensional validation with automated testing and security scanning.
 
 .. command:: /eng-feature-dev
-   :description: End-to-end feature development with customizable methodologies and deployment strategies.
+   :description: Scientific-computing feature development with plan, build, deploy and full actions, a written correctness plan, and a validation record.
 
 .. command:: /fix-commit-errors
    :description: Diagnose and fix CI/CD failures by analyzing logs, applying fixes, and rerunning workflows.
