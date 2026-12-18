@@ -22,7 +22,7 @@ hc run --bg --name "hr-agy-$HC_TERMINAL_ID" --label owner=herdr-review --cwd "$R
 
 ## omp
 
-Not yet run live under `hc`: confirm the first launch on screen. `--tools` limits OMP's built-in tools to reading, so it has no shell; `--only-mcp` loads only the named servers, so a name that matches none loads none; `--no-lsp` drops LSP tools. Do not add `--no-tools` or `--no-extensions`: Herdr reads OMP's state through an extension. Omit a flag the installed version rejects (`omp --help`) and list it in the report as not enforced.
+Run live once under `hc` (2026-12-18, through the herdr-flow transport, same flags): it started and took the prompt, but its configured default model had reached end of life (`410 Gone`), so no review finished. Confirm the first launch on screen. `--tools` limits OMP's built-in tools to reading, so it has no shell; `--only-mcp` loads only the named servers, so a name that matches none loads none; `--no-lsp` drops LSP tools. Do not add `--no-tools` or `--no-extensions`: Herdr reads OMP's state through an extension. Omit a flag the installed version rejects (`omp --help`) and list it in the report as not enforced.
 
 ```bash
 REVIEW="<review worktree>"; RUN="$REVIEW/.run"
