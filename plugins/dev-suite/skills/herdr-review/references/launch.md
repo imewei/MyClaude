@@ -29,6 +29,7 @@ REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 hc run --bg --name "hr-omp-$HC_TERMINAL_ID" --label owner=herdr-review --cwd "$REVIEW" \
   env "PATH=$PATH" omp --tools=read,grep,glob --no-lsp --only-mcp=herdr-review-none "$(cat "$RUN/omp.md")"
 ```
+No `--model` is passed, so OMP uses its own default. If that model is gone (`410 Gone`) or has no API key (`No API key found for <provider>`), add `--model=<value>` for a model OMP has credentials for. OMP has no list-models flag: ask the user, and do not guess.
 
 ## codex
 

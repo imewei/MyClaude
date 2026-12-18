@@ -69,6 +69,7 @@ ok "agents start slowest first, with the right kind and pane" '[ "$(grep "^agent
 ok "codex: read-only, no daemon, only the features this version has, MCP off" 'grep "^agent start.*--kind codex" $FAKE/herdr.args | grep -q -- "-- --no-daemon --sandbox read-only --ask-for-approval never --no-alt-screen -c web_search=disabled --disable hooks --disable apps --disable plugins -c mcp_servers.gh.enabled=false" && ! grep "^agent start.*--kind codex" $FAKE/herdr.args | grep -q browser_use'
 ok "agy: deny rules come from a settings file, so no quotes follow --" 'grep "^agent start.*--kind agy" $FAKE/herdr.args | grep -q -- "--settings $R/agy-settings.json" && grep -q "write_file" $R/agy-settings.json && ! grep "^agent start.*--kind agy" $FAKE/herdr.args | grep -q "[\"{]"'
 ok "omp: read-only tools, and only the flags this version has" 'grep "^agent start.*--kind omp" $FAKE/herdr.args | grep -q -- "-- --tools=read,grep,glob --only-mcp=herdr-flow-none --add-dir $R" && ! grep "^agent start.*--kind omp" $FAKE/herdr.args | grep -q -- "--no-lsp" && grep -q "not an omp flag here: --no-lsp" $T/err'
+ok "omp has no --model by default" '! grep "^agent start.*--kind omp" $FAKE/herdr.args | grep -q -- "--model"'
 ok "each reviewer is prompted with its prompt file" '[ "$(wc -l < $FAKE/prompts)" = 3 ] && grep -q "$(an p codex) :: Read $R/prompt-planr1-codex.md and follow it." $FAKE/prompts'
 ok "dispatch prints a wait command per reviewer" '[ "$(grep -c "herdr agent wait" $T/out)" = 3 ]'
 ok "our three panes are recorded in the git directory" '[ "$(grep -c "^$(hostname)	-	lead1	" $REC)" = 3 ]'
@@ -108,6 +109,15 @@ ok "build mode: task round starts both reviewers over herdr" '[ $rc = 0 ] && [ -
 reply b codex task1r1; reply b agy task1r1; f collect b codex; f collect b agy; f rule b clean
 ok "build mode: a clean ruling signs the task off" '[ $rc = 0 ] && [ "$(state .task_n b)" = 2 ]'
 f clean b; ok "build mode: clean closes both panes" '[ $rc = 0 ] && [ -z "$(ls $FAKE | grep "^agent\.hf-.*" | grep -v "notmine")" ]'
+
+# --- optional omp model pin -----------------------------------------------------------------------------------------
+f init pm --mode plan --reviewers omp "$T/repo"; f worktree pm; Wm=$T/repo/.claude/worktrees/plan-pm
+commit "$Wm" docs/superpowers/plans/m.md "plan" "docs: plan"; f round pm plan
+HERDR_FLOW_OMP_MODEL="bad model" f dispatch pm
+ok "a model name with a space is refused before any pane is started" '[ $rc = 1 ] && grep -q "HERDR_FLOW_OMP_MODEL contains a space or quote" $T/err'
+HERDR_FLOW_OMP_MODEL=gemini-4-hydrogen f dispatch pm
+ok "HERDR_FLOW_OMP_MODEL adds --model to omp" '[ $rc = 0 ] && grep "^agent start.*--kind omp" $FAKE/herdr.args | tail -1 | grep -q -- "--add-dir.*--model=gemini-4-hydrogen\|--model=gemini-4-hydrogen"'
+f clean pm
 
 # --- the engine is the same file in every skill that carries it -----------------------------------------------------------
 for sib in herdr-build herdr-plan herdr-tui-plan herdr-tui-build; do d="$HERE/../../$sib/scripts"

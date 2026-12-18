@@ -15,7 +15,7 @@ Read this when a reviewer does not produce a complete reply, or before changing 
 | `blocked` or `error` on a login or expired-token message | needs the user | `herdr-flow.sh failover … AUTH_REQUIRED`, and tell the user |
 | `blocked` on a trust or permission question | a person must decide | ask the user; never `hc send --force` |
 | terminal finished, crash text, launch rejected | backend broken | `herdr-flow.sh failover … UNAVAILABLE` |
-| `error` with a model or API error such as `410 Gone` (the model reached end of life) | that CLI's configured model is gone: not a fault of this skill | `herdr-flow.sh failover … UNAVAILABLE`, then tell the user to change that CLI's default model (seen live with omp) |
+| `error` with a model or API error such as `410 Gone` (the model reached end of life) | that CLI's configured model is gone: not a fault of this skill | `herdr-flow.sh failover … UNAVAILABLE`, then tell the user to change that CLI's default model, or for omp set `HERDR_FLOW_OMP_MODEL=<model omp has a key for>` in `~/.config/herdr-flow/env` (seen live with omp) |
 | `idle` or `done`, BEGIN marker cut off the top | reply longer than the read | rerun `collect` with `HERDR_FLOW_READ_LINES=1000` |
 | `idle` or `done`, reply present but no markers, or no `VERDICT:` line | the reviewer ignored the format | `hc send --wait <name> "Repeat your findings in the required format, with both marker lines."`, then `collect` |
 
@@ -47,6 +47,7 @@ Do not guess a state from the status word alone: read the screen. The four failu
 - Failover: omp started and took the prompt, then failed with `410 Gone` because its configured default model had reached end of life. `failover … UNAVAILABLE` dropped it and closed its terminal, and the next round disclosed the reduced coverage.
 - Build mode with Codex: `tested` (it caught a `__pycache__` folder the test run left behind, as designed), a task round, a clean ruling that signed the task off, and a `ship` refusal after a later commit with no passing test run (nothing was pushed).
 - `clean` closed every `hf-*` terminal.
+- omp accepts `--model=gemini-4-hydrogen` but failed with `No API key found for google`: a pin only helps with a model whose provider omp has a key for. With `HERDR_FLOW_OMP_MODEL` unset, omp uses its own default.
 
 ## Not yet verified against live tools
 

@@ -72,6 +72,7 @@ f dispatch p
 ok "three reviewers start as labelled bg children, slowest first" '[ $rc = 0 ] && [ "$(grep -c "^run --bg --name hf-.*--label owner=herdr-flow --label run=p" $FAKE/hc.args)" = 3 ] && [ "$(grep "^run --bg" $FAKE/hc.args | sed "s/.*--name hf-\([a-z]*\)-.*/\1/" | tr "\n" " ")" = "omp agy codex " ]'
 ok "codex is read-only, no daemon, MCP off" 'grep "name hf-codex-t9" $FAKE/hc.args | grep -q -- "--no-daemon --sandbox read-only --ask-for-approval never.*mcp_servers.gh.enabled=false"'
 ok "agy has deny rules and a pinned model; omp has read-only tools" 'grep "name hf-agy-t9" $FAKE/hc.args | grep "write_file" | grep -q -- "agy --model gemini-" && grep "name hf-omp-t9" $FAKE/hc.args | grep -q -- "--tools=read,grep,glob"'
+ok "omp has no --model by default, so it keeps its own default" '! grep "name hf-omp-t9" $FAKE/hc.args | grep -q -- "--model"'
 ok "no lens split: every reviewer gets the identical prompt" 'cmp -s $R/prompt-planr1-codex.md $R/prompt-planr1-agy.md && cmp -s $R/prompt-planr1-agy.md $R/prompt-planr1-omp.md && grep -q "review the whole target on your own" $R/prompt-planr1-omp.md'
 ok "reviewers get paths, not the spec text" 'grep -q "$W" $R/prompt-planr1-codex.md && ! grep -rq SECRET-SPEC-TEXT $FAKE/hc.args'
 ok "the prompt never spells the literal marker" '! grep -q "BEGIN_FINDINGS_" $R/prompt-planr1-codex.md'
@@ -183,6 +184,13 @@ git -C "$T/repo" worktree add -q --detach "$T/repo/.claude/worktrees/probe"
 (unset HERDR_FLOW_ROOT; cd "$T/repo/.claude/worktrees/probe" && bash "$FLOW" status dflt >"$T/out" 2>"$T/err"); rc=$?
 ok "a run is found again from inside a worktree" '[ $rc = 0 ] && grep -q "^run dflt  repo $T/repo$" $T/out'
 ok "run and worktree folders stay out of git status" '[ -z "$(git -C $T/repo status --porcelain)" ]'
+
+# --- optional omp model pin ----------------------------------------------------------------------------------
+f init pm --mode plan --reviewers omp "$T/repo"; f worktree pm; Wm=$T/repo/.claude/worktrees/plan-pm
+commit "$Wm" docs/superpowers/plans/2026-01-01-m.md "plan" "docs: plan"; f round pm plan
+HERDR_FLOW_OMP_MODEL=gemini-4-hydrogen f dispatch pm
+ok "HERDR_FLOW_OMP_MODEL adds --model to omp only" '[ $rc = 0 ] && grep "name hf-omp-t9" $FAKE/hc.args | tail -1 | grep -q -- "--model=gemini-4-hydrogen --add-dir"'
+f clean pm
 
 # --- the engine is the same file in every skill that carries it -----------------------------------------------------
 for sib in herdr-plan herdr-tui-plan herdr-tui-build; do d="$HERE/../../$sib/scripts"
