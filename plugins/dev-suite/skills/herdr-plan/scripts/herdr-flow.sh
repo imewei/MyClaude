@@ -3,7 +3,7 @@
 # The lead (Claude) writes and builds; the roster (codex by default, plus agy and/or omp when the user
 # names them) reviews read-only in terminals the transport starts. Every reviewer gets the same full lens.
 # Round caps, the verdict gate, the roster and the PR gate live here, not in a prompt.
-# Verdict/round discipline adapted from henrywang/herdr-workflow (MIT) and the three-brain-flow skill.
+# Verdict/round discipline adapted from henrywang/herdr-workflow (MIT) and the earlier three-brain-flow skill (removed; see git history).
 #
 #   herdr-flow.sh init     <slug> --mode plan|build [--reviewers codex,agy,omp] [--plan FILE] [--request FILE] [repo]
 #   herdr-flow.sh worktree <slug>                  branch <mode>/<slug> in <repo>/.claude/worktrees/<mode>-<slug>

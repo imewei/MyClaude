@@ -1,7 +1,7 @@
 ---
 name: dev-hub
 description: >-
-  Top-level router for software development lifecycle topics, with a dedicated track for scientific-computing code quality. Use for: FastAPI/asyncio backend services; full-stack web/mobile app development; system architecture (microservices/containers/cloud/CLI tools/Terraform/K8s); test automation/TDD/E2E/coverage/code review; numerical-precision and reproducibility validation for JAX/Julia scientific codebases; GitHub Actions/GitLab CI/deployment pipelines/security scanning/CI errors; Prometheus/Grafana/distributed tracing/SLOs/monitoring/observability/incident response; database schema/SQL optimization/caching/search/authentication/secrets management; Git workflow/technical documentation/Airflow data pipelines/scientific-computing debugging; cross-model review, verification, debugging and cross-analysis by Codex plus OMP or agy (Codex alone on request) in Herdr TUI or Herdr GUI (second opinion, ask codex, cross-check); the herdr-plan, herdr-build and herdr-review skills (herdr-tui-* under the TUI) for a reviewed spec and plan, a task-by-task build with review after each task, and standalone review, verification and debugging with Codex plus any of agy or OMP the user names.
+  Top-level router for software development lifecycle topics, with a dedicated track for scientific-computing code quality. Use for: FastAPI/asyncio backend services; full-stack web/mobile app development; system architecture (microservices/containers/cloud/CLI tools/Terraform/K8s); test automation/TDD/E2E/coverage/code review; numerical-precision and reproducibility validation for JAX/Julia scientific codebases; GitHub Actions/GitLab CI/deployment pipelines/security scanning/CI errors; Prometheus/Grafana/distributed tracing/SLOs/monitoring/observability/incident response; database schema/SQL optimization/caching/search/authentication/secrets management; Git workflow/technical documentation/Airflow data pipelines/scientific-computing debugging; multi-agent work in Herdr GUI or Herdr TUI with Codex as the default second agent and agy or OMP only when the user names them: the herdr-plan, herdr-build and herdr-review skills (herdr-tui-* under the TUI) for a reviewed spec and plan, a task-by-task build with review after each task, and review, verification, debugging and cross-analysis (second opinion, ask codex, cross-check).
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -32,9 +32,6 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [observability-and-sre](../observability-and-sre/SKILL.md) — Prometheus, Grafana, SLOs, distributed tracing, incident response
 - [data-and-security](../data-and-security/SKILL.md) — Databases, SQL optimization, secrets management, auth patterns
 - [dev-workflows](../dev-workflows/SKILL.md) — Git workflow, documentation, debugging, Airflow pipelines
-- [two-brain-tui](../two-brain-tui/SKILL.md) — Claude leads; Codex audits read-only in a Herdr TUI pane on supercomputers (review, verify, debug, cross-analysis)
-- [three-brain-tui](../three-brain-tui/SKILL.md) — Claude leads; Codex and OMP audit read-only in Herdr TUI panes on supercomputers (review, verify, debug, cross-analysis)
-- [three-brain-gui](../three-brain-gui/SKILL.md) — Claude leads; Codex and Antigravity (agy) audit read-only in Herdr GUI terminals on a laptop or desktop (same four modes)
 - [jev-skill-router](../jev-skill-router/SKILL.md) — Pick which installed skill fits a task, if any, by asking TypeSafe Jev to rank the catalog; advisory, with no-skill and unsure outcomes
 - [herdr-plan](../herdr-plan/SKILL.md) — Herdr GUI: brainstorm a spec and write a plan with superpowers, reviewed by Codex (plus agy or OMP when named) until ready, then a PR
 - [herdr-build](../herdr-build/SKILL.md) — Herdr GUI: build a plan task by task, each task reviewed, debugged and fixed until every agent confirms, then a draft PR
@@ -42,9 +39,6 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [herdr-tui-plan](../herdr-tui-plan/SKILL.md) — the same as herdr-plan under the Herdr TUI on supercomputers
 - [herdr-tui-build](../herdr-tui-build/SKILL.md) — the same as herdr-build under the Herdr TUI on supercomputers
 - [herdr-tui-review](../herdr-tui-review/SKILL.md) — the same as herdr-review under the Herdr TUI on supercomputers
-- [two-brain-flow](../two-brain-flow/SKILL.md) — Plan-to-PR delivery in Herdr GUI with Claude and Codex only: Codex-reviewed plan, worktree build, review rounds by a read-only Codex, draft pull request
-- [three-brain-flow](../three-brain-flow/SKILL.md) — Plan-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, bounded review by Codex plus agy or OMP, draft pull request
-- [two-brain-gui](../two-brain-gui/SKILL.md) — Claude leads; Codex audits read-only in a Herdr GUI terminal on a laptop or desktop (same four modes)
 
 ## Routing Decision Tree
 
@@ -78,24 +72,8 @@ What is the primary concern?
 +-- Generate or update docs for a module or a project?
 |   --> dev-suite:docs
 |
-+-- Second agent on a review, verification, or hard bug (Herdr TUI)?
-|   Triggers: second opinion, ask codex, ask omp, cross-check, "use all three"
-|   --> dev-suite:three-brain-tui (Codex + OMP)
-|
-+-- The same, in Herdr GUI (HC_TERMINAL_ID set, HERDR_ENV unset)?
-|   Triggers: second opinion, ask codex, ask agy, ask antigravity, cross-check, "use all three"
-|   --> dev-suite:three-brain-gui (Codex + agy)
-|
-+-- Codex alone asked for (two-brain, codex only, just codex)?
-|   --> dev-suite:two-brain-tui (Herdr TUI)
-|   --> dev-suite:two-brain-gui (Herdr GUI)
-|
-+-- Take a change from plan to draft PR with cross-model review (Herdr GUI)?
-|   Triggers: three-brain flow, herdr flow, multi-agent workflow, plan-build-review-ship
-|   --> dev-suite:three-brain-flow (Codex plus agy or OMP)
-|   --> dev-suite:two-brain-flow (Claude and Codex only)
-|
 +-- Write a spec and plan and have them reviewed until ready (herdr plan, plan with codex review)?
+|   End to end: herdr-plan, then herdr-build on its plan
 |   --> dev-suite:herdr-plan (Herdr GUI)
 |   --> dev-suite:herdr-tui-plan (Herdr TUI)
 |
@@ -103,7 +81,7 @@ What is the primary concern?
 |   --> dev-suite:herdr-build (Herdr GUI)
 |   --> dev-suite:herdr-tui-build (Herdr TUI)
 |
-+-- Review, verify or debug an existing change with Codex, plus agy or OMP when named (herdr review)?
++-- Second agent on a review, verification or hard bug (second opinion, ask codex, ask omp, ask agy, cross-check, use all three)?
 |   --> dev-suite:herdr-review (Herdr GUI)
 |   --> dev-suite:herdr-tui-review (Herdr TUI)
 |
@@ -133,18 +111,12 @@ What is the primary concern?
 | Generate or update docs for a module or project | dev-suite:docs |
 | Plan or build a scientific-computing feature | dev-suite:eng-feature-dev |
 | Which skill fits, route this to a skill, suggest a skill, Jev skill routing | dev-suite:jev-skill-router |
-| Three-brain flow, herdr flow, plan-build-review-ship, multi-agent workflow from request to draft PR (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:three-brain-flow |
-| Two-brain flow, plan-build-review-ship with Claude and Codex only, no agy or OMP (Herdr GUI) | dev-suite:two-brain-flow |
 | Herdr plan, write the spec and plan with codex review, brainstorm and plan, review until ready to implement (Herdr GUI) | dev-suite:herdr-plan |
 | Herdr build, implement the plan task by task, review each task, debug and fix until confirmed, draft PR (Herdr GUI) | dev-suite:herdr-build |
-| Herdr review, review or verify or debug this change with codex, add agy or omp (Herdr GUI) | dev-suite:herdr-review |
+| Herdr review, second opinion, ask codex, ask agy, ask omp, cross-check, use all three, review or verify or debug this change, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:herdr-review |
 | Herdr TUI plan, spec and plan with codex review on a cluster (Herdr TUI, `HERDR_ENV=1`) | dev-suite:herdr-tui-plan |
 | Herdr TUI build, implement the plan task by task with review after each task on a cluster (Herdr TUI) | dev-suite:herdr-tui-build |
-| Herdr TUI review, review or verify or debug this change with codex, add agy or omp (Herdr TUI) | dev-suite:herdr-tui-review |
-| Second opinion, ask codex, ask omp, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr TUI, `HERDR_ENV=1`) | dev-suite:three-brain-tui |
-| Second opinion, ask codex, ask agy, cross-check, use all three, multi-agent review, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:three-brain-gui |
-| Two-brain, codex only, just codex (Herdr TUI) | dev-suite:two-brain-tui |
-| Two-brain, codex only, just codex (Herdr GUI) | dev-suite:two-brain-gui |
+| Herdr TUI review, second opinion, ask codex, ask omp, ask agy, cross-check, use all three, review or verify or debug this change, adversarial verification, cross-analysis (Herdr TUI, `HERDR_ENV=1`) | dev-suite:herdr-tui-review |
 
 ## Workflow Commands
 
@@ -161,4 +133,4 @@ For an end-to-end run rather than reference material, use the matching command:
 - [ ] Ensure tests are planned or updated whenever implementation changes
 - [ ] Confirm observability hooks (logs, metrics, traces) are in scope for production changes
 - [ ] Check CI/CD pipeline is updated when new build steps or env vars are introduced
-- [ ] For second opinions, high-risk paths or repeated failures, use `dev-suite:three-brain-tui` in Herdr TUI and `dev-suite:three-brain-gui` in Herdr GUI (`two-brain-*` when Codex alone is asked for)
+- [ ] For second opinions, high-risk paths or repeated failures, use `dev-suite:herdr-review` in Herdr GUI and `dev-suite:herdr-tui-review` in Herdr TUI

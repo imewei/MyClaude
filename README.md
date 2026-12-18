@@ -16,7 +16,7 @@ MyClaude v4.1.0 uses a **hub-skill architecture**: skills are organized into hub
 
 | Suite | Agents | Commands | Hubs → Sub-skills | Hooks | Focus |
 |-------|--------|----------|-------------------|-------|-------|
-| [Dev Suite](plugins/dev-suite/) | 12 | 9 | 26 → 34 | 7 events | Full SDLC: architecture, CI/CD, testing, debugging |
+| [Dev Suite](plugins/dev-suite/) | 12 | 9 | 20 → 34 | 7 events | Full SDLC: architecture, CI/CD, testing, debugging |
 | [Research Suite](plugins/research-suite/) | 2 | 2 | 5 → 14 | 4 events | Peer review, daily journal-RSS digest into an Obsidian vault, research-spark pipeline (9-stage pipeline + optional theory and prototype tracks), methodology |
 | [Science Suite](plugins/science-suite/) | 13 | 2 | 23 → 128 | 5 events | JAX, Julia, physics, ML/DL/HPC, nonlinear dynamics |
 

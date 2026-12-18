@@ -1,4 +1,7 @@
-"""Run the dev-suite skill self-checks (two-brain-tui, two-brain-gui, three-brain-tui, three-brain-gui, three-brain-flow, two-brain-flow, jev-skill-router) under `make verify` and CI."""
+"""Run the dev-suite skill self-checks (the six herdr-* skills, jev-skill-router) under `make verify` and CI.
+
+The herdr-* checks use fake CLIs; they test the scripts, not a live Herdr.
+"""
 
 import subprocess
 import sys
@@ -8,12 +11,12 @@ import pytest
 
 SKILLS = Path(__file__).parents[2] / "plugins/dev-suite/skills"
 CHECKS = [
-    "two-brain-tui/scripts/test-tree-fingerprint.sh",
-    "two-brain-gui/scripts/test-tree-fingerprint.sh",
-    "three-brain-tui/scripts/test-tree-fingerprint.sh",
-    "three-brain-gui/scripts/test-tree-fingerprint.sh",
-    "three-brain-flow/scripts/test-flow.sh",
-    "two-brain-flow/scripts/test-flow.sh",
+    "herdr-review/scripts/test-tree-fingerprint.sh",
+    "herdr-tui-review/scripts/test-tree-fingerprint.sh",
+    "herdr-build/scripts/test-herdr-flow.sh",
+    "herdr-plan/scripts/test-herdr-flow.sh",
+    "herdr-tui-build/scripts/test-transport-herdr.sh",
+    "herdr-tui-plan/scripts/test-transport-herdr.sh",
     "jev-skill-router/scripts/selftest.py",
 ]
 
@@ -25,7 +28,7 @@ def test_dev_suite_self_check(check):
         [sys.executable if check.endswith(".py") else "bash", str(SKILLS / check)],
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=300,
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr

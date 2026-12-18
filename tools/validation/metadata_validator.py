@@ -571,12 +571,6 @@ class MetadataValidator:
     # Skills that lack a routing tree but are explicitly approved as user-facing standalones.
     # These may be added to plugin.json without triggering the tier-compliance warning.
     _TIER2_STANDALONE_WHITELIST: ClassVar[set[str]] = {
-        "two-brain-tui",  # dev-suite: Codex read-only audit in Herdr TUI
-        "two-brain-gui",  # dev-suite: Codex read-only audit in Herdr GUI
-        "three-brain-tui",  # dev-suite: Codex + OMP read-only audit in Herdr TUI
-        "three-brain-gui",  # dev-suite: Codex + agy read-only audit in Herdr GUI
-        "three-brain-flow",  # dev-suite: plan-to-PR multi-agent delivery in Herdr GUI
-        "two-brain-flow",  # dev-suite: plan-to-PR delivery with Claude and Codex only in Herdr GUI
         "herdr-plan",  # dev-suite: spec and plan with superpowers, reviewed until ready, Herdr GUI
         "herdr-build",  # dev-suite: plan built task by task, each task reviewed until confirmed, Herdr GUI
         "herdr-review",  # dev-suite: review, verify, debug and cross-analysis by two or more agents, Herdr GUI
