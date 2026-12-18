@@ -1,9 +1,9 @@
 Dev Suite
 =========
 
-Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 20 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
+Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 21 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
-**Version:** 4.1.0 | **12 Agents** | **9 Registered Commands** | **20 Registered Skills → 34 Sub-skills** | **7 Hook Events**
+**Version:** 4.1.0 | **12 Agents** | **9 Registered Commands** | **21 Registered Skills → 34 Sub-skills** | **7 Hook Events**
 
 Agents
 ------
@@ -114,7 +114,7 @@ user-invoked only.
 Hub Skills
 ----------
 
-Skills use a hub architecture: 20 registered skills (hubs and workflow skills) route to 34 specialized sub-skills.
+Skills use a hub architecture: 21 registered skills (hubs and workflow skills) route to 34 specialized sub-skills.
 
 Hub: dev-hub (top-level router)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -123,7 +123,7 @@ Entry-point router for the whole suite. Dispatches to the 12 domain hubs below
 (``architecture-and-infra``, ``backend-patterns``, ``ci-cd-pipelines``,
 ``data-and-security``, ``dev-workflows``, ``observability-and-sre``,
 ``testing-and-quality``, ``herdr-plan``, ``herdr-build``, ``herdr-review``, ``herdr-tui-plan``,
-``herdr-tui-build``, ``herdr-tui-review``, ``jev-skill-router``).
+``herdr-tui-build``, ``herdr-tui-review``, ``jev-skill-router``, ``jev-agent-router``).
 
 Hub: herdr-plan (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -158,6 +158,16 @@ short list closely, and returns one of ``ROUTE``, ``NO_SKILL``, ``REVIEW`` or
 ``UNAVAILABLE``. It needs a ``TYPESAFE_API_KEY``; without one, normal skill selection
 continues. Three thresholds were retuned on a 60-intent labelled set for one
 111-skill catalogue (``references/design.md``).
+
+Hub: jev-agent-router (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Advisory subagent selection through the same Jev engine. ``scripts/route_agents.py`` imports
+the transport, reply checks and threshold gates from ``jev-skill-router``, lists the agents of
+enabled plugins plus project and user agents (leaving out those that run "never standalone"),
+and returns one of ``ROUTE`` (with the agent's tools and model), ``NO_AGENT``, ``REVIEW`` or
+``UNAVAILABLE``. ``--no-edit-tools`` drops agents that can Write or Edit. It uses the skill
+router's thresholds, which were tuned on skills; no agent calibration has been run.
 
 Hub: git-branch (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^

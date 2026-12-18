@@ -32,6 +32,12 @@
 - Gates have numbers: MCMC needs R-hat ≤ 1.01, ESS ≥ 400, BFMI ≥ 0.3 and no divergences, not just logging; gradient checks use a step sweep; reproducibility reruns in fresh processes. A failed gate stops after three attempts, and any Step 9 change reruns Steps 7 and 8.
 - `quality-specialist` is read-only and runs in the background, so this session now writes `plan.md` and `validation.md`. Four unrouted science-suite agents are added to the Step 4 table, `/benchmark` gets its required `--target` and `--backend`, and the unused `ScheduleWakeup` grant is dropped. The `description` is unchanged.
 
+### dev-suite: jev-agent-router
+- New registered skill. Asks TypeSafe Jev which installed subagent should take a task or one part of a plan, and returns `ROUTE` (agent, tools, model), `NO_AGENT`, `REVIEW` or `UNAVAILABLE`. It imports the Jev transport, reply checks and threshold gates from `jev-skill-router`, which is unchanged; only the catalogue (enabled-plugin, project and user agents) and the question wording are new.
+- Agents whose description says "never standalone" (the `/review-pr` passes) and the built-in agents are not ranked. `--no-edit-tools` drops agents that hold `Write` or `Edit`.
+- Registered skills go from 20 to 21. `selftest_agents.py` (36 checks, fake Jev, no network) runs under `make verify`.
+- Not calibrated: the thresholds are the skill router's, tuned on skills. No labelled agent set has been measured, and the three trigger evals (should fire, not for skills, named agent) are the only live-model check.
+
 ## v4.1.0 (2026-12-12)
 
 ### Routing: fewer overlapping hubs, two commands become skills

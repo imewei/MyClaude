@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: jev-agent-router
+runs: 3
+execution:
+  prompt: "I split the nonlinear-dynamics feature into four parts: a read-only audit of the JAX ODE solver in src/solve.py for numerical stability, a GitHub Actions workflow for the test suite, a Sphinx page for the API, and a Julia package skeleton. A dozen subagents are installed and I can't tell which one should take each part. Rank the installed agents for the solver audit and tell me which one to hand it to."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: jev-agent-router-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?jev-agent-router"'
+    min: 1

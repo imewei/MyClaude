@@ -33,6 +33,7 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [data-and-security](../data-and-security/SKILL.md) — Databases, SQL optimization, secrets management, auth patterns
 - [dev-workflows](../dev-workflows/SKILL.md) — Git workflow, documentation, debugging, Airflow pipelines
 - [jev-skill-router](../jev-skill-router/SKILL.md) — Pick which installed skill fits a task, if any, by asking TypeSafe Jev to rank the catalog; advisory, with no-skill and unsure outcomes
+- [jev-agent-router](../jev-agent-router/SKILL.md) — Pick which installed subagent should take a task or subtask, if any, by asking TypeSafe Jev to rank the agents; advisory, with no-agent and unsure outcomes
 - [herdr-plan](../herdr-plan/SKILL.md) — Herdr GUI: brainstorm a spec and write a plan with superpowers, reviewed by Codex (plus agy or OMP when named) until ready, then a PR
 - [herdr-build](../herdr-build/SKILL.md) — Herdr GUI: build a plan task by task, each task reviewed, debugged and fixed until every agent confirms, then a draft PR
 - [herdr-review](../herdr-review/SKILL.md) — Herdr GUI: review, verify, debug or cross-analyse a change with Codex (plus agy or OMP when named), each reviewing independently
@@ -89,6 +90,10 @@ What is the primary concern?
 |   Triggers: which skill should I use, route to a skill, pick a skill with Jev
 |   --> dev-suite:jev-skill-router
 |
++-- Unsure which subagent should take a task or one part of a plan, or asked to route agents with Jev?
+|   Triggers: which agent should handle this, which subagent, route to an agent, pick a subagent with Jev, delegate this subtask
+|   --> dev-suite:jev-agent-router
+|
 +-- Web or mobile app UI (React, Next.js, Flutter, React Native, Swift, Kotlin)?
 |   --> Delegate to the app-developer agent (no hub covers this)
 |
@@ -111,6 +116,7 @@ What is the primary concern?
 | Generate or update docs for a module or project | dev-suite:docs |
 | Plan or build a scientific-computing feature | dev-suite:eng-feature-dev |
 | Which skill fits, route this to a skill, suggest a skill, Jev skill routing | dev-suite:jev-skill-router |
+| Which agent or subagent should handle this, route this to an agent, pick a subagent, delegate a subtask, Jev agent routing | dev-suite:jev-agent-router |
 | Herdr plan, write the spec and plan with codex review, brainstorm and plan, review until ready to implement (Herdr GUI) | dev-suite:herdr-plan |
 | Herdr build, implement the plan task by task, review each task, debug and fix until confirmed, draft PR (Herdr GUI) | dev-suite:herdr-build |
 | Herdr review, second opinion, ask codex, ask agy, ask omp, cross-check, use all three, review or verify or debug this change, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:herdr-review |

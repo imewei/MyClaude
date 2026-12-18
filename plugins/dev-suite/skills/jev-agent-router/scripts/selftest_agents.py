@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Offline self-check for route_agents.py: no key, no network, a fake Jev.
+
+Run: python3 selftest_agents.py
+The fake Jev is the one jev-skill-router's selftest uses; it is loaded from that skill.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+SIBLING = HERE.parents[1] / "jev-skill-router" / "scripts"
+sys.path.insert(0, str(HERE))
+import route_agents as ra
+
+r = ra.r
+# A different module name: ours is also called selftest and would shadow the sibling's.
+spec = importlib.util.spec_from_file_location("skill_selftest", SIBLING / "selftest.py")
+assert spec and spec.loader
+skill_selftest = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(skill_selftest)
+Fake = skill_selftest.Fake
+
+passed = failed = 0
+SECRETISH = (
+    "tok" + "en: " + "abcdefgh" + "12345678"
+)  # built here so scanners stay quiet
+
+
+def check(name: str, ok: bool) -> None:
+    global passed, failed
+    passed, failed = passed + bool(ok), failed + (not ok)
+    print(("ok   " if ok else "FAIL ") + name)
+
+
+def agent(folder: Path, name: str, front: str, body: str = "You are an agent.") -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{name}.md"
+    path.write_text(f"---\n{front}\n---\n\n{body}\n")
+    return path
+
+
+def main() -> int:
+    tmp = Path(tempfile.mkdtemp(prefix="jev-agent-selftest-"))
+    config, project = tmp / "claude", tmp / "project"
+
+    # --- frontmatter: the three ways `tools` is written ---
+    def tools_of(value: str) -> str:
+        path = agent(tmp / "t", "x", f"name: x\ndescription: Does x.\ntools: {value}")
+        found = ra.read_agent(path, "")
+        return found.tools if found else "NONE"
+
+    check("tools as a comma list", tools_of("Read, Grep, Bash") == "Read, Grep, Bash")
+    check("tools as an inline array", tools_of('["Write", "Read"]') == "Write, Read")
+    path = agent(
+        tmp / "t", "y", "name: y\ndescription: Does y.\ntools:\n  - Read\n  - Edit"
+    )
+    found = ra.read_agent(path, "")
+    check("tools as a dash list", found is not None and found.tools == "Read, Edit")
+    lone_agent = ra.read_agent(agent(tmp / "t", "z", "name: z\ndescription: Z."), "")
+    readonly = ra.read_agent(
+        agent(tmp / "t", "w", "name: w\ndescription: W.\ntools: Read, Grep, Bash"), ""
+    )
+    check(
+        "unlisted tools mean edit access",
+        lone_agent is not None and ra.has_edit_tools(lone_agent),
+    )
+    check(
+        "a read-only tool list has none",
+        readonly is not None and not ra.has_edit_tools(readonly),
+    )
+
+    # --- discovery: Claude Code layout ---
+    on, off = tmp / "cache/on", tmp / "cache/off"
+    agent(
+        on / "agents",
+        "builder",
+        "name: builder\ndescription: Builds things.\ntools: Read, Write\nmodel: sonnet",
+    )
+    agent(
+        on / "agents",
+        "auditor",
+        "name: auditor\ndescription: Audits code.\ntools: Read, Grep\nmodel: opus",
+        f"{SECRETISH} to log in",
+    )
+    agent(
+        on / "agents",
+        "pass-only",
+        "name: pass-only\ndescription: Use only as one of a review's fan-out passes, never standalone.",
+    )
+    agent(on / "agents", "empty", "name: empty\ndescription:")
+    agent(on / "extra", "listed", "name: listed\ndescription: Listed in the manifest.")
+    agent(
+        off / "agents", "disabled", "name: disabled\ndescription: In a disabled plugin."
+    )
+    (on / ".claude-plugin").mkdir(parents=True)
+    (on / ".claude-plugin/plugin.json").write_text(
+        json.dumps({"agents": ["./agents/builder.md", "./extra", "../outside"]})
+    )
+    agent(tmp / "outside", "escape", "name: escape\ndescription: Outside the plugin.")
+    agent(
+        project / ".claude/agents", "proj", "name: proj\ndescription: A project agent."
+    )
+    agent(config / "agents", "mine", "name: mine\ndescription: A user agent.")
+    (config / "plugins").mkdir(parents=True)
+    (config / "plugins/installed_plugins.json").write_text(
+        json.dumps(
+            {
+                "plugins": {
+                    "demo@market": [{"installPath": str(on)}],
+                    "gone@market": [{"installPath": str(off)}],
+                }
+            }
+        )
+    )
+    (config / "settings.json").write_text(
+        json.dumps({"enabledPlugins": {"demo@market": True, "gone@market": False}})
+    )
+    sources = ra.claude_agent_sources(config, project)
+    catalog = ra.build_catalog(sources, frozenset())
+    ids = [a.id for a in catalog]
+    check(
+        "plugin agents get a plugin: prefix",
+        "demo:auditor" in ids and "demo:builder" in ids,
+    )
+    check(
+        "agents named in the manifest are found once",
+        ids.count("demo:builder") == 1 and "demo:listed" in ids,
+    )
+    check("a manifest path outside the plugin is ignored", "demo:escape" not in ids)
+    check("a disabled plugin is skipped", not any(i.startswith("gone:") for i in ids))
+    check("project and user agents keep bare names", "proj" in ids and "mine" in ids)
+    check("a fan-out-only agent is not offered", "demo:pass-only" not in ids)
+    check("an agent without a description is not offered", "demo:empty" not in ids)
+    by_id = {a.id: a for a in catalog}
+    check(
+        "tools and model are kept",
+        by_id["demo:auditor"].tools == "Read, Grep"
+        and by_id["demo:auditor"].model == "opus",
+    )
+    check(
+        "a secret-looking body excerpt is dropped", by_id["demo:auditor"].excerpt == ""
+    )
+    check(
+        "--exclude drops by name or id",
+        {
+            a.id for a in ra.build_catalog(sources, frozenset({"auditor", "mine"}))
+        }.isdisjoint({"demo:auditor", "mine"}),
+    )
+    no_edit = {a.id for a in ra.build_catalog(sources, frozenset(), no_edit=True)}
+    check(
+        "--no-edit-tools keeps read-only agents only",
+        "demo:auditor" in no_edit
+        and "demo:builder" not in no_edit
+        and "mine" not in no_edit,
+    )
+
+    # --- routing with a fake Jev ---
+    def run(
+        want: str,
+        intent: str = "Audit the numerics of a solver, read-only.",
+        **kw: float,
+    ) -> tuple[dict[str, Any], Any]:
+        fake = Fake(want, **kw)
+        return ra.route(intent, catalog, lambda: fake), fake
+
+    out, fake = run("demo:auditor")
+    check(
+        "ROUTE names the agent, not a skill",
+        out["outcome"] == "ROUTE"
+        and out["agent"] == "demo:auditor"
+        and "skill" not in out,
+    )
+    check(
+        "ROUTE reports the agent's tools and model",
+        out["agent_tools"] == "Read, Grep" and out["agent_model"] == "opus",
+    )
+    check(
+        "candidates carry tools and model",
+        all("tools" in c and "model" in c for c in out["candidates"]),
+    )
+    check("a normal run is two requests", out["requests"] == 2 and len(fake.calls) == 2)
+    final = fake.calls[-1]["questions"]
+    listed = next(
+        v
+        for k, v in final["route"]["criteria"].items()
+        if v.startswith("demo:auditor:")
+    )
+    check("the final question shows the tools", "[tools: Read, Grep]" in listed)
+    check(
+        "the final question says agent, not skill",
+        "subagent" in final["route"]["instructions"]
+        and "skill" not in final["route"]["instructions"].lower(),
+    )
+    first = fake.calls[0]["questions"]["rank"]["criteria"]
+    check(
+        "the first ranking sends no tools or body",
+        not any("[tools:" in v for v in first.values()),
+    )
+    check(
+        "only intent and descriptions are sent",
+        set(fake.calls[0]["state"]) == {"request"},
+    )
+
+    out, _ = run(r.NO_SKILL, need=0.1)
+    check(
+        "an ordinary reply gives NO_AGENT",
+        out["outcome"] == "NO_AGENT" and out["agent"] is None,
+    )
+    out, _ = run(r.REVIEW, review=0.9)
+    check(
+        "an unsure Jev gives REVIEW",
+        out["outcome"] == "REVIEW" and out["agent"] is None,
+    )
+    out, _ = run("demo:auditor", need=0.1)
+    check(
+        "a weak need for a specialist is not a ROUTE",
+        out["outcome"] == "REVIEW" and out["reason"] == "uncertain_need",
+    )
+
+    out = ra.route("ok", catalog, lambda: Fake("x"))
+    check(
+        "a bare acknowledgement is NO_AGENT with no request",
+        out["outcome"] == "NO_AGENT" and out["requests"] == 0,
+    )
+    out = ra.route(f"use {SECRETISH}", catalog, lambda: Fake("x"))
+    check(
+        "a secret in the intent sends nothing",
+        out["reason"] == "sensitive_request" and out["requests"] == 0,
+    )
+    out = ra.route("x" * 3000, catalog, lambda: Fake("x"))
+    check("a long intent is refused", out["reason"] == "intent_too_long")
+    out = ra.route("Audit the solver.", [], lambda: Fake("x"))
+    check(
+        "an empty catalogue is UNAVAILABLE",
+        out["outcome"] == "UNAVAILABLE" and out["reason"] == "no_agents",
+    )
+
+    fake = Fake("demo:auditor")
+    fake.fail_on = 2
+    out = ra.route("Audit the solver.", catalog, lambda: fake)
+    check(
+        "a failed request is UNAVAILABLE with its reason",
+        out["outcome"] == "UNAVAILABLE" and out["reason"] == "http_503",
+    )
+    fake = Fake("demo:auditor")
+    fake.mangle = True
+    out = ra.route("Audit the solver.", catalog, lambda: fake)
+    check(
+        "a malformed reply is UNAVAILABLE",
+        out["outcome"] == "UNAVAILABLE" and out["reason"] == "invalid_response",
+    )
+
+    # --- command line ---
+    script = HERE / "route_agents.py"
+    env = {"PATH": "/usr/bin:/bin", "CLAUDE_CONFIG_DIR": str(config)}
+    done = subprocess.run(
+        [sys.executable, str(script), "route", "--intent", "Audit the solver."],
+        capture_output=True,
+        text=True,
+        cwd=project,
+        env=env,
+        check=False,
+    )
+    check(
+        "no key means UNAVAILABLE missing_api_key",
+        json.loads(done.stdout)["reason"] == "missing_api_key",
+    )
+    done = subprocess.run(
+        [sys.executable, str(script), "catalog", "--no-edit-tools"],
+        capture_output=True,
+        text=True,
+        cwd=project,
+        env=env,
+        check=False,
+    )
+    check(
+        "catalog lists what would be ranked",
+        {a["id"] for a in json.loads(done.stdout)["agents"]} == no_edit,
+    )
+    lone = tmp / "lone/jev-agent-router/scripts"
+    lone.mkdir(parents=True)
+    shutil.copy(script, lone / "route_agents.py")
+    done = subprocess.run(
+        [sys.executable, str(lone / "route_agents.py"), "catalog"],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    check(
+        "a missing skill router is reported, not a crash",
+        json.loads(done.stdout)["reason"] == "skill_router_missing",
+    )
+
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f"\n{passed} passed, {failed} failed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

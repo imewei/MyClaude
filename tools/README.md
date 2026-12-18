@@ -215,7 +215,7 @@ uv run pytest tools/tests/ --cov=tools -v
 | `test_build_automation.py` | Build and packaging automation |
 | `test_content_extraction.py` | Skill/agent content extraction |
 | `test_iterative_error_resolution.py` | Safety gates of the `/fix-commit-errors` engine |
-| `test_herdr_scripts.py` | Self-checks of the herdr-* and jev-skill-router skill scripts |
+| `test_herdr_scripts.py` | Self-checks of the herdr-*, jev-skill-router and jev-agent-router skill scripts |
 | `test_daily_research_journal.py` | daily-research-journal self-check |
 | `test_spark_spark_articulator.py` | research-spark Stages 1-3 structure checks (`spark_check.py`) |
 | `test_spark_landscape_scanner.py` | research-spark Stages 4-5 (landscape-scanner) |

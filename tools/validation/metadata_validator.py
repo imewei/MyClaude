@@ -578,6 +578,7 @@ class MetadataValidator:
         "herdr-tui-build",  # dev-suite: herdr-build under the Herdr TUI
         "herdr-tui-review",  # dev-suite: herdr-review under the Herdr TUI
         "jev-skill-router",  # dev-suite: advisory skill selection through TypeSafe Jev
+        "jev-agent-router",  # dev-suite: advisory subagent selection through TypeSafe Jev
         "git-branch",  # dev-suite: branch lifecycle, one reference file per action
         "code-review",  # dev-suite: local/PR review, one reference file per mode
         "docs",  # dev-suite: documentation workflow, one reference file per action
