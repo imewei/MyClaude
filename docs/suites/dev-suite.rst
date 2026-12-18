@@ -3,7 +3,7 @@ Dev Suite
 
 Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 20 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
-**Version:** 4.1.0 | **12 Agents** | **9 Registered Commands** | **18 Registered Skills → 34 Sub-skills** | **7 Hook Events**
+**Version:** 4.1.0 | **12 Agents** | **9 Registered Commands** | **20 Registered Skills → 34 Sub-skills** | **7 Hook Events**
 
 Agents
 ------
@@ -122,59 +122,32 @@ Hub: dev-hub (top-level router)
 Entry-point router for the whole suite. Dispatches to the 12 domain hubs below
 (``architecture-and-infra``, ``backend-patterns``, ``ci-cd-pipelines``,
 ``data-and-security``, ``dev-workflows``, ``observability-and-sre``,
-``testing-and-quality``, ``two-brain-tui``, ``two-brain-gui``, ``three-brain-tui``, ``three-brain-gui``,
-``three-brain-flow``,
-``two-brain-flow``, ``jev-skill-router``).
+``testing-and-quality``, ``herdr-plan``, ``herdr-build``, ``herdr-review``, ``herdr-tui-plan``,
+``herdr-tui-build``, ``herdr-tui-review``, ``jev-skill-router``).
 
-Hub: two-brain-tui (leaf hub)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: herdr-plan (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+Inside Herdr GUI: turns a task from the prompt into a spec and a plan with
+``superpowers:brainstorming`` and ``superpowers:writing-plans`` in a git worktree under
+``.claude/worktrees/``, has Codex review them read-only until it calls them ready, saves them in
+``docs/superpowers/``, then commits, pushes and opens a pull request or merge request. The default roster is
+Claude and Codex; ``agy`` and ``omp`` join only when the prompt names them, each reviewing independently.
 
-Two-agent work inside Herdr TUI, including on HPC clusters: Claude implements
-and arbitrates while Codex audits the same frozen change read-only, for
-review, verification, debugging and cross-analysis. It does not run in the
-Herdr GUI. Also reachable from ``dev-workflows``.
+Hub: herdr-build (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Inside Herdr GUI: runs a plan task by task with ``superpowers:subagent-driven-development``. After each task
+the reviewers review it and the lead debugs and fixes until every agent confirms the task, then a draft
+pull request is opened. ``scripts/herdr-flow.sh`` enforces the round caps and the ship gate.
 
-Hub: two-brain-gui (leaf hub)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: herdr-review (leaf hub)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Inside Herdr GUI: review, verification, debugging and cross-analysis of an existing change by Codex, plus
+``agy`` or ``omp`` when named. Every reviewer gets the same full lens.
 
-The same four modes inside Herdr GUI on a laptop or desktop: Claude implements
-and arbitrates while Codex audits read-only through
-``hc``. It does not run under the Herdr TUI and shares no files with
-``two-brain-tui``. Also reachable from ``dev-workflows``.
-
-Hub: three-brain-tui (leaf hub)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Three-agent work inside Herdr TUI, including on HPC clusters: Claude implements
-and arbitrates while Codex and OMP audit the same frozen change read-only, for
-review, verification, debugging and cross-analysis. It does not run in the
-Herdr GUI. Also reachable from ``dev-workflows``.
-
-Hub: three-brain-gui (leaf hub)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The same four modes inside Herdr GUI on a laptop or desktop: Claude implements
-and arbitrates while Codex and Antigravity (``agy``) audit read-only through
-``hc``. It does not run under the Herdr TUI and shares no files with
-``three-brain-tui``. Also reachable from ``dev-workflows``.
-
-Hub: three-brain-flow (leaf hub)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Request-to-PR delivery inside Herdr GUI: a cross-model reviewed plan, a build by
-the Claude lead in a git worktree, bounded review rounds by Codex plus ``agy`` or
-OMP (picked by model family, quota and availability, with one failover per round),
-and a draft pull request. ``scripts/flow.sh`` enforces the round caps and the ship
-gate. Also reachable from ``dev-workflows``.
-
-Hub: two-brain-flow (leaf hub)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-The same request-to-PR delivery inside Herdr GUI with Claude and Codex only: Codex is
-the one read-only reviewer of the plan and of the code, covering both review lenses.
-There is no ``agy``, no OMP and no failover: a round Codex cannot finish has no review
-and is disclosed in the pull request. It has its own ``scripts/flow.sh`` and shares no
-run files with ``three-brain-flow``. Also reachable from ``dev-workflows``.
+Hubs: herdr-tui-plan, herdr-tui-build, herdr-tui-review (leaf hubs)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The same three jobs inside Herdr TUI, including on HPC clusters, through the ``herdr`` CLI instead of ``hc``.
+They share no run files with the GUI skills. ``herdr-tui-build`` sends heavy tests to the scheduler.
 
 Hub: jev-skill-router (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -276,8 +249,7 @@ Hub: dev-workflows (5 sub-skills + 4 hubs)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Git, documentation, Airflow pipelines, and debugging. Also routes to the
-``two-brain-tui``, ``two-brain-gui``, ``three-brain-tui``, ``three-brain-gui``,
-``three-brain-flow`` and ``two-brain-flow`` hubs.
+six ``herdr-*`` hubs.
 
 - ``git-workflow`` — Branch strategies, commit conventions, conflict resolution
 - ``documentation-standards`` — README structure, API docs, ADRs

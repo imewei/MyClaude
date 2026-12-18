@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: herdr-tui-build
+runs: 3
+execution:
+  prompt: "In Herdr TUI on the cluster, build docs/superpowers/plans/checkpoint.md one task at a time, with Codex reviewing each task and the heavy tests going through SLURM."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-tui-build|dev-hub|dev-workflows)"'
+    min: 1

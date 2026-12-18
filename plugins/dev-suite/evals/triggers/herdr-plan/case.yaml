@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: herdr-plan
+runs: 3
+execution:
+  prompt: "Write the spec and the implementation plan for adding retry with exponential backoff to our upload client in src/upload.py. I'm in the Herdr GUI, so have Codex review them until they're ready to implement, then open a PR with the docs."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-plan|dev-hub|dev-workflows)"'
+    min: 1

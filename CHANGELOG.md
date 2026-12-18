@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+### dev-suite: three-brain-* and two-brain-* skills removed
+- Removed `three-brain-gui`, `three-brain-tui`, `three-brain-flow`, `two-brain-gui`, `two-brain-tui` and `two-brain-flow`. The `herdr-plan`, `herdr-build` and `herdr-review` skills and their `herdr-tui-*` twins replace them: "ask codex", "second opinion" and "cross-check" now route to `herdr-review`, and plan-to-PR delivery is `herdr-plan` followed by `herdr-build`.
+- Registered skills go from 26 back to 20. `test_two_brain_scripts.py` became `test_herdr_scripts.py` and now runs the herdr-* self-checks, which `make verify` did not run before.
+### dev-suite: herdr-plan, herdr-build, herdr-review and the herdr-tui-* twins
+- Six new skills, registered beside the brain skills, which are unchanged. `herdr-plan` turns a task into a spec and plan with `superpowers:brainstorming` and `superpowers:writing-plans` in a worktree, reviews them until ready, and opens a PR or MR. `herdr-build` runs the plan task by task and reviews, debugs and fixes each task until every agent confirms it. `herdr-review` reviews, verifies, debugs and cross-analyses an existing change.
+- The roster is Claude plus Codex. `agy` and `omp` join only when the prompt names them, in both the GUI and the TUI series. Every reviewer gets the same full lens, so extra reviewers give independent second opinions. Other names are refused for now.
+- The GUI series runs through `hc`; the TUI series through the `herdr` CLI, with heavy tests sent to the cluster scheduler.
+- Checked offline with fake CLIs only; nothing has run in a live Herdr GUI or TUI. The jev-skill-router calibration has six new labelled intents but was not re-measured.
 
 ### dev-suite: three-brain-gui and three-brain-tui restored
 - Both are back alongside `two-brain-gui` and `two-brain-tui`. Removing them was a mistake.

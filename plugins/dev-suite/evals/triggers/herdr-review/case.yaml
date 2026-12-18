@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: herdr-review
+runs: 3
+execution:
+  prompt: "Review the diff on this branch with Codex and also omp in the Herdr GUI, each reading it on its own, and tell me which findings are real."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-review|dev-hub|dev-workflows)"'
+    min: 1
