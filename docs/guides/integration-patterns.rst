@@ -46,5 +46,5 @@ Related
 -------
 
 - :doc:`/integration-map` — Suite dependencies, MCP roles, and skill coverage
-- :doc:`/suites/dev-suite` — CI/CD and automation (20 registered skills → 34 sub-skills)
+- :doc:`/suites/dev-suite` — CI/CD and automation (26 registered skills → 34 sub-skills)
 - :doc:`/glossary` — Hub Skill, Sub-Skill, and Routing Decision Tree definitions

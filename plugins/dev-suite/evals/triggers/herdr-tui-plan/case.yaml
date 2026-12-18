@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: herdr-tui-plan
+runs: 3
+execution:
+  prompt: "I'm on the cluster in Herdr TUI. Brainstorm and write the spec and plan for checkpoint-restart in the solver, and have Codex check them until they're ready."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-tui-plan|dev-hub|dev-workflows)"'
+    min: 1

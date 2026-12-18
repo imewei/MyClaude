@@ -86,6 +86,7 @@ Re-measured on 2026-12-14, after six commands became skills (`docs`, `eng-featur
 - **A sweep on this run proposes the same `review` 0.65 and `fit` 0.20** as the last one, so the defaults were left alone again.
 - **Label corrected after this run.** `three-brain-gui` was restored, so "Get a second opinion from Codex and agy on this diff" now accepts it instead of `two-brain-gui`. The run did not have that skill in its catalogue: replayed against the new label, shortlist recall is 41 of 42 and the correct counts above are unchanged. Not re-measured.
 
+Six labelled intents were added after the six `herdr-*` skills were registered (`herdr-plan`, `herdr-build`, `herdr-review` and their `herdr-tui-*` twins): 70 intents, 35 per half. **Not re-measured:** `calibration-raw.jsonl` still holds the 64-intent run above, so `sweep` ignores the six new intents, and the older flow and review intents are graded against a catalogue without the `herdr-*` skills. Those skills overlap `three-brain-*` and `two-brain-*` in what they do, so expect some of the older intents to choose a `herdr-*` skill; run `collect` and `sweep`, then adjust the labels, before trusting the numbers.
 Limits: one catalogue, one model version, 60 intents (64 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 
 ```bash

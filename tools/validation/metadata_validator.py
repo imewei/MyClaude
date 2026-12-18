@@ -577,6 +577,12 @@ class MetadataValidator:
         "three-brain-gui",  # dev-suite: Codex + agy read-only audit in Herdr GUI
         "three-brain-flow",  # dev-suite: plan-to-PR multi-agent delivery in Herdr GUI
         "two-brain-flow",  # dev-suite: plan-to-PR delivery with Claude and Codex only in Herdr GUI
+        "herdr-plan",  # dev-suite: spec and plan with superpowers, reviewed until ready, Herdr GUI
+        "herdr-build",  # dev-suite: plan built task by task, each task reviewed until confirmed, Herdr GUI
+        "herdr-review",  # dev-suite: review, verify, debug and cross-analysis by two or more agents, Herdr GUI
+        "herdr-tui-plan",  # dev-suite: herdr-plan under the Herdr TUI
+        "herdr-tui-build",  # dev-suite: herdr-build under the Herdr TUI
+        "herdr-tui-review",  # dev-suite: herdr-review under the Herdr TUI
         "jev-skill-router",  # dev-suite: advisory skill selection through TypeSafe Jev
         "git-branch",  # dev-suite: branch lifecycle, one reference file per action
         "code-review",  # dev-suite: local/PR review, one reference file per mode

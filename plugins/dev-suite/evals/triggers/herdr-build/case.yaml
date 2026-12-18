@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: herdr-build
+runs: 3
+execution:
+  prompt: "Implement docs/superpowers/plans/retry-backoff.md task by task. After each task have Codex review it and fix whatever it finds before moving on. I'm in the Herdr GUI."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-build|dev-hub|dev-workflows)"'
+    min: 1

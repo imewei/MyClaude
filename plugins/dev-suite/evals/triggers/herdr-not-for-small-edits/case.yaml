@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: herdr-not-for-small-edits
+runs: 3
+execution:
+  prompt: "Rename the variable tmp to row_count in src/report.py and fix the two places that use it."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: herdr-skills-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-plan|herdr-build|herdr-review|herdr-tui-plan|herdr-tui-build|herdr-tui-review)"'
+    min: 0
+    max: 0

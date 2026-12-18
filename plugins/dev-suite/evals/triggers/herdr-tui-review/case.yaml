@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: herdr-tui-review
+runs: 3
+execution:
+  prompt: "Verify this fix against the issue in Herdr TUI: have Codex check it read-only, then cross-analyse what it finds."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-tui-review|dev-hub|dev-workflows)"'
+    min: 1

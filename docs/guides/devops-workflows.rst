@@ -66,5 +66,5 @@ Streamline Git operations with ``@automation-engineer``.
 Related
 -------
 
-- :doc:`/suites/dev-suite` — Full dev-suite reference (20 registered skills → 34 sub-skills)
+- :doc:`/suites/dev-suite` — Full dev-suite reference (26 registered skills → 34 sub-skills)
 - :doc:`/glossary` — Hub Skill, Sub-Skill, and Routing Decision Tree definitions

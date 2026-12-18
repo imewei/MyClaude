@@ -490,5 +490,53 @@
    "dev-suite:three-brain-flow"
   ],
   "split": "held"
+ },
+ {
+  "intent": "In Herdr GUI, write the spec and implementation plan for adding retry with backoff to the upload client, have Codex review them until they are ready, then open a PR.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-plan"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "On the cluster in Herdr TUI, brainstorm and plan a checkpoint-restart feature for the solver, with Codex checking the spec and plan until they are ready to implement.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-tui-plan"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Implement docs/superpowers/plans/checkpoint.md task by task in Herdr TUI, with Codex reviewing each task and the heavy tests sent to SLURM.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-tui-build"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Run docs/superpowers/plans/retry.md in Herdr GUI one task at a time, reviewing, debugging and fixing each task with Codex until both agree, then draft the PR.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-build"
+  ],
+  "split": "held"
+ },
+ {
+  "intent": "Review the diff on this branch in Herdr GUI with Codex and also omp, each reading it independently, and tell me which findings are real.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-review"
+  ],
+  "split": "tune"
+ },
+ {
+  "intent": "Verify this fix against the issue in Herdr TUI by having Codex check it read-only, and cross-analyse the findings.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-tui-review"
+  ],
+  "split": "held"
  }
 ]

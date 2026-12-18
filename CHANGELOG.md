@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### dev-suite: herdr-plan, herdr-build, herdr-review and the herdr-tui-* twins
+- Six new skills, registered beside the brain skills, which are unchanged. `herdr-plan` turns a task into a spec and plan with `superpowers:brainstorming` and `superpowers:writing-plans` in a worktree, reviews them until ready, and opens a PR or MR. `herdr-build` runs the plan task by task and reviews, debugs and fixes each task until every agent confirms it. `herdr-review` reviews, verifies, debugs and cross-analyses an existing change.
+- The roster is Claude plus Codex. `agy` and `omp` join only when the prompt names them, in both the GUI and the TUI series. Every reviewer gets the same full lens, so extra reviewers give independent second opinions. Other names are refused for now.
+- The GUI series runs through `hc`; the TUI series through the `herdr` CLI, with heavy tests sent to the cluster scheduler.
+- Checked offline with fake CLIs only; nothing has run in a live Herdr GUI or TUI. The jev-skill-router calibration has six new labelled intents but was not re-measured.
 
 ### dev-suite: three-brain-gui and three-brain-tui restored
 - Both are back alongside `two-brain-gui` and `two-brain-tui`. Removing them was a mistake.

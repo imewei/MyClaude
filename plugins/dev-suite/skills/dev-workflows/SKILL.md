@@ -1,6 +1,6 @@
 ---
 name: dev-workflows
-description: Use when asked to write docstrings, a README, a runbook or an ADR; to debug NaN/inf values or gradients, JAX tracer errors or Julia type instability; to choose a Git branching, rebase or merge-conflict approach; to design an Airflow DAG; or to audit and prune stale Claude Code skills, hooks, memory, permissions or MCP servers in ~/.claude (config cleanup). Also routes to the Herdr two-brain and flow skills. To generate or update doc files for a module or project use /docs.
+description: Use when asked to write docstrings, a README, a runbook or an ADR; to debug NaN/inf values or gradients, JAX tracer errors or Julia type instability; to choose a Git branching, rebase or merge-conflict approach; to design an Airflow DAG; or to audit and prune stale Claude Code skills, hooks, memory, permissions or MCP servers in ~/.claude (config cleanup). Also routes to the Herdr two-brain, flow, plan, build and review skills. To generate or update doc files for a module or project use /docs.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -51,6 +51,14 @@ Request-to-PR delivery in Herdr GUI: cross-model reviewed plan, worktree build, 
 ### [Two-Brain Flow](../two-brain-flow/SKILL.md)
 The same request-to-PR delivery in Herdr GUI with Claude and Codex only: Codex is the one read-only reviewer, with no agy, OMP or failover.
 
+### [Herdr Plan](../herdr-plan/SKILL.md)
+Herdr GUI: a spec and plan written with `superpowers:brainstorming` and `superpowers:writing-plans` in a worktree, reviewed by Codex (plus agy or OMP when the prompt names them) until every agent calls them ready, then committed, pushed and opened as a PR or MR.
+### [Herdr Build](../herdr-build/SKILL.md)
+Herdr GUI: a plan implemented task by task with `superpowers:subagent-driven-development`; after each task the reviewers review it and the lead debugs and fixes until every agent confirms it, then a draft PR.
+### [Herdr Review](../herdr-review/SKILL.md)
+Herdr GUI: review, verification, debugging and cross-analysis of an existing change by Codex, plus agy or OMP when named, each reviewing the same frozen change independently.
+### [Herdr TUI Plan, Build and Review](../herdr-tui-plan/SKILL.md)
+The same three jobs under the Herdr TUI on supercomputers: [herdr-tui-plan](../herdr-tui-plan/SKILL.md), [herdr-tui-build](../herdr-tui-build/SKILL.md) and [herdr-tui-review](../herdr-tui-review/SKILL.md).
 ### [Config GC](../config-gc/SKILL.md)
 Human-in-the-loop garbage collection for `~/.claude` itself — stale skills, memory, hooks, permissions, MCP servers, and caches. Periodic maintenance of the Claude Code setup, not the project.
 
@@ -90,6 +98,10 @@ What is the workflow concern?
 +-- The same with Claude and Codex only, no agy or OMP (Herdr GUI)?
 |   --> dev-suite:two-brain-flow
 |
++-- Spec and plan reviewed until ready / plan built task by task with review / review of an existing change, by Codex plus agy or OMP when named?
+|   --> dev-suite:herdr-plan, dev-suite:herdr-build, dev-suite:herdr-review (Herdr GUI)
+|   --> dev-suite:herdr-tui-plan, dev-suite:herdr-tui-build, dev-suite:herdr-tui-review (Herdr TUI)
+|
 +-- Clean up / audit ~/.claude itself (skills, hooks, permissions, caches)?
 |   --> dev-suite:config-gc
 |
@@ -114,6 +126,9 @@ What is the workflow concern?
 | Two-brain, codex only (Herdr GUI) | dev-suite:two-brain-gui |
 | Plan-build-review-ship, multi-agent workflow, cross-model plan review, worktree build, draft PR delivery (Herdr GUI) | dev-suite:three-brain-flow |
 | Plan-build-review-ship with Claude and Codex only, Codex-reviewed plan and code, draft PR delivery (Herdr GUI) | dev-suite:two-brain-flow |
+| Spec and plan with codex review until ready to implement (Herdr GUI / TUI) | dev-suite:herdr-plan / dev-suite:herdr-tui-plan |
+| Implement the plan task by task, review after each task (Herdr GUI / TUI) | dev-suite:herdr-build / dev-suite:herdr-tui-build |
+| Review, verify or debug an existing change with codex, agy or omp (Herdr GUI / TUI) | dev-suite:herdr-review / dev-suite:herdr-tui-review |
 
 ## Workflow Commands
 
