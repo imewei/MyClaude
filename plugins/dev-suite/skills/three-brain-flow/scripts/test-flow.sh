@@ -134,7 +134,7 @@ f dispatch c; ok "a same-named terminal this session did not start is never touc
 rm "$FAKE/term.hf-omp-t9"; echo 92 > "$FAKE/agy.pct"
 
 # --- build, code review, ship gates -------------------------------------------------------
-f worktree a; W=$T/repo-worktrees/a
+f worktree a; W=$T/repo/.claude/worktrees/flow-a
 ok "worktree on flow/a from origin/main" '[ $rc = 0 ] && [ "$(git -C $W rev-parse --abbrev-ref HEAD)" = flow/a ] && [ "$(state .base a)" = origin/main ]'
 f round a code; ok "code round needs a commit" '[ $rc = 1 ]'
 (cd "$W" && echo x > a.py && echo TOKEN=1 > .env && git add -A && git commit -qm "feat: a")
@@ -198,5 +198,14 @@ printf '#!/usr/bin/env bash\nexit 1\n' > "$T/bin/hc"
 f clean b; ok "clean does not claim closed terminals when hc cannot be queried" '! grep -q "closed terminals" $T/err && grep -q "may still be open" $T/err'
 HC_TERMINAL_ID="" f dispatch c; ok "refuses outside Herdr GUI" '[ $rc = 1 ]'
 HERDR_ENV=1 f dispatch c; ok "refuses under Herdr TUI" '[ $rc = 1 ]'
+
+# --- default location: inside the repository, git-ignored, found again from inside the worktree ---
+(unset THREE_BRAIN_FLOW_ROOT; cd "$T/repo" && bash "$FLOW" init dflt >"$T/out" 2>"$T/err"); rc=$?
+ok "default run folder is <repo>/.claude/flow/<slug>" '[ $rc = 0 ] && [ "$(cat $T/out)" = "$T/repo/.claude/flow/dflt" ] && [ -f $T/repo/.claude/flow/dflt/state.json ]'
+git -C "$T/repo" worktree add -q --detach "$T/repo/.claude/worktrees/probe"
+(unset THREE_BRAIN_FLOW_ROOT; cd "$T/repo/.claude/worktrees/probe" && bash "$FLOW" status dflt >"$T/out" 2>"$T/err"); rc=$?
+ok "a run is found again from inside the build worktree" '[ $rc = 0 ] && grep -q "^run dflt  repo $T/repo$" $T/out'
+ok "the build worktree is inside the repository" 'case $(state .worktree a) in $T/repo/.claude/worktrees/*) true;; *) false;; esac'
+ok "run and worktree folders stay out of git status" '[ -z "$(git -C $T/repo status --porcelain)" ]'
 
 echo "$pass passed, $fail failed"; [ "$fail" = 0 ]

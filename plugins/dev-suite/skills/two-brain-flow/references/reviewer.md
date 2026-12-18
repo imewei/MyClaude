@@ -56,8 +56,8 @@ Environment variables, or `KEY=value` lines in `~/.config/two-brain-flow/env` (t
 | `TWO_BRAIN_FLOW_PLAN_ROUNDS`, `TWO_BRAIN_FLOW_CODE_ROUNDS` | `20`, `20` | round caps |
 | `TWO_BRAIN_FLOW_FORGE` | from the origin URL | `github` (`gh`, pull request) or `gitlab` (`glab`, merge request); set it for a self-hosted GitLab whose host name lacks "gitlab". Unset, an `origin` that is a local path stops `ship` before it pushes |
 | `TWO_BRAIN_FLOW_READ_LINES` | `400` | screen lines `collect` reads |
-| `TWO_BRAIN_FLOW_ROOT` | `~/.cache/two-brain-flow` | where run folders live |
+| `TWO_BRAIN_FLOW_ROOT` | `<repo>/.claude/flow` | where run folders live; set it only to move them, and keep it inside the repository |
 
-This skill keeps its own run folders, configuration, terminal names (`tf-codex-…`) and label (`owner=two-brain-flow`), so it never touches a `three-brain-flow` run. Both use branch `flow/<slug>` and worktree `<repo>-worktrees/<slug>`: do not give the same slug to a run of each in one repository.
+This skill keeps its own run folders, configuration, terminal names (`tf-codex-…`) and label (`owner=two-brain-flow`), so it never touches a `three-brain-flow` run. Both use branch `flow/<slug>` and worktree `<repo>/.claude/worktrees/flow-<slug>`: do not give the same slug to a run of each in one repository.
 
 Run one flow at a time from a session. The reviewer terminal's name belongs to the session, not to the run, so `dispatch` for one run replaces a reviewer that another run of the same session started. `collect`, `clean`, `ship` and `mark` only act on the terminal dispatched for their own run.

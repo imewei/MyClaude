@@ -14,6 +14,8 @@ The name alone does not prove ownership; the filter also requires this session a
 
 Never `hc server stop` or `restart`.
 
+Then remove the review worktree with the second block in [references/review-worktree.md](review-worktree.md), unless the user wants to inspect it. `$RUN` goes with it, so put anything worth keeping in the report first.
+
 ```text
 [three-brain-gui] <mode> of <target> (BASE..HEAD or staged)
 Auditors: codex <answered | failed>; agy <answered | failed>
@@ -24,7 +26,7 @@ Auditors: codex <answered | failed>; agy <answered | failed>
 ## Result
 confirmed and fixed: N · rejected: N (reasons) · unverified: N
 Rounds: <r> of <limit>; ended: clean | limit | no reply | tree check failed; open: <findings or none>
-Tests: <command, exit code>   Run files: <RUN path>
+Tests: <command, exit code>   Review worktree: <REVIEW> (removed | kept)
 Secrets: excluded from the diff and prompt only; read-only does not confine reading, so the auditors could open other files on this machine
 ```
 

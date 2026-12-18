@@ -10,11 +10,10 @@ The start and end markers are spelled out in words on purpose: the prompt is ech
 You are auditing a frozen change. Work strictly READ-ONLY: do not edit, create or delete files,
 do not run git commands that change state, do not run tests or builds, and do not start subagents.
 Do not create worktrees or threads, do not message other threads, and do not use web or MCP tools.
-If you cannot run commands, read the files below directly. Stay inside the repository and the run
-folder. Do not open, search or quote secret files, in any letter case: .env*, *.env, secrets/,
+If you cannot run commands, read the files below directly. Stay inside the review worktree. Do not open, search or quote secret files, in any letter case: .env*, *.env, secrets/,
 secrets.{yaml,yml,toml,json,ini}, *credential*, .netrc, id_rsa*, id_ed25519*, *.pem, *.key, *.p12, *.pfx.
 
-Repository: <repo root>
+Review worktree: <REVIEW>   (a detached checkout of BASE plus the diff; run files are in its .run folder)
 Diff under review: <RUN>/review.diff   (BASE <base sha>)
 Spec: <path>
 Plan: <path>

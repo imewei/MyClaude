@@ -1,6 +1,6 @@
 # Dispatch templates
 
-Build the prompt file as **Common block + Lens + one Mode block**, with every `<...>` filled in. Omit a line that has no value (no spec, no plan) instead of inventing one. `<run-id>` is the last component of the run directory. `<n>` is 1 in the first prompt to a pane and goes up by one for each follow-up, so an old reply cannot pass for a new one.
+Build the prompt file as **Common block + Lens + one Mode block**, with every `<...>` filled in. Omit a line that has no value (no spec, no plan) instead of inventing one. `<run-id>` is the last component of the review worktree path. `<n>` is 1 in the first prompt to a pane and goes up by one for each follow-up, so an old reply cannot pass for a new one.
 
 ## Common block
 
@@ -8,11 +8,11 @@ Build the prompt file as **Common block + Lens + one Mode block**, with every `<
 You are auditing a frozen change. Work strictly READ-ONLY: do not edit, create or delete files,
 do not run git commands that change state, and do not run tests, builds or compute jobs
 (this may be a shared login node). Do not start subagents, create worktrees or threads, message
-other threads, or use web or MCP tools. Stay inside the repository and the run folder. Do not open, grep or quote secret files, in any letter case:
+other threads, or use web or MCP tools. Stay inside the review worktree. Do not open, grep or quote secret files, in any letter case:
 .env*, *.env, secrets/, secrets.{yaml,yml,toml,json,ini}, *credential*, .netrc, id_rsa*, id_ed25519*,
 *.pem, *.key, *.p12, *.pfx.
 
-Repository: <repo root>
+Review worktree: <REVIEW>   (a detached checkout of BASE plus the diff; run files are in its .run folder)
 Diff under review: <RUN>/review.diff   (BASE <base sha>)
 Spec: <path>
 Plan: <path>

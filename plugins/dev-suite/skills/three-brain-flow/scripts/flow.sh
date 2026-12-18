@@ -10,7 +10,7 @@
 #   flow.sh collect  <slug> <backend>           screen reply -> artifact file; prints its path
 #   flow.sh failover <slug> <backend> <STATE> [reason]   mark it, start the substitute if allowed
 #   flow.sh rule     <slug> clean|blocking [note]        close the round with the lead's ruling
-#   flow.sh worktree <slug> [--unreviewed-plan] branch flow/<slug> in <repo>-worktrees/<slug>
+#   flow.sh worktree <slug> [--unreviewed-plan] branch flow/<slug> in <repo>/.claude/worktrees/flow-<slug>
 #   flow.sh tested   <slug> <command...>        run tests in the worktree, record rc + commit
 #   flow.sh ship     <slug> [--ready] <title>   gates, push, draft PR (GitHub) or MR (GitLab); never merges
 #   flow.sh push     <slug>                     after PR-review fixes: tests gate, push, refresh the description
@@ -25,7 +25,7 @@ CFG="${THREE_BRAIN_FLOW_CONFIG:-$HOME/.config/three-brain-flow/env}"   # KEY=val
 # shellcheck disable=SC1090
 [ -f "$CFG" ] && { _saved=$(export -p | grep ' THREE_BRAIN_FLOW_'); set -a; . "$CFG"; set +a; eval "$_saved"; }
 
-ROOT="${THREE_BRAIN_FLOW_ROOT:-$HOME/.cache/three-brain-flow}"   # outside the repo: agy asks before reading .git
+ROOT="${THREE_BRAIN_FLOW_ROOT:-}"   # default <repo>/.claude/flow, resolved per command by use(): inside the repo, git-ignored, never under .git (agy asks before reading there)
 MAX_PLAN="${THREE_BRAIN_FLOW_PLAN_ROUNDS:-20}"
 MAX_CODE="${THREE_BRAIN_FLOW_CODE_ROUNDS:-20}"
 ADAPTIVE="${THREE_BRAIN_FLOW_ADAPTIVE:-agy omp}"           # preference order; one name pins it
@@ -45,9 +45,18 @@ family() { case $1 in
   codex) echo "${THREE_BRAIN_FLOW_FAMILY_CODEX:-openai}";; agy) echo "${THREE_BRAIN_FLOW_FAMILY_AGY:-google}";;
   omp) echo "${THREE_BRAIN_FLOW_FAMILY_OMP:-unknown}";; esac; }
 
+# The main checkout of the repository, also when called from inside one of its linked worktrees.
+main_repo() { local c; c=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
+  case $c in */.git) echo "${c%/.git}";; *) git -C "$1" rev-parse --show-toplevel;; esac; }
+# Keep a repo-local folder out of `git status` without touching the tracked .gitignore.
+hide() { git -C "$1" check-ignore -q "$2/x" 2>/dev/null ||
+  echo "/$2/" >> "$(git -C "$1" rev-parse --path-format=absolute --git-path info/exclude)" || log "could not git-ignore $2 in $1"; }
+
 use() {
   [[ "${1:-}" =~ ^[a-z0-9][a-z0-9_-]{0,31}$ ]] || die "invalid slug '${1:-}'" "use 1-32 of [a-z0-9_-], e.g. auth-refresh"
-  SLUG=$1; RUN="$ROOT/$SLUG"; S="$RUN/state.json"
+  SLUG=$1; local base=$ROOT r
+  if [ -z "$base" ]; then r=$(main_repo "${2:-.}") || die "not in a git repository" "run flow.sh inside the repository, or set THREE_BRAIN_FLOW_ROOT"; base=$r/.claude/flow; fi
+  RUN="$base/$SLUG"; S="$RUN/state.json"
 }
 load() { use "${1:-}"; [ -f "$S" ] || die "no run '$SLUG'" "flow.sh init $SLUG [repo]"; }
 st() { jq -r "$1" "$S"; }
@@ -179,9 +188,10 @@ launch() { # $1 backend, $2 prompt file. Flags: codex in two-brain-gui/reference
 
 # --- commands -----------------------------------------------------------------------
 cmd_init() {
-  use "${1:-}"; local repo; repo=$(git -C "${2:-.}" rev-parse --show-toplevel 2>/dev/null) || die "not a git repository: ${2:-.}"
+  local repo; use "${1:-}" "${2:-.}"; repo=$(main_repo "${2:-.}") || die "not a git repository: ${2:-.}"
   [ -f "$S" ] && die "run '$SLUG' already exists" "flow.sh status $SLUG, or pick another slug"
-  (umask 077; mkdir -p "$RUN")
+  [ -n "$ROOT" ] || hide "$repo" .claude/flow
+  mkdir -p "$(dirname "$RUN")" && (umask 077; mkdir "$RUN") || die "cannot create $RUN"
   jq -n --arg slug "$SLUG" --arg repo "$repo" --arg run "$RUN" '{slug:$slug, repo:$repo, run:$run, worktree:"", branch:"", base:"", base_sha:"",
     plan_round:0, code_round:0, kind:"", frozen:"", open:false, reviewers:{}, collected:[], verdicts:{}, failovers:0, void:false,
     backends:{}, rulings:[], tested:null, pr:"", events:[]}' > "$S"
@@ -351,7 +361,8 @@ cmd_worktree() {
       { base=""; for b in main master; do git -C "$repo" rev-parse --verify --quiet "origin/$b^{commit}" >/dev/null && { base="origin/$b"; break; }; done; }
     [ -n "$base" ] || die "cannot tell what to branch from" "git -C $repo remote set-head origin --auto"
   else base=$(git -C "$repo" symbolic-ref --quiet --short HEAD) || die "detached HEAD and no origin: no base branch"; fi
-  wt="$repo-worktrees/$SLUG"
+  hide "$repo" .claude/worktrees
+  wt="$repo/.claude/worktrees/flow-$SLUG"
   git -C "$repo" worktree add -b "flow/$SLUG" "$wt" "$base" >&2 ||
     die "git worktree add failed" "inside the Bash sandbox .git/worktrees is read-only: rerun this command outside it"
   upd --arg wt "$wt" --arg b "flow/$SLUG" --arg base "$base" --arg sha "$(git -C "$wt" rev-parse HEAD)" '.worktree=$wt | .branch=$b | .base=$base | .base_sha=$sha'
