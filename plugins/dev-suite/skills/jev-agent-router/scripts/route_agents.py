@@ -20,7 +20,7 @@ import sys
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +34,14 @@ except ImportError:  # sibling skill missing: report it as a router outage, not 
     r = None
 
 Json = dict[str, Any]
+
+# Skill-router defaults with the changes measured for agents (references/calibration.md).
+AGENT_THRESHOLDS = {"review": 0.85}
+
+
+def agent_defaults() -> Any:
+    return replace(r.Config(), **AGENT_THRESHOLDS)
+
 
 EDIT_TOOLS = frozenset({"Write", "Edit", "NotebookEdit", "MultiEdit"})
 # An agent that says it must not run on its own is a pass of a fixed workflow, not a pick.
@@ -213,7 +221,7 @@ def route(
     cfg: Any = None,
     trace: Json | None = None,
 ) -> Json:
-    cfg = cfg or r.Config()
+    cfg = cfg or agent_defaults()
     started = time.perf_counter()
     requests = 0
 
@@ -349,7 +357,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument(
         "--intent", required=True, help="one or two sentences, no secrets or code"
     )
-    defaults = r.Config()
+    defaults = agent_defaults()
     run.add_argument(
         "--model", default=os.environ.get("TYPESAFE_MODEL", defaults.model)
     )

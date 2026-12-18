@@ -7,6 +7,8 @@ The fake Jev is the one jev-skill-router's selftest uses; it is loaded from that
 
 from __future__ import annotations
 
+import argparse
+import importlib
 import importlib.util
 import json
 import shutil
@@ -191,9 +193,7 @@ def main() -> int:
     check("a normal run is two requests", out["requests"] == 2 and len(fake.calls) == 2)
     final = fake.calls[-1]["questions"]
     listed = next(
-        v
-        for k, v in final["route"]["criteria"].items()
-        if v.startswith("demo:auditor:")
+        v for v in final["route"]["criteria"].values() if v.startswith("demo:auditor:")
     )
     check("the final question shows the tools", "[tools: Read, Grep]" in listed)
     check(
@@ -225,6 +225,23 @@ def main() -> int:
     check(
         "a weak need for a specialist is not a ROUTE",
         out["outcome"] == "REVIEW" and out["reason"] == "uncertain_need",
+    )
+
+    out, _ = run("demo:auditor", review=0.8)
+    check(
+        "needs_review 0.8 still routes under the agent default",
+        out["outcome"] == "ROUTE" and ra.agent_defaults().review == 0.85,
+    )
+    out, _ = run("demo:auditor", review=0.9)
+    check(
+        "needs_review 0.9 is REVIEW with the reason clarification_required",
+        out["outcome"] == "REVIEW" and out["reason"] == "clarification_required",
+    )
+
+    out, _ = run("demo:auditor", review=0.85)
+    check(
+        "a needs_review score equal to the threshold is REVIEW",
+        out["outcome"] == "REVIEW" and out["reason"] == "clarification_required",
     )
 
     out = ra.route("ok", catalog, lambda: Fake("x"))
@@ -287,6 +304,84 @@ def main() -> int:
         "catalog lists what would be ranked",
         {a["id"] for a in json.loads(done.stdout)["agents"]} == no_edit,
     )
+    raw = tmp / "raw.jsonl"
+    done = subprocess.run(
+        [
+            sys.executable,
+            str(HERE / "calibrate_agents.py"),
+            "collect",
+            "--only",
+            "0",
+            "--out",
+            str(raw),
+            "--config",
+            str(config),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=project,
+        env=env,
+        check=False,
+    )
+    check(
+        "a collect with no key fails and records nothing",
+        done.returncode == 1
+        and "missing_api_key" in done.stderr
+        and (not raw.exists() or raw.stat().st_size == 0),
+    )
+
+    # --- the shared collect routine, with a stub in place of Jev ---
+    cal: Any = importlib.import_module("calibrate")
+    labelled = tmp / "calibration-set-x.json"
+    labelled.write_text(
+        json.dumps(
+            [
+                {"intent": "one", "expect": "ROUTE", "accept": ["a"], "split": "tune"},
+                {"intent": "two", "expect": "ROUTE", "accept": ["a"], "split": "held"},
+            ]
+        )
+    )
+
+    def stub(outcome: str, source: str = "jev") -> Any:
+        def route_fn(
+            intent: str, _catalog: Any, _make: Any, _cfg: Any, trace: Any
+        ) -> Any:
+            trace.update(model="m", shortlist={}, answers={})
+            return {"outcome": outcome, "reason": "stub", "source": source}
+
+        return route_fn
+
+    def collect_with(route_fn: Any, catalog: Any = (1,), **kw: Any) -> int:
+        args = argparse.Namespace(set=labelled, out=None, only=None, run=0, **kw)
+        return int(cal.collect_into(args, list(catalog), route_fn, ra.agent_defaults()))
+
+    outfile = tmp / "calibration-raw-x.jsonl"
+    check(
+        "the default raw file is named after the set",
+        cal.default_out(labelled) == outfile,
+    )
+    check(
+        "a failed request is not recorded and exits 1",
+        collect_with(stub("UNAVAILABLE")) == 1 and cal.load_raw(outfile) == [],
+    )
+    check("an empty catalogue collects nothing", collect_with(stub("ROUTE"), ()) == 1)
+    outfile.write_text(
+        '{"i": 0, "run": 0, "h": "'
+        + cal.intent_hash("one")
+        + '", "outcome": "ROUTE"}\n{"i": 1, "ru'
+    )
+    check(
+        "a truncated last line is dropped and the file stays parseable",
+        collect_with(stub("NO_AGENT")) == 0
+        and [x["i"] for x in cal.load_raw(outfile)] == [0, 1]
+        and [x["outcome"] for x in cal.load_raw(outfile)][1] == "NO_SKILL",
+    )
+    outfile.write_text('{"i": 0, "run": 0, "h": "wrong", "outcome": "ROUTE"}\n')
+    check("replies from another set are refused", collect_with(stub("ROUTE")) == 2)
+    outfile.unlink()
+    args_dup = argparse.Namespace(set=labelled, out=None, only=[1, 1], run=0)
+    cal.collect_into(args_dup, [1], stub("ROUTE"), ra.agent_defaults())
+    check("a repeated --only index is run once", len(cal.load_raw(outfile)) == 1)
     lone = tmp / "lone/jev-agent-router/scripts"
     lone.mkdir(parents=True)
     shutil.copy(script, lone / "route_agents.py")

@@ -1,0 +1,324 @@
+[
+  {
+    "intent": "Our checkout page re-renders on every keystroke and the React bundle is 2 MB. Split it and fix the state flow.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:app-developer"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Build a Flutter screen that keeps working offline and syncs when the network comes back.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:app-developer"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "The GitHub Actions workflow takes 40 minutes. Cache dependencies and parallelize the test matrix.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:automation-engineer"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Set up a canary rollout with automatic rollback for our deploy pipeline.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:automation-engineer"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Define SLOs and burn-rate alerts for the payments API and write the on-call runbook.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:sre-expert"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Write the postmortem for last night's database outage and work out why p99 latency spiked.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:sre-expert"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Decide whether the new orders service should expose REST, GraphQL or gRPC, and where the service boundaries go.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:software-architect"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Write an ADR and the API reference for the new billing module.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:documentation-expert"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Rewrite the README and add a migration guide for version 2.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:documentation-expert"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Simplify this deeply nested parsing function with early returns, it is hard to read.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:code-simplifier"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Audit our JAX solver for numerical precision loss and jit-unsafe patterns. Read-only, do not change anything.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:quality-specialist"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Review the pipeline for reproducibility problems such as unseeded random generators and nondeterministic reductions.",
+    "expect": "ROUTE",
+    "accept": [
+      "dev-suite:quality-specialist"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "My vmap over a custom_vjp gives wrong gradients and the HLO shows a huge transpose. Fix it.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:jax-pro"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Shard this transformer training step across 8 GPUs with pjit and Optax.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:jax-pro"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Scaffold a new Julia package with tests, Documenter docs and CI, and check why it loads slowly.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:julia-implementer"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Model this stiff reaction network with ModelingToolkit and DifferentialEquations.jl and run a sensitivity analysis.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:julia-pro"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Train a Lux graph neural network on GPU and scale it across SLURM nodes with MPI.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:julia-ml-hpc"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Cross-validate a gradient boosting model, tune it with Optuna and track the runs in MLflow.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:ml-expert"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "My transformer's loss diverges after 2000 steps. Diagnose the training failure and check the loss derivation.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:neural-network-master"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Compute Lyapunov exponents and a bifurcation diagram for this coupled oscillator network.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:nonlinear-dynamics-expert"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Build a physics-informed network for the 2D Navier-Stokes inverse problem with conservation constraints in the loss.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:pinn-engineer"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Set up uv, ruff and mypy for this scientific package and speed up the hot loop with a PyO3 extension.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:python-pro"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Write prompts that generate correct JAX code and design an evaluation for the LLM pipeline.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:sci-workflow-engineer"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "My GROMACS run blows up during NPT equilibration. Debug it and plan a replica-exchange sampling run.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:simulation-expert"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Analyze the critical exponents near this phase transition and relate the Langevin dynamics to a Fokker-Planck equation.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:statistical-physicist"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Fit a Mooney-Rivlin hyperelastic model to this stress-strain data and interpret the DMA curves.",
+    "expect": "ROUTE",
+    "accept": [
+      "science-suite:continuum-mechanics-engineer"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Plan a PRISMA systematic review and the power analysis for the study we are designing.",
+    "expect": "ROUTE",
+    "accept": [
+      "research-suite:research-expert"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Here are my loose notes on three odd observations. Turn them into a literature-informed concept note.",
+    "expect": "ROUTE",
+    "accept": [
+      "research-suite:research-spark-orchestrator"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Validate my plugin's manifest and file structure before I publish it.",
+    "expect": "ROUTE",
+    "accept": [
+      "plugin-dev:plugin-validator"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Review this skill's description and tell me how to improve its triggering.",
+    "expect": "ROUTE",
+    "accept": [
+      "plugin-dev:skill-reviewer"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "Generate a new subagent definition for an agent that reviews configuration files.",
+    "expect": "ROUTE",
+    "accept": [
+      "plugin-dev:agent-creator"
+    ],
+    "split": "tune"
+  },
+  {
+    "intent": "Review the captured page-transition motion for timing, continuity and reduced-motion behaviour.",
+    "expect": "ROUTE",
+    "accept": [
+      "impeccable:impeccable-motion-reviewer"
+    ],
+    "split": "held"
+  },
+  {
+    "intent": "What does the --no-verify flag do in git commit?",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "tune"
+  },
+  {
+    "intent": "Rename the variable x to count on line 12 of utils.py.",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "held"
+  },
+  {
+    "intent": "Summarize what we decided earlier in this conversation.",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "tune"
+  },
+  {
+    "intent": "Explain what a Python decorator is.",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "held"
+  },
+  {
+    "intent": "Add a one-line comment above the retry loop in client.py.",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "tune"
+  },
+  {
+    "intent": "Why did the last command fail?",
+    "expect": "NO_SKILL",
+    "accept": [],
+    "split": "held"
+  },
+  {
+    "intent": "Make it better.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "tune"
+  },
+  {
+    "intent": "Port our Kotlin Android app to Rust, redesign the brand and negotiate the vendor contract.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "held"
+  },
+  {
+    "intent": "Help me with the thing from before.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "tune"
+  },
+  {
+    "intent": "Run the production Kubernetes upgrade and also draft our legal terms of service.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "held"
+  },
+  {
+    "intent": "Review my quantum error-correction decoder implementation.",
+    "expect": "REVIEW",
+    "accept": [],
+    "split": "tune"
+  }
+]

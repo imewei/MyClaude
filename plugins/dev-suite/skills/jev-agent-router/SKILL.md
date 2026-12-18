@@ -9,7 +9,7 @@ compatibility: python3 3.10+, the jev-skill-router skill of this plugin (its eng
 
 Jev is a decision model. It answers closed questions (pick one of these options, how likely is this statement) and writes nothing. This skill uses it for one question: which installed subagent should take this task, if any. The answer is advice. The agent still reads the choice and decides.
 
-It is the agent-side twin of `jev-skill-router`: the Jev calls, reply checks and threshold gates are imported from that skill's `scripts/route.py`. Only the catalogue (agent files instead of skills) and the question wording differ.
+It is the agent-side twin of `jev-skill-router`: the Jev calls, reply checks and threshold gates are imported from that skill's `scripts/route.py`. Only the catalogue (agent files instead of skills), the question wording and one threshold (`review`) differ.
 
 | Who | Decides |
 |---|---|
@@ -101,7 +101,7 @@ python3 <skill-dir>/scripts/selftest_agents.py                              # of
 
 ## Limits
 
-- **The thresholds are the skill router's** (its calibration is in that skill's `references/design.md`). They were tuned on skills, not agents; no calibration of this skill against a labelled agent set has been run. Treat `ROUTE` as advice with the same weight as the skill router's, and expect more `REVIEW` than you would like until that is done.
+- **Thresholds.** They are the skill router's except `review`, which is 0.85 instead of 0.60: on 32 clear delegations the skill router's value turned 10 correct choices into `REVIEW`. It was measured on one model version and one catalogue of 32 agents, with 67 intents labelled by the skill's author, and one request no agent covers picked an agent that only the `confidence` and `probability` gates stopped, so do not lower those (see `references/calibration.md`). Treat `ROUTE` as advice, and expect the `need` gate to send some correct delegations to `REVIEW`.
 - **Tools are matched by Jev reading a list**, not enforced. The `--no-edit-tools` filter is the only deterministic check.
 - When a good agent is missed, fix its `description` first: the first ranking stage reads only the first 300 characters of each description.
 - Only the Claude Code layout is supported. For another folder of agent files, pass `--roots <dir>`; ids are then bare names.

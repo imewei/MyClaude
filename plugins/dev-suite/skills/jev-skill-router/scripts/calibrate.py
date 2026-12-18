@@ -12,8 +12,11 @@ Labelled set: a JSON list of {"intent", "expect": ROUTE|NO_SKILL|REVIEW, "accept
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -37,45 +40,102 @@ WRONG_LOAD_COST = (
 
 
 def load_raw(path: Path) -> list[dict[str, Any]]:
+    """Saved replies. A truncated last line (an interrupted write) is dropped, not fatal."""
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    lines = [line for line in path.read_text().splitlines() if line.strip()]
+    records = []
+    for n, line in enumerate(lines):
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            if n != len(lines) - 1:
+                raise
+    return records
 
 
-def collect(args: argparse.Namespace) -> int:
+def intent_hash(text: str) -> str:
+    return hashlib.sha1(text.encode()).hexdigest()[:10]
+
+
+def collect_into(
+    args: argparse.Namespace,
+    catalog: list[Any],
+    route_fn: Callable[..., dict[str, Any]],
+    cfg: r.Config,
+) -> int:
+    """One live route per labelled intent into args.out; a request with no reply is
+    not recorded (a rerun retries it) and makes the exit status 1."""
     items = json.loads(args.set.read_text())
-    done = {(rec["i"], rec["run"]) for rec in load_raw(args.out)}
-    skills = r.build_catalog(
-        r.claude_sources(args.config, args.project),
-        r.SELECTORS | frozenset(args.exclude),
-    )
-    cfg = replace(r.Config(), model=args.model, timeout=args.timeout)
-    wanted = range(len(items)) if args.only is None else args.only
+    args.out = args.out or default_out(args.set)
+    if not catalog:
+        print("the catalogue is empty: nothing collected", file=sys.stderr)
+        return 1
+    wanted = list(range(len(items)) if args.only is None else dict.fromkeys(args.only))
+    if any(not 0 <= i < len(items) for i in wanted):
+        print(f"--only needs indexes 0 to {len(items) - 1}", file=sys.stderr)
+        return 2
+    saved = load_raw(args.out)
+    for rec in saved:
+        want = intent_hash(items[rec["i"]]["intent"]) if rec["i"] < len(items) else None
+        if rec.get("h", want) != want:
+            print(f"{args.out} holds replies for a different set", file=sys.stderr)
+            return 2
+    done = {(rec["i"], rec["run"]) for rec in saved}
+    failed = 0
+    text = args.out.read_text() if args.out.exists() else ""
+    lines = [line for line in text.splitlines() if line.strip()]
+    if len(lines) != len(saved) or (text and not text.endswith("\n")):
+        # an interrupted write: keep the verified records, drop the broken tail
+        args.out.write_text("".join(line + "\n" for line in lines[: len(saved)]))
     with args.out.open("a") as out:
         for i in wanted:
             if (i, args.run) in done:
                 continue
             trace: dict[str, Any] = {}
-            res = r.route(
+            res = route_fn(
                 items[i]["intent"],
-                skills,
+                catalog,
                 lambda: r.http_transport(cfg.timeout),
                 cfg,
                 trace,
             )
+            if res["outcome"] == "UNAVAILABLE" and res["source"] != "local":
+                failed += 1
+                print(i, res["outcome"], res["reason"], file=sys.stderr)
+                continue
             # Ids and scores only: candidate paths hold the home directory.
             rec = {
                 "i": i,
                 "run": args.run,
-                "eligible": len(skills),
-                "outcome": res["outcome"],
+                "h": intent_hash(items[i]["intent"]),
+                "eligible": len(catalog),
+                "outcome": (
+                    "NO_SKILL" if res["outcome"] == "NO_AGENT" else res["outcome"]
+                ),
                 "reason": res["reason"],
                 **trace,
             }
             out.write(json.dumps(rec) + "\n")
             out.flush()
             print(i, res["outcome"], res["reason"], file=sys.stderr)
-    return 0
+    return 1 if failed else 0
+
+
+def collect(args: argparse.Namespace) -> int:
+    skills = r.build_catalog(
+        r.claude_sources(args.config, args.project),
+        r.SELECTORS | frozenset(args.exclude),
+    )
+    cfg = replace(r.Config(), model=args.model, timeout=args.timeout)
+    return collect_into(args, skills, r.route, cfg)
+
+
+def default_out(set_path: Path) -> Path:
+    """The raw file that belongs to a labelled set: calibration-set-X.json -> calibration-raw-X.jsonl."""
+    return set_path.with_name(set_path.name.replace("-set", "-raw")).with_suffix(
+        ".jsonl"
+    )
 
 
 def replay(rec: dict[str, Any], cfg: r.Config) -> tuple[str, str | None]:
@@ -188,6 +248,52 @@ def sweep(args: argparse.Namespace) -> int:
     return 0
 
 
+def compare(args: argparse.Namespace) -> int:
+    """Score every run-0 reply of a set under fixed configs; nothing is tuned."""
+    items = json.loads(args.set.read_text())
+    raw = args.raw or default_out(args.set)
+    first: dict[int, dict[str, Any]] = {}
+    for rec in load_raw(raw):
+        if rec["run"] == 0 and rec["i"] < len(items):
+            first.setdefault(rec["i"], rec)
+    for i, rec in first.items():
+        if rec.get("h", intent_hash(items[i]["intent"])) != intent_hash(
+            items[i]["intent"]
+        ):
+            print(f"{raw} holds replies for a different set", file=sys.stderr)
+            return 2
+    pairs = [(items[i], first[i]) for i in sorted(first)]
+    configs = {"default": r.Config()}
+    for spec in args.candidate:
+        cfg = r.Config()
+        for part in spec.split(","):
+            name, _, text = part.partition("=")
+            try:
+                value = float(text)
+            except ValueError:
+                value = float("nan")
+            if name not in r.THRESHOLDS or not r._prob(value):
+                print(
+                    f"bad candidate {part!r}: NAME in {r.THRESHOLDS}, VALUE 0 to 1",
+                    file=sys.stderr,
+                )
+                return 2
+            cfg = with_(cfg, name, value)
+        configs[spec] = cfg
+    report = {name: score(pairs, cfg) for name, cfg in configs.items()}
+    print(
+        json.dumps(
+            {
+                "intents": len(pairs),
+                "missing": len(items) - len(pairs),
+                "scores": report,
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Calibrate route.py thresholds against a labelled set."
@@ -195,19 +301,36 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("collect", help="live: one route per labelled intent")
     c.add_argument("--set", type=Path, default=HERE / "calibration-set.json")
-    c.add_argument("--out", type=Path, default=HERE / "calibration-raw.jsonl")
+    c.add_argument("--out", type=Path, help="default: the raw file named after --set")
     c.add_argument("--model", default="jev-1.14.0", help="pin a version, not latest")
     c.add_argument("--timeout", type=float, default=30.0)
     c.add_argument("--only", type=int, nargs="+", help="item indexes to run")
     c.add_argument("--run", type=int, default=0, help="repeat number (0 is the set)")
     c.add_argument("--exclude", nargs="+", default=[], help="skill ids to leave out")
-    c.add_argument("--config", type=Path, default=Path.home() / ".claude")
+    c.add_argument(
+        "--config",
+        type=Path,
+        default=Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"),
+    )
     c.add_argument("--project", type=Path, default=Path.cwd())
     c.set_defaults(func=collect)
     s = sub.add_parser("sweep", help="offline: tune on one half, report both")
     s.add_argument("--set", type=Path, default=HERE / "calibration-set.json")
     s.add_argument("--raw", type=Path, default=HERE / "calibration-raw.jsonl")
     s.set_defaults(func=sweep)
+    k = sub.add_parser(
+        "compare", help="offline: score a whole set under fixed thresholds, no tuning"
+    )
+    k.add_argument("--set", type=Path, default=HERE / "calibration-set.json")
+    k.add_argument("--raw", type=Path, help="default: the raw file named after --set")
+    k.add_argument(
+        "--candidate",
+        nargs="+",
+        default=[],
+        metavar="NAME=VALUE[,NAME=VALUE]",
+        help="thresholds to try against the skill router's defaults",
+    )
+    k.set_defaults(func=compare)
     args = parser.parse_args(argv)
     return int(args.func(args))
 
