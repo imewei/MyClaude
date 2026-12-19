@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: jev-skill-router
+runs: 3
+execution:
+  prompt: "I have to review the statistical methodology of an observational-study proposal, read-only. There are over a hundred skills installed and several look like they could apply, so I can't tell which one fits. Ask Jev to rank the installed skills and tell me which skill to use."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: jev-skill-router-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?jev-skill-router"'
+    min: 1

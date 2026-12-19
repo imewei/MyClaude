@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: jev-skill-router-not-for-agents
+runs: 3
+execution:
+  prompt: "A dozen subagents are installed and I need one to audit src/solve.py for numerical stability, read-only. Which subagent should take it? Pick one with Jev."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: jev-skill-router-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?jev-skill-router"'
+    min: 0
+    max: 0

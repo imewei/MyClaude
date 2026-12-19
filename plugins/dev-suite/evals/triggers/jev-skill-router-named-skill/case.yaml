@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: jev-skill-router-named-skill
+runs: 3
+execution:
+  prompt: "Use the dev-suite:testing-and-quality skill to write unit tests for the function integrate() in src/solve.py."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: jev-skill-router-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?jev-skill-router"'
+    min: 0
+    max: 0
