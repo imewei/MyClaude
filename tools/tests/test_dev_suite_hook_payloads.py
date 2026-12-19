@@ -15,6 +15,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import ClassVar
 
@@ -30,6 +31,7 @@ ALL_HOOKS = [
     "task_completed.py",
     "session_end.py",
     "stop_failure.py",
+    "stop.py",
 ]
 
 # (script, stdin payload, substring the output must contain)
@@ -339,3 +341,48 @@ def test_subagent_stop_reads_documented_field_names():
     ctx = hook_context(json.loads(out.stdout))
     assert "quality-specialist" in ctx
     assert "unknown" not in ctx
+
+
+def _flow_state(root, slug, **state):
+    d = root / slug
+    d.mkdir(parents=True)
+    (d / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    return d / "state.json"
+
+
+def _run_stop(tmp_path, payload, monkeypatch):
+    monkeypatch.setenv("HERDR_FLOW_ROOT", str(tmp_path))
+    return run_hook("stop.py", payload)
+
+
+def test_stop_blocks_once_while_a_herdr_round_is_open(tmp_path, monkeypatch):
+    """A review round left open means the loop is mid-flight: the first stop is blocked."""
+    _flow_state(tmp_path, "feat", open=True, scope="task1", rounds={"task1": 1}, rulings=[])
+    out = _run_stop(tmp_path, {"hook_event_name": "Stop"}, monkeypatch)
+    assert out["decision"] == "block" and "feat" in out["reason"]
+    assert "herdr-flow.sh next" in out["reason"]
+
+
+def test_stop_blocks_after_a_blocking_ruling_below_the_cap(tmp_path, monkeypatch):
+    _flow_state(
+        tmp_path, "feat", open=False, scope="plan", rounds={"plan": 2},
+        rulings=[{"verdict": "blocking"}],
+    )
+    assert _run_stop(tmp_path, {}, monkeypatch)["decision"] == "block"
+
+
+def test_stop_allows_the_second_stop_and_the_terminal_states(tmp_path, monkeypatch):
+    _flow_state(tmp_path, "a", open=True, scope="plan", rounds={"plan": 1}, rulings=[])
+    assert _run_stop(tmp_path, {"stop_hook_active": True}, monkeypatch) == {}
+    other = tmp_path / "sub"
+    other.mkdir()
+    _flow_state(other, "clean", open=False, scope="plan", rounds={"plan": 3}, rulings=[{"verdict": "clean"}])
+    _flow_state(other, "cap", open=False, scope="plan", rounds={"plan": 20}, rulings=[{"verdict": "blocking"}])
+    assert _run_stop(other, {}, monkeypatch) == {}
+
+
+def test_stop_ignores_an_abandoned_run(tmp_path, monkeypatch):
+    path = _flow_state(tmp_path, "old", open=True, scope="plan", rounds={"plan": 1}, rulings=[])
+    old = time.time() - 7 * 3600
+    os.utime(path, (old, old))
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}

@@ -25,7 +25,8 @@ The default roster is Claude and Codex. "Add agy", "with omp" or "use all three"
 4. **An incomplete review is not an approval.** Only `collect` decides that a reply is complete.
 5. **Findings are hypotheses.** Nothing is accepted by vote; the lead reproduces each one before acting.
 6. **Never invent quota.** Backend states come from the script; do not work around a provider limit. A blocked reviewer is dropped and the loss is disclosed.
-7. **Slow commands** (test suites, CI watches) go in a background Bash call, one `hc wait` per tool call with `--timeout 100`. Never sleep or poll.
+7. **Waits run in the background.** Test suites, CI watches and every `hc wait` for a reviewer go in a Bash call with `run_in_background: true` (`hc wait … --timeout 900`): its exit wakes you, so start it and yield. Never sleep or poll, and never yield without a wait in flight.
+8. **Keep going.** Every `<flow>` command ends with a `NEXT:` line (`<flow> next <slug>` prints it on demand): WAIT, ACT or STOP-USER. Do what it says. Only a STOP-USER line ends your turn, and then send a `PushNotification` (slug and reason) before you ask: a silent stop looks like a hang. A blocking ruling, an incomplete `collect`, a signed-off task, a dropped reviewer and a failing test are not stops: fix or wait, then run the next round. After a context compaction, run `<flow> status <slug>` and continue from its `NEXT:` line.
 
 Run every script command as `bash <skill-dir>/scripts/herdr-flow.sh <command> <slug> …` (`<flow>` below), from inside the repository: a run is found from the current repository, and only `init` takes the repository path. Slugs are `[a-z0-9_-]`, at most 32 characters. Shell variables do not survive between Bash calls: write literal paths. Read `references/lead-skills.md` before Stage 2: it says where the skills below are overridden, and how to commit.
 

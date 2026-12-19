@@ -85,10 +85,10 @@ Each reviewer is a **child terminal of this session**, named `hr-<agent>-$HC_TER
 
 ## 5. Wait and collect
 
-Each request to a terminal has a number `<n>`: 1 for the first, one higher for each follow-up. A reply is in when both `BEGIN_FINDINGS_<n>` and `END_FINDINGS_<n>` are on the screen; earlier replies stay there, so no other pair counts. Collect in the order started. Read the screen first; if the pair is not there, wait for the end marker, one `hc wait` per tool call, `--timeout` 100:
+Each request to a terminal has a number `<n>`: 1 for the first, one higher for each follow-up. A reply is in when both `BEGIN_FINDINGS_<n>` and `END_FINDINGS_<n>` are on the screen; earlier replies stay there, so no other pair counts. Collect in the order started. Read the screen first; if the pair is not there, wait for the end marker with `hc wait` in a Bash call with `run_in_background: true`: its exit wakes you, so start it and yield, and never yield without a wait in flight:
 
 ```bash
-hc wait "hr-<agent>-$HC_TERMINAL_ID" --output "END_FINDINGS_<n>" --timeout 100
+hc wait "hr-<agent>-$HC_TERMINAL_ID" --output "END_FINDINGS_<n>" --timeout 900
 hc read "hr-<agent>-$HC_TERMINAL_ID" --lines 400
 ```
 
@@ -132,6 +132,8 @@ Review, Verify and Debug run in **rounds**; the first dispatch is round 1. Cross
 | Review, Verify | the round confirmed a CRITICAL or HIGH finding | a round confirms none (fix its MEDIUM and LOW ones, rerun the tests, finish) | 20 rounds |
 | Debug | the failure still occurs, or the round confirmed any bug | the failing command and the tests pass and the round confirmed no bug | 20 rounds |
 
+**The loop does not stop by itself.** Nothing but you moves it, so write the next move down: after each reviewer settles, `$RUN/verdicts.md` is the state, and the next action is always one of: wait (a reviewer is working), rule on findings, fix and start the next round, or stop. Only the stops below end your turn, and a blocking round, an incomplete reply, a dropped reviewer or a failing test is not one of them. At a stop, send a `PushNotification` with the reason first: a silent stop looks like a hang. After a context compaction, read `$RUN/verdicts.md` and the newest `round-<r>` folder, then continue.
+
 To start another round: after step 5's fixes, keep the last round's files, then freeze again (section 3) against the same BASE.
 
 ```bash
@@ -139,7 +141,7 @@ REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 mkdir -p "$RUN/round-<r>" && for f in "$RUN"/*; do if [ -f "$f" ]; then cp -p "$f" "$RUN/round-<r>/"; fi; done
 ```
 
-Write Template E over each prompt file under the next `<n>`, take a new `tree.before`, and send each reviewer `Read <its prompt file> and follow it.` with `hc send --wait "hr-<agent>-$HC_TERMINAL_ID" ... --timeout 100`, one call per reviewer. Collect and compare as before, and add the findings to `$RUN/verdicts.md` under the round number.
+Write Template E over each prompt file under the next `<n>`, take a new `tree.before`, and send each reviewer `Read <its prompt file> and follow it.` with `hc send --wait "hr-<agent>-$HC_TERMINAL_ID" ... --timeout 900`, one background call per reviewer. Collect and compare as before, and add the findings to `$RUN/verdicts.md` under the round number.
 
 Stop, and say which ended the loop: **clean**; **limit reached** (step 5 still runs in the last round, then change nothing more, list what is open, say the last fixes were not reviewed, and ask the user); **no reviewer replied** (not a clean round; with some missing, continue with the rest and say coverage was lost); **tree check failed**. Only confirmed findings about the target start a round.
 

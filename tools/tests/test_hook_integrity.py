@@ -22,6 +22,7 @@ VALID_HOOK_EVENTS = {
     "PreSubagentUse",
     "SubagentStart",
     "SubagentStop",
+    "Stop",
     "PermissionDenied",
     "PermissionPrompt",
     "PermissionApproved",

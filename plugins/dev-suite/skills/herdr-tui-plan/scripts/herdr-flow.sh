@@ -18,6 +18,7 @@
 #   herdr-flow.sh mark     <slug> <backend> <STATE> [reason]   user override of a backend's state
 #   herdr-flow.sh clean    <slug>                  close own terminals, remove the worktree
 #   herdr-flow.sh status   <slug>
+#   herdr-flow.sh next     <slug>                  what happens next: WAIT, ACT, or STOP-USER (the only exits of the loop)
 #
 # plan mode reviews the docs/superpowers/ commits of the worktree; build mode reviews one task at a time
 # (task_base..HEAD, advanced on each clean ruling) and optionally the whole branch ("final").
@@ -211,22 +212,22 @@ cmd_round() {
     [ -n "$title$(st .task_title)" ] || die "name the task" "herdr-flow.sh round $SLUG task \"<task title>\""
   fi
   n=$(( $(st ".rounds[\"$scope\"] // 0") + 1 ))
-  [ "$n" -gt "$MAX_ROUNDS" ] && { log "$scope round cap ($MAX_ROUNDS) reached: this is the user's decision, not another round"; exit 2; }
+  [ "$n" -gt "$MAX_ROUNDS" ] && { log "$scope round cap ($MAX_ROUNDS) reached: this is the user's decision, not another round"; log "NEXT: STOP-USER send a PushNotification, list the open items and who holds which position, ask the user."; exit 2; }
   frozen=$(freeze "$scope") || exit 1
   want=$(st '.roster|join(" ")'); [ -z "$over" ] || want=$(valid_roster "$over") || exit 1
   for b in $want; do probe_one "$b"; usable "$b" && picked+=("$b"); done
   if [ "${#picked[@]}" = 0 ]; then
     event "no qualified reviewer ($(for b in $want; do printf '%s: %s, ' "$b" "$(st ".backends.$b.state")"; done | sed 's/, $//')): paused" true
-    exit 3
+    log "NEXT: STOP-USER no qualified reviewer: send a PushNotification and tell the user; local analysis alone is not cross-model review."; exit 3
   fi
   [ -n "$title" ] && upd --arg t "$title" '.task_title=$t'
   upd --arg s "$scope" --argjson n "$n" --arg f "$frozen" --arg r "${picked[*]}" \
-    '.scope=$s | .rounds[$s]=$n | .frozen=$f | .reviewers=($r|split(" ")) | .collected=[] | .verdicts={} | .void=false | .open=true'
+    '.scope=$s | .rounds[$s]=$n | .frozen=$f | .reviewers=($r|split(" ")) | .collected=[] | .verdicts={} | .void=false | .open=true | .dispatched=false'
   local names; names=$(IFS=+; echo "${picked[*]}" | sed 's/+/ + /g')
   if [ "${#picked[@]}" = "$(wc -w <<<"$want")" ]; then event "$scope round $n: reviewers $names"
   else event "$scope round $n: only $names available of ${want// /, } ($(for b in $want; do printf '%s %s, ' "$b" "$(st ".backends.$b.state")"; done | sed 's/, $//')); reduced coverage" true; fi
   diversity_notes "${picked[*]}"
-  echo "$names"
+  echo "$names"; nextlog
 }
 
 cmd_dispatch() {
@@ -236,6 +237,7 @@ cmd_dispatch() {
     p=$(write_prompt "$b"); tp_launch "$b" "$p"
     echo "$(tp_term "$b")  $(tp_wait_hint "$b" "END_FINDINGS_$(tag)")"
   done
+  upd '.dispatched=true'; nextlog
 }
 
 check_frozen() {
@@ -255,14 +257,14 @@ cmd_collect() {
     on && index($0, e) { last = buf; got = 1; on = 0; next }
     on { buf = buf $0 "\n" }
     END { if (got) printf "%s", last; else exit 1 }' <<<"$screen") && [ -n "$block" ] ||
-    { log "$b: reply incomplete (no BEGIN/END_FINDINGS_$t pair). An incomplete review is not an approval: wait again, read the screen, or failover."; exit 1; }
+    { log "$b: reply incomplete (no BEGIN/END_FINDINGS_$t pair). An incomplete review is not an approval: wait again, read the screen, or failover."; nextlog; exit 1; }
   # the reviewer's own sign-off: the last line that is exactly a verdict (TUI bullets and padding stripped)
   v=$(sed -e 's/^[^A-Z]*//' -e 's/[[:space:]]*$//' <<<"$block" | grep -x -E 'VERDICT: (READY|NOT_READY)' | tail -n1)
   [ -n "$v" ] || { log "$b: findings present but no 'VERDICT: READY|NOT_READY' line. Without its sign-off the review is incomplete: ask it to repeat the reply in the required format."; exit 1; }
   out="$RUN/$t-$b.md"; printf '%s' "$block" > "$out"
   upd --arg b "$b" --arg v "${v#VERDICT: }" '.collected = (.collected + [$b] | unique) | .verdicts[$b]=$v'
   check_frozen || { upd '.void=true'; event "target changed while $b reviewed it (a reviewer wrote, or the lead edited early): round is void" true; echo "$out  ${v}"; exit 4; }
-  echo "$out  ${v}"
+  echo "$out  ${v}"; nextlog
 }
 
 cmd_mark() {
@@ -284,7 +286,7 @@ cmd_failover() { # the roster is the user's choice: a failed reviewer is dropped
   (tp_drop "$(tp_term "$b")" own) || true
   left=$(st '.reviewers|length')
   event "$(tag): $b $s${why:+ ($why)}; not replaced; $left independent reviewer(s) left this round" true
-  echo "dropped: $b ($left reviewer(s) left)"
+  echo "dropped: $b ($left reviewer(s) left)"; nextlog
 }
 
 cmd_rule() {
@@ -308,7 +310,7 @@ cmd_rule() {
   fi
   log "$scope round $n ruled $v (reviewers heard: $(st '.rulings|last|.reviewers|join(", ")'))"
   [ "$v" = blocking ] && [ "$n" -ge "$MAX_ROUNDS" ] && log "cap reached: list the open items for the user and stop"
-  return 0
+  nextlog; return 0
 }
 
 cmd_worktree() {
@@ -439,8 +441,38 @@ cmd_clean() {
   log "${closed}removed the worktree; branch $(st .branch) and $RUN are kept"
 }
 
+# What happens next, so the lead never has to hold the sequence in its head. The loop runs until the work is
+# done; these are its only exits: STOP-USER (below) or the cap. WAIT = a reviewer is still working: wait in the
+# background and carry on when it exits. ACT = the lead's own move.
+next_line() {
+  local m n last scope=$(st .scope) mode=$(st .mode) kind
+  kind=${scope%%[0-9]*}
+  if [ "$(st .open)" = true ]; then
+    m=$(st '[.reviewers[]] - .collected | join(" ")')
+    if [ "$(st '.dispatched // false')" != true ]; then echo "ACT herdr-flow.sh dispatch $SLUG"
+    elif [ "$(st '.void // false')" = true ]; then echo "ACT the target moved: herdr-flow.sh rule $SLUG blocking, then start another round."
+    elif [ -n "$m" ]; then echo "WAIT for $m: run the wait command that dispatch printed in the background, then herdr-flow.sh collect $SLUG <backend>. Exit 1 means not finished yet, not failed."
+    else echo "ACT check every finding, write the rulings to $RUN/verdicts.md, then herdr-flow.sh rule $SLUG clean|blocking."; fi
+    return
+  fi
+  last=$(st '.rulings|last|.verdict // empty')
+  case $last in
+    "") echo "ACT herdr-flow.sh round $SLUG $([ "$mode" = plan ] && echo plan || echo 'task "<task title>"')";;
+    blocking)
+      n=$(st ".rounds[\"$scope\"] // 0")
+      if [ "$n" -ge "$MAX_ROUNDS" ]; then echo "STOP-USER round cap reached: send a PushNotification, list the open items and who holds which position, ask the user."
+      else echo "ACT fix every confirmed finding in the worktree, commit$([ "$mode" = build ] && echo ", herdr-flow.sh tested $SLUG <test command>"), then herdr-flow.sh round $SLUG $kind. Do not stop to report."; fi;;
+    *)
+      if [ "$mode" = plan ] || [ "$scope" = final ]; then echo "STOP-USER signed off: write $RUN/pr-body.md, send a PushNotification, ask the user whether to ship."
+      else echo "ACT task $((10#$(st .task_n) - 1)) is signed off: build the next task and run its round. With no task left, run the full tests with herdr-flow.sh tested, write $RUN/pr-body.md, then STOP-USER (PushNotification) to ask whether to ship."; fi;;
+  esac
+}
+nextlog() { log "NEXT: $(next_line)"; }
+cmd_next() { load "${1:-}"; echo "NEXT: $(next_line)"; }
+
 cmd_status() {
   load "${1:-}"
+  nextlog
   jq -r '"run \(.slug)  repo \(.repo)\nmode \(.mode)  roster \(.roster|join(", "))\nworktree \(.worktree) (\(.branch) from \(.base))\nscope \(.scope)  rounds \(.rounds|tostring)  next task \(.task_n)  open: \(.open) \(.reviewers|tostring)\nbackends: " + ([.backends|to_entries[]|"\(.key)=\(.value.state) [\(.value.detail)]"]|join("; ")) +
     "\nrulings: " + ([.rulings[]|"\(.scope)r\(.round)=\(.verdict)"]|join(" ")) + "\ntasks signed off: " + ([.tasks[]|"\(.n) \(.title)"]|join("; ")) + "\ntested: \(.tested|tostring)\npr: \(.pr)\nevents:\n" + ([.events[]|"  \(.t) \(.msg)"]|join("\n"))' "$S"
 }
@@ -448,6 +480,6 @@ cmd_status() {
 command -v jq >/dev/null || die "jq is not installed"
 c=${1:-}; [ $# -gt 0 ] && shift
 case $c in
-  init|round|dispatch|collect|failover|rule|worktree|tested|ship|push|mark|clean|status) "cmd_$c" "$@";;
+  init|round|dispatch|collect|failover|rule|worktree|tested|ship|push|mark|clean|status|next) "cmd_$c" "$@";;
   *) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 1;;
 esac

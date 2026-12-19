@@ -80,6 +80,7 @@ ok "reviewers get paths, not the spec text" 'grep -q "$W" $R/prompt-planr1-codex
 ok "the prompt never spells the literal marker" '! grep -q "BEGIN_FINDINGS_" $R/prompt-planr1-codex.md'
 printf 'BEGIN_FINDINGS_planr1\n[major] half a rev' > "$FAKE/screen.hf-codex-t9"
 f collect p codex; ok "an interrupted reply is incomplete (exit 1)" '[ $rc = 1 ] && [ ! -e $R/planr1-codex.md ]'
+ok "an incomplete reply says WAIT, not stop" 'grep -q "NEXT: WAIT for .*background" $T/err'
 printf 'BEGIN_FINDINGS_planr1\nnothing found, VERDICT: READY I think\nEND_FINDINGS_planr1\n' > "$FAKE/screen.hf-codex-t9"
 f collect p codex; ok "a reply without an exact verdict line is incomplete" '[ $rc = 1 ]'
 reply codex planr1; f collect p codex
@@ -91,10 +92,14 @@ f failover p omp QUOTA_EXHAUSTED "quota message on screen"
 ok "failover drops the reviewer, discards its reply and replaces nobody" '[ $rc = 0 ] && [ "$(state ".reviewers|join(\",\")" p)" = codex,agy ] && [ ! -e $R/planr1-omp.md ] && [ ! -e $FAKE/term.hf-omp-t9 ] && [ "$(grep -c "^run --bg" $FAKE/hc.args)" = 3 ]'
 ok "the dropped reviewer is disclosed" 'state ".events[]|select(.disclose)|.msg" p | grep -q "omp QUOTA_EXHAUSTED.*not replaced"'
 f rule p blocking "spec misses token expiry"; ok "rule closes the round" '[ $rc = 0 ] && [ "$(state .open p)" = false ]'
-f round p plan
+ok "a blocking ruling says to fix and start the next round, not to stop" 'grep -q "NEXT: ACT fix every confirmed finding.*round p plan. Do not stop" $T/err'
+HERDR_FLOW_ROUNDS=1 bash "$FLOW" next p >"$T/out" 2>"$T/err"; ok "the round cap is a STOP-USER exit with a notification" 'grep -q "^NEXT: STOP-USER round cap reached: send a PushNotification" $T/out'
+f round p plan; ok "round says to dispatch" 'grep -q "NEXT: ACT herdr-flow.sh dispatch p" $T/err'
 ok "a marked failure sticks for the run: the next round has two reviewers" '[ "$(cat $T/out)" = "codex + agy" ] && state ".events[]|select(.disclose)|.msg" p | grep -q "reduced coverage"'
 f dispatch p; reply codex planr2; reply agy planr2; f collect p codex; f collect p agy; f rule p clean
 ok "all remaining reviewers READY closes the plan loop" '[ $rc = 0 ] && [ "$(state ".rulings|last|.verdicts.agy" p)" = READY ]'
+ok "a clean plan ruling hands over to the user" 'grep -q "NEXT: STOP-USER signed off.*PushNotification" $T/err'
+f next p; ok "next prints the same line on stdout" '[ $rc = 0 ] && grep -q "^NEXT: STOP-USER" $T/out'
 echo "## Summary" > "$R/pr-body.md"
 export HERDR_FLOW_FORGE=github
 f ship p "docs: x spec"; ok "a plan PR refuses files outside docs/superpowers" '[ $rc = 1 ] && grep -q "outside docs/superpowers/: src/leak.py" $T/err && [ ! -e $FAKE/gh.args ]'

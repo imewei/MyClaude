@@ -4,7 +4,7 @@ Read this when a reviewer does not produce a complete reply, or before changing 
 
 ## Classify a reviewer that did not finish
 
-`hc wait <name> --output END_FINDINGS_<tag> --timeout 100` ended and `herdr-flow.sh collect` exited 1. Check `hc get <name>` and the screen.
+`hc wait <name> --output END_FINDINGS_<tag> --timeout 900` ended and `herdr-flow.sh collect` exited 1. Check `hc get <name>` and the screen.
 
 | `status` and screen | Meaning | Do |
 |---|---|---|
