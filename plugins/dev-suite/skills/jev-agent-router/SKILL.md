@@ -47,7 +47,7 @@ For a plan with several parts, split it first and route each part on its own. Je
 python3 <skill-dir>/scripts/route_agents.py route --intent "<intent>" [--no-edit-tools]
 ```
 
-`--no-edit-tools` drops agents holding `Write` or `Edit` (or all tools, when their file lists none). Use it for read-only work. It is a tool-list filter: an agent with `Bash` can still change files, so say "read-only" in the prompt you give the agent as well.
+`--no-edit-tools` drops agents holding `Write` or `Edit` (or all tools, when their file lists none). Use it when the user rules out the editing tools (`Write`, `Edit`), not for every read-only task, and check any other restriction (for example no `Bash`) against the tools shown for the candidate. It also hides agents whose description supports report-only work (`julia-implementer` does read-only release audits), and it is a tool-list filter, since an agent with `Bash` can still change files. For ordinary read-only work, route without the flag and say "report only, make no edits" in the prompt you give the agent.
 
 It needs network access to `api.typesafe.ai`; where a sandbox blocks that host, the reply is `UNAVAILABLE` (expect `connection_error` or an `http_` code). A normal run is two round trips: one ranks the whole catalogue, one reads the shortlist closely and may reject all of it.
 

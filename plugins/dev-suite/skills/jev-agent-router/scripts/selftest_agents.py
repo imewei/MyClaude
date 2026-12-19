@@ -11,6 +11,7 @@ import argparse
 import importlib
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -80,6 +81,39 @@ def main() -> int:
         "a read-only tool list has none",
         readonly is not None and not ra.has_edit_tools(readonly),
     )
+
+    twin = agent(tmp / "twin", "dup", "name: dup\ndescription: Twin of itself.")
+    os.symlink(twin, tmp / "twin/dup-alias.md")
+    pair = [("demo:", twin), ("", tmp / "twin/dup-alias.md")]
+    check(
+        "an excluded entry does not hide its symlinked alias",
+        [a.id for a in ra.build_catalog(pair, frozenset({"demo:dup"}))] == ["dup"]
+        and [a.id for a in ra.build_catalog(pair, frozenset())] == ["demo:dup"],
+    )
+    ranker = {"q": {"type": "choice", "criteria": {"c0": "a", "c1": "b"}}}
+    crashed = False
+    try:
+        r.ask(
+            lambda _p: {
+                "model": "m",
+                "answers": {
+                    "q": {
+                        "type": "choice",
+                        "choice": [],
+                        "confidence": 0.9,
+                        "probabilities": {"c0": 0.6, "c1": 0.4},
+                    }
+                },
+            },
+            "m",
+            "hi",
+            ranker,
+        )
+    except r.Unavailable:
+        pass
+    except TypeError:
+        crashed = True
+    check("a list as the choice is invalid_response, not a crash", not crashed)
 
     # --- discovery: Claude Code layout ---
     on, off = tmp / "cache/on", tmp / "cache/off"
@@ -323,6 +357,31 @@ def main() -> int:
         env=env,
         check=False,
     )
+    emptied = subprocess.run(
+        [
+            sys.executable,
+            str(HERE / "calibrate_agents.py"),
+            "collect",
+            "--only",
+            "0",
+            "--out",
+            str(tmp / "emptied.jsonl"),
+            "--config",
+            str(config),
+            "--no-edit-tools",
+            "--exclude",
+            *sorted(no_edit),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=project,
+        env=env,
+        check=False,
+    )
+    check(
+        "collect --no-edit-tools filters the catalogue it ranks",
+        emptied.returncode == 1 and "catalogue is empty" in emptied.stderr,
+    )
     check(
         "a collect with no key fails and records nothing",
         done.returncode == 1
@@ -382,6 +441,48 @@ def main() -> int:
     args_dup = argparse.Namespace(set=labelled, out=None, only=[1, 1], run=0)
     cal.collect_into(args_dup, [1], stub("ROUTE"), ra.agent_defaults())
     check("a repeated --only index is run once", len(cal.load_raw(outfile)) == 1)
+    labels = json.loads(labelled.read_text())
+    saved_ok = cal.load_raw(outfile)
+    check(
+        "replies saved for another label order are foreign",
+        not cal.foreign(labels, saved_ok) and cal.foreign(labels[::-1], saved_ok),
+    )
+    check(
+        "an index outside the labels is foreign, including a negative one",
+        cal.foreign(labels[:1], [{"i": 1, "run": 0}])
+        and cal.foreign(labels, [{"i": -1, "run": 0}])
+        and cal.foreign(labels, [{"i": -3, "run": 0}]),
+    )
+    stale = tmp / "stale.jsonl"
+    stale.write_text(json.dumps({"i": 5, "run": 0, "outcome": "ROUTE"}) + "\n")
+    codes = [
+        cal.compare(argparse.Namespace(set=labelled, raw=stale, candidate=[])),
+        cal.sweep(argparse.Namespace(set=labelled, raw=stale)),
+        cal.collect_into(
+            argparse.Namespace(set=labelled, out=stale, only=None, run=0),
+            [1],
+            stub("ROUTE"),
+            ra.agent_defaults(),
+        ),
+    ]
+    check(
+        "compare, sweep and collect all refuse an out-of-range reply",
+        codes == [2, 2, 2],
+    )
+    other = tmp / "other.jsonl"
+    other.write_text(
+        json.dumps({"i": 0, "run": 0, "eligible": 7, "outcome": "ROUTE"}) + "\n"
+    )
+    check(
+        "collect refuses to resume into a file from a different catalogue size",
+        cal.collect_into(
+            argparse.Namespace(set=labelled, out=other, only=None, run=0),
+            [1],
+            stub("ROUTE"),
+            ra.agent_defaults(),
+        )
+        == 2,
+    )
     lone = tmp / "lone/jev-agent-router/scripts"
     lone.mkdir(parents=True)
     shutil.copy(script, lone / "route_agents.py")

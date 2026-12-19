@@ -248,7 +248,6 @@ def build_catalog(
         real = file.resolve()  # user skills are often symlinks to one shared folder
         if real in paths:
             continue
-        paths.add(real)
         skill = read_skill(file, prefix)
         if (
             skill is None
@@ -256,7 +255,8 @@ def build_catalog(
             or skill.name in exclude
             or skill.id in exclude
         ):
-            continue
+            continue  # an excluded entry must not hide a symlinked alias of its file
+        paths.add(real)
         ids.add(skill.id)
         skills.append(skill)
     if KEEP_REVIEW in ids:
@@ -341,7 +341,8 @@ def ask(
                 and set(probs) == set(question["criteria"])
                 and all(_prob(v) for v in probs.values())
                 and abs(sum(probs.values()) - 1.0) <= 0.01
-                and answer.get("choice") in probs
+                and isinstance(answer.get("choice"), str)
+                and answer["choice"] in probs
                 and _prob(answer.get("confidence"))
             )
         if not ok:

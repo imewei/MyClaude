@@ -30,16 +30,16 @@ Requests per routed call: `ceil(eligible / 120) + 1`.
 
 ## Decision policy and thresholds
 
-Evaluated in this order on the verify request:
+Evaluated in this order on the verify request. The values are the shipped defaults (see Calibration for how they differ from policy 1.1); the agent router uses `needs_review` 0.85:
 
 | Condition | Outcome | `reason` |
 |---|---|---|
-| choice is "review", or `needs_review` ≥ 0.50 | `REVIEW` | `clarification_required` |
+| choice is "review", or `needs_review` ≥ 0.60 | `REVIEW` | `clarification_required` |
 | confidence < 0.65, or top probability < 0.70, or lead over the runner-up < 0.20 | `REVIEW` | `low_confidence` |
 | choice is "no skill" and `needs_skill` ≤ 0.30 | `NO_SKILL` | `generalist_suffices` |
 | choice is "no skill" and `needs_skill` > 0.30 | `REVIEW` | `inconsistent_need` |
-| `needs_skill` < 0.70 | `REVIEW` | `uncertain_need` |
-| the chosen skill's fit < 0.65 | `REVIEW` | `poor_candidate_fit` |
+| `needs_skill` < 0.55 | `REVIEW` | `uncertain_need` |
+| the chosen skill's fit < 0.25 | `REVIEW` | `poor_candidate_fit` |
 | otherwise | `ROUTE` | `confident_match` |
 
 The question wording, the order of the gates and the starting thresholds come from one source, jev-agent-skill-router policy 1.1, because a threshold only means something with the wording it was tuned on. Each threshold is a flag (`--confidence`, `--probability`, `--margin`, `--need`, `--no-skill`, `--review`, `--fit`), as are `--batch` and `--shortlist`.
