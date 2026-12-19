@@ -10,12 +10,14 @@ import contextlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 import route as r
 
 passed = failed = 0
@@ -550,6 +552,60 @@ def main() -> int:
         "merge_split folds the two choices back into review",
         folded["choice"] == r.REVIEW
         and abs(folded["probabilities"][r.REVIEW] - 0.5) < 1e-9,
+    )
+
+    # --- the intent filter: shapes that were once let through, and wording that must not trip it ---
+    hunter = "hunter" + "2hunter2"  # built here so scanners stay quiet
+    for text in (
+        f"my pass{'word'} is {hunter}",
+        f"the api{'_key'} is {hunter}",
+        "Bearer " + "abcdefghijklmnopqrstuvwxyz",
+    ):
+        check(
+            f"sent text that holds a secret is refused: {text[:18]}...",
+            bool(r.SECRET_RE.search(text)),
+        )
+    for text in (
+        "fix the bug where the token is undefined after login",
+        "the password is required on the sign-up form",
+        "explain bearer tokens in general",
+    ):
+        check(
+            f"plain wording is not refused: {text[:34]}...",
+            not r.SECRET_RE.search(text),
+        )
+    check("the agent router is not a rankable skill", "jev-agent-router" in r.SELECTORS)
+
+    # --- a misspelt --exclude is reported, not ignored ---
+    folder = tmp / "excl"
+    skill_dir = folder / "alpha"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text(
+        "---\nname: alpha\ndescription: Does alpha.\n---\nBody.\n"
+    )
+    listed = subprocess.run(
+        [
+            sys.executable,
+            str(HERE / "route.py"),
+            "catalog",
+            "--roots",
+            str(folder),
+            "--exclude",
+            "alpha",
+            "alhpa",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    report = json.loads(listed.stdout)
+    check(
+        "--exclude names that match nothing are listed",
+        report["exclude_not_found"] == ["alhpa"] and report["eligible"] == 0,
+    )
+    check(
+        "known_names holds both the name and the id",
+        r.known_names([("p:", skill_dir / "SKILL.md")]) == {"alpha", "p:alpha"},
     )
 
     print(f"\n{passed} passed, {failed} failed")

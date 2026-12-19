@@ -37,7 +37,9 @@ DESC_CHARS = 300  # stage 1 sends this much of each description
 EXCERPT_CHARS = 700  # stage 2 adds this much of each shortlisted skill's body
 NO_SKILL, REVIEW, NO_MATCH = "__no_skill__", "__review__", "__no_match__"
 # Skills that pick other skills: ranking them would crowd out task procedures.
-SELECTORS = frozenset({"jev-skill-router", "using-superpowers", "find-skills"})
+SELECTORS = frozenset(
+    {"jev-skill-router", "jev-agent-router", "using-superpowers", "find-skills"}
+)
 # Five code-review skills split the route probability (0.54 for the best one) and the
 # request stayed REVIEW. With KEEP_REVIEW in the catalogue the others are left out.
 KEEP_REVIEW = "dev-suite:code-review"
@@ -60,6 +62,9 @@ SECRET_RE = re.compile(
     r"|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}"
     r"|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\."
     r"|(?i:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*\S{8,}"
+    # "the password is hunter2hunter2": the value must hold a digit, or "token is invalid" would match
+    r"|(?i:password|passwd|secret|api[_-]?key|token)\s+is\s+(?=\S*\d)\S{8,}"
+    r"|(?i:bearer)\s+[A-Za-z0-9._~+/=-]{20,}"
 )
 
 RANK = (
@@ -236,7 +241,9 @@ def claude_sources(config: Path, project: Path) -> list[tuple[str, Path]]:
             extra = (
                 [listed]
                 if isinstance(listed, str)
-                else listed if isinstance(listed, list) else []
+                else listed
+                if isinstance(listed, list)
+                else []
             )
             for sub in ["skills", *(p for p in extra if isinstance(p, str))]:
                 folder = (root / sub).resolve()
@@ -247,6 +254,16 @@ def claude_sources(config: Path, project: Path) -> list[tuple[str, Path]]:
     for folder in (project / ".claude" / "skills", config / "skills"):
         found += [("", f) for f in skill_files(folder)]
     return found
+
+
+def known_names(sources: list[tuple[str, Path]]) -> frozenset[str]:
+    """Every name and id an --exclude entry could match, before any catalogue policy."""
+    names: set[str] = set()
+    for prefix, file in sources:
+        skill = read_skill(file, prefix)
+        if skill is not None:
+            names |= {skill.name, skill.id}
+    return frozenset(names)
 
 
 def build_catalog(
@@ -585,10 +602,15 @@ def main(argv: list[str] | None = None) -> int:
         SELECTORS | frozenset(args.exclude) | frozenset(getattr(args, "loaded", []))
     )
     skills = build_catalog(sources, exclude)
+    # A misspelt --exclude would leave a private skill in what is sent; say so.
+    unknown = sorted(set(args.exclude) - known_names(sources))
+    notice: Json = {"exclude_not_found": unknown} if unknown else {}
 
     if args.command == "catalog":
         listing = [{"id": s.id, "path": s.path} for s in skills]
-        print(json.dumps({"eligible": len(skills), "skills": listing}, indent=2))
+        print(
+            json.dumps({"eligible": len(skills), "skills": listing, **notice}, indent=2)
+        )
         return 0
     cfg = Config(**{f.name: getattr(args, f.name) for f in fields(Config)})
     # 255 options per Choice, less the sentinels; each kept candidate adds a question.
@@ -598,7 +620,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("thresholds must be between 0 and 1")
     print(
         json.dumps(
-            route(args.intent, skills, lambda: http_transport(cfg.timeout), cfg),
+            {
+                **route(args.intent, skills, lambda: http_transport(cfg.timeout), cfg),
+                **notice,
+            },
             indent=2,
         )
     )

@@ -45,7 +45,7 @@ def agent_defaults() -> Any:
 
 EDIT_TOOLS = frozenset({"Write", "Edit", "NotebookEdit", "MultiEdit"})
 # An agent that says it must not run on its own is a pass of a fixed workflow, not a pick.
-FAN_OUT_ONLY = "never standalone"
+FAN_OUT_ONLY = ("never standalone", "used exclusively by")
 
 RANK = (
     "Which subagent in this subset is best suited to carry out the actual task in `request`? "
@@ -96,24 +96,39 @@ class Agent:
     excerpt: str
     tools: str = ""  # frontmatter `tools`, or "" when the agent inherits every tool
     model: str = ""
+    disallowed: str = ""  # frontmatter `disallowedTools`: names removed from the tools
 
 
 def _line(agent: Agent, full: bool) -> str:
     if not full:
         return f"{agent.id}: {agent.description[: r.DESC_CHARS]}"
-    tools = agent.tools or "all tools"
+    tools = shown_tools(agent) if agent.tools or agent.disallowed else "all tools"
     return f"{agent.id}: {agent.description} [tools: {tools}]" + (
         f" — {agent.excerpt}" if agent.excerpt else ""
     )
 
 
+def _names(value: str) -> set[str]:
+    return {t.strip() for t in value.split(",") if t.strip()}
+
+
+def shown_tools(agent: Agent) -> str:
+    """The tools as the caller should read them: listed, or all but the removed ones."""
+    if agent.tools:
+        return agent.tools
+    return f"all except {agent.disallowed}" if agent.disallowed else "all"
+
+
 def has_edit_tools(agent: Agent) -> bool:
-    if not agent.tools:  # unlisted tools means all of them
-        return True
-    return any(t.strip() in EDIT_TOOLS for t in agent.tools.split(","))
+    held = _names(agent.tools) & EDIT_TOOLS if agent.tools else {"Write", "Edit"}
+    return bool(held - _names(agent.disallowed))
 
 
 # --- catalogue -----------------------------------------------------------------
+
+
+def frontmatter_names(meta: Json, key: str) -> list[str]:
+    return re.findall(r"[A-Za-z_*][\w:*.-]*", meta.get(key, ""))
 
 
 def read_agent(path: Path, prefix: str) -> Agent | None:
@@ -123,22 +138,27 @@ def read_agent(path: Path, prefix: str) -> Agent | None:
         return None
     meta, body = r.split_frontmatter(text)
     description = meta.get("description", "")
-    if not description or FAN_OUT_ONLY in description.lower():
+    if not description or any(m in description.lower() for m in FAN_OUT_ONLY):
         return None
     name = meta.get("name") or path.stem
     excerpt = " ".join(body.split())[: r.EXCERPT_CHARS]
     if r.SECRET_RE.search(excerpt):
         excerpt = ""
     # `tools` is written as "A, B", ["A", "B"] or a dash list; keep only the names.
-    tools = ", ".join(re.findall(r"[A-Za-z_*][\w:*.-]*", meta.get("tools", "")))
+    tools = frontmatter_names(meta, "tools")
+    # `memory:` makes Claude Code add Write and Edit so the agent can keep its notes,
+    # and its own agent list shows them; a read-only list is not read-only then.
+    if tools and meta.get("memory", "").strip().lower() in ("user", "project", "local"):
+        tools += [t for t in ("Write", "Edit") if t not in tools]
     return Agent(
         prefix + name,
         name,
         description,
         str(path),
         excerpt,
-        tools,
+        ", ".join(tools),
         meta.get("model", ""),
+        ", ".join(frontmatter_names(meta, "disallowedTools")),
     )
 
 
@@ -168,7 +188,9 @@ def claude_agent_sources(config: Path, project: Path) -> list[tuple[str, Path]]:
             extra = (
                 [listed]
                 if isinstance(listed, str)
-                else listed if isinstance(listed, list) else []
+                else listed
+                if isinstance(listed, list)
+                else []
             )
             files = agent_files(root / "agents")
             for ref in (p for p in extra if isinstance(p, str)):
@@ -306,11 +328,11 @@ def route(
     outcome, reason, extra = r.decide(answers, shortlist, by_key, cfg)
     info = {a.id: a for a in agents}
     for candidate in extra["candidates"]:
-        candidate["tools"] = info[candidate["id"]].tools or "all"
+        candidate["tools"] = shown_tools(info[candidate["id"]])
         candidate["model"] = info[candidate["id"]].model or "inherit"
     if outcome == "ROUTE":
         extra["agent"] = extra.pop("skill")
-        extra["agent_tools"] = info[extra["agent"]].tools or "all"
+        extra["agent_tools"] = shown_tools(info[extra["agent"]])
         extra["agent_model"] = info[extra["agent"]].model or "inherit"
     return result(
         "NO_AGENT" if outcome == "NO_SKILL" else outcome, reason, model=served, **extra
@@ -378,18 +400,28 @@ def main(argv: list[str] | None = None) -> int:
         config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
         sources = claude_agent_sources(config, Path.cwd())
     agents = build_catalog(sources, frozenset(args.exclude), args.no_edit_tools)
+    known = {
+        n
+        for prefix, file in sources
+        if (a := read_agent(file, prefix)) is not None
+        for n in (a.name, a.id)
+    }
+    unknown = sorted(set(args.exclude) - known)
+    notice: Json = {"exclude_not_found": unknown} if unknown else {}
 
     if args.command == "catalog":
         listing = [
             {
                 "id": a.id,
-                "tools": a.tools or "all",
+                "tools": shown_tools(a),
                 "model": a.model or "inherit",
                 "path": a.path,
             }
             for a in agents
         ]
-        print(json.dumps({"eligible": len(agents), "agents": listing}, indent=2))
+        print(
+            json.dumps({"eligible": len(agents), "agents": listing, **notice}, indent=2)
+        )
         return 0
     cfg = r.Config(**{f.name: getattr(args, f.name) for f in fields(r.Config)})
     if not 2 <= cfg.batch <= 250 or not 1 <= cfg.shortlist <= 10 or cfg.timeout <= 0:
@@ -398,7 +430,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("thresholds must be between 0 and 1")
     print(
         json.dumps(
-            route(args.intent, agents, lambda: r.http_transport(cfg.timeout), cfg),
+            {
+                **route(
+                    args.intent, agents, lambda: r.http_transport(cfg.timeout), cfg
+                ),
+                **notice,
+            },
             indent=2,
         )
     )
