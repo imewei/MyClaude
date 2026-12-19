@@ -27,7 +27,7 @@ The current Claude session leads: it implements, gates, dispatches, verifies and
 
 If this fails, say which condition failed and stop. `HERDR_ENV=1` means Herdr TUI (use `herdr-tui-review` when `HC_TERMINAL_ID` is unset). Check `command -v` for each reviewer you will dispatch. Never call `herdr` from here, and never fall back to `codex exec`, `agy -p` or `omp -p`: reviewers stay watchable in the GUI.
 
-Run `hc --skill` once before the first other `hc` command: it loads the `herdr-core` manual for the installed version, which wins over this file on CLI syntax. If `hc` fails with `cannot open core start lock: Read-only file system`, the Bash sandbox is blocking it: rerun that command outside the sandbox through the normal permission prompt. Never loosen a reviewer's restrictions to get past an error.
+Run `hc --skill` once before the first other `hc` command: it loads the `herdr-core` manual for the installed version, which wins over this file on CLI syntax. `hc`, the review-worktree commands and `git worktree add` fail inside the Bash sandbox (`cannot open core start lock: Read-only file system`, read-only `.git/worktrees`): run them outside it from the first call, and ask the user once to allow them (`Bash(hc:*)`, `/fewer-permission-prompts`; the user edits the settings), because a permission prompt stops an unattended loop. Never loosen a reviewer's restrictions to get past an error.
 
 ## 2. Pick the mode
 
@@ -75,7 +75,7 @@ REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 { bash <skill-dir>/scripts/tree-fingerprint.sh && echo "== review worktree" && (cd "$REVIEW" && bash <skill-dir>/scripts/tree-fingerprint.sh ':(exclude).run'); } > "$RUN/tree.before"
 ```
 
-If the script exits non-zero, stop: without a fingerprint there is no check. Take both snapshots inside the Bash sandbox, which adds placeholder dotfiles an unsandboxed run would not see.
+If the script exits non-zero, stop: without a fingerprint there is no check. Take both snapshots the same way, both inside the Bash sandbox or both outside: the sandbox adds placeholder dotfiles.
 
 Each reviewer is a **child terminal of this session**, named `hr-<agent>-$HC_TERMINAL_ID` with label `owner=herdr-review`. Start the slowest first (`agy`, then `omp`, then `codex`). The exact launch block for each backend, and why every flag is there, are in [references/launch.md](references/launch.md): read it before starting one, and run only the blocks for the roster.
 
@@ -120,8 +120,8 @@ A finding is a hypothesis, not an instruction.
 1. Merge duplicates by root cause. Agreement between independent reviewers raises priority but proves nothing.
 2. Check every finding yourself against the code, spec and plan, with a reproduction or test where one is possible.
 3. Label each **confirmed**, **rejected** (with the reason) or **unverified** (with what is missing). Write the list to `$RUN/verdicts.md`.
-4. For a conflict, or an important finding you cannot settle, run one cross-examination pass: send every other reviewer the claim (Template D, next `<n>`). With three or more agents this is the second opinion that breaks the tie. One pass, then decide or ask the user.
-5. In Review and Verify, fix confirmed findings within the task's scope; if the user asked only for an assessment, report the verdicts, edit nothing and end here. In Debug, fix the root cause once it is reproduced. Re-run the gate.
+4. For a conflict, or an important finding you cannot settle, run one cross-examination pass: send every other reviewer the claim (Template D, next `<n>`). With three or more agents this is the second opinion that breaks the tie. One pass, then decide or ask the user. With a one-reviewer roster there is no one to ask: skip this step and decide.
+5. In Review and Verify, fix confirmed findings within the task's scope; if the user asked only for an assessment, report the verdicts, edit nothing and end here. In Debug, fix the root cause once it is reproduced. Rerun the tests (the gate of section 2): failing tests at the first gate mean Debug mode, not a stop.
 
 ### Repeat until clean
 
@@ -129,10 +129,10 @@ Review, Verify and Debug run in **rounds**; the first dispatch is round 1. Cross
 
 | Mode | Start another round when | Clean when | Limit |
 |---|---|---|---|
-| Review, Verify | the round confirmed a CRITICAL or HIGH finding | a round confirms none (fix its MEDIUM and LOW ones, rerun the tests, finish) | 20 rounds |
+| Review, Verify | the round confirmed a CRITICAL or HIGH finding | a round confirms none (fix its MEDIUM and LOW ones, rerun the tests, finish; if those tests fail, that starts another round) | 20 rounds |
 | Debug | the failure still occurs, or the round confirmed any bug | the failing command and the tests pass and the round confirmed no bug | 20 rounds |
 
-**The loop does not stop by itself.** Nothing but you moves it, so write the next move down: after each reviewer settles, `$RUN/verdicts.md` is the state, and the next action is always one of: wait (a reviewer is working), rule on findings, fix and start the next round, or stop. Only the stops below end your turn, and a blocking round, an incomplete reply, a dropped reviewer or a failing test is not one of them. At a stop, send a `PushNotification` with the reason first: a silent stop looks like a hang. After a context compaction, read `$RUN/verdicts.md` and the newest `round-<r>` folder, then continue.
+**The loop does not stop by itself.** Keep its state in `$(git rev-parse --git-common-dir)/herdr-review-state.md` and follow its `next:` line (ACT, WAIT or STOP-USER); the fields, compaction recovery, the Stop-hook link and the permission-prompt note are in `references/loop-state.md`. A blocking round, an incomplete reply, a dropped reviewer and a failing test are not stops: end your turn only on WAIT (wait in flight) or STOP-USER, and send a `PushNotification` first (or print the reason as your last line).
 
 To start another round: after step 5's fixes, keep the last round's files, then freeze again (section 3) against the same BASE.
 
@@ -143,7 +143,7 @@ mkdir -p "$RUN/round-<r>" && for f in "$RUN"/*; do if [ -f "$f" ]; then cp -p "$
 
 Write Template E over each prompt file under the next `<n>`, take a new `tree.before`, and send each reviewer `Read <its prompt file> and follow it.` with `hc send --wait "hr-<agent>-$HC_TERMINAL_ID" ... --timeout 900`, one background call per reviewer. Collect and compare as before, and add the findings to `$RUN/verdicts.md` under the round number.
 
-Stop, and say which ended the loop: **clean**; **limit reached** (step 5 still runs in the last round, then change nothing more, list what is open, say the last fixes were not reviewed, and ask the user); **no reviewer replied** (not a clean round; with some missing, continue with the rest and say coverage was lost); **tree check failed**. Only confirmed findings about the target start a round.
+Stop, and say which ended the loop: **clean**; **limit reached** (step 5 still runs in the last round, then change nothing more, list what is open, say the last fixes were not reviewed, and ask the user); **no reviewer replied** (not a clean round; with some missing, continue with the rest and say coverage was lost); **tree check failed**. Only confirmed findings about the target start a round. Also stop, with a PushNotification, for a trust, login or permission question a reviewer is blocked on (never `hc send --force`), a terminal this skill did not start, and an unreadable fingerprint; when the only reviewer drops, that is **no reviewer replied**.
 
 ## 7. Clean up and report
 

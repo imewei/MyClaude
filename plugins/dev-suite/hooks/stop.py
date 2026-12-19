@@ -2,9 +2,9 @@
 """Stop hook for dev-suite.
 
 A herdr-plan / herdr-build run keeps its state in <repo>/.claude/flow/<slug>/state.json.
-If the session tries to stop while a run is mid-loop (a review round is open, or the last
-round was ruled blocking and the cap is not reached), block the stop once and point the
-lead at `herdr-flow.sh next`. The second stop is always allowed (`stop_hook_active`), so a
+If the session tries to stop while a run's stored next move is ACT (the lead owes a move),
+block the stop once and point the lead at it. A WAIT (background wait in flight) or a
+STOP-USER line never blocks. The second stop is always allowed (`stop_hook_active`), so a
 legitimate pause, such as a trust dialog the user must answer, is never trapped.
 """
 
@@ -20,31 +20,59 @@ from _hook_io import read_payload, untrusted
 FRESH_SECONDS = 6 * 3600  # an older run is abandoned, not in progress
 
 
-def flow_root(cwd: str) -> Path | None:
-    if os.environ.get("HERDR_FLOW_ROOT"):
-        return Path(os.environ["HERDR_FLOW_ROOT"])
+def git_common(cwd: str) -> Path | None:
     try:
-        common = subprocess.run(
+        out = subprocess.run(
             ["git", "-C", cwd, "rev-parse", "--path-format=absolute", "--git-common-dir"],
             capture_output=True, text=True, timeout=5, check=True,
         ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return None
-    return Path(common).parent / ".claude" / "flow"
+    return Path(out)
+
+
+def flow_root(cwd: str) -> Path | None:
+    if os.environ.get("HERDR_FLOW_ROOT"):
+        return Path(os.environ["HERDR_FLOW_ROOT"])
+    common = git_common(cwd)
+    return common.parent / ".claude" / "flow" if common else None
 
 
 def mid_loop(state: dict, cap: int) -> bool:
+    """True when the lead owes the next move. herdr-flow.sh stores that move as state["next"]
+    (ACT, WAIT or STOP-USER): only ACT blocks, because WAIT is the lead yielding to a background
+    wait and STOP-USER is a legitimate hand-off. Runs from before that field existed fall back to
+    the round state."""
+    nxt = state.get("next")
+    if isinstance(nxt, dict) and nxt.get("kind"):
+        return nxt["kind"] == "ACT"
     if state.get("open"):
         return True
     rulings = state.get("rulings") or []
     if not rulings or rulings[-1].get("verdict") != "blocking":
         return False
     scope = state.get("scope", "")
+    cap = int(state.get("cap") or cap)
     return int((state.get("rounds") or {}).get(scope, 0)) < cap
 
 
-def active_runs(root: Path, cap: int) -> list[str]:
-    runs = []
+def review_run(f: Path) -> list[str]:
+    """herdr-review / herdr-tui-review keep no engine: the lead writes `next: ACT|WAIT|STOP-USER ...`
+    in <git common dir>/herdr-review-state.md after every step (inside .git, so the reviewers'
+    tree fingerprint never sees it change), and this reads it the same way."""
+    try:
+        if time.time() - f.stat().st_mtime > FRESH_SECONDS:
+            return []
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if line.startswith("next:"):
+                return ["review"] if line[5:].strip().startswith("ACT") else []
+    except OSError:
+        pass
+    return []
+
+
+def active_runs(root: Path, cap: int, review: Path) -> list[str]:
+    runs = review_run(review)
     for f in sorted(root.glob("*/state.json")):
         try:
             if time.time() - f.stat().st_mtime > FRESH_SECONDS:
@@ -65,7 +93,10 @@ def main() -> None:
         cwd = payload.get("cwd") or os.getcwd()
         root = flow_root(str(cwd))
         cap = int(os.environ.get("HERDR_FLOW_ROUNDS", "20"))
-        runs = active_runs(root, cap) if root and root.is_dir() else []
+        common = git_common(str(cwd))
+        review = root / "review-state.md" if os.environ.get("HERDR_FLOW_ROOT") else (
+            common / "herdr-review-state.md" if common else Path("/nonexistent"))
+        runs = active_runs(root, cap, review) if root else []
         if not runs:
             json.dump({}, sys.stdout)
             return
@@ -74,10 +105,11 @@ def main() -> None:
             {
                 "decision": "block",
                 "reason": (
-                    f"herdr run {names} is mid-loop (a review round is open or was ruled "
-                    "blocking). Run `herdr-flow.sh next <slug>` and do what its NEXT line says. "
-                    "Stop only on a STOP-USER line, and send a PushNotification first. "
-                    "If the user asked you to pause, say so and stop."
+                    f"herdr run {names} has a move you owe (its NEXT line is ACT). For herdr-plan/-build "
+                    "run `herdr-flow.sh next <slug>` and do what it says; for a review run read "
+                    ".git/herdr-review-state.md. Yield only to a background wait (WAIT) or at "
+                    "a STOP-USER line, and send a PushNotification first (or print the reason "
+                    "as your last line). If the user asked you to pause, say so and stop."
                 ),
             },
             sys.stdout,

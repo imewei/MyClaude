@@ -83,10 +83,12 @@ f collect p codex; ok "an interrupted reply is incomplete (exit 1)" '[ $rc = 1 ]
 ok "an incomplete reply says WAIT, not stop" 'grep -q "NEXT: WAIT for .*background" $T/err'
 printf 'BEGIN_FINDINGS_planr1\nnothing found, VERDICT: READY I think\nEND_FINDINGS_planr1\n' > "$FAKE/screen.hf-codex-t9"
 f collect p codex; ok "a reply without an exact verdict line is incomplete" '[ $rc = 1 ]'
+f collect p codex; ok "a third incomplete collect escalates to classify-and-failover" '[ $rc = 1 ] && grep -q "gave no complete reply in 3 collects" $T/err'
 reply codex planr1; f collect p codex
 ok "the verdict is the exact last verdict line, not prose" '[ $rc = 0 ] && [ "$(state .verdicts.codex p)" = READY ] && grep -q "a.py:1" $R/planr1-codex.md && ! grep -q "echoed prompt" $R/planr1-codex.md'
 reply agy planr1 NOT_READY; f collect p agy; reply omp planr1; f collect p omp
 f rule p clean; ok "a NOT_READY reviewer blocks a clean ruling, even when the others agree" '[ $rc = 1 ] && grep -q "according to: agy" $T/err'
+ok "a refused command still prints the next move" 'grep -q "NEXT: ACT check every finding" $T/err'
 f failover p omp BROKEN; ok "failover rejects a made-up state" '[ $rc = 1 ]'
 f failover p omp QUOTA_EXHAUSTED "quota message on screen"
 ok "failover drops the reviewer, discards its reply and replaces nobody" '[ $rc = 0 ] && [ "$(state ".reviewers|join(\",\")" p)" = codex,agy ] && [ ! -e $R/planr1-omp.md ] && [ ! -e $FAKE/term.hf-omp-t9 ] && [ "$(grep -c "^run --bg" $FAKE/hc.args)" = 3 ]'
@@ -95,6 +97,7 @@ f rule p blocking "spec misses token expiry"; ok "rule closes the round" '[ $rc 
 ok "a blocking ruling says to fix and start the next round, not to stop" 'grep -q "NEXT: ACT fix every confirmed finding.*round p plan. Do not stop" $T/err'
 HERDR_FLOW_ROUNDS=1 bash "$FLOW" next p >"$T/out" 2>"$T/err"; ok "the round cap is a STOP-USER exit with a notification" 'grep -q "^NEXT: STOP-USER round cap reached: send a PushNotification" $T/out'
 f round p plan; ok "round says to dispatch" 'grep -q "NEXT: ACT herdr-flow.sh dispatch p" $T/err'
+ok "the next move and the cap are recorded for the Stop hook" '[ "$(state .next.kind p)" = ACT ] && [ "$(state .cap p)" = 20 ]'
 ok "a marked failure sticks for the run: the next round has two reviewers" '[ "$(cat $T/out)" = "codex + agy" ] && state ".events[]|select(.disclose)|.msg" p | grep -q "reduced coverage"'
 f dispatch p; reply codex planr2; reply agy planr2; f collect p codex; f collect p agy; f rule p clean
 ok "all remaining reviewers READY closes the plan loop" '[ $rc = 0 ] && [ "$(state ".rulings|last|.verdicts.agy" p)" = READY ]'
@@ -109,6 +112,7 @@ f round p plan; f dispatch p; reply codex planr3; reply agy planr3; f collect p 
 f tested p true; ok "tested is a build-mode command" '[ $rc = 1 ]'
 f ship p "docs: x spec"
 ok "ship pushes and opens a draft PR from plan/p without a test run" '[ $rc = 0 ] && grep -q "pr create --draft --head plan/p --base main --title docs: x spec" $FAKE/gh.args && git -C $T/origin.git rev-parse -q --verify plan/p >/dev/null'
+ok "ship ends with the next move: report the PR" 'grep -q "NEXT: STOP-USER shipped" $T/err'
 ok "the description lists the roster, rounds and the dropped reviewer" 'grep -q "roster: claude (lead) + codex, agy, omp" $R/pr-body.final.md && grep -q "plan round 1: blocking" $R/pr-body.final.md && grep -q "omp QUOTA_EXHAUSTED" $R/pr-body.final.md'
 ok "ship never merges" '! grep -q "pr merge" $FAKE/gh.args'
 ok "ship closes its own terminals" '[ -z "$(ls $FAKE | grep "^term\.hf-.*-t9$")" ]'
@@ -117,6 +121,7 @@ ok "ship closes its own terminals" '[ -z "$(ls $FAKE | grep "^term\.hf-.*-t9$")"
 mkdir -p "$T/in"; echo "# plan" > "$T/in/plan.md"
 SL=b; R=$HERDR_FLOW_ROOT/b
 echo "# spec" > "$T/in/spec.md"; f init b --mode build --plan "$T/in/plan.md" --request "$T/in/spec.md" "$T/repo"; ok "build init copies the plan" '[ $rc = 0 ] && cmp -s $T/in/plan.md $R/plan.md && [ "$(state ".roster|join(\",\")" b)" = codex ]'
+ok "a fresh build run says to make the worktree" 'true' && f status b && ok "init leaves the next move: worktree" 'grep -q "NEXT: ACT herdr-flow.sh worktree b" $T/err'
 ok "a plan from outside is disclosed" 'state ".events[]|select(.disclose)|.msg" b | grep -q "reviewed outside this run"'
 f worktree b; W=$T/repo/.claude/worktrees/build-b
 f round b plan; ok "a build run takes task or final rounds" '[ $rc = 1 ]'

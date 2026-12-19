@@ -386,3 +386,29 @@ def test_stop_ignores_an_abandoned_run(tmp_path, monkeypatch):
     old = time.time() - 7 * 3600
     os.utime(path, (old, old))
     assert _run_stop(tmp_path, {}, monkeypatch) == {}
+
+
+def test_stop_follows_the_stored_next_move(tmp_path, monkeypatch):
+    """ACT blocks; WAIT (a background wait in flight) and STOP-USER do not."""
+    for kind, expected in (("ACT", True), ("WAIT", False), ("STOP-USER", False)):
+        root = tmp_path / kind
+        root.mkdir()
+        _flow_state(root, "s", open=True, scope="plan", rounds={"plan": 1}, next={"kind": kind})
+        out = _run_stop(root, {}, monkeypatch)
+        assert (out.get("decision") == "block") is expected, (kind, out)
+
+
+def test_stop_reads_the_cap_recorded_in_state(tmp_path, monkeypatch):
+    """A cap raised for one command (HERDR_FLOW_ROUNDS=25) is invisible to the hook's env."""
+    _flow_state(
+        tmp_path, "s", open=False, scope="plan", rounds={"plan": 21}, cap=25,
+        rulings=[{"verdict": "blocking"}],
+    )
+    assert _run_stop(tmp_path, {}, monkeypatch)["decision"] == "block"
+
+
+def test_stop_blocks_a_review_run_that_owes_a_move(tmp_path, monkeypatch):
+    (tmp_path / "review-state.md").write_text("round: 2\nnext: ACT rule on the findings\n", encoding="utf-8")
+    assert _run_stop(tmp_path, {}, monkeypatch)["decision"] == "block"
+    (tmp_path / "review-state.md").write_text("round: 2\nnext: WAIT for codex\n", encoding="utf-8")
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}

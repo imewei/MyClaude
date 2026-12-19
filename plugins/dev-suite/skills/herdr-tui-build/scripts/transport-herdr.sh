@@ -16,7 +16,7 @@ tp_need() {
 # Names match [a-z][a-z0-9_-]{0,31} and are unique on the server: a hash of the run and the lead pane keeps them
 # short, stable between commands, and distinct for another run or another lead session.
 tp_term() { echo "hf-$1-$(printf '%s:%s' "$SLUG" "${HERDR_PANE_ID:-}" | sha256sum | cut -c1-10)"; }
-tp_wait_hint() { echo "wait: herdr agent wait $(tp_term "$1") --timeout 600000   (then collect; a settled state is not a reply)"; }
+tp_wait_hint() { echo "wait: herdr agent wait $(tp_term "$1") --timeout 600000   # run with run_in_background: the harness wakes you when it ends; then collect (a settled state is not a reply)"; }
 tp_list_hint() { echo "herdr agent list"; }
 
 tp_recfile() { echo "$(git -C "$(st .repo)" rev-parse --absolute-git-dir)/herdr-flow-panes"; }
