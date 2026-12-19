@@ -28,7 +28,8 @@ cat > "$T/bin/agy" <<'EOF'
 #!/usr/bin/env bash
 [ "$1" = usage ] && { printf 'Gemini Models\tWeekly Limit Remaining\t%s%%\tx\nGemini Models\tFive Hour Limit Remaining\t90%%\tx\n' "$(cat "$FAKE/agy.pct")"; exit 0; }
 EOF
-printf '#!/usr/bin/env bash\n[ "$1 $2" = "mcp list" ] && echo "[{\\"name\\":\\"gh\\"}]"\n' > "$T/bin/codex"
+printf '#!/usr/bin/env bash\n[ "$1 $2" = "mcp list" ] && echo "[{\\"name\\":\\"gh\\"},{\\"name\\":\\"codex_app\\"},{\\"name\\":\\"off\\",\\"enabled\\":false}]"\n' > "$T/bin/codex"
+mkdir -p "$T/codex"; printf '[mcp_servers.gh]\ncommand = "gh"\n[mcp_servers.off]\ncommand = "off"\n' > "$T/codex/config.toml"; export CODEX_HOME=$T/codex
 printf '#!/usr/bin/env bash\n' > "$T/bin/omp"
 cat > "$T/bin/gh" <<'EOF'
 #!/usr/bin/env bash
@@ -71,6 +72,7 @@ ok "the diff holds the docs only" 'grep -q specs/2026 $R/diff.patch && ! grep -q
 f dispatch p
 ok "three reviewers start as labelled bg children, slowest first" '[ $rc = 0 ] && [ "$(grep -c "^run --bg --name hf-.*--label owner=herdr-flow --label run=p" $FAKE/hc.args)" = 3 ] && [ "$(grep "^run --bg" $FAKE/hc.args | sed "s/.*--name hf-\([a-z]*\)-.*/\1/" | tr "\n" " ")" = "omp agy codex " ]'
 ok "codex is read-only, no daemon, MCP off" 'grep "name hf-codex-t9" $FAKE/hc.args | grep -q -- "--no-daemon --sandbox read-only --ask-for-approval never.*mcp_servers.gh.enabled=false"'
+ok "codex skips MCP servers that are disabled or not in config.toml (bundled app servers)" '! grep "name hf-codex-t9" $FAKE/hc.args | grep -q -e "mcp_servers.codex_app" -e "mcp_servers.off"'
 ok "agy has deny rules and a pinned model; omp has read-only tools" 'grep "name hf-agy-t9" $FAKE/hc.args | grep "write_file" | grep -q -- "agy --model gemini-" && grep "name hf-omp-t9" $FAKE/hc.args | grep -q -- "--tools=read,grep,glob"'
 ok "omp has no --model by default, so it keeps its own default" '! grep "name hf-omp-t9" $FAKE/hc.args | grep -q -- "--model"'
 ok "no lens split: every reviewer gets the identical prompt" 'cmp -s $R/prompt-planr1-codex.md $R/prompt-planr1-agy.md && cmp -s $R/prompt-planr1-agy.md $R/prompt-planr1-omp.md && grep -q "review the whole target on your own" $R/prompt-planr1-omp.md'

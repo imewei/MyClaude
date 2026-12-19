@@ -47,8 +47,10 @@ tp_launch() { # $1 backend, $2 prompt file. Same flags as herdr-review/reference
         die "cannot read the codex MCP server list: codex not started"
       cmd=(codex --no-daemon --sandbox read-only --ask-for-approval never --no-alt-screen -c 'web_search="disabled"')
       for s in hooks apps plugins browser_use browser_use_external computer_use in_app_browser image_generation; do cmd+=(--disable "$s"); done
-      for s in $(jq -r '.[].name' <<<"$json"); do
+      for s in $(jq -r '.[] | select(.enabled != false) | .name' <<<"$json"); do
         case $s in *[!A-Za-z0-9_-]*) die "unsafe MCP server name: $s";; esac
+        # bundled app servers (codex_app, cua_repl) are not in config.toml: an enabled=false override makes Codex 0.179 reject them as "invalid transport"
+        grep -q "^\[mcp_servers\.$s\]" "${CODEX_HOME:-$HOME/.codex}/config.toml" 2>/dev/null || continue
         cmd+=(-c "mcp_servers.$s.enabled=false")
       done
       cmd+=("$(cat "$p")");;
