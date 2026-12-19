@@ -71,6 +71,7 @@ ok "round picks the whole roster" '[ $rc = 0 ] && [ "$(cat $T/out)" = "codex + a
 ok "the diff holds the docs only" 'grep -q specs/2026 $R/diff.patch && ! grep -q leak.py $R/diff.patch'
 f dispatch p
 ok "three reviewers start as labelled bg children, slowest first" '[ $rc = 0 ] && [ "$(grep -c "^run --bg --name hf-.*--label owner=herdr-flow --label run=p" $FAKE/hc.args)" = 3 ] && [ "$(grep "^run --bg" $FAKE/hc.args | sed "s/.*--name hf-\([a-z]*\)-.*/\1/" | tr "\n" " ")" = "omp agy codex " ]'
+ok "dispatch prints a background wait per reviewer, capped under the hook's 20-minute WAIT window" '[ "$(grep -c "hc wait .*--timeout 900.*run_in_background" $T/out)" = 3 ]'
 ok "codex is read-only, no daemon, MCP off" 'grep "name hf-codex-t9" $FAKE/hc.args | grep -q -- "--no-daemon --sandbox read-only --ask-for-approval never.*mcp_servers.gh.enabled=false"'
 ok "codex skips MCP servers that are disabled or not in config.toml (bundled app servers)" '! grep "name hf-codex-t9" $FAKE/hc.args | grep -q -e "mcp_servers.codex_app" -e "mcp_servers.off"'
 ok "agy has deny rules and a pinned model; omp has read-only tools" 'grep "name hf-agy-t9" $FAKE/hc.args | grep "write_file" | grep -q -- "agy --model gemini-" && grep "name hf-omp-t9" $FAKE/hc.args | grep -q -- "--tools=read,grep,glob"'
@@ -80,12 +81,13 @@ ok "reviewers get paths, not the spec text" 'grep -q "$W" $R/prompt-planr1-codex
 ok "the prompt never spells the literal marker" '! grep -q "BEGIN_FINDINGS_" $R/prompt-planr1-codex.md'
 printf 'BEGIN_FINDINGS_planr1\n[major] half a rev' > "$FAKE/screen.hf-codex-t9"
 f collect p codex; ok "an interrupted reply is incomplete (exit 1)" '[ $rc = 1 ] && [ ! -e $R/planr1-codex.md ]'
-ok "an incomplete reply says WAIT, not stop" 'grep -q "NEXT: WAIT for .*background" $T/err'
+ok "an incomplete reply says WAIT, not stop" 'grep -q "NEXT: WAIT for .*background" $T/err && [ "$(state .tries.codex p)" = 1 ]'
 printf 'BEGIN_FINDINGS_planr1\nnothing found, VERDICT: READY I think\nEND_FINDINGS_planr1\n' > "$FAKE/screen.hf-codex-t9"
-f collect p codex; ok "a reply without an exact verdict line is incomplete" '[ $rc = 1 ]'
+f collect p codex; ok "a reply without an exact verdict line is incomplete, and the second try still waits" '[ $rc = 1 ] && [ "$(state .tries.codex p)" = 2 ] && grep -q "NEXT: WAIT" $T/err && ! grep -q "in 3 collects" $T/err'
 f collect p codex; ok "a third incomplete collect escalates to classify-and-failover" '[ $rc = 1 ] && grep -q "gave no complete reply in 3 collects" $T/err'
 reply codex planr1; f collect p codex
 ok "the verdict is the exact last verdict line, not prose" '[ $rc = 0 ] && [ "$(state .verdicts.codex p)" = READY ] && grep -q "a.py:1" $R/planr1-codex.md && ! grep -q "echoed prompt" $R/planr1-codex.md'
+f next p; ok "a reviewer that finally replied is no longer reported as slow" '! grep -q "gave no complete reply" $T/out && grep -q "WAIT for agy omp" $T/out'
 reply agy planr1 NOT_READY; f collect p agy; reply omp planr1; f collect p omp
 f rule p clean; ok "a NOT_READY reviewer blocks a clean ruling, even when the others agree" '[ $rc = 1 ] && grep -q "according to: agy" $T/err'
 ok "a refused command still prints the next move" 'grep -q "NEXT: ACT check every finding" $T/err'

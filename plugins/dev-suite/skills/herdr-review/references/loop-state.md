@@ -10,7 +10,7 @@ Path: `$(git rev-parse --git-common-dir)/herdr-review-state.md`. It sits inside 
 - `n`: the request number for each reviewer, and `sent`: what was already sent, so a send is never repeated after a compaction.
 - `next:` ACT (your move), WAIT (a reviewer is working and its background wait is in flight) or STOP-USER, followed by what to do.
 
-Do what `next:` says. A `next: ACT` makes the Stop hook block one premature stop; WAIT and STOP-USER never block.
+Do what `next:` says. A `next: ACT` makes the Stop hook block one premature stop, and so does a `next: WAIT` older than 20 minutes (the wait has ended; rewrite the line after every collect so it stays current). STOP-USER never blocks.
 
 ## After a compaction
 

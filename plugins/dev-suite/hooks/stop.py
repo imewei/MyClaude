@@ -3,9 +3,12 @@
 
 A herdr-plan / herdr-build run keeps its state in <repo>/.claude/flow/<slug>/state.json.
 If the session tries to stop while a run's stored next move is ACT (the lead owes a move),
-block the stop once and point the lead at it. A WAIT (background wait in flight) or a
-STOP-USER line never blocks. The second stop is always allowed (`stop_hook_active`), so a
-legitimate pause, such as a trust dialog the user must answer, is never trapped.
+block the stop once and point the lead at it. A WAIT (background wait in flight) lets the stop
+through only while that wait can still be running: the waits time out after 15 minutes at most,
+and the lead then runs `collect`, which stores a fresh move. A WAIT older than WAIT_SECONDS means
+the wait ended and nobody collected, so it blocks like an ACT. A STOP-USER line never blocks. The
+second stop is always allowed (`stop_hook_active`), so a legitimate pause, such as a trust dialog
+the user must answer, is never trapped.
 
 The flow root is found the way herdr-flow.sh finds it: HERDR_FLOW_ROOT from the environment,
 then from the HERDR_FLOW_CONFIG file (default ~/.config/herdr-flow/env), then <repo>/.claude/flow.
@@ -22,6 +25,7 @@ from pathlib import Path
 from _hook_io import read_payload, untrusted
 
 FRESH_SECONDS = 6 * 3600  # an older run is abandoned, not in progress
+WAIT_SECONDS = 20 * 60  # `hc wait --timeout 900` and `herdr agent wait --timeout 600000` end sooner than this
 
 
 def git(cwd: str, *args: str) -> str | None:
@@ -56,16 +60,21 @@ def repo_flow_root(cwd: str, common: Path) -> Path:
     return top / ".claude" / "flow"
 
 
-def fresh(f: Path) -> bool:
-    return time.time() - f.stat().st_mtime <= FRESH_SECONDS
+def age(f: Path) -> float:
+    return time.time() - f.stat().st_mtime
 
 
-def mid_loop(state: dict) -> bool:
-    """True when the lead owes the next move. herdr-flow.sh stores that move as state["next"]:
-    only ACT blocks, because WAIT is the lead yielding to a background wait and STOP-USER is a
-    legitimate hand-off. A run from before that field existed has no stored move and never blocks."""
+def owes_move(kind: object, seconds: float) -> bool:
+    """ACT always; WAIT once its background wait has had time to end with nothing collected since;
+    STOP-USER (a legitimate hand-off) and anything unknown never."""
+    return kind == "ACT" or (kind == "WAIT" and seconds > WAIT_SECONDS)
+
+
+def mid_loop(state: dict, seconds: float) -> bool:
+    """True when the lead owes the next move. herdr-flow.sh stores that move as state["next"].
+    A run from before that field existed has no stored move and never blocks."""
     nxt = state.get("next")
-    return isinstance(nxt, dict) and nxt.get("kind") == "ACT"
+    return isinstance(nxt, dict) and owes_move(nxt.get("kind"), seconds)
 
 
 def review_run(f: Path) -> list[str]:
@@ -73,11 +82,12 @@ def review_run(f: Path) -> list[str]:
     in <git common dir>/herdr-review-state.md after every step (inside .git, so the reviewers'
     tree fingerprint never sees it change), and this reads it the same way."""
     try:
-        if not fresh(f):
+        seconds = age(f)
+        if seconds > FRESH_SECONDS:
             return []
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.startswith("next:"):
-                return ["review"] if line[5:].split()[:1] == ["ACT"] else []
+                return ["review"] if owes_move((line[5:].split() or [""])[0], seconds) else []
     except (OSError, ValueError):
         pass
     return []
@@ -87,7 +97,7 @@ def flow_runs(root: Path) -> list[str]:
     runs = []
     for f in sorted(root.glob("*/state.json")):
         try:
-            if fresh(f) and mid_loop(json.loads(f.read_text(encoding="utf-8"))):
+            if age(f) <= FRESH_SECONDS and mid_loop(json.loads(f.read_text(encoding="utf-8")), age(f)):
                 runs.append(f.parent.name)
         except (OSError, ValueError):
             continue
@@ -116,8 +126,8 @@ def main() -> None:
             {
                 "decision": "block",
                 "reason": (
-                    f"herdr run {names} has a move you owe (its NEXT line is ACT). For herdr-plan/-build "
-                    "run `herdr-flow.sh next <slug>` and do what it says; for a review run read "
+                    f"herdr run {names} has a move you owe (its NEXT line is ACT, or a WAIT whose background wait has ended). For herdr-plan/-build "
+                    "run `herdr-flow.sh next <slug>` and do what it says (collect first if a WAIT); for a review run read "
                     ".git/herdr-review-state.md. Yield only to a background wait (WAIT) or at "
                     "a STOP-USER line, and send a PushNotification first (or print the reason "
                     "as your last line). If the user asked you to pause, say so and stop."

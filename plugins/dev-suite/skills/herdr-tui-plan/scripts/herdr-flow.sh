@@ -18,7 +18,7 @@
 #   herdr-flow.sh mark     <slug> <backend> <STATE> [reason]   user override of a backend's state
 #   herdr-flow.sh clean    <slug>                  close own terminals, remove the worktree
 #   herdr-flow.sh status   <slug>
-#   herdr-flow.sh next     <slug>                  what happens next: WAIT, ACT, or STOP-USER (the only exits of the loop)
+#   herdr-flow.sh next     <slug>                  what happens next: WAIT, ACT, or STOP-USER (STOP-USER is where the loop hands back to the user)
 #
 # plan mode reviews the docs/superpowers/ commits of the worktree; build mode reviews one task at a time
 # (task_base..HEAD, advanced on each clean ruling) and optionally the whole branch ("final").
@@ -224,7 +224,7 @@ cmd_round() {
   fi
   [ -n "$title" ] && upd --arg t "$title" '.task_title=$t'
   upd --arg s "$scope" --argjson n "$n" --arg f "$frozen" --arg r "${picked[*]}" \
-    '.scope=$s | .rounds[$s]=$n | .frozen=$f | .reviewers=($r|split(" ")) | .collected=[] | .verdicts={} | .void=false | .open=true | .dispatched=false | .tries={}'
+    '.scope=$s | .rounds[$s]=$n | .frozen=$f | .reviewers=($r|split(" ")) | .collected=[] | .verdicts={} | .void=false | .open=true | .dispatched=false | .tries={} | .pushed=false'
   local names; names=$(IFS=+; echo "${picked[*]}" | sed 's/+/ + /g')
   if [ "${#picked[@]}" = "$(wc -w <<<"$want")" ]; then event "$scope round $n: reviewers $names"
   else event "$scope round $n: only $names available of ${want// /, } ($(for b in $want; do printf '%s %s, ' "$b" "$(st ".backends.$b.state")"; done | sed 's/, $//')); reduced coverage" true; fi
@@ -459,7 +459,7 @@ next_line() {
     elif [ "$(st '.void // false')" = true ]; then echo "ACT the target moved: herdr-flow.sh rule $SLUG blocking, then start another round."
     elif [ "$(st '.reviewers|length')" = 0 ]; then echo "ACT no reviewer is left: herdr-flow.sh rule $SLUG blocking, then round again (exit 3 means STOP-USER: tell the user coverage was lost)."
     elif [ -n "$m" ]; then
-      slow=$(st '[(.tries // {}) | to_entries[] | select(.value >= 3) | .key] | join(" ")')
+      slow=$(st '([.reviewers[]] - .collected) as $m | [(.tries // {}) | to_entries[] | select(.value >= 3 and ([.key] | inside($m))) | .key] | join(" ")')
       if [ -n "$slow" ]; then echo "ACT $slow gave no complete reply in 3 collects: read its screen, classify it with references/failure-modes.md, then herdr-flow.sh failover $SLUG <backend> <STATE> \"<what the screen said>\". A trust or login question is a STOP-USER."
       else
         for b in $m; do hints="$hints | $(tp_wait_hint "$b" "END_FINDINGS_$(tag)" 2>/dev/null || true)"; done

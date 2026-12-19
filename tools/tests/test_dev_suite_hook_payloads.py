@@ -398,6 +398,33 @@ def test_stop_follows_the_stored_next_move(tmp_path, monkeypatch):
         assert (out.get("decision") == "block") is expected, (kind, out)
 
 
+def test_stop_blocks_a_wait_only_once_its_background_wait_has_ended(tmp_path, monkeypatch):
+    """A fresh WAIT is the lead yielding to a running wait. After 20 minutes the wait (15 at most) has ended
+    and nobody collected, so the stored WAIT is a stall: it blocks like an ACT. `collect` rewrites the file."""
+    path = _flow_state(tmp_path, "s", **_act(next={"kind": "WAIT"}))
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}
+    for minutes, expected in ((19, False), (21, True)):
+        old = time.time() - minutes * 60
+        os.utime(path, (old, old))
+        out = _run_stop(tmp_path, {}, monkeypatch)
+        assert (out.get("decision") == "block") is expected, (minutes, out)
+    assert "WAIT whose background wait has ended" in out["reason"]
+    os.utime(path, (time.time() - 7 * 3600,) * 2)  # abandoned, not stalled
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}
+
+
+def test_stop_treats_a_stale_review_wait_like_a_stale_flow_wait(tmp_path, monkeypatch):
+    review = tmp_path / "review-state.md"
+    review.write_text("next: WAIT for codex\n", encoding="utf-8")
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}
+    old = time.time() - 25 * 60
+    os.utime(review, (old, old))
+    assert _run_stop(tmp_path, {}, monkeypatch)["decision"] == "block"
+    review.write_text("next: STOP-USER report\n", encoding="utf-8")
+    os.utime(review, (old, old))
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}
+
+
 def test_stop_never_blocks_a_run_with_no_stored_next_move(tmp_path, monkeypatch):
     """State from before herdr-flow.sh stored `next` has nothing for the hook to act on."""
     _flow_state(tmp_path, "legacy", open=True, scope="plan", rounds={"plan": 1}, rulings=[])
