@@ -200,6 +200,64 @@ def main() -> int:
         and "mine" not in no_edit,
     )
 
+    # --- tools as Claude Code reads them: memory, disallowedTools, worker-only agents ---
+    def made(name: str, front: str) -> Any:
+        return ra.read_agent(agent(tmp / "m", name, f"name: {name}\n{front}"), "")
+
+    keeper = made(
+        "keeper", "description: Keeps notes.\ntools: Read, Grep\nmemory: project"
+    )
+    check(
+        "memory adds the Write and Edit that Claude Code grants for it",
+        keeper is not None
+        and keeper.tools == "Read, Grep, Write, Edit"
+        and ra.has_edit_tools(keeper),
+    )
+    plain = made("plain", "description: Reads only.\ntools: Read, Grep")
+    check(
+        "no memory field leaves a read-only list read-only",
+        plain is not None and not ra.has_edit_tools(plain),
+    )
+    locked = made(
+        "locked", "description: Reviews.\ndisallowedTools: Write, Edit, NotebookEdit"
+    )
+    check(
+        "all tools minus the edit tools is read-only, and is shown that way",
+        locked is not None
+        and not ra.has_edit_tools(locked)
+        and ra.shown_tools(locked) == "all except Write, Edit, NotebookEdit",
+    )
+    half = made("half", "description: Edits some.\ndisallowedTools: Write")
+    check(
+        "removing only Write still leaves Edit",
+        half is not None and ra.has_edit_tools(half),
+    )
+    check(
+        "an agent used exclusively by one skill is not offered",
+        made("helper", "description: Teaches. Used exclusively by the teach skill.")
+        is None,
+    )
+    found_agents = subprocess.run(
+        [
+            sys.executable,
+            str(HERE / "route_agents.py"),
+            "catalog",
+            "--roots",
+            str(tmp / "m"),
+            "--exclude",
+            "keeper",
+            "kepper",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    listing = json.loads(found_agents.stdout)
+    check(
+        "--exclude names that match no agent are listed",
+        listing["exclude_not_found"] == ["kepper"],
+    )
+
     # --- routing with a fake Jev ---
     def run(
         want: str,

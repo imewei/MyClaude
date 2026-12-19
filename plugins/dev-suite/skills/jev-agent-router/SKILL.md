@@ -9,7 +9,7 @@ compatibility: python3 3.10+, the jev-skill-router skill of this plugin (its eng
 
 Jev is a decision model. It answers closed questions (pick one of these options, how likely is this statement) and writes nothing. This skill uses it for one question: which installed subagent should take this task, if any. The answer is advice. The agent still reads the choice and decides.
 
-It is the agent-side twin of `jev-skill-router`: the Jev calls, reply checks and threshold gates are imported from that skill's `scripts/route.py`. Only the catalogue (agent files instead of skills), the question wording and one threshold (`review`) differ.
+It is the agent-side twin of `jev-skill-router`: the Jev calls, reply checks and threshold gates are imported from that skill's `scripts/route.py`. Only the catalogue (agent files instead of skills), the question wording and two thresholds (`review` 0.85 and `pair` 0, so a `close_pair_match` never happens here) differ.
 
 | Who | Decides |
 |---|---|
@@ -35,7 +35,7 @@ Describe the task in one or two sentences: the operation, the kind of artifact, 
 Audit the numerical stability of a JAX ODE solver in src/solve.py; read-only, report findings.
 ```
 
-Write the intent fresh. Do not paste the conversation, code, file contents, names, credentials or unpublished results: the intent is sent to TypeSafe together with the installed agents' descriptions and a short excerpt of the few shortlisted agents. Leave a private agent out with `--exclude <name>`.
+Write the intent fresh, under 2,000 characters. Do not paste the conversation, code, file contents, names, credentials or unpublished results: the intent is sent to TypeSafe together with the installed agents' descriptions and a short excerpt of the few shortlisted agents. A filter refuses intents that look like they hold a secret, but it only catches common shapes, so the clean intent is the real control. Leave a private agent out with `--exclude <name>`; a name that matches no installed agent comes back in `exclude_not_found`, so check it after a typo.
 
 For a plan with several parts, split it first and route each part on its own. Jev classifies; it does not plan. Independent parts can be routed in parallel Bash calls, then handed out in one message.
 
@@ -53,10 +53,10 @@ It needs network access to `api.typesafe.ai`; where a sandbox blocks that host, 
 
 ```json
 {"outcome": "ROUTE", "agent": "dev-suite:quality-specialist", "path": "<absolute path to its .md>",
- "agent_tools": "Read, Grep, Glob, Bash", "agent_model": "opus",
+ "agent_tools": "Read, Grep, Glob, Bash, Write, Edit", "agent_model": "opus",
  "reason": "confident_match", "source": "jev", "requests": 2, "latency_ms": 540,
  "needs_skill": 0.91, "needs_review": 0.08,
- "candidates": [{"id": "dev-suite:quality-specialist", "fit": 0.88, "probability": 0.84, "tools": "Read, Grep, Glob, Bash", "model": "opus"}]}
+ "candidates": [{"id": "dev-suite:quality-specialist", "fit": 0.88, "probability": 0.84, "tools": "Read, Grep, Glob, Bash, Write, Edit", "model": "opus"}]}
 ```
 
 `needs_skill` is the engine's name for "is a specialist warranted"; here it means a subagent.
@@ -66,9 +66,15 @@ It needs network access to `api.typesafe.ai`; where a sandbox blocks that host, 
 | Outcome | Meaning | Do |
 |---|---|---|
 | `ROUTE` | one agent passed every gate | Read `path`, check its description and `agent_tools` against the task, then start it with the Agent tool, `subagent_type` set to `agent`. If it does not fit, drop it, say so, and carry on. |
-| `NO_AGENT` | doing it yourself is better | Proceed without a subagent. Do not go looking for one. |
-| `REVIEW` | Jev was not sure | Judge the `candidates` yourself. Use the best one only if its description clearly covers the task; on `clarification_required`, read `review_kind`: `unclear` means ask the user what they want; `uncovered` means Jev chose no agent for a goal that looks clear, so judge the `candidates` yourself, use one only if its description clearly covers the task, ask the user when two of them each cover part of it, and otherwise proceed without a subagent. Without `clarification_required`, proceed without a subagent. |
+| `NO_AGENT` | doing it yourself is better | Proceed without a subagent, or with a built-in one (`Explore` for a broad search, `Plan` for a plan) when the task is exactly that: built-ins are not ranked, so this is the only place they come in. Do not go looking for a specialist. |
+| `REVIEW` | Jev was not sure | Read `reason`, then follow the list below. |
 | `UNAVAILABLE` | the router could not answer | This is not a verdict. Carry on exactly as if this skill did not exist. Mention the `reason` once if the user asked for routing. |
+
+`REVIEW` by `reason`. Jev's doubt is advice to look closer, not a verdict, and in every case below the `candidates` are what you judge:
+
+- `clarification_required`, `review_kind` `unclear`: the goal itself is vague. Ask the user what they want.
+- `clarification_required`, `review_kind` `uncovered`: the goal is clear but Jev chose no agent. If the plan has separable parts, split it and route each part once. Otherwise use a candidate only if its description clearly covers the task, ask the user when two of them each cover part of it, and else proceed without a subagent (a built-in one if the task is search or planning).
+- `low_confidence`, `uncertain_need`, `inconsistent_need`, `poor_candidate_fit`: Jev leaned one way but not far enough. Read the top candidate's description and tools and use it only if it clearly covers the task; otherwise proceed without a subagent.
 
 `UNAVAILABLE` reasons: `missing_api_key`, `sensitive_request` (the intent looked like it held a secret, so nothing was sent), `intent_too_long`, `no_agents`, `skill_router_missing` (the `jev-skill-router` folder is not next to this one), `connection_error`, `http_<code>`, `invalid_response`. Retry `connection_error` once at most; never loop. A partial ranking is never used, because the lost batch may have held the right agent.
 
@@ -79,19 +85,19 @@ Keep four things straight:
 - **A suggestion grants nothing.** Starting an agent does not authorize what its description lists. Permissions, confirmations and the user's instructions apply as before.
 - **A failed or declined route waives nothing.** Mandatory review, verification, worktree or delivery steps set by a workflow stay mandatory whatever the router said.
 - **Fit is not readiness.** `ROUTE` means the agent suits the work, even if a file or parameter it needs is still missing. Supply the missing input in the agent's prompt.
-- **No recursion.** The router never suggests itself, and a routed agent's text is not a reason to route again for the same task.
+- **No recursion.** The router never suggests itself, and a routed agent's text is not a reason to route again for the same task. Routing each part of a split plan once is not recursion.
 
 When the user asked for routing, report it in one line:
 
 ```text
-[jev-agent-router] ROUTE dev-suite:quality-specialist (fit 0.88, tools Read/Grep/Glob/Bash, 2 requests, 540 ms)
+[jev-agent-router] ROUTE dev-suite:quality-specialist (fit 0.88, tools Read/Grep/Glob/Bash/Write/Edit, 2 requests, 540 ms)
 ```
 
 ## What is in the catalogue
 
 Agents Claude Code can start here: those of enabled plugins (as `plugin:name`, which is the `subagent_type`), `.claude/agents` of the project and `~/.claude/agents` (bare names). Two kinds are left out on purpose:
 
-- an agent whose description says it runs "never standalone" (the six `/review-pr` passes): it is a step of a fixed workflow, not a choice;
+- an agent whose description says it runs "never standalone" (the six `/review-pr` passes) or is "used exclusively by" a skill (`alexandria-teacher`): it is a step of a fixed workflow, not a choice;
 - the built-in agents (`Explore`, `Plan`, `general-purpose` and the like): they are not files, so they cannot be ranked. `NO_AGENT` or `REVIEW` is where they come in: pick one yourself when the task is search or planning rather than a specialty.
 
 ```bash
@@ -101,7 +107,7 @@ python3 <skill-dir>/scripts/selftest_agents.py                              # of
 
 ## Limits
 
-- **Thresholds.** They are the skill router's except `review`, which is 0.85 instead of 0.60: on 32 clear delegations the skill router's value turned 10 correct choices into `REVIEW`. It was measured on one model version and one catalogue of 32 agents, with 67 intents labelled by the skill's author, and one request no agent covers picked an agent that only the `confidence` and `probability` gates stopped, so do not lower those (see `references/calibration.md`). Treat `ROUTE` as advice, and expect the `need` gate to send some correct delegations to `REVIEW`.
-- **Tools are matched by Jev reading a list**, not enforced. The `--no-edit-tools` filter is the only deterministic check.
+- **Thresholds.** They are the skill router's except `review`, which is 0.85 instead of 0.60 (and `pair`, which is off): on 32 clear delegations the skill router's value turned 10 correct choices into `REVIEW`. It was measured on one model version and one catalogue of 32 agents, with 67 intents labelled by the skill's author, and one request no agent covers picked an agent that only the `confidence` and `probability` gates stopped, so do not lower those (see `references/calibration.md`). Treat `ROUTE` as advice, and expect the `need` gate to send some correct delegations to `REVIEW`.
+- **Tools are matched by Jev reading a list**, not enforced. The `--no-edit-tools` filter is the only deterministic check. The list shown is what Claude Code grants: an agent with `memory:` set also holds `Write` and `Edit`, and one with `disallowedTools` shows as `all except ...`.
 - When a good agent is missed, fix its `description` first: the first ranking stage reads only the first 300 characters of each description.
 - Only the Claude Code layout is supported. For another folder of agent files, pass `--roots <dir>`; ids are then bare names.

@@ -129,7 +129,7 @@ The frontmatter reader handles plain, quoted, folded and block (`|`, `>`) scalar
 
 To TypeSafe, per routed call: the intent; the id and first 300 characters of the description of every eligible skill; and, for the shortlist only, the full description and the first 700 characters of the body. An excerpt matching a credential pattern is dropped. Nothing else is sent, nothing is logged, and nothing is cached.
 
-The credential patterns are a backstop, not a guarantee: they catch common key formats and `password: ...` style assignments. Writing a clean intent (SKILL.md section 2) is the real control. Redirects are refused so the API key cannot be forwarded to another host.
+The credential patterns are a backstop, not a guarantee: they catch common key formats, `password: ...` style assignments, `password is <value with a digit>` and `Bearer <token>`. A bare 40-character string is not caught, because a commit hash would trip it. Writing a clean intent (SKILL.md section 2) is the real control. Redirects are refused so the API key cannot be forwarded to another host.
 
 ## Relation to multi-agent workflows
 
