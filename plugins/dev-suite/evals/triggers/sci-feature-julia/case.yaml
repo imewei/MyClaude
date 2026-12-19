@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: sci-feature-julia
+runs: 3
+execution:
+  prompt: "I need a Julia SciML feature that fits a Lotka-Volterra universal differential equation to noisy data. Write the correctness plan first: what reference solution we check against and what tolerances."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:eng-feature-dev|dev-hub)"'
+    min: 1

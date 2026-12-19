@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: sci-feature-not-for-web
+runs: 3
+execution:
+  prompt: "Add a password-reset flow to our Express and React app: an email link, a token that expires after an hour, and a new-password form."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: eng-feature-dev-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?eng-feature-dev"'
+    min: 0
+    max: 0
