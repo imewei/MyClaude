@@ -8,7 +8,7 @@ Read this when a reviewer does not produce a complete reply, or before changing 
 
 | On the pane | Meaning | Do |
 |---|---|---|
-| still working | still reviewing | `herdr agent wait <name> --timeout 600000` again; do not resubmit |
+| still working | still reviewing | `herdr agent wait <name> --timeout 600000` again, in a background Bash call; do not resubmit |
 | a quota or usage-limit message, no reply | quota gone | `herdr-flow.sh failover … QUOTA_EXHAUSTED` |
 | a "rate limit" or "try again in" message | temporary limit | `failover … RATE_LIMITED` |
 | a login or expired-token message | needs the user, who must sign in on the cluster | `failover … AUTH_REQUIRED`, and tell the user |

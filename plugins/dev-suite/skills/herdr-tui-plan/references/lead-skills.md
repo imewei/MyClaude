@@ -29,5 +29,5 @@ The lead (Claude) loads these with the Skill tool; reviewers cannot use them. `s
 - **The hand-off question is not asked.** `writing-plans` ends by asking how to execute. Do not ask it: this skill ends at the PR. Tell the user at the end that `herdr-build` builds the merged plan.
 - **Edit nothing during an open round.** A skill that wants to change something between `round` and `rule` waits; an edit there voids the round.
 - **Keep your conclusions out of reviewer prompts.** The script writes the prompts. Do not send reviewers your own findings or hypotheses.
-- **Round caps stay.** `systematic-debugging` stops after three failed fixes to question the design. Tell the user at that point; it does not add review rounds.
+- **Round caps stay.** `systematic-debugging` stops after three failed fixes to question the design. Note it in `verdicts.md` and tell the user in the same turn (PushNotification, or print it as your last line), then keep going without waiting; it does not add review rounds.
 - **Publish nothing.** No push, PR, comment or merge from any of these skills; only `herdr-flow.sh ship` publishes, and the plan PR may carry documents only.

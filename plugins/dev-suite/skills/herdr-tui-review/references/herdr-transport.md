@@ -132,7 +132,7 @@ Retry a weak answer by narrowing the question, not by restarting the pane. After
 
 | On the pane | Do |
 |---|---|
-| still working | `herdr agent wait <target> --timeout 600000`; do not resubmit |
+| still working | `herdr agent wait <target> --timeout 600000` in a background Bash call; do not resubmit |
 | a quota, rate-limit or usage message, no reply | report the message, continue with the others, and state the lost coverage |
 | a login or expired-token message | the same; tell the user, who must sign in on the cluster |
 | an approval, permission or directory-trust dialog | show it to the user; never answer it yourself |

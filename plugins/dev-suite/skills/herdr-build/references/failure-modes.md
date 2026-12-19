@@ -4,14 +4,14 @@ Read this when a reviewer does not produce a complete reply, or before changing 
 
 ## Classify a reviewer that did not finish
 
-`hc wait <name> --output END_FINDINGS_<tag> --timeout 100` ended and `herdr-flow.sh collect` exited 1. Check `hc get <name>` and the screen.
+`hc wait <name> --output END_FINDINGS_<tag> --timeout 900` ended and `herdr-flow.sh collect` exited 1. Check `hc get <name>` and the screen.
 
 | `status` and screen | Meaning | Do |
 |---|---|---|
-| `working`, or `idle` with `turn: 0` | still starting or still reviewing | wait again in a new tool call |
+| `working`, or `idle` with `turn: 0` | still starting or still reviewing | wait again in a background Bash call |
 | `idle` or `done`, no markers, a quota or usage-limit message | quota gone | `failover … QUOTA_EXHAUSTED` |
 | a "rate limit" or "try again in" message | temporary limit | `herdr-flow.sh failover … RATE_LIMITED` |
-| `blocked` with `Sign in required` right after an `agy` launch | `agy` signing in; clears by itself | collect the other reviewer, then check again |
+| `blocked` with `Sign in required` right after an `agy` launch | `agy` signing in; clears by itself | collect the other reviewer, then start the printed wait again in the background and collect |
 | `blocked` or `error` on a login or expired-token message | needs the user | `herdr-flow.sh failover … AUTH_REQUIRED`, and tell the user |
 | `blocked` on a trust or permission question | a person must decide | ask the user; never `hc send --force` |
 | terminal finished, crash text, launch rejected | backend broken | `herdr-flow.sh failover … UNAVAILABLE` |
@@ -36,7 +36,7 @@ Do not guess a state from the status word alone: read the screen. The four failu
 | Codex without `--no-daemon` runs commands outside `hc`; hooks, apps, plugins, web search and MCP servers run outside its sandbox. | All are switched off on the launch line. Codex still has its own thread and subagent tools: the prompt forbids them, and `collect` checks that the commit and tree did not move. |
 | Names are unique among live terminals, and `hc ls` shows the user's other work. | Terminals are `hf-<backend>-$HC_TERMINAL_ID`, labelled `owner=herdr-flow`; the script only closes a terminal whose parent is this session and whose label matches. |
 | Children end when the parent ends. | A run does not survive closing the lead's terminal; `herdr-flow.sh status` shows where to resume. |
-| `hc exec` stops at 60 s (600 at most); the Bash tool at 120 s. | Long test suites: `hc run --bg --name tests …` then `hc wait tests`, or a background Bash call. |
+| `hc exec` stops at 60 s (600 at most); the Bash tool at 120 s. | Long test suites: `herdr-flow.sh tested` in a background Bash call. A run through `hc run --bg` bypasses `tested`: no result is recorded and `ship` refuses. |
 | Read-only stops writes, not reads; reviewers send what they read to OpenAI, Google or OMP's provider. | `round` leaves secret-like file names out of the diff and names them. If the code may not be shared with a provider, add it to `HERDR_FLOW_DISABLE`. |
 | `gh pr create` from the wrong checkout targets the wrong branch. | `ship` passes `--head` and `--base` and runs in the worktree. |
 | A merge cannot be undone. | `ship` opens a draft PR and stops. |

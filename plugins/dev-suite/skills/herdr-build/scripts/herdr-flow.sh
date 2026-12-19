@@ -18,6 +18,7 @@
 #   herdr-flow.sh mark     <slug> <backend> <STATE> [reason]   user override of a backend's state
 #   herdr-flow.sh clean    <slug>                  close own terminals, remove the worktree
 #   herdr-flow.sh status   <slug>
+#   herdr-flow.sh next     <slug>                  what happens next: WAIT, ACT, or STOP-USER (the only exits of the loop)
 #
 # plan mode reviews the docs/superpowers/ commits of the worktree; build mode reviews one task at a time
 # (task_base..HEAD, advanced on each clean ruling) and optionally the whole branch ("final").
@@ -43,7 +44,9 @@ SUPPORTED="codex agy omp"
 FAIL_STATES="QUOTA_EXHAUSTED RATE_LIMITED AUTH_REQUIRED UNAVAILABLE"
 PLAN_DIR="docs/superpowers"
 
-die() { echo "herdr-flow: $1" >&2; [ -n "${2:-}" ] && echo "  fix: $2" >&2; exit "${3:-1}"; }
+die() { echo "herdr-flow: $1" >&2; [ -n "${2:-}" ] && echo "  fix: $2" >&2
+  [ -n "${S:-}" ] && [ -f "$S" ] && echo "[herdr-flow] NEXT: $(next_line 2>/dev/null)" >&2
+  exit "${3:-1}"; }
 log() { echo "[herdr-flow] $*" >&2; }
 
 # Model family per backend, for diversity disclosure. omp's depends on its config.
@@ -174,7 +177,7 @@ cmd_init() {
     cp "$plan" "$RUN/plan.md" || die "cannot read --plan $plan"
     event "plan taken as given (sha256 $(sha256sum "$RUN/plan.md" | cut -c1-12)); it was reviewed outside this run" true
   fi
-  echo "$RUN"
+  nextlog; echo "$RUN"
 }
 
 # what is uncommitted or untracked; a git failure or a setting that hides untracked files never reads as clean
@@ -211,22 +214,22 @@ cmd_round() {
     [ -n "$title$(st .task_title)" ] || die "name the task" "herdr-flow.sh round $SLUG task \"<task title>\""
   fi
   n=$(( $(st ".rounds[\"$scope\"] // 0") + 1 ))
-  [ "$n" -gt "$MAX_ROUNDS" ] && { log "$scope round cap ($MAX_ROUNDS) reached: this is the user's decision, not another round"; exit 2; }
+  [ "$n" -gt "$MAX_ROUNDS" ] && { log "$scope round cap ($MAX_ROUNDS) reached: this is the user's decision, not another round"; nextlog "STOP-USER send a PushNotification, list the open items and who holds which position, ask the user."; exit 2; }
   frozen=$(freeze "$scope") || exit 1
   want=$(st '.roster|join(" ")'); [ -z "$over" ] || want=$(valid_roster "$over") || exit 1
   for b in $want; do probe_one "$b"; usable "$b" && picked+=("$b"); done
   if [ "${#picked[@]}" = 0 ]; then
     event "no qualified reviewer ($(for b in $want; do printf '%s: %s, ' "$b" "$(st ".backends.$b.state")"; done | sed 's/, $//')): paused" true
-    exit 3
+    nextlog "STOP-USER no qualified reviewer: send a PushNotification and tell the user; local analysis alone is not cross-model review."; exit 3
   fi
   [ -n "$title" ] && upd --arg t "$title" '.task_title=$t'
   upd --arg s "$scope" --argjson n "$n" --arg f "$frozen" --arg r "${picked[*]}" \
-    '.scope=$s | .rounds[$s]=$n | .frozen=$f | .reviewers=($r|split(" ")) | .collected=[] | .verdicts={} | .void=false | .open=true'
+    '.scope=$s | .rounds[$s]=$n | .frozen=$f | .reviewers=($r|split(" ")) | .collected=[] | .verdicts={} | .void=false | .open=true | .dispatched=false | .tries={}'
   local names; names=$(IFS=+; echo "${picked[*]}" | sed 's/+/ + /g')
   if [ "${#picked[@]}" = "$(wc -w <<<"$want")" ]; then event "$scope round $n: reviewers $names"
   else event "$scope round $n: only $names available of ${want// /, } ($(for b in $want; do printf '%s %s, ' "$b" "$(st ".backends.$b.state")"; done | sed 's/, $//')); reduced coverage" true; fi
   diversity_notes "${picked[*]}"
-  echo "$names"
+  echo "$names"; nextlog
 }
 
 cmd_dispatch() {
@@ -236,6 +239,7 @@ cmd_dispatch() {
     p=$(write_prompt "$b"); tp_launch "$b" "$p"
     echo "$(tp_term "$b")  $(tp_wait_hint "$b" "END_FINDINGS_$(tag)")"
   done
+  upd '.dispatched=true'; nextlog
 }
 
 check_frozen() {
@@ -255,14 +259,14 @@ cmd_collect() {
     on && index($0, e) { last = buf; got = 1; on = 0; next }
     on { buf = buf $0 "\n" }
     END { if (got) printf "%s", last; else exit 1 }' <<<"$screen") && [ -n "$block" ] ||
-    { log "$b: reply incomplete (no BEGIN/END_FINDINGS_$t pair). An incomplete review is not an approval: wait again, read the screen, or failover."; exit 1; }
+    { log "$b: reply incomplete (no BEGIN/END_FINDINGS_$t pair). An incomplete review is not an approval: wait again, read the screen, or failover."; upd --arg b "$b" '.tries[$b]=((.tries[$b] // 0)+1)'; nextlog; exit 1; }
   # the reviewer's own sign-off: the last line that is exactly a verdict (TUI bullets and padding stripped)
   v=$(sed -e 's/^[^A-Z]*//' -e 's/[[:space:]]*$//' <<<"$block" | grep -x -E 'VERDICT: (READY|NOT_READY)' | tail -n1)
-  [ -n "$v" ] || { log "$b: findings present but no 'VERDICT: READY|NOT_READY' line. Without its sign-off the review is incomplete: ask it to repeat the reply in the required format."; exit 1; }
+  [ -n "$v" ] || { log "$b: findings present but no 'VERDICT: READY|NOT_READY' line. Without its sign-off the review is incomplete: ask it to repeat the reply in the required format."; upd --arg b "$b" '.tries[$b]=((.tries[$b] // 0)+1)'; nextlog; exit 1; }
   out="$RUN/$t-$b.md"; printf '%s' "$block" > "$out"
   upd --arg b "$b" --arg v "${v#VERDICT: }" '.collected = (.collected + [$b] | unique) | .verdicts[$b]=$v'
-  check_frozen || { upd '.void=true'; event "target changed while $b reviewed it (a reviewer wrote, or the lead edited early): round is void" true; echo "$out  ${v}"; exit 4; }
-  echo "$out  ${v}"
+  check_frozen || { upd '.void=true'; event "target changed while $b reviewed it (a reviewer wrote, or the lead edited early): round is void" true; echo "$out  ${v}"; nextlog; exit 4; }
+  echo "$out  ${v}"; nextlog
 }
 
 cmd_mark() {
@@ -271,7 +275,7 @@ cmd_mark() {
   [[ "$s" =~ ^[A-Z_]+$ ]] && case " AVAILABLE UNKNOWN QUOTA_LOW $FAIL_STATES " in *" $s "*) ;; *) false;; esac ||
     die "unknown state '$s'" "one of: AVAILABLE UNKNOWN QUOTA_LOW $FAIL_STATES"
   local m=true; case $s in AVAILABLE|UNKNOWN|QUOTA_LOW) m=false;; esac
-  set_backend "$b" "$s" "${4:-set by the lead}" "$m"; event "$b marked $s${4:+: $4}"
+  set_backend "$b" "$s" "${4:-set by the lead}" "$m"; event "$b marked $s${4:+: $4}"; nextlog
 }
 
 cmd_failover() { # the roster is the user's choice: a failed reviewer is dropped and disclosed, never replaced
@@ -284,7 +288,7 @@ cmd_failover() { # the roster is the user's choice: a failed reviewer is dropped
   (tp_drop "$(tp_term "$b")" own) || true
   left=$(st '.reviewers|length')
   event "$(tag): $b $s${why:+ ($why)}; not replaced; $left independent reviewer(s) left this round" true
-  echo "dropped: $b ($left reviewer(s) left)"
+  echo "dropped: $b ($left reviewer(s) left)"; nextlog
 }
 
 cmd_rule() {
@@ -308,7 +312,7 @@ cmd_rule() {
   fi
   log "$scope round $n ruled $v (reviewers heard: $(st '.rulings|last|.reviewers|join(", ")'))"
   [ "$v" = blocking ] && [ "$n" -ge "$MAX_ROUNDS" ] && log "cap reached: list the open items for the user and stop"
-  return 0
+  nextlog; return 0
 }
 
 cmd_worktree() {
@@ -317,7 +321,7 @@ cmd_worktree() {
   if [ -n "$wt" ]; then # already created: return it, putting it back on the kept branch if clean removed it
     [ -d "$wt" ] || git -C "$(st .repo)" worktree add "$wt" "$(st .branch)" >&2 ||
       die "cannot put the worktree back on $(st .branch)" "inside the Bash sandbox .git/worktrees is read-only: rerun this command outside it"
-    echo "$wt"; return 0
+    nextlog; echo "$wt"; return 0
   fi
   repo=$(st .repo)
   if git -C "$repo" remote get-url origin >/dev/null 2>&1; then
@@ -332,21 +336,23 @@ cmd_worktree() {
     die "git worktree add failed" "inside the Bash sandbox .git/worktrees is read-only: rerun this command outside it"
   local sha; sha=$(git -C "$wt" rev-parse HEAD)
   upd --arg wt "$wt" --arg b "$mode/$SLUG" --arg base "$base" --arg sha "$sha" '.worktree=$wt | .branch=$b | .base=$base | .base_sha=$sha | .task_base=$sha'
-  echo "$wt"
+  nextlog; echo "$wt"
 }
 
 cmd_tested() {
   load "${1:-}"; shift; [ "$(st .mode)" = build ] || die "tested is a build-mode command"
   [ $# -gt 0 ] || die "give the test command" "herdr-flow.sh tested $SLUG uv run pytest"
   local wt rc h0; wt=$(st .worktree); [ -d "$wt" ] || die "no worktree"; h0=$(git -C "$wt" rev-parse HEAD)
-  [ -z "$(tree_state "$wt")" ] || die "uncommitted or untracked files in $wt: the tests would not run on the commit that ships" "commit them, or add test caches and build output to .gitignore"
+  [ -z "$(tree_state "$wt")" ] || die "uncommitted or untracked files in $wt: the tests would not run on the commit that ships" "commit them (a test cache or build output belongs in .gitignore: commit that entry as part of this task), then rerun tested"
   # one argument is a shell line; several are run as given
   (cd "$wt" && if [ $# -eq 1 ]; then bash -c "$1"; else "$@"; fi) > "$RUN/test.log" 2>&1; rc=$?
   # a run that cannot be tied to one commit also clears an older pass
   [ "$(git -C "$wt" rev-parse HEAD)" = "$h0" ] || { upd '.tested=null'; die "HEAD moved during the test run: the result belongs to no commit" "rerun herdr-flow.sh tested $SLUG <test command>"; }
   [ -z "$(tree_state "$wt")" ] || { upd '.tested=null'; die "the test run changed or left files in $wt: the result belongs to no commit" "make the tests leave the tree alone, or add their output to .gitignore"; }
   upd --argjson rc "$rc" --arg h "$h0" --arg c "$*" '.tested={rc:$rc, head:$h, cmd:$c}'
-  tail -n 5 "$RUN/test.log"; log "tests exited $rc (full log: $RUN/test.log)"; return "$rc"
+  tail -n 5 "$RUN/test.log"; log "tests exited $rc (full log: $RUN/test.log)"
+  if [ "$rc" = 0 ]; then nextlog; else nextlog "ACT the tests failed: read $RUN/test.log, fix the cause (superpowers:systematic-debugging), commit, rerun herdr-flow.sh tested $SLUG <test command>. Not a stop."; fi
+  return "$rc"
 }
 
 forge() { # github or gitlab, from HERDR_FLOW_FORGE or the origin URL
@@ -416,7 +422,7 @@ cmd_ship() {
     url=$(grep -o 'https://[^[:space:]]*' <<<"$out" | head -n1); [ -n "$url" ] || url="merge request for $branch (glab mr view $branch)"   # shortcut: URL scraped from glab's output, use its JSON once the installed glab has it
   fi
   upd --arg u "$url" '.pr=$u'; drop_all || true
-  echo "$url"
+  nextlog; echo "$url"
 }
 
 cmd_push() { # fixes made after the PR/MR was opened (e.g. from /dev-suite:review-pr)
@@ -427,7 +433,7 @@ cmd_push() { # fixes made after the PR/MR was opened (e.g. from /dev-suite:revie
   if [ "$fg" = github ]; then (cd "$wt" && gh pr edit "$branch" --body-file "$RUN/pr-body.final.md" >/dev/null)
   else (cd "$wt" && glab mr update "$branch" --description "$(cat "$RUN/pr-body.final.md")" >/dev/null); fi ||
     log "pushed, but the description was not refreshed: paste $RUN/pr-body.final.md by hand"
-  st .pr
+  upd '.pushed=true'; nextlog; st .pr
 }
 
 cmd_clean() {
@@ -439,8 +445,53 @@ cmd_clean() {
   log "${closed}removed the worktree; branch $(st .branch) and $RUN are kept"
 }
 
+# What happens next, so the lead never has to hold the sequence in its head. The first word is the kind:
+# ACT = the lead's own move (the Stop hook blocks one stop here); WAIT = a reviewer is working, and a
+# background wait in flight is the one legitimate reason to yield; STOP-USER = the only places the loop hands
+# control to the user; it also ends a run. nextlog stores the line in state.json for the Stop hook.
+next_line() {
+  local m n last scope=$(st .scope) mode=$(st .mode) kind pr b hints="" slow
+  kind=${scope%%[0-9]*}; pr=$(st '.pr // ""')
+  [ -n "$(st '.worktree // ""')" ] || { echo "ACT herdr-flow.sh worktree $SLUG"; return; }
+  if [ "$(st .open)" = true ]; then
+    m=$(st '[.reviewers[]] - .collected | join(" ")')
+    if [ "$(st '.dispatched // false')" != true ]; then echo "ACT herdr-flow.sh dispatch $SLUG"
+    elif [ "$(st '.void // false')" = true ]; then echo "ACT the target moved: herdr-flow.sh rule $SLUG blocking, then start another round."
+    elif [ "$(st '.reviewers|length')" = 0 ]; then echo "ACT no reviewer is left: herdr-flow.sh rule $SLUG blocking, then round again (exit 3 means STOP-USER: tell the user coverage was lost)."
+    elif [ -n "$m" ]; then
+      slow=$(st '[(.tries // {}) | to_entries[] | select(.value >= 3) | .key] | join(" ")')
+      if [ -n "$slow" ]; then echo "ACT $slow gave no complete reply in 3 collects: read its screen, classify it with references/failure-modes.md, then herdr-flow.sh failover $SLUG <backend> <STATE> \"<what the screen said>\". A trust or login question is a STOP-USER."
+      else
+        for b in $m; do hints="$hints | $(tp_wait_hint "$b" "END_FINDINGS_$(tag)" 2>/dev/null || true)"; done
+        echo "WAIT for $m: herdr-flow.sh collect $SLUG <backend> first (a reply already on screen needs no wait). On exit 1, start its wait in a background Bash call (run_in_background) and yield:${hints# |}"
+      fi
+    else echo "ACT check every finding, write the rulings to $RUN/verdicts.md, then herdr-flow.sh rule $SLUG clean|blocking."; fi
+    return
+  fi
+  last=$(st '.rulings|last|.verdict // empty')
+  case $last in
+    "") if [ "$mode" = plan ]; then echo "ACT finish the spec and the plan (Stages 2 and 3), commit them, then herdr-flow.sh round $SLUG plan"
+        else echo "ACT build task $(st '.task_n // 1') in the worktree and commit it, run dev-suite:code-review on its diff, herdr-flow.sh tested $SLUG <test command>, then herdr-flow.sh round $SLUG task \"<task title>\""; fi;;
+    blocking)
+      n=$(st ".rounds[\"$scope\"] // 0")
+      if [ "$n" -ge "$MAX_ROUNDS" ]; then echo "STOP-USER round cap reached: send a PushNotification (or print the reason as your last line), list the open items and who holds which position, ask the user."
+      else echo "ACT fix every confirmed finding in the worktree, commit$([ "$mode" = build ] && echo ", herdr-flow.sh tested $SLUG <test command>"), then herdr-flow.sh round $SLUG $kind. Do not stop to report."; fi;;
+    *)
+      if [ -n "$pr" ] && [ "$mode" = plan ]; then echo "STOP-USER shipped: report $pr and the review coverage to the user (PushNotification, or print it as your last line); herdr-build builds the plan once it is merged."
+      elif [ -n "$pr" ] && [ "$(st '.pushed // false')" != true ]; then echo "ACT the PR is open ($pr): run dev-suite:review-pr on it, fix every confirmed finding in the worktree, commit, herdr-flow.sh tested $SLUG <test command>, herdr-flow.sh push $SLUG. A fix beyond a small local correction needs another round first."
+      elif [ -n "$pr" ]; then echo "STOP-USER pushed fixes to $pr: if dev-suite:review-pr still reports a confirmable finding, fix it and run herdr-flow.sh push again; otherwise report $pr, the review coverage and any dropped reviewer to the user."
+      elif [ "$mode" = plan ] || [ "$scope" = final ]; then echo "STOP-USER signed off: write $RUN/pr-body.md, send a PushNotification (or print the reason as your last line), ask the user whether to ship."
+      else echo "ACT task $((10#$(st .task_n) - 1)) is signed off: build the next task the same way (commit, dev-suite:code-review, tested, round task). With none left: run the full tests with herdr-flow.sh tested, run herdr-flow.sh round $SLUG final when the tasks interact, write $RUN/pr-body.md, then STOP-USER to ask whether to ship. Fixes after the last task go through round final."; fi;;
+  esac
+}
+nextlog() { local t=${1:-}; [ -n "$t" ] || t=$(next_line)   # an exit path passes its own line, so state.next matches what was printed
+  case ${t%% *} in ACT|WAIT|STOP-USER) ;; *) die "bad NEXT kind '${t%% *}'";; esac
+  log "NEXT: $t"; upd --arg t "$t" '.next={kind:($t|split(" ")[0]), text:$t}'; }
+cmd_next() { load "${1:-}"; echo "NEXT: $(next_line)"; }
+
 cmd_status() {
   load "${1:-}"
+  nextlog
   jq -r '"run \(.slug)  repo \(.repo)\nmode \(.mode)  roster \(.roster|join(", "))\nworktree \(.worktree) (\(.branch) from \(.base))\nscope \(.scope)  rounds \(.rounds|tostring)  next task \(.task_n)  open: \(.open) \(.reviewers|tostring)\nbackends: " + ([.backends|to_entries[]|"\(.key)=\(.value.state) [\(.value.detail)]"]|join("; ")) +
     "\nrulings: " + ([.rulings[]|"\(.scope)r\(.round)=\(.verdict)"]|join(" ")) + "\ntasks signed off: " + ([.tasks[]|"\(.n) \(.title)"]|join("; ")) + "\ntested: \(.tested|tostring)\npr: \(.pr)\nevents:\n" + ([.events[]|"  \(.t) \(.msg)"]|join("\n"))' "$S"
 }
@@ -448,6 +499,6 @@ cmd_status() {
 command -v jq >/dev/null || die "jq is not installed"
 c=${1:-}; [ $# -gt 0 ] && shift
 case $c in
-  init|round|dispatch|collect|failover|rule|worktree|tested|ship|push|mark|clean|status) "cmd_$c" "$@";;
+  init|round|dispatch|collect|failover|rule|worktree|tested|ship|push|mark|clean|status|next) "cmd_$c" "$@";;
   *) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 1;;
 esac

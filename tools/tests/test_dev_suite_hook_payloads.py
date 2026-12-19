@@ -15,6 +15,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import ClassVar
 
@@ -30,6 +31,7 @@ ALL_HOOKS = [
     "task_completed.py",
     "session_end.py",
     "stop_failure.py",
+    "stop.py",
 ]
 
 # (script, stdin payload, substring the output must contain)
@@ -339,3 +341,114 @@ def test_subagent_stop_reads_documented_field_names():
     ctx = hook_context(json.loads(out.stdout))
     assert "quality-specialist" in ctx
     assert "unknown" not in ctx
+
+
+def _flow_state(root, slug, **state):
+    d = root / slug
+    d.mkdir(parents=True)
+    (d / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    return d / "state.json"
+
+
+def _run_stop(tmp_path, payload, monkeypatch, flow_root=True):
+    """Run stop.py from a temp cwd (not this checkout) and with no herdr config file of the developer's."""
+    monkeypatch.delenv("HERDR_FLOW_ROOT", raising=False)
+    monkeypatch.setenv("HERDR_FLOW_CONFIG", str(tmp_path / "no-such-config"))
+    if flow_root:
+        monkeypatch.setenv("HERDR_FLOW_ROOT", str(tmp_path))
+    return run_hook("stop.py", {"cwd": str(tmp_path), **payload})
+
+
+def _act(**state):
+    return {"scope": "plan", "rounds": {"plan": 1}, "next": {"kind": "ACT"}, **state}
+
+
+def test_stop_blocks_once_while_the_stored_next_move_is_act(tmp_path, monkeypatch):
+    """The lead owes a move: the first stop is blocked and points at `herdr-flow.sh next`."""
+    _flow_state(tmp_path, "feat", **_act(open=True))
+    out = _run_stop(tmp_path, {"hook_event_name": "Stop"}, monkeypatch)
+    assert out["decision"] == "block" and "feat" in out["reason"]
+    assert "herdr-flow.sh next" in out["reason"]
+
+
+def test_stop_allows_the_second_stop_and_the_terminal_states(tmp_path, monkeypatch):
+    _flow_state(tmp_path, "a", **_act())
+    assert _run_stop(tmp_path, {"stop_hook_active": True}, monkeypatch) == {}
+    other = tmp_path / "sub"
+    other.mkdir()
+    _flow_state(other, "clean", **_act(next={"kind": "STOP-USER"}))
+    _flow_state(other, "cap", **_act(next={"kind": "STOP-USER"}, rounds={"plan": 20}))
+    assert _run_stop(other, {}, monkeypatch) == {}
+
+
+def test_stop_ignores_an_abandoned_run(tmp_path, monkeypatch):
+    path = _flow_state(tmp_path, "old", **_act())
+    old = time.time() - 7 * 3600
+    os.utime(path, (old, old))
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}
+
+
+def test_stop_follows_the_stored_next_move(tmp_path, monkeypatch):
+    """ACT blocks; WAIT (a background wait in flight) and STOP-USER do not; an unknown kind does not."""
+    for kind, expected in (("ACT", True), ("WAIT", False), ("STOP-USER", False), ("ACTION", False)):
+        root = tmp_path / kind
+        root.mkdir()
+        _flow_state(root, "s", **_act(open=True, next={"kind": kind}))
+        out = _run_stop(root, {}, monkeypatch)
+        assert (out.get("decision") == "block") is expected, (kind, out)
+
+
+def test_stop_never_blocks_a_run_with_no_stored_next_move(tmp_path, monkeypatch):
+    """State from before herdr-flow.sh stored `next` has nothing for the hook to act on."""
+    _flow_state(tmp_path, "legacy", open=True, scope="plan", rounds={"plan": 1}, rulings=[])
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}
+
+
+def test_stop_blocks_a_review_run_that_owes_a_move(tmp_path, monkeypatch):
+    review = tmp_path / "review-state.md"
+    review.write_text("round: 2\nnext: ACT rule on the findings\n", encoding="utf-8")
+    assert _run_stop(tmp_path, {}, monkeypatch)["decision"] == "block"
+    for text in ("next: WAIT for codex", "next: STOP-USER report", "next: ACTION is not a kind"):
+        review.write_text(f"round: 2\n{text}\n", encoding="utf-8")
+        assert _run_stop(tmp_path, {}, monkeypatch) == {}, text
+    review.write_bytes(b"next: ACT \xff\xfe\n")  # not UTF-8: no block, no crash
+    assert _run_stop(tmp_path, {}, monkeypatch) == {}
+
+
+def test_stop_reads_the_flow_root_from_the_config_file(tmp_path, monkeypatch):
+    """herdr-flow.sh takes HERDR_FLOW_ROOT from its config file; the hook must look in the same place."""
+    flow = tmp_path / "elsewhere"
+    flow.mkdir()
+    _flow_state(flow, "s", **_act())
+    cfg = tmp_path / "env"
+    cfg.write_text(f"# comment\nexport HERDR_FLOW_ROOT='{flow}'\n", encoding="utf-8")
+    monkeypatch.delenv("HERDR_FLOW_ROOT", raising=False)
+    monkeypatch.setenv("HERDR_FLOW_CONFIG", str(cfg))
+    assert run_hook("stop.py", {"cwd": str(tmp_path)})["decision"] == "block"
+    # the environment wins over the config file, as in the script
+    other = tmp_path / "empty"
+    other.mkdir()
+    monkeypatch.setenv("HERDR_FLOW_ROOT", str(other))
+    assert run_hook("stop.py", {"cwd": str(tmp_path)}) == {}
+
+
+def _git_repo(path):
+    path.mkdir()
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    return path
+
+
+def test_stop_finds_the_repo_flow_root_and_the_review_state_inside_dot_git(tmp_path, monkeypatch):
+    """The production locations: <repo>/.claude/flow/<slug>/state.json and <repo>/.git/herdr-review-state.md,
+    also from a subdirectory of the repo."""
+    repo = _git_repo(tmp_path / "repo")
+    sub = repo / "pkg"
+    sub.mkdir()
+    assert _run_stop(tmp_path, {"cwd": str(sub)}, monkeypatch, flow_root=False) == {}
+    _flow_state(repo / ".claude" / "flow", "feat", **_act())
+    out = _run_stop(tmp_path, {"cwd": str(sub)}, monkeypatch, flow_root=False)
+    assert out["decision"] == "block" and "feat" in out["reason"]
+    (repo / ".claude" / "flow" / "feat" / "state.json").unlink()
+    (repo / ".git" / "herdr-review-state.md").write_text("next: ACT rule\n", encoding="utf-8")
+    out = _run_stop(tmp_path, {"cwd": str(sub)}, monkeypatch, flow_root=False)
+    assert out["decision"] == "block" and "review" in out["reason"]
