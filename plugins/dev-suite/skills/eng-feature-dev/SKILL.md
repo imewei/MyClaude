@@ -26,14 +26,13 @@ repository disagrees with the option, or the feature spans both, ask.
 |--------|------|--------------------------|
 | `plan` | Phase 1 | Writes `plan.md`; an existing one is reconciled as under `build`, never overwritten |
 | `build` | Phases 1-3 | Reads `plan.md`, reconciles it with the current options (a saved `quick` plan under `--mode deep` gains the extra checks before Step 4), and runs Phase 1 first only if it is absent. Writes `validation.md` |
-| `deploy` | Phase 4 | Needs `plan.md` and a passing `validation.md`. Stops before any edit if either is missing or `python3 <skill-dir>/scripts/validation_inputs.py check <validation.md>` prints a problem (status not `pass`, a recorded file missing or changed, a data file added, removed or changed). Recovery is in `references/artifacts.md` |
+| `deploy` | Phase 4 | Needs `plan.md` and a passing `validation.md`. Stops before any edit if either is missing or `python3 <skill-dir>/scripts/validation_inputs.py check <validation.md>` prints a problem. Recovery: `references/artifacts.md` |
 | `full` | Phases 1-4 | All of the above (default) |
 
-Both files live in `docs/features/<feature-name>/` (or the repository's existing docs location). `plan.md` holds the
-model, the check table and a `progress:` line; `validation.md` holds a `status:` line (`pending` until Step 8 finishes
-and every blocking review finding is resolved, then `pass`), the evidence for each check and an `inputs` block. This
-session writes them, because some agents below are read-only. `<skill-dir>` is this skill's base directory. Read `references/artifacts.md` before writing either
-file. Once Step 4 starts, adding checks is fine; replacing a reference or relaxing a criterion needs the user's approval.
+`plan.md` and `validation.md` live in `docs/features/<feature-name>/` (or the repository's existing docs location). This
+session writes them, because some agents below are read-only. `<skill-dir>` is this skill's base directory. Read
+`references/artifacts.md` before writing either: it defines the fields (`status:`, `progress:`, `inputs`) and the rule on
+adding or replacing checks.
 
 **Examples:**
 ```bash
@@ -46,7 +45,7 @@ file. Once Step 4 starts, adding checks is fine; replacing a reference or relaxi
 
 - `--mode <depth>`: the action selects the phases; the mode sets depth within them. `quick`: one reference case, no
   ADRs, no property tests. `standard`: every step as written. `deep`: adds a convergence-order study (at least three
-  refinement levels, observed order against the expected order) in Step 7 and a second independent reference, planned in Step 3 and run in Step 8.
+  refinement levels, observed order against the expected order) in Step 7 and a second independent reference (planned in Step 3, run in Step 8).
   Every mode keeps the finiteness, failure and diagnostics gates.
 - `--framework <name>`: jax, julia, or python. Narrows the Step 4 table to that framework's rows and the `any` rows.
 - `--stack <libs>`: the libraries in play, e.g. "JAX/JAX-MD/NumPyro" or "Lux/DifferentialEquations"
@@ -67,8 +66,9 @@ findings, and this session writes the files and fixes. If an agent cannot run (i
 step in this session and say so in the summary; for the review steps (3, 7, 8), say the check was not independently
 reviewed.
 
-**A failed gate stops the workflow** (`deploy`'s check and the lockfile stop are not gates: they end the run). Return to the Step 4 agent with the failing check, at most three attempts per gate,
-then stop and ask the user. Loosening a tolerance or changing the scope is the user's decision, never a fix.
+**A failed gate stops the workflow.** Return to the Step 4 agent with the failing check, at most three attempts per gate,
+then stop and ask the user. Loosening a tolerance or changing the scope is the user's decision, never a fix. (`deploy`'s
+check and the lockfile stop end the run and are not gates.)
 
 ## Keeping the run moving
 
@@ -78,8 +78,7 @@ tolerance or change scope, a login or permission only the user can give, and the
 after Phase 1, `build` after Phase 3, `full` after Phase 4). At a stop, send a `PushNotification` with the feature name
 and the reason first, or print the reason as the last line if that tool is missing: a silent stop looks like a hang.
 
-- After each step, update `progress:` (in `plan.md` until Step 8 starts, then in `validation.md`: `plan.md` is hashed).
-  In a new or compacted session, read both files and continue from the step after `progress:`; a finished step is not
+- After each step, update `progress:` (where: `references/artifacts.md`). In a new or compacted session, read both files and continue from the step after `progress:`; a finished step is not
   repeated.
 - Run slow work (Step 8's entry point, Step 9, HPC runs) in a background Bash call (`run_in_background`): its exit wakes
   this session, so start it and wait. Never sleep or poll.
@@ -122,8 +121,8 @@ and the reason first, or print the reason as the last line if that tool is missi
 ## Phase 2: Implementation
 
 ### Step 4: Core Numerics
-Pick the agent by framework, then feature type. If several rows match, the most specific feature row implements (the first listed if tied) and the
-framework row reviews JIT-safety or type stability.
+Pick the agent by framework, then feature type. If several rows match, the most specific feature row implements (the
+first listed if tied) and the framework row reviews JIT-safety or type stability.
 
 | Framework | Feature | Agent |
 |-----------|---------|-------|
@@ -192,7 +191,7 @@ dev-suite:quality-specialist then reviews it and this session records its verdic
   seeds derived the same way) and separate output directories, so no cached result is shared (each run gets an empty result-cache location; a JIT compilation cache may be shared), and
   compares the two. Results are bitwise equal on CPU unless `plan.md` justifies a tolerance (GPU or threaded
   reductions); record backend and hardware
-- Write the `inputs` block with `<skill-dir>/scripts/validation_inputs.py write` (`references/artifacts.md`); `deploy` rechecks it with `check`
+- Write the `inputs` block with `<skill-dir>/scripts/validation_inputs.py write` (`references/artifacts.md`)
 
 ### Step 9: Performance
 Profile a jax or julia entry script with `/benchmark --target <entry script> --backend <jax|julia> --profile both`
