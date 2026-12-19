@@ -58,9 +58,9 @@ It needs network access to `api.typesafe.ai`; where a sandbox blocks that host, 
 
 | Outcome | Meaning | Do |
 |---|---|---|
-| `ROUTE` | one skill passed every gate | Load `skill` by that id, read it, and check it against the task. If it does not apply, drop it, say so, and carry on. |
+| `ROUTE` | one skill passed every gate | Load `skill` by that id, read it, and check it against the task. If it does not apply, drop it, say so, and carry on. On `close_pair_match` a near-duplicate scored almost as high: read both `candidates` and load the one whose description fits better. |
 | `NO_SKILL` | an ordinary reply suffices | Proceed without a skill. Do not go looking for one. |
-| `REVIEW` | Jev was not sure | Judge the `candidates` yourself. Load the best one only if its description clearly covers the task; on `clarification_required`, ask the user what they want; otherwise proceed without a skill. |
+| `REVIEW` | Jev was not sure | Judge the `candidates` yourself. Load the best one only if its description clearly covers the task; on `clarification_required`, read `review_kind`: `unclear` means ask the user what they want; `uncovered` means Jev chose no candidate for a goal that looks clear, so judge the `candidates` yourself, load one only if its description clearly covers the task, ask the user when two of them each cover part of it, and otherwise proceed without a skill. Without `clarification_required`, proceed without a skill. |
 | `UNAVAILABLE` | the router could not answer | This is not a verdict. Carry on exactly as if this skill did not exist. Mention the `reason` once if the user asked for routing. |
 
 `UNAVAILABLE` reasons: `missing_api_key`, `sensitive_request` (the intent looked like it held a secret, so nothing was sent), `intent_too_long`, `no_skills`, `connection_error`, `http_<code>`, `invalid_response`. Retry `connection_error` once at most; never loop. A partial ranking is never used, because the lost batch may have held the right skill.
@@ -95,6 +95,7 @@ python3 <skill-dir>/scripts/route.py catalog      # what would be ranked, and un
 python3 <skill-dir>/scripts/selftest.py           # offline self-check, no key or network
 python3 <skill-dir>/scripts/calibrate.py sweep    # tune on the tune half, report tune and held
 python3 <skill-dir>/scripts/calibrate.py compare --candidate review=0.70   # replay a whole set under fixed thresholds
+python3 <skill-dir>/scripts/experiments.py arm --router skill --arm need ...   # live: one wording change on a saved shortlist (references/experiments.md)
 ```
 
 When a skill that should win is missed, fix its description before touching a threshold: the first ranking stage reads the first 300 characters of each description and nothing else (the final selection also sees full descriptions and body excerpts of the shortlist). Read `references/design.md` before changing thresholds or batch sizes, measuring accuracy, or wiring the router into a hook; it lists what is sent, where the defaults come from, and what has not been verified.

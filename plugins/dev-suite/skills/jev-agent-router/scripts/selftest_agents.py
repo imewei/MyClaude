@@ -269,7 +269,9 @@ def main() -> int:
     out, _ = run("demo:auditor", review=0.9)
     check(
         "needs_review 0.9 is REVIEW with the reason clarification_required",
-        out["outcome"] == "REVIEW" and out["reason"] == "clarification_required",
+        out["outcome"] == "REVIEW"
+        and out["reason"] == "clarification_required"
+        and out.get("review_kind") == "unclear",
     )
 
     out, _ = run("demo:auditor", review=0.85)
@@ -499,6 +501,23 @@ def main() -> int:
     )
 
     shutil.rmtree(tmp, ignore_errors=True)
+    twin_probs = {"c0": 0.6, "c1": 0.35, r.NO_SKILL: 0.05, r.REVIEW: 0.0}
+    twins = {
+        "route": {"choice": "c0", "confidence": 0.6, "probabilities": twin_probs},
+        "needs_specialist": {"noul": 0.9},
+        "needs_review": {"noul": 0.1},
+        "fit_c0": {"noul": 0.9},
+        "fit_c1": {"noul": 0.9},
+    }
+    twin_agents = {k: ra.Agent(k, k, "", "", "") for k in ("c0", "c1")}
+    check(
+        "the agent router leaves the near-duplicate exception off",
+        ra.agent_defaults().pair == 0.0
+        and r.decide(twins, ["c0", "c1"], twin_agents, ra.agent_defaults())[:2]
+        == ("REVIEW", "low_confidence")
+        and r.decide(twins, ["c0", "c1"], twin_agents, r.Config())[0] == "ROUTE",
+    )
+
     print(f"\n{passed} passed, {failed} failed")
     return 1 if failed else 0
 

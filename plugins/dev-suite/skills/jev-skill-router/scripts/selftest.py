@@ -434,6 +434,124 @@ def main() -> int:
     finally:
         os.chdir(here)
 
+    # --- the near-duplicate gate and the review kind (decide is pure) ---
+    def shaped(
+        top: float, twin: float, twin_fit: float = 0.9, need: float = 0.9, **extra: Any
+    ) -> dict[str, Any]:
+        probs = {
+            "c0": top,
+            "c1": twin,
+            r.NO_SKILL: round(1 - top - twin, 6),
+            r.REVIEW: 0.0,
+        }
+        return {
+            "route": {
+                "choice": extra.get("choice", "c0"),
+                "confidence": extra.get("confidence", 0.6),
+                "probabilities": probs,
+            },
+            "needs_specialist": {"noul": need},
+            "needs_review": {"noul": extra.get("review", 0.1)},
+            "fit_c0": {"noul": 0.9},
+            "fit_c1": {"noul": twin_fit},
+        }
+
+    pair_skills = {k: r.Skill(k, k, "", "", "") for k in ("c0", "c1")}
+
+    def decided(answers: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
+        return r.decide(answers, ["c0", "c1"], pair_skills, r.Config())
+
+    got = decided(shaped(0.6, 0.35))
+    check(
+        "two close candidates that carry the probability together are routed",
+        got[:2] == ("ROUTE", "close_pair_match") and got[2]["skill"] == "c0",
+    )
+    check(
+        "a weak second candidate does not open the gate",
+        decided(shaped(0.6, 0.35, twin_fit=0.1))[:2] == ("REVIEW", "low_confidence"),
+    )
+    check(
+        "a pair that leaves probability elsewhere does not open the gate",
+        decided(shaped(0.6, 0.2))[:2] == ("REVIEW", "low_confidence"),
+    )
+    check(
+        "the pair gate leaves the need gate in force",
+        decided(shaped(0.6, 0.35, need=0.2))[:2] == ("REVIEW", "uncertain_need"),
+    )
+    check(
+        "a clear match keeps the confident_match reason",
+        decided(shaped(0.95, 0.03, confidence=0.9))[:2] == ("ROUTE", "confident_match"),
+    )
+    check(
+        "an ambiguous goal is review_kind unclear",
+        decided(shaped(0.3, 0.3, review=0.9))[2].get("review_kind") == "unclear",
+    )
+    check(
+        "a clear goal no candidate covers is review_kind uncovered",
+        decided(shaped(0.1, 0.1, choice=r.REVIEW, review=0.3))[2].get("review_kind")
+        == "uncovered",
+    )
+    check(
+        "review_kind appears only with clarification_required",
+        "review_kind" not in decided(shaped(0.6, 0.2))[2],
+    )
+
+    # --- the experiment harness builds the shipped request and changes one thing ---
+    import experiments as ex
+
+    cat = [
+        r.Skill(f"on:{n}", n, f"Does {n} work.", "p", "")
+        for n in ["alpha", "beta", "gamma", "delta"]
+    ]
+    shortlisted = {"c0": "on:alpha", "c1": "on:beta", "c2": "on:gamma"}
+    payload = ex.capture("skill", "do some alpha work", cat, shortlisted, r.Config())
+    questions = payload["questions"] if payload else {}
+    check(
+        "capture returns the shipped final request on the saved shortlist",
+        payload is not None
+        and list(questions["route"]["criteria"])[:3] == ["c0", "c1", "c2"]
+        and {"needs_specialist", "needs_review", "fit_c2"} <= set(questions)
+        and "fit_c3" not in questions,
+    )
+    check(
+        "a local answer sends nothing to capture",
+        ex.capture("skill", "", cat, shortlisted, r.Config()) is None,
+    )
+    if payload is not None:
+        control = ex.vary("control", "skill", payload)
+        need = ex.vary("need", "skill", payload)
+        split = ex.vary("split", "skill", payload)
+        check("the control arm is the request unchanged", control == payload)
+        check(
+            "the need arm changes only the need question",
+            need["questions"]["needs_specialist"]["instructions"]
+            == ex.NEED_REWORDED["skill"]
+            and {k: v for k, v in need["questions"].items() if k != "needs_specialist"}
+            == {
+                k: v for k, v in payload["questions"].items() if k != "needs_specialist"
+            },
+        )
+        check(
+            "the split arm swaps the review choice for two",
+            r.REVIEW not in split["questions"]["route"]["criteria"]
+            and {ex.UNCLEAR, ex.UNCOVERED}
+            <= set(split["questions"]["route"]["criteria"])
+            and payload["questions"]["route"]["criteria"][r.REVIEW] != "",
+        )
+    folded = ex.merge_split(
+        {
+            "route": {
+                "choice": ex.UNCLEAR,
+                "probabilities": {"c0": 0.5, ex.UNCLEAR: 0.3, ex.UNCOVERED: 0.2},
+            }
+        }
+    )["route"]
+    check(
+        "merge_split folds the two choices back into review",
+        folded["choice"] == r.REVIEW
+        and abs(folded["probabilities"][r.REVIEW] - 0.5) < 1e-9,
+    )
+
     print(f"\n{passed} passed, {failed} failed")
     return 1 if failed else 0
 

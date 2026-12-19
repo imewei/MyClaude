@@ -32,6 +32,11 @@
 - Gates have numbers: MCMC needs R-hat ≤ 1.01, ESS ≥ 400, BFMI ≥ 0.3 and no divergences, not just logging; gradient checks use a step sweep; reproducibility reruns in fresh processes. A failed gate stops after three attempts, and any Step 9 change reruns Steps 7 and 8.
 - `quality-specialist` is read-only and runs in the background, so this session now writes `plan.md` and `validation.md`. Four unrouted science-suite agents are added to the Step 4 table, `/benchmark` gets its required `--target` and `--backend`, and the unused `ScheduleWakeup` grant is dropped. The `description` is unchanged.
 
+### dev-suite: jev routers, live experiments
+- Five open questions were tested with about 1,700 live requests, one change per arm, against fresh baselines (`jev-skill-router/references/experiments.md`). Proposed and implemented, pending review: a reworded `need` question for the skill router (fresh and new intents 44 to 49 correct of 57, none wrongly routed), a `pair` threshold (default 0.90; off for the agent router, which gains nothing from it) that routes the top skill when it and a near-duplicate carry that much probability together, and a `review_kind` field (`unclear` or `uncovered`) on `clarification_required` results, so a caller asks the user only when the goal is unclear. Rejected: a reworded `need` for agents, splitting the review choice, longer first-stage descriptions, and one request for a small catalogue.
+- The shortlist misses reported earlier (`graphify`, `performance-optimization`) did not reproduce on a 112-skill catalogue; both rank first.
+- New: `scripts/experiments.py` (live arms and an offline report), two labelled sets, and the raw replies as `references/experiments/replies.tar.gz`. Selftests: skill router 55 checks, agent router 54.
+
 ### dev-suite: jev-skill-router and jev-agent-router hardening
 - A reply whose `choice` was a list or object crashed `ask()` with a `TypeError`; it is now `UNAVAILABLE` (`invalid_response`) in both routers.
 - An excluded catalogue entry no longer hides a symlinked alias of the same file, in both catalogues.

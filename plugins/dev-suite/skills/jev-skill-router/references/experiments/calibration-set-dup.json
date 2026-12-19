@@ -1,0 +1,155 @@
+[
+ {
+  "intent": "Run a GROMACS simulation of a protein in water and analyse the trajectory.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:advanced-simulations",
+   "science-suite:simulation-and-hpc",
+   "science-suite:md-sim"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Train a machine-learned force field for a silicon crystal.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:advanced-simulations",
+   "science-suite:simulation-and-hpc",
+   "science-suite:md-sim"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Set up a dissipative particle dynamics run for a polymer brush.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:advanced-simulations",
+   "science-suite:simulation-and-hpc",
+   "science-suite:md-sim"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Reconstruct the attractor from this time series and estimate its correlation dimension.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:nonlinear-dynamics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Find the governing equations of this oscillator from data using SINDy in Julia.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:nonlinear-dynamics",
+   "science-suite:sciml-and-diffeq"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write a new skill for my plugin that triggers on PDF requests.",
+  "expect": "ROUTE",
+  "accept": [
+   "plugin-dev:skill-development",
+   "skill-creator:skill-creator",
+   "superpowers:writing-skills"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Improve the description of my skill so it triggers more reliably.",
+  "expect": "ROUTE",
+  "accept": [
+   "plugin-dev:skill-development",
+   "skill-creator:skill-creator",
+   "superpowers:writing-skills"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Build a neural network classifier in JAX with a proper training loop.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:deep-learning",
+   "science-suite:deep-learning-hub",
+   "science-suite:jax-computing"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Derive backpropagation through a batch-normalisation layer.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:deep-learning-hub",
+   "science-suite:deep-learning"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Compute the partition function of a 2D Ising model and find the critical temperature.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics",
+   "science-suite:statistical-physics-hub"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Review my pull request for bugs and style problems.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:code-review",
+   "code-review-and-quality",
+   "dev-suite:review-pr",
+   "code-review"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write a pytest suite for this module and measure coverage.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:testing-and-quality",
+   "superpowers:test-driven-development",
+   "mattpocock-skills:tdd"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "This function returns the wrong value only on the second call; find the root cause.",
+  "expect": "ROUTE",
+  "accept": [
+   "superpowers:systematic-debugging",
+   "debugging-and-error-recovery",
+   "mattpocock-skills:diagnosing-bugs"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Implement this feature test-first with red, green, refactor.",
+  "expect": "ROUTE",
+  "accept": [
+   "superpowers:test-driven-development",
+   "mattpocock-skills:tdd"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Redesign this module with deep interfaces so it is easier to test.",
+  "expect": "ROUTE",
+  "accept": [
+   "mattpocock-skills:codebase-design",
+   "dev-suite:architecture-and-infra"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Fit a Lux.jl neural ODE to this trajectory and discover the missing term.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:sciml-and-diffeq",
+   "science-suite:julia-ml-and-dl"
+  ],
+  "split": "new"
+ }
+]

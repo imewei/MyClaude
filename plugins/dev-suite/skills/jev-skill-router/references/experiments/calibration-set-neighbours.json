@@ -1,0 +1,98 @@
+[
+ {
+  "intent": "Design the database schema and indexes for a new orders table.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:data-and-security"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Add JWT authentication to our FastAPI service.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:data-and-security"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Design the retry policy and circuit breaker for the message consumer.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:backend-patterns"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Train a random forest on this tabular dataset and tune its hyperparameters.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:machine-learning"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Polish the English of this abstract before I submit it to the journal.",
+  "expect": "ROUTE",
+  "accept": [
+   "sci-ssci-polishing"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write the methods section of my paper from my lab notes.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-research-writing"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Referee this manuscript and write the review report for the editor.",
+  "expect": "ROUTE",
+  "accept": [
+   "research-suite:scientific-review"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Containerise this service with a Dockerfile and deploy it to Kubernetes.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:architecture-and-infra"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write the spec and implementation plan for this feature with Codex reviewing both.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-plan"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Implement the existing plan task by task with Codex reviewing each task.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-build"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Get a second opinion from Codex on this finished diff.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:herdr-review"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "The GitHub Actions run failed with a missing module error; diagnose the log.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:ci-cd-pipelines"
+  ],
+  "split": "new"
+ }
+]
