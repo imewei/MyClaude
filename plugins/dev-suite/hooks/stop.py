@@ -6,10 +6,14 @@ If the session tries to stop while a run's stored next move is ACT (the lead owe
 block the stop once and point the lead at it. A WAIT (background wait in flight) or a
 STOP-USER line never blocks. The second stop is always allowed (`stop_hook_active`), so a
 legitimate pause, such as a trust dialog the user must answer, is never trapped.
+
+The flow root is found the way herdr-flow.sh finds it: HERDR_FLOW_ROOT from the environment,
+then from the HERDR_FLOW_CONFIG file (default ~/.config/herdr-flow/env), then <repo>/.claude/flow.
 """
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -20,40 +24,48 @@ from _hook_io import read_payload, untrusted
 FRESH_SECONDS = 6 * 3600  # an older run is abandoned, not in progress
 
 
-def git_common(cwd: str) -> Path | None:
+def git(cwd: str, *args: str) -> str | None:
     try:
-        out = subprocess.run(
-            ["git", "-C", cwd, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        return subprocess.run(
+            ["git", "-C", cwd, "rev-parse", *args],
             capture_output=True, text=True, timeout=5, check=True,
         ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return None
-    return Path(out)
 
 
-def flow_root(cwd: str) -> Path | None:
+def configured_root() -> Path | None:
+    """HERDR_FLOW_ROOT as herdr-flow.sh resolves it: the environment wins over the config file."""
     if os.environ.get("HERDR_FLOW_ROOT"):
         return Path(os.environ["HERDR_FLOW_ROOT"])
-    common = git_common(cwd)
-    return common.parent / ".claude" / "flow" if common else None
+    cfg = Path(os.environ.get("HERDR_FLOW_CONFIG") or Path.home() / ".config" / "herdr-flow" / "env")
+    value = ""
+    try:
+        for line in cfg.read_text(encoding="utf-8").splitlines():
+            if m := re.match(r"\s*(?:export\s+)?HERDR_FLOW_ROOT=(.*)", line):
+                value = os.path.expandvars(m.group(1).strip().strip("'\""))  # the last assignment wins
+    except (OSError, ValueError):
+        return None
+    return Path(value).expanduser() if value else None
 
 
-def mid_loop(state: dict, cap: int) -> bool:
-    """True when the lead owes the next move. herdr-flow.sh stores that move as state["next"]
-    (ACT, WAIT or STOP-USER): only ACT blocks, because WAIT is the lead yielding to a background
-    wait and STOP-USER is a legitimate hand-off. Runs from before that field existed fall back to
-    the round state."""
+def repo_flow_root(cwd: str, common: Path) -> Path:
+    """<main repo>/.claude/flow; the main repo is main_repo() of herdr-flow.sh: the parent of a
+    `.git` common dir, else the work tree (a submodule or a --separate-git-dir checkout)."""
+    top = common.parent if common.name == ".git" else Path(git(cwd, "--show-toplevel") or common.parent)
+    return top / ".claude" / "flow"
+
+
+def fresh(f: Path) -> bool:
+    return time.time() - f.stat().st_mtime <= FRESH_SECONDS
+
+
+def mid_loop(state: dict) -> bool:
+    """True when the lead owes the next move. herdr-flow.sh stores that move as state["next"]:
+    only ACT blocks, because WAIT is the lead yielding to a background wait and STOP-USER is a
+    legitimate hand-off. A run from before that field existed has no stored move and never blocks."""
     nxt = state.get("next")
-    if isinstance(nxt, dict) and nxt.get("kind"):
-        return nxt["kind"] == "ACT"
-    if state.get("open"):
-        return True
-    rulings = state.get("rulings") or []
-    if not rulings or rulings[-1].get("verdict") != "blocking":
-        return False
-    scope = state.get("scope", "")
-    cap = int(state.get("cap") or cap)
-    return int((state.get("rounds") or {}).get(scope, 0)) < cap
+    return isinstance(nxt, dict) and nxt.get("kind") == "ACT"
 
 
 def review_run(f: Path) -> list[str]:
@@ -61,23 +73,21 @@ def review_run(f: Path) -> list[str]:
     in <git common dir>/herdr-review-state.md after every step (inside .git, so the reviewers'
     tree fingerprint never sees it change), and this reads it the same way."""
     try:
-        if time.time() - f.stat().st_mtime > FRESH_SECONDS:
+        if not fresh(f):
             return []
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.startswith("next:"):
-                return ["review"] if line[5:].strip().startswith("ACT") else []
-    except OSError:
+                return ["review"] if line[5:].split()[:1] == ["ACT"] else []
+    except (OSError, ValueError):
         pass
     return []
 
 
-def active_runs(root: Path, cap: int, review: Path) -> list[str]:
-    runs = review_run(review)
+def flow_runs(root: Path) -> list[str]:
+    runs = []
     for f in sorted(root.glob("*/state.json")):
         try:
-            if time.time() - f.stat().st_mtime > FRESH_SECONDS:
-                continue
-            if mid_loop(json.loads(f.read_text(encoding="utf-8")), cap):
+            if fresh(f) and mid_loop(json.loads(f.read_text(encoding="utf-8"))):
                 runs.append(f.parent.name)
         except (OSError, ValueError):
             continue
@@ -90,13 +100,14 @@ def main() -> None:
         if payload.get("stop_hook_active") is True:
             json.dump({}, sys.stdout)
             return
-        cwd = payload.get("cwd") or os.getcwd()
-        root = flow_root(str(cwd))
-        cap = int(os.environ.get("HERDR_FLOW_ROUNDS", "20"))
-        common = git_common(str(cwd))
-        review = root / "review-state.md" if os.environ.get("HERDR_FLOW_ROOT") else (
-            common / "herdr-review-state.md" if common else Path("/nonexistent"))
-        runs = active_runs(root, cap, review) if root else []
+        cwd = str(payload.get("cwd") or os.getcwd())
+        common_dir = git(cwd, "--path-format=absolute", "--git-common-dir")
+        common = Path(common_dir) if common_dir else None
+        root = configured_root() or (repo_flow_root(cwd, common) if common else None)
+        # the review skills write inside .git; <root>/review-state.md is the same file under a test root
+        review_files = ([common / "herdr-review-state.md"] if common else []) + ([root / "review-state.md"] if root else [])
+        runs = list(dict.fromkeys(r for f in review_files for r in review_run(f)))
+        runs += flow_runs(root) if root else []
         if not runs:
             json.dump({}, sys.stdout)
             return

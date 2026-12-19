@@ -96,13 +96,14 @@ ok "the dropped reviewer is disclosed" 'state ".events[]|select(.disclose)|.msg"
 f rule p blocking "spec misses token expiry"; ok "rule closes the round" '[ $rc = 0 ] && [ "$(state .open p)" = false ]'
 ok "a blocking ruling says to fix and start the next round, not to stop" 'grep -q "NEXT: ACT fix every confirmed finding.*round p plan. Do not stop" $T/err'
 HERDR_FLOW_ROUNDS=1 bash "$FLOW" next p >"$T/out" 2>"$T/err"; ok "the round cap is a STOP-USER exit with a notification" 'grep -q "^NEXT: STOP-USER round cap reached: send a PushNotification" $T/out'
+HERDR_FLOW_ROUNDS=1 f round p plan; ok "the round cap exit stores its STOP-USER line for the Stop hook" '[ $rc = 2 ] && [ "$(state .next.kind p)" = STOP-USER ] && [ "$(state .open p)" = false ]'
 f round p plan; ok "round says to dispatch" 'grep -q "NEXT: ACT herdr-flow.sh dispatch p" $T/err'
-ok "the next move and the cap are recorded for the Stop hook" '[ "$(state .next.kind p)" = ACT ] && [ "$(state .cap p)" = 20 ]'
+ok "the next move is recorded for the Stop hook and no cap is stored" '[ "$(state .next.kind p)" = ACT ] && [ "$(state .cap p)" = null ]'
 ok "a marked failure sticks for the run: the next round has two reviewers" '[ "$(cat $T/out)" = "codex + agy" ] && state ".events[]|select(.disclose)|.msg" p | grep -q "reduced coverage"'
 f dispatch p; reply codex planr2; reply agy planr2; f collect p codex; f collect p agy; f rule p clean
 ok "all remaining reviewers READY closes the plan loop" '[ $rc = 0 ] && [ "$(state ".rulings|last|.verdicts.agy" p)" = READY ]'
 ok "a clean plan ruling hands over to the user" 'grep -q "NEXT: STOP-USER signed off.*PushNotification" $T/err'
-f next p; ok "next prints the same line on stdout" '[ $rc = 0 ] && grep -q "^NEXT: STOP-USER" $T/out'
+prev=$(grep -o "NEXT: .*" $T/err | tail -1); f next p; ok "next prints the line the previous command ended with" '[ $rc = 0 ] && [ -n "$prev" ] && [ "$(cat $T/out)" = "$prev" ]'
 echo "## Summary" > "$R/pr-body.md"
 export HERDR_FLOW_FORGE=github
 f ship p "docs: x spec"; ok "a plan PR refuses files outside docs/superpowers" '[ $rc = 1 ] && grep -q "outside docs/superpowers/: src/leak.py" $T/err && [ ! -e $FAKE/gh.args ]'
@@ -121,7 +122,7 @@ ok "ship closes its own terminals" '[ -z "$(ls $FAKE | grep "^term\.hf-.*-t9$")"
 mkdir -p "$T/in"; echo "# plan" > "$T/in/plan.md"
 SL=b; R=$HERDR_FLOW_ROOT/b
 echo "# spec" > "$T/in/spec.md"; f init b --mode build --plan "$T/in/plan.md" --request "$T/in/spec.md" "$T/repo"; ok "build init copies the plan" '[ $rc = 0 ] && cmp -s $T/in/plan.md $R/plan.md && [ "$(state ".roster|join(\",\")" b)" = codex ]'
-ok "a fresh build run says to make the worktree" 'true' && f status b && ok "init leaves the next move: worktree" 'grep -q "NEXT: ACT herdr-flow.sh worktree b" $T/err'
+ok "init leaves the next move: worktree" 'grep -q "NEXT: ACT herdr-flow.sh worktree b" $T/err && [ "$(state .next.kind b)" = ACT ]'
 ok "a plan from outside is disclosed" 'state ".events[]|select(.disclose)|.msg" b | grep -q "reviewed outside this run"'
 f worktree b; W=$T/repo/.claude/worktrees/build-b
 f round b plan; ok "a build run takes task or final rounds" '[ $rc = 1 ]'
@@ -151,14 +152,14 @@ f rule b blocking "abandoned"
 echo 0 > "$FAKE/agy.pct"; f round b task --reviewers codex,agy
 ok "an exhausted extra is dropped and disclosed; codex still reviews" '[ "$(cat $T/out)" = codex ] && state ".events[]|select(.disclose)|.msg" b | grep -q "only codex available of codex, agy"'
 f rule b blocking; echo 92 > "$FAKE/agy.pct"
-HERDR_FLOW_DISABLE="codex" f round b task; ok "no qualified reviewer pauses (exit 3) without opening a round" '[ $rc = 3 ] && [ "$(state .open b)" = false ]'
+HERDR_FLOW_DISABLE="codex" f round b task; ok "no qualified reviewer pauses (exit 3) without opening a round" '[ $rc = 3 ] && [ "$(state .open b)" = false ] && grep -q "NEXT: STOP-USER no qualified reviewer" $T/err && [ "$(state .next.kind b)" = STOP-USER ]'
 f round b task; f dispatch b; reply codex task2r3; f collect b codex; f rule b clean
 f round b final; ok "a final round covers the whole branch" '[ $rc = 0 ] && grep -q a.py $R/diff.patch && grep -q b.py $R/diff.patch && [ "$(state .scope b)" = final ]'
 f dispatch b; reply codex finalr1; f collect b codex; f rule b clean
 ok "a clean final round does not start another task" '[ "$(state .task_n b)" = 3 ]'
 echo "## Summary" > "$R/pr-body.md"
 f ship b "feat: x"; ok "ship refuses without a test run" '[ $rc = 1 ]'
-f tested b false; ok "a failing test run is recorded as failing" '[ $rc = 1 ]'; f ship b "feat: x"; ok "ship refuses failing tests" '[ $rc = 1 ]'
+f tested b false; ok "a failing test run is recorded as failing and stored as an ACT" '[ $rc = 1 ] && state .next.text b | grep -q "^ACT the tests failed" && grep -q "NEXT: ACT the tests failed" $T/err'; f ship b "feat: x"; ok "ship refuses failing tests" '[ $rc = 1 ]'
 echo dirty > "$W/z.py"; f tested b true; ok "tested refuses files that are not in the commit" '[ $rc = 1 ] && grep -q "uncommitted or untracked" $T/err'; rm "$W/z.py"
 f tested b test "a b" = "a b"; ok "tested keeps argument boundaries" '[ $rc = 0 ]'
 f tested b true; f tested b "git commit -q --allow-empty -m sneak"; ok "a test run that moves HEAD is not recorded" '[ $rc = 1 ] && [ "$(state .tested b)" = null ]'; (cd "$W" && git reset -q --hard HEAD~1)
@@ -166,13 +167,13 @@ f tested b true; (cd "$W" && echo z >> b.py && git commit -qam "minor fix")
 f tested b true; f ship b "feat: x"; ok "ship refuses commits the reviewers never signed off" '[ $rc = 1 ] && grep -q "never signed off" $T/err'
 (cd "$W" && git reset -q --hard HEAD~1); f tested b true
 (cd "$W" && git checkout -q --detach); f ship b "feat: x"; ok "ship refuses a worktree that is not on the branch" '[ $rc = 1 ]'; (cd "$W" && git checkout -q build/b)
-f ship b "feat: x"; ok "ship pushes build/b and opens a draft PR" '[ $rc = 0 ] && grep -q "pr create --draft --head build/b" $FAKE/gh.args && git -C $T/origin.git rev-parse -q --verify build/b >/dev/null'
+f ship b "feat: x"; ok "ship pushes build/b and opens a draft PR" '[ $rc = 0 ] && grep -q "NEXT: ACT the PR is open" $T/err && grep -q "pr create --draft --head build/b" $FAKE/gh.args && git -C $T/origin.git rev-parse -q --verify build/b >/dev/null'
 ok "the description lists each task and the plan disclosure" 'grep -q "task1 (T1) round 3: clean" $R/pr-body.final.md && grep -q "reviewed outside this run" $R/pr-body.final.md && grep -q "tests: .true. passed" $R/pr-body.final.md'
 HERDR_FLOW_FORGE=gitlab f ship b "feat: x"; ok "GitLab: draft MR, URL reported" '[ $rc = 0 ] && grep -q "mr create --draft --source-branch build/b" $FAKE/glab.args && grep -q merge_requests/3 $T/out'
 (cd "$W" && echo fix >> b.py && git commit -qam "fix: review-pr finding")
 f push b; ok "push refuses untested fixes" '[ $rc = 1 ]'
 f tested b true; f push b
-ok "push sends PR-review fixes and refreshes the description" '[ $rc = 0 ] && grep -q "pr edit build/b --body-file" $FAKE/gh.args && grep -q "commits after the last cross-model reviewed commit: 1" $R/pr-body.final.md'
+ok "push sends PR-review fixes and refreshes the description" '[ $rc = 0 ] && [ "$(state .pushed b)" = true ] && grep -q "NEXT: STOP-USER pushed fixes" $T/err && grep -q "pr edit build/b --body-file" $FAKE/gh.args && grep -q "commits after the last cross-model reviewed commit: 1" $R/pr-body.final.md'
 f clean b; ok "clean removes the worktree and keeps the branch" '[ $rc = 0 ] && [ ! -d $W ] && git -C $T/repo rev-parse -q --verify build/b >/dev/null'
 f worktree b; ok "worktree puts back a worktree that clean removed" '[ $rc = 0 ] && [ "$(git -C $W rev-parse --abbrev-ref HEAD)" = build/b ]'
 

@@ -8,7 +8,7 @@ Every reviewer on the roster gets the same prompt and reviews the whole target o
 
 ## The loop does not stop by itself
 
-Every `<flow>` command prints a `NEXT:` line; `<flow> next <slug>` prints it on demand. It is WAIT (a reviewer is working: wait in the background), ACT (your move) or STOP-USER. Only STOP-USER ends your turn: a sign-off ready to ship, the round cap, no qualified reviewer, a trust or permission question. Send a `PushNotification` with the slug and the reason first. A blocking ruling, `collect` exit 1, a clean task ruling, a dropped reviewer and a void round (ACT: rule blocking) all continue the loop.
+Every `<flow>` command except `clean` prints a `NEXT:` line; `<flow> next <slug>` prints it on demand. It is WAIT (a reviewer is working: wait in the background), ACT (your move) or STOP-USER. Only STOP-USER ends your turn: a sign-off ready to ship, the round cap, no qualified reviewer, a trust or permission question. Send a `PushNotification` with the slug and the reason first. A blocking ruling, `collect` exit 1, a clean task ruling, a dropped reviewer and a void round (ACT: rule blocking) all continue the loop.
 
 ## One round
 

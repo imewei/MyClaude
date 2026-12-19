@@ -214,17 +214,17 @@ cmd_round() {
     [ -n "$title$(st .task_title)" ] || die "name the task" "herdr-flow.sh round $SLUG task \"<task title>\""
   fi
   n=$(( $(st ".rounds[\"$scope\"] // 0") + 1 ))
-  [ "$n" -gt "$MAX_ROUNDS" ] && { log "$scope round cap ($MAX_ROUNDS) reached: this is the user's decision, not another round"; log "NEXT: STOP-USER send a PushNotification, list the open items and who holds which position, ask the user."; exit 2; }
+  [ "$n" -gt "$MAX_ROUNDS" ] && { log "$scope round cap ($MAX_ROUNDS) reached: this is the user's decision, not another round"; nextlog "STOP-USER send a PushNotification, list the open items and who holds which position, ask the user."; exit 2; }
   frozen=$(freeze "$scope") || exit 1
   want=$(st '.roster|join(" ")'); [ -z "$over" ] || want=$(valid_roster "$over") || exit 1
   for b in $want; do probe_one "$b"; usable "$b" && picked+=("$b"); done
   if [ "${#picked[@]}" = 0 ]; then
     event "no qualified reviewer ($(for b in $want; do printf '%s: %s, ' "$b" "$(st ".backends.$b.state")"; done | sed 's/, $//')): paused" true
-    log "NEXT: STOP-USER no qualified reviewer: send a PushNotification and tell the user; local analysis alone is not cross-model review."; exit 3
+    nextlog "STOP-USER no qualified reviewer: send a PushNotification and tell the user; local analysis alone is not cross-model review."; exit 3
   fi
   [ -n "$title" ] && upd --arg t "$title" '.task_title=$t'
-  upd --arg s "$scope" --argjson n "$n" --arg f "$frozen" --arg r "${picked[*]}" --argjson cap "$MAX_ROUNDS" \
-    '.scope=$s | .rounds[$s]=$n | .frozen=$f | .reviewers=($r|split(" ")) | .collected=[] | .verdicts={} | .void=false | .open=true | .dispatched=false | .tries={} | .cap=$cap'
+  upd --arg s "$scope" --argjson n "$n" --arg f "$frozen" --arg r "${picked[*]}" \
+    '.scope=$s | .rounds[$s]=$n | .frozen=$f | .reviewers=($r|split(" ")) | .collected=[] | .verdicts={} | .void=false | .open=true | .dispatched=false | .tries={}'
   local names; names=$(IFS=+; echo "${picked[*]}" | sed 's/+/ + /g')
   if [ "${#picked[@]}" = "$(wc -w <<<"$want")" ]; then event "$scope round $n: reviewers $names"
   else event "$scope round $n: only $names available of ${want// /, } ($(for b in $want; do printf '%s %s, ' "$b" "$(st ".backends.$b.state")"; done | sed 's/, $//')); reduced coverage" true; fi
@@ -344,7 +344,6 @@ cmd_tested() {
   [ $# -gt 0 ] || die "give the test command" "herdr-flow.sh tested $SLUG uv run pytest"
   local wt rc h0; wt=$(st .worktree); [ -d "$wt" ] || die "no worktree"; h0=$(git -C "$wt" rev-parse HEAD)
   [ -z "$(tree_state "$wt")" ] || die "uncommitted or untracked files in $wt: the tests would not run on the commit that ships" "commit them (a test cache or build output belongs in .gitignore: commit that entry as part of this task), then rerun tested"
-  upd '.tested_running=true'   # keeps a long run (a scheduler job) from looking abandoned to the Stop hook
   # one argument is a shell line; several are run as given
   (cd "$wt" && if [ $# -eq 1 ]; then bash -c "$1"; else "$@"; fi) > "$RUN/test.log" 2>&1; rc=$?
   # a run that cannot be tied to one commit also clears an older pass
@@ -352,7 +351,7 @@ cmd_tested() {
   [ -z "$(tree_state "$wt")" ] || { upd '.tested=null'; die "the test run changed or left files in $wt: the result belongs to no commit" "make the tests leave the tree alone, or add their output to .gitignore"; }
   upd --argjson rc "$rc" --arg h "$h0" --arg c "$*" '.tested={rc:$rc, head:$h, cmd:$c}'
   tail -n 5 "$RUN/test.log"; log "tests exited $rc (full log: $RUN/test.log)"
-  if [ "$rc" = 0 ]; then nextlog; else log "NEXT: ACT the tests failed: read $RUN/test.log, fix the cause (superpowers:systematic-debugging), commit, rerun herdr-flow.sh tested $SLUG <test command>. Not a stop."; fi
+  if [ "$rc" = 0 ]; then nextlog; else nextlog "ACT the tests failed: read $RUN/test.log, fix the cause (superpowers:systematic-debugging), commit, rerun herdr-flow.sh tested $SLUG <test command>. Not a stop."; fi
   return "$rc"
 }
 
@@ -485,7 +484,9 @@ next_line() {
       else echo "ACT task $((10#$(st .task_n) - 1)) is signed off: build the next task the same way (commit, dev-suite:code-review, tested, round task). With none left: run the full tests with herdr-flow.sh tested, run herdr-flow.sh round $SLUG final when the tasks interact, write $RUN/pr-body.md, then STOP-USER to ask whether to ship. Fixes after the last task go through round final."; fi;;
   esac
 }
-nextlog() { local t; t=$(next_line); log "NEXT: $t"; upd --arg t "$t" '.next={kind:($t|split(" ")[0]), text:$t}'; }
+nextlog() { local t=${1:-}; [ -n "$t" ] || t=$(next_line)   # an exit path passes its own line, so state.next matches what was printed
+  case ${t%% *} in ACT|WAIT|STOP-USER) ;; *) die "bad NEXT kind '${t%% *}'";; esac
+  log "NEXT: $t"; upd --arg t "$t" '.next={kind:($t|split(" ")[0]), text:$t}'; }
 cmd_next() { load "${1:-}"; echo "NEXT: $(next_line)"; }
 
 cmd_status() {
