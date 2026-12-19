@@ -198,13 +198,16 @@ def cost(tally: dict[str, int]) -> int:
     return WRONG_LOAD_COST * loads + tally["missed_route"] + tally["other_error"]
 
 
+TUNED = tuple(name for name in r.THRESHOLDS if name != "pair")
+
+
 def tune(pairs: list[tuple[dict[str, Any], dict[str, Any]]]) -> r.Config:
     """Coordinate descent, one threshold at a time. Ties keep the value nearest the
     current one, so a threshold that changes nothing is left where it was."""
     cfg = r.Config()
     for _ in range(3):
         before = cfg
-        for name in r.THRESHOLDS:
+        for name in TUNED:
             current = getattr(cfg, name)
             best = min(
                 GRID,
@@ -241,7 +244,7 @@ def sweep(args: argparse.Namespace) -> int:
     # A threshold is inert when no value on the grid changes any tuning-half outcome.
     inert = [
         name
-        for name in r.THRESHOLDS
+        for name in TUNED
         if len(
             {
                 tuple(replay(rec, with_(tuned, name, v)) for _, rec in halves["tune"])

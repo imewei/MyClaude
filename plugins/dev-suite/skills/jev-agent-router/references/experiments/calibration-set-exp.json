@@ -1,0 +1,177 @@
+[
+ {
+  "intent": "Our Flutter app shows a blank screen on slow networks; add offline caching and loading states.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:app-developer"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write the GitHub Actions workflow for canary releases with automatic rollback.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:automation-engineer"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Instrument the checkout service with traces and define an SLO and error budget.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:sre-expert"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Draft the API reference and a migration guide for the v3 release.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:documentation-expert"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Decide between REST and gRPC for the new internal services and set the service boundaries.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:software-architect"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Audit this JAX training step for NaNs, tracer leaks and jit safety; report only, make no edits.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:quality-specialist",
+   "science-suite:jax-pro"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Port this Python loop to a vmapped, jitted JAX function and shard it over two GPUs.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:jax-pro"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Model a predator-prey system with DifferentialEquations.jl and run a sensitivity analysis.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:julia-pro"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Set up a LAMMPS run for a polymer melt and analyse the radial distribution function.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:simulation-expert"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Do a literature search and a power analysis for a two-arm study on grip strength.",
+  "expect": "ROUTE",
+  "accept": [
+   "research-suite:research-expert"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Tune a gradient-boosting model with Optuna and explain it with SHAP.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:ml-expert"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Find the bifurcations of this coupled oscillator system and compute its Lyapunov spectrum.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:nonlinear-dynamics-expert"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Change the port in this config from 8080 to 9090.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "What does the --no-verify flag do in git?",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Remove the unused import on line 4.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Show me the last three commits.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Add a docstring to this one-line helper.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Summarise the conversation so far.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Improve everything about the app.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "unclear"
+ },
+ {
+  "intent": "Look into the thing from yesterday.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "unclear"
+ },
+ {
+  "intent": "Fix the bug, redesign the logo and plan the budget.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "unclear"
+ },
+ {
+  "intent": "Draft the counter-offer letter for our commercial lease negotiation.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "uncovered"
+ },
+ {
+  "intent": "Write the legal brief for an appeal in a contract dispute.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "uncovered"
+ },
+ {
+  "intent": "Plan the seating and catering for a 200-person wedding.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "uncovered"
+ }
+]

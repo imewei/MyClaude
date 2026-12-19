@@ -36,7 +36,7 @@ except ImportError:  # sibling skill missing: report it as a router outage, not 
 Json = dict[str, Any]
 
 # Skill-router defaults with the changes measured for agents (references/calibration.md).
-AGENT_THRESHOLDS = {"review": 0.85}
+AGENT_THRESHOLDS = {"review": 0.85, "pair": 0.0}
 
 
 def agent_defaults() -> Any:

@@ -1,0 +1,248 @@
+[
+ {
+  "intent": "Our GitLab job fails with an ERESOLVE error on npm install; work out why and fix the pipeline.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:ci-cd-pipelines"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Review the open pull request #212 for bugs and report the findings.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:code-review",
+   "code-review-and-quality",
+   "dev-suite:review-pr",
+   "code-review"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write a Prometheus alert rule and a Grafana panel for p99 latency, with an SLO burn-rate alert.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:observability-and-sre"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Turn these ten papers into a literature review with a table of claims and the gaps.",
+  "expect": "ROUTE",
+  "accept": [
+   "research-suite:lit-review",
+   "research-suite:research-hub"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Set up a molecular dynamics run of a lipid bilayer in GROMACS with an equilibration protocol.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:md-sim",
+   "science-suite:advanced-simulations",
+   "science-suite:simulation-and-hpc"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Fit a Bayesian hierarchical model in NumPyro and check R-hat and ESS.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:bayesian-inference",
+   "science-suite:jax-computing"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Design a REST API with pagination and error responses for the orders service.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:backend-patterns"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Draw a swimlane diagram of our release process as an HTML file.",
+  "expect": "ROUTE",
+  "accept": [
+   "diagram-design:diagram-design"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write the ADR and the README for the new ingestion module.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:docs",
+   "dev-suite:dev-workflows"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write Qt Quick tests for our Button component.",
+  "expect": "ROUTE",
+  "accept": [
+   "qt-development-skills:qt-qml-test"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Merge the finished branch, sync main and clean up the worktrees.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:git-branch"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "The tests keep failing in CI; run them, find each root cause and fix until green.",
+  "expect": "ROUTE",
+  "accept": [
+   "dev-suite:run-all-tests",
+   "superpowers:systematic-debugging",
+   "debugging-and-error-recovery",
+   "mattpocock-skills:diagnosing-bugs"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Derive the Fokker-Planck equation for an overdamped particle in a double-well potential.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics",
+   "science-suite:statistical-physics-hub"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "My CNN's validation loss rises while the training loss falls; diagnose it.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:deep-learning-hub",
+   "science-suite:deep-learning"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Brainstorm with me what the settings screen should do before any code is written.",
+  "expect": "ROUTE",
+  "accept": [
+   "superpowers:brainstorming",
+   "mattpocock-skills:grilling"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Compute the largest Lyapunov exponent of this time series file and explain the method.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:nonlinear-dynamics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Rename the parameter n to count in this function.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Delete the trailing whitespace on line 12.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "What is 17 times 23?",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Explain the difference between a list and a tuple in Python.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Change the title in the README from 'Tool' to 'MyTool'.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Translate this sentence into French: the meeting starts at noon.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Add a comma after the second word of this sentence.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Summarise in one sentence what a hash map is.",
+  "expect": "NO_SKILL",
+  "accept": [],
+  "split": "new"
+ },
+ {
+  "intent": "Make it better.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "unclear"
+ },
+ {
+  "intent": "Help me with the project.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "unclear"
+ },
+ {
+  "intent": "Fix it and also write the grant proposal and deploy the website.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "unclear"
+ },
+ {
+  "intent": "Do the thing we talked about.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "unclear"
+ },
+ {
+  "intent": "Lay out a four-layer PCB for this motor driver in KiCad and run the design rules check.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "uncovered"
+ },
+ {
+  "intent": "Prepare the quarterly VAT return from these invoices for the tax office.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "uncovered"
+ },
+ {
+  "intent": "Mix and master this song so it sounds good on streaming platforms.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "uncovered"
+ },
+ {
+  "intent": "Arrange next month's cabin crew rota under the airline's union rules.",
+  "expect": "REVIEW",
+  "accept": [],
+  "split": "new",
+  "kind": "uncovered"
+ }
+]

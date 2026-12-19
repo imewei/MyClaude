@@ -30,19 +30,21 @@ Requests per routed call: `ceil(eligible / 120) + 1`.
 
 ## Decision policy and thresholds
 
-Evaluated in this order on the verify request. The values are the shipped defaults (see Calibration for how they differ from policy 1.1); the agent router uses `needs_review` 0.85:
+Evaluated in this order on the verify request. The values are the shipped defaults (see Calibration for how they differ from policy 1.1); the agent router uses `needs_review` 0.85 and has no `pair` exception:
 
 | Condition | Outcome | `reason` |
 |---|---|---|
 | choice is "review", or `needs_review` ≥ 0.60 | `REVIEW` | `clarification_required` |
-| confidence < 0.65, or top probability < 0.70, or lead over the runner-up < 0.20 | `REVIEW` | `low_confidence` |
+| confidence < 0.65, or top probability < 0.70, or lead over the runner-up < 0.20, unless the chosen skill and the next skill carry ≥ 0.90 together and the next one's fit is ≥ 0.25 | `REVIEW` | `low_confidence` |
 | choice is "no skill" and `needs_skill` ≤ 0.30 | `NO_SKILL` | `generalist_suffices` |
 | choice is "no skill" and `needs_skill` > 0.30 | `REVIEW` | `inconsistent_need` |
 | `needs_skill` < 0.55 | `REVIEW` | `uncertain_need` |
 | the chosen skill's fit < 0.25 | `REVIEW` | `poor_candidate_fit` |
-| otherwise | `ROUTE` | `confident_match` |
+| otherwise | `ROUTE` | `confident_match`, or `close_pair_match` when the exception above applied |
 
-The question wording, the order of the gates and the starting thresholds come from one source, jev-agent-skill-router policy 1.1, because a threshold only means something with the wording it was tuned on. Each threshold is a flag (`--confidence`, `--probability`, `--margin`, `--need`, `--no-skill`, `--review`, `--fit`), as are `--batch` and `--shortlist`.
+When the reason is `clarification_required`, the result also carries `review_kind`: `unclear` when `needs_review` is ≥ 0.75 (ask the user), else `uncovered` (the goal is clear and no candidate was chosen).
+
+The question wording, the order of the gates and the starting thresholds come from one source, jev-agent-skill-router policy 1.1, because a threshold only means something with the wording it was tuned on. Three things differ since 2026-12-18 (`experiments.md`): the `need` question is reworded, the `pair` exception was added (0 turns it off; the agent router sets 0, and `calibrate.py sweep` never tunes it), and `review_kind` is reported. Each threshold is a flag (`--confidence`, `--probability`, `--margin`, `--need`, `--no-skill`, `--review`, `--fit`, `--pair`), as are `--batch` and `--shortlist`.
 
 ## Calibration
 
@@ -92,6 +94,8 @@ Re-measured on 2026-12-18, after the six `herdr-*` skills replaced the six `thre
 - **The same ten intents were run twice.** No outcome or chosen skill changed; scores differed by up to 0.13.
 - **A sweep on this run proposes `confidence` 0.60 instead of 0.65** (one more correct on the tuning half, none on the held-out half). That is within the run-to-run variation, so the defaults were left alone.
 - The 2026-12-13 and 2026-12-14 numbers above describe the catalogue of those dates, which held the removed skills; `calibration-raw-exclude.jsonl` is still the earlier run.
+Live experiments on 2026-12-18 changed the `need` wording and added the `pair` gate and `review_kind`; they are in `experiments.md`. `calibration-raw.jsonl` and `calibration-raw-fresh.jsonl` were then collected again with the shipped code on 112 skills (the paragraphs above describe the earlier runs, which are in git history). Shortlist recall is 48 of 48. At the shipped thresholds the tuning half scores 32 of 35 and the held-out half 28 of 35, with one wrong `ROUTE` (a JAX NaN request routed to `dev-workflows`, whose description covers NaN debugging; the same with the `pair` gate off). A sweep proposes only `need` 0.40, one more correct on each half, below the two-intent rule. The 46 of 48 figure above was not reproduced. With the `pair` exception, the "plan, build and ship" intents read differently: 60 is now `clarification_required` with `review_kind` `uncovered` (`needs_review` is exactly 0.60), so the caller asks which of `herdr-plan` and `herdr-build` is wanted because two candidates each cover part of the request.
+
 Out-of-sample check on 2026-12-18, run to see whether any threshold change was worth making. `calibration-set-fresh.json` holds 25 intents written after the sweeps above (20 route, 3 plain, 2 unclear) and `calibration-raw-fresh.jsonl` their replies, one live request each on `jev-1.14.0` over 112 skills. The candidates and the rule were fixed before the run: adopt one only if it gains at least two correct intents on this set with no extra wrong route.
 
 - **Result at the current defaults:** 21 of 25 correct, no wrong or needless `ROUTE`. The misses were two near-equal hub pairs (`simulation-and-hpc` against `advanced-simulations`, `nonlinear-dynamics` against `sciml-and-diffeq`, confidence 0.47 to 0.51), `brainstorming` scored 0.28 for need, and one plain question ("Fix the typo on line 3 of the README") that scored need 0.83 while Jev chose no skill (`inconsistent_need`).

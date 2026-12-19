@@ -3,7 +3,9 @@
 The question wording (`RANK`, `FINAL`, `NEED`, `NEEDS_REVIEW`, `FIT` and the two sentinel
 descriptions), the gate order and the default thresholds in `scripts/route.py` are adapted
 from jev-agent-skill-router (https://github.com/GodsBoy/jev-agent-skill-router), policy 1.1.
-The reply validation follows the same checks, rewritten.
+The reply validation follows the same checks, rewritten. Two things are not from that policy: the
+`NEED` question, reworded on 2026-12-18 (`references/experiments.md`), and the `pair` exception
+to the confidence gates and the `review_kind` field, both added the same day.
 
 ```text
 MIT License

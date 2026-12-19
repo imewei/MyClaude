@@ -34,6 +34,16 @@ On the fresh set the adoption rule (at least two more correct and no more wrong 
 - **`need` 0.55 to 0.25.** It added one correct intent on each fresh set and two to three on the earlier ones, with no wrong route, but the fresh gain is below the two-intent rule, and the gap it relies on is narrow: plain questions scored at most 0.18 and the lowest correct delegation 0.28, against run-to-run differences of up to 0.13. The misses it recovers are `need` 0.28 to 0.51 on correct choices (a skill-description review, a motion review, a code simplification, a CI pipeline), and `__no_skill__` replies are stopped by a separate gate, so the gap is descriptive. The `need` gate has not caught a wrong choice in any recorded run. Try it again with intents built to make Jev choose wrongly.
 - **`confidence`, `probability`, `margin`, `fit`.** No value changed an outcome on the routable intents. `confidence` and `probability` are the gates that held record 42, so they stay.
 
+## Live experiments, 2026-12-18
+
+Method, sets and data are in `../../jev-skill-router/references/experiments.md`; the agent results:
+
+- **A reworded `need` question did not help agents.** Correct: tune 38 to 40, fresh 23 to 22, new set 24 to 23 (held-out minus two), so the agent wording is unchanged. The skill router adopted its own version.
+- **The `pair` gate does nothing for agents, so it is off for them** (`pair` 0 in `AGENT_THRESHOLDS`). Agent descriptions do not overlap the way the skill hubs do: none of 91 intents had a correct choice held back by a split probability, and record 42 reaches a top-two mass of at most 0.74, short of the 0.90 that would open the gate.
+- **One request for all 32 agents was worse.** 84 of 91 correct against 85 with two requests, a 91 KB request against 20 KB, and 303 ms against 312 ms on the 24 new intents.
+- **`review_kind` matched the label on 12 of 12** `clarification_required` outcomes (ten unclear, two uncovered).
+- **`record 42` still depends on the confidence and probability gates.** Splitting the review choice in two turned it into a needless `ROUTE`, so the split was not adopted.
+
 ## Limits
 
 One model version, one catalogue, 67 intents labelled by the skill's author, routing accuracy only. The data holds one case where Jev picked an agent for a request no agent covers (record 42, held by `confidence` and `probability`) and none where it picked the wrong agent for a covered one, so what the other gates still protect against is not measured. Recalibrate after the agent catalogue or the model changes:
