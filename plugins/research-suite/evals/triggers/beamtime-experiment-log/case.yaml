@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: beamtime-experiment-log
+runs: 3
+execution:
+  prompt: "I have a synchrotron beamtime next week with an in situ anneal series. Help me set up the pre-run record and the per-scan log so I can reanalyse the data months later."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:research-hub|research-spark)"'
+    min: 1
