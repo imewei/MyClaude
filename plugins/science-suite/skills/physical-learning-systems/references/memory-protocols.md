@@ -46,7 +46,7 @@ print("M(C) same-history:", c1.mean(), c2.mean(), " other history:", other.mean(
 
 **Read.** Starting from the trained state, apply cycles of rising amplitude γ_r (one or a few per step). Record the per-cycle irreversibility d(γ_r): distance between end-of-cycle configurations in consecutive cycles, change of stress at a fixed phase, or change of the scattering pattern. The memory appears as a change of slope in d(γ_r) near γ_r ≈ γ_t: cycles below γ_t are nearly reversible, cycles above produce rearrangements.
 
-**Status.** Observed in cyclically sheared non-Brownian suspensions and in simulated amorphous solids. Related established result: below a critical amplitude a periodically sheared system reaches a reversible (periodic) state after a transient that lengthens on approaching the critical amplitude. Several amplitudes can be stored. In the noisy-hysteron model of Keim and Nagel (2011), without noise only one or two trained amplitudes survive at long times, while with noise multiple memories are retained; the experimental follow-up on sheared suspensions (Paulsen, Keim and Nagel, 2014) reports multiple transient memories. Ordering and cycle-count effects are system specific; measure the lifetime for the sample at hand.
+**Status.** Observed in cyclically sheared non-Brownian suspensions and in simulated amorphous solids. Related established result: below a critical amplitude a periodically sheared system reaches a reversible (periodic) state after a transient that lengthens on approaching the critical amplitude. Several amplitudes can be stored. In the sheared-suspension model of Keim and Nagel (2011), with noise added, without noise only one or two trained amplitudes survive at long times, while with noise multiple memories are retained; the experimental follow-up on sheared suspensions (Paulsen, Keim and Nagel, 2014) reports multiple transient memories. Ordering and cycle-count effects are system specific; measure the lifetime for the sample at hand.
 
 **Pitfalls.**
 - The sweep must pass γ_t to show the kink, and cycles at γ_r > γ_t overwrite the stored amplitude. Retrain or use a fresh sample for each read, and log the largest amplitude applied.
@@ -81,18 +81,18 @@ assert abs(est - true["gs"]) < 3 * np.std(boot) + 0.01
 
 ## 3. Kovacs memory
 
-**Protocol (two-step, intermediate temperature).** Equilibrate at T₀. Quench to T₁ < T₀ and hold for a time t_w chosen so that the departure from equilibrium at the new target temperature T_f (T₁ < T_f < T₀) is exactly zero: δ(t_w) = 0, where δ = (V − V_eq(T_f))/V_eq(T_f). Jump to T_f and record δ(t). Observable: volume, enthalpy, or for networks a modulus.
+**Protocol (two-step, intermediate temperature).** Equilibrate at T₀. Quench to T₁ < T₀ and hold for a time t_w chosen so that the departure from equilibrium at the new target temperature T₂ (T₁ < T₂ < T₀) is exactly zero: δ(t_w) = 0, where δ = (V − V_eq(T₂))/V_eq(T₂). Jump to T₂ and record δ(t). Observable: volume, enthalpy, or for networks a modulus.
 
 **Result.** δ starts at zero, rises to a maximum at t_max, then relaxes to zero. A single scalar vanishing does not mean equilibrium: the faster modes and the slower modes sit at different effective states. The effect needs at least two relaxation times; a single exponential gives δ ≡ 0.
 
 **Linear (Boltzmann superposition) model.** With normalised relaxation function φ(t) and Δα the expansion-coefficient difference:
 
 ```
-δ(t) = Δα [ (T₀ − T₁) φ(t) − (T_f − T₁) φ(t − t_w) ],   t ≥ t_w
-(T₀ − T₁) φ(t_w) = (T_f − T₁)                              (defines t_w)
+δ(t) = Δα [ (T₀ − T₁) φ(t) − (T₂ − T₁) φ(t − t_w) ],   t ≥ t_w
+(T₀ − T₁) φ(t_w) = (T₂ − T₁)                              (defines t_w)
 ```
 
-If φ is a mixture of exponentials, δ(t) ≥ 0 for all t > t_w (log-convexity of φ). Quantitative asymmetry between up- and down-jumps and the dependence on jump size need a nonlinear model: Tool–Narayanaswamy–Moynihan makes the relaxation time depend on the fictive temperature T_fic, τ = A exp[xΔh*/(RT) + (1−x)Δh*/(R T_fic)], with nonlinearity parameter 0 < x ≤ 1 and activation enthalpy Δh*. The linear model fixes sign and existence, not amplitude.
+If φ is a mixture of exponentials, δ(t) ≥ 0 for all t > t_w (log-convexity of φ). Quantitative asymmetry between up- and down-jumps and the dependence on jump size need a nonlinear model: Tool–Narayanaswamy–Moynihan makes the relaxation time depend on the fictive temperature T_fic, τ = A exp[xΔh*/(RT) + (1−x)Δh*/(R T_fic)], with nonlinearity parameter 0 < x ≤ 1 and activation enthalpy Δh*. Given the weights and times of φ, the linear model fixes the sign, existence and amplitude of the hump. A shift factor common to all modes (the TNM form) only rescales time for instantaneous temperature steps: it moves t_w and the peak time and makes up- and down-jumps differ in real-time shape, but leaves the hump height unchanged. Different heights need a mode-specific nonlinearity, a nonlinear equilibrium or readout, or finite-rate ramps.
 
 **Status.** The hump is established in glassy polymers and other glasses (also reported in spin glasses and granular compaction). No verified report for covalent adaptable networks or vitrimers is known here; using the modulus as the observable there is a plausible test and an open question. The Kovacs model is linear, yet it passes the working test in `../SKILL.md`: the observable sits at its equilibrium value while the slow modes do not, so the instantaneous observable does not reveal the history.
 
@@ -138,3 +138,5 @@ The written variable is the waiting time t_w (or the thermal history). In spin g
 - [ ] Delay between write and read varied; lifetime fitted
 - [ ] Instantaneous observables identical across compared preparations
 - [ ] Temperature, rate, cycle count, and sample age recorded
+
+See also: [interacting-hysteron-simulation](../../interacting-hysteron-simulation/SKILL.md) (interacting-hysteron ensembles, return-point-memory tests and state-transition graphs); [memory-variable-dynamics](../../memory-variable-dynamics/SKILL.md) (memory models as first-order ODEs, Kovacs and stiffness checks, identifying protocols).

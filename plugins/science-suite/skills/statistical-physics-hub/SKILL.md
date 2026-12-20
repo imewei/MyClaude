@@ -51,6 +51,9 @@ Glass transition, jamming, aging and rejuvenation, waiting-time dependence, dyna
 ### [Physical Learning Systems](../physical-learning-systems/SKILL.md)
 Memory formation and physical learning: return-point and Kovacs memory, training/annealing/shear protocols that write and read memory, coupled learning, contrastive Hebbian learning in physical networks, and plasticity in disordered materials.
 
+### [Interacting Hysteron Simulation](../interacting-hysteron-simulation/SKILL.md)
+Interacting two-state hysteron ensembles: quasi-static avalanche update, return-point-memory tests, state-transition graph, limit cycles and multi-period response.
+
 ## Routing Decision Tree
 
 ```
@@ -93,6 +96,9 @@ What is the statistical physics task?
 |   physical/energy-based learning / coupled learning / contrastive Hebbian learning in physical networks?
 |   --> science-suite:physical-learning-systems
 |
++-- Simulate interacting hysterons (return-point violation, state-transition graph, multi-period cycles)?
+|   --> science-suite:interacting-hysteron-simulation (protocols that write memory: physical-learning-systems)
+|
 +-- MD workflow design / shear, LAOS, quench or aging protocols / bond-swap networks / ML force fields /
 |   trajectory observables (S(q), F(q,t), bond lifetime, relaxation spectrum)?
 |   --> science-suite:advanced-simulations
@@ -123,6 +129,7 @@ What is the statistical physics task?
 | GEV / GPD / Hill / POT / tail-index / return level | `science-suite:extreme-value-statistics` |
 | Glass transition, jamming, aging and rejuvenation, waiting-time dependence, percolation | `science-suite:glass-and-collective-dynamics` |
 | Memory formation, return-point / Kovacs memory, coupled learning, physical/energy-based learning, plasticity in disordered materials | `science-suite:physical-learning-systems` |
+| Interacting-hysteron simulation, return-point violation, state-transition graph, multi-period cycles | `science-suite:interacting-hysteron-simulation` |
 | MD workflow design, nonequilibrium network protocols, ML force fields, trajectory observables | `science-suite:advanced-simulations` |
 | XPCS / DLS / SAXS correlation analysis | `science-suite:correlation-analysis` |
 | Vitrimer, sticky Rouse, transient-network rheology (continuum-mechanics hub) | `science-suite:science-hub` |

@@ -152,3 +152,5 @@ Free-mode variant: `log τ_k = log τ_1 + cumsum(positive increments)` enforces 
 - The τ window the data constrain; any statement outside it is extrapolation.
 - Sensitivity: the same functional from a second grid and a second regulariser.
 - Never: "τ₃ = 18.8 ± 0.4 s" from a free Prony fit without the identifiability checks of §5.
+
+See also: [relaxation-spectrum-inference](../../relaxation-spectrum-inference/SKILL.md) (relaxation spectra, mode count and kinetic rates, and what to report); [memory-variable-dynamics](../../memory-variable-dynamics/SKILL.md) (memory models as first-order ODEs, Kovacs and stiffness checks, identifying protocols).

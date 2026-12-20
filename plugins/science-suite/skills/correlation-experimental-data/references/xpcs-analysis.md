@@ -84,7 +84,7 @@ Window width trades age resolution against noise; choose W small compared with t
 | q² | 1 | Brownian diffusion of independent scatterers | established |
 | q²·H(q)/S(q) | ≈ 1 | collective diffusion near the structure-factor peak (de Gennes narrowing; H(q) hydrodynamic factor) | established for colloids |
 | q² | ≈ 1 | cooperative (gel-mode) diffusion D_c = (K + 4G/3)/f, with osmotic modulus K, shear modulus G, friction f | established for equilibrium gels |
-| ∝ q | 1.2–2, often near 1.5 | hyperdiffusive, ballistic-like motion in gels, glasses, jammed and nanocomposite networks; internal stress relaxation | empirical; mechanism model-dependent (open) |
+| ∝ q | 1.2–2, often near 1.5 | hyperdiffusive, ballistic-like motion in gels, glasses, jammed and nanocomposite networks; internal stress relaxation | empirical; mechanism model-dependent (open). Under shear or drift, plain advection also gives Γ ∝ q_x with exponent 2, anisotropic: rule it out by an azimuth scan or a flow stop ([rheo-xpcs](../../rheo-xpcs/SKILL.md)) |
 | independent of q | any | local relaxation not limited by transport, such as bond exchange events | heuristic |
 
 See [correlation-physical-systems](../../correlation-physical-systems/SKILL.md) for how these map to network structure.
@@ -93,7 +93,7 @@ See [correlation-physical-systems](../../correlation-physical-systems/SKILL.md) 
 
 Gels, glasses and network-filled composites have a frozen part of the scattered field. Write E = E_s + E_d, with E_s a static speckle field (fixed per pixel) and E_d fluctuating, and let f be the fraction of the intensity that is dynamic.
 
-- With pixel-ensemble normalization (ROI mean as denominator) and Gaussian statistics for both parts: g₂ − 1 = β[(1 − f) + f g₁,d(τ)]² (derived; checked numerically at f = 0.6). At τ → 0 it gives β for any f. A plateau β(1 − f)² at long τ gives f = 1 − √(plateau/β), provided g₁,d has decayed and the static speckle is a fair random sample across the ROI [heuristic].
+- With pixel-ensemble normalization (ROI mean as denominator) and Gaussian statistics for both parts: g₂ − 1 = β|(1 − f) + f g₁,d(τ)|², which equals β[(1 − f) + f g₁,d(τ)]² only for real g₁,d (no flow or drift) (derived; checked numerically at f = 0.6). At τ → 0 it gives β for any f. A plateau β(1 − f)² at long τ gives f = 1 − √(plateau/β), provided g₁,d has decayed and the static speckle is a fair random sample across the ROI [heuristic].
 - With per-pixel time-average normalization (each pixel divided by its own ⟨I⟩_t) the static speckle contributes no contrast, the plateau is lost and the apparent amplitude drops (the same simulation gave g₂ − 1 = 0.71 against 0.95 at the shortest lag). Time-averaged g₂ of a non-ergodic sample is therefore not the ensemble g₂; use pixel-ensemble averaging over many speckles and say so.
 - A deterministic reference field (heterodyne, strong constant beam) gives a different law, g₂ − 1 = β[2f(1−f) Re g₁ + f²|g₁|²] with f the dynamic fraction. Do not mix the two forms.
 - Aging also breaks time averaging (see the previous section). Non-ergodicity and non-stationarity can appear together; check both.
@@ -121,3 +121,5 @@ Gels, glasses and network-filled composites have a frozen part of the scattered 
 4. Compare states by the whole curve (β, Γ, α with covariance) and by ⟨τ⟩, not by Γ alone.
 5. Repeat one stage to establish reproducibility before attributing a difference to history.
 6. Keep dose per spot constant across stages, or translate the sample between stages and state it.
+
+See also: [parameter-identifiability](../../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters).

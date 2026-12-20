@@ -72,7 +72,7 @@ gmx grompp -f md.mdp -c npt.gro -t npt.cpt -p topol.top -o md.tpr && gmx mdrun -
 
 Coarse-grained (Kremer-Grest) networks use `units lj`, FENE bonds (`K = 30 ε/σ²`, `R₀ = 1.5 σ`), WCA repulsion
 cut at `2^(1/6) σ`, `special_bonds fene`, `k_BT = 1`, `Δt ≈ 0.005-0.012 τ`, Langevin thermostat. Reversible or exchangeable crosslinks:
-`fix bond/swap` (Metropolis swap of two bonds; all four beads in the group and A1, B1 with the same molecule ID, `special_bonds` 0 1 1, `newton on off`, no dihedrals, at most one swap per processor per call),
+`fix bond/swap` (Metropolis swap of two bonds; all four beads in the group and A1, B1 with the same molecule ID and A2, B2 with the same molecule ID, `special_bonds` 0 1 1, `newton on off`, no dihedrals, at most one swap per processor per call),
 `fix bond/create` and `fix bond/break` (rule-based, no energy function), or attractive stickers. History-dependent runs:
 
 | Protocol | Core commands (LAMMPS) | Key rule |

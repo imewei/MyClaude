@@ -35,6 +35,9 @@ Bridging scales from atomistic MD to mesoscopic continuum models.
 ### [Trajectory Analysis](../trajectory-analysis/SKILL.md)
 Computing structural and dynamic properties from simulation data.
 
+### [Vitrimer Bond-Swap Simulation](../vitrimer-bond-swap-simulation/SKILL.md)
+Choosing the exchange model, what bond/swap means, and checks before production runs.
+
 ## Routing Decision Tree
 
 ```
@@ -60,6 +63,10 @@ What is the simulation concern?
 |   training cycles, Kremer-Grest or bond-swap network?
 |   --> science-suite:md-simulation-setup (references/network-models.md, references/nonequilibrium-protocols.md),
 |       then trajectory-analysis for observables and non-equilibrium-theory for dissipation
+|
++-- Does my bond-swap or exchangeable-bond run mean what I think (swap versus Arrhenius exchange,
+|   tau_ex versus tau_stress, topology freezing, pre-production checks)?
+|   --> science-suite:vitrimer-bond-swap-simulation
 |
 +-- Memory kernel / generalized Langevin equation from a trajectory?
 |   --> science-suite:stochastic-dynamics (references/gle-memory-kernels.md)

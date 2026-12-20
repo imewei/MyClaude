@@ -34,7 +34,7 @@ so g₂(τ) = ⟨I(0)I(τ)⟩/⟨I⟩² = 1 + |g₁(τ)|² for full coherence. P
 
 Let E = E_s + E_d with E_s static and E_d dynamic, ⟨|E_d|²⟩ = fI, ⟨|E_s|²⟩ = (1−f)I (I = total mean intensity).
 
-- E_s a fixed random Gaussian speckle (non-ergodic solid-like sample), averaging over pixels (pixel-ensemble): the total field is still circular Gaussian with g₁,tot = (1−f) + f g₁,d, so g₂ − 1 = β[(1−f) + f g₁,d(τ)]² (derived from the Isserlis result above; checked numerically).
+- E_s a fixed random Gaussian speckle (non-ergodic solid-like sample), averaging over pixels (pixel-ensemble): the total field is still circular Gaussian with g₁,tot = (1−f) + f g₁,d, so g₂ − 1 = β|(1−f) + f g₁,d(τ)|², which equals β[(1−f) + f g₁,d(τ)]² only for real g₁,d (no flow or drift) (derived from the Isserlis result above; checked numerically).
 - E_s a deterministic constant (local oscillator, heterodyne): the cross term is linear in g₁, g₂ − 1 = β[2f(1−f) Re g₁,d + f²|g₁,d|²] with f the dynamic fraction (derived; the (1−f)² constant is absent because the static field does not vary across the ensemble).
 - Per-pixel time-average normalization removes the static speckle's contribution to the fluctuation: the plateau disappears and the contrast at short τ falls (simulation below). Therefore the time-averaged g₂ of a non-ergodic sample is not the ensemble g₂; a sample that never explores its configurations gives each pixel a different mean.
 

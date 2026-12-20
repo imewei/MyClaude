@@ -77,7 +77,7 @@ Each row parametrises H and is not a mechanism; none is more true than a regular
 
 ## History-Dependent Models
 
-- **Structure kinetics (thixotropy):** `dλ/dt = a(1−λ) − k_d λ`, `k_d = k₀ + bγ̇`; `λ_eq = a/(a + k_d)`, relaxation rate `a + k_d`. This is the mean-field bound-fraction balance of an associative network; `σ = η(λ)γ̇` plus `G(λ)` is a closure to test, and a structural measurement can turn λ into data. Test: after a rate step-down a linear viscoelastic stress decays monotonically from above; a structure variable can send it below the new steady value first.
+- **Structure kinetics (thixotropy):** `dλ/dt = a(1−λ) − k_d λ`, `k_d = k₀ + b|γ̇|`; `λ_eq = a/(a + k_d)`, relaxation rate `a + k_d`. This is the mean-field bound-fraction balance of an associative network; `σ = η(λ)γ̇` plus `G(λ)` is a closure to test, and a structural measurement can turn λ into data. Test: after a rate step-down a linear viscoelastic stress decays monotonically from above; a structure variable can send it below the new steady value first.
 - **Mullins-type softening:** reloading stress is below the virgin curve until the previous maximum strain (or strain energy) is exceeded; pseudo-elastic form `S = η ∂W₀/∂E`, with η(W₀, W_max) = 1 on the virgin path and falling as W₀ drops below its history maximum W_max. Distinct from Payne-type amplitude dependence (dynamic, recovers at rest); in reversible networks the recovery time is a bond-reformation time.
 - **Structure variable in a transient network:** `σ = G(A − I)`, `G = ν k_B T`, upper-convected relaxation; add `ν(t)` kinetics and force-dependent `1/τ` for shear thinning, overshoot and LAOS harmonics. The closure is open: fit start-up and harmonics jointly.
 

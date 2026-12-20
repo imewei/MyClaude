@@ -96,7 +96,7 @@ print("global: beta %.3f+-%.4f  n %.3f+-%.3f  alpha %.3f+-%.3f  chi2_red %.2f" %
 assert abs(res.x[2] - n_true) < 4 * err[2] and abs(res.x[3] - alpha_true) < 4 * err[3]
 ```
 
-Output of the run: for the fourth q-bin, corr(β, ln Γ) = −0.24, corr(β, α) = −0.47, corr(ln Γ, α) = +0.86; ⟨τ⟩ = 1.379 ± 0.048 s; the log-log fit gave n = 1.004 ± 0.029 (true 1); per-bin α values 1.35 to 1.44 (weighted mean 1.402); the global fit gave n = 0.997 ± 0.013 and α = 1.428 ± 0.014. The strong ln Γ–α correlation is why α and Γ from a single curve cannot be read independently, and why ⟨τ⟩ is the better comparison across samples.
+Output of the run: for the fourth q-bin, corr(β, ln Γ) = −0.24, corr(β, α) = −0.47, corr(ln Γ, α) = +0.86; ⟨τ⟩ = 1.379 ± 0.048 s; the log-log fit gave n = 1.004 ± 0.029 (true 1); per-bin α values 1.35 to 1.44 (weighted mean 1.402); the global fit gave n = 0.997 ± 0.013 and α = 1.428 ± 0.014. The strong ln Γ–α correlation is why α and Γ from a single curve cannot be read independently. In this run ⟨τ⟩ is not better determined than 1/Γ (bin 4: sd ln⟨τ⟩ 0.035 against sd ln Γ 0.031, because corr(ln Γ, α) = +0.86). Which time the data fix depends on the lag window ([parameter-identifiability](../../parameter-identifiability/SKILL.md)), so compare samples on the same window and state which time is reported.
 
 ## The same fit in NLSQ (illustrative)
 
@@ -153,3 +153,5 @@ Report r̂ ≤ 1.01, bulk and tail effective sample size in the hundreds or more
 - Counts rather than g₂: fit the counts with a Poisson likelihood; see data-analysis.
 - Non-stationary data: do not fit the time-averaged g₂ with one α; fit age-resolved curves ([xpcs-analysis.md](../../correlation-experimental-data/references/xpcs-analysis.md)).
 - Model comparison (α fixed to 1 against free α): ΔBIC or an F-test on χ² from correct σ; a free α that reaches 1 within its error bar needs no extra explanation.
+
+See also: [relaxation-spectrum-inference](../../relaxation-spectrum-inference/SKILL.md) (relaxation spectra, mode count and kinetic rates, and what to report).

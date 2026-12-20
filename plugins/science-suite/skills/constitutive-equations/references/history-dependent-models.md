@@ -7,8 +7,8 @@ Linear viscoelasticity (Boltzmann superposition) carries a fading, linear memory
 **Established form.** A scalar `λ ∈ [0, 1]` (0 fully broken, 1 fully built):
 
 ```
-dλ/dt = a (1 − λ) − k_d λ,        k_d = k₀ + b γ̇
-λ_eq(γ̇) = a/(a + k₀ + bγ̇),       relaxation rate at fixed γ̇: a + k₀ + bγ̇
+dλ/dt = a (1 − λ) − k_d λ,        k_d = k₀ + b |γ̇|
+λ_eq(γ̇) = a/(a + k₀ + b|γ̇|),       relaxation rate at fixed γ̇: a + k₀ + b|γ̇|
 ```
 
 a is the rebuild rate (1/s), b the shear-induced breakdown per unit strain, k₀ a rest-state (thermal) breakdown rate. This is the mean-field balance for the bound fraction of an associative network (λ = fraction of stress-bearing bonds, a the association rate, k_d the dissociation rate), which is why the same equation appears for thixotropy and for network kinetics.
@@ -36,7 +36,7 @@ for t in (199.9, 200.1, 250, 400):
 
 Output: stress 110.5 Pa at the end of the high-rate step, 1.14 Pa just after the step-down, 4.63 Pa at 250 s, 4.91 Pa at the steady state (λ_eq = 0.962; rebuild time 19.2 s). A linear viscoelastic liquid never goes below the new steady stress after a step-down (it decays monotonically from above); here the stress passes below it and recovers, which is the structural signature; real samples combine viscoelastic and structural parts and the two are separated by their time scales and by dependence on the preceding rate and rest time.
 
-**Protocols that identify parameters.** Steady flow curves give `λ_eq(γ̇)` only if each point is run to steady state. Rate step-up and step-down at several rates give `a + k₀ + bγ̇` against γ̇ (slope b, intercept a + k₀). Rest then restart at several rest times gives `a` directly. Hysteresis loops from up/down ramps depend on the ramp time and are not a material function; they are a check, not an identification experiment.
+**Protocols that identify parameters.** Steady flow curves give `λ_eq(γ̇)` only if each point is run to steady state. Rate step-up and step-down at several rates give `a + k₀ + b|γ̇|` against γ̇ (slope b, intercept a + k₀). Rest then restart at several rest times gives `a` directly. Hysteresis loops from up/down ramps depend on the ramp time and are not a material function; they are a check, not an identification experiment.
 
 **Limits.** One scalar variable gives one structural time at a given rate; materials with a spread of rebuild times need several λ's or a distribution (`dλ/dt` with a spectrum of a). Aging (rebuild with no shear, structure continually slowing) is not exponential; route to `science-suite:glass-and-collective-dynamics`.
 

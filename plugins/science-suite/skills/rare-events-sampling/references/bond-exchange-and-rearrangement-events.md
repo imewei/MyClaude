@@ -135,3 +135,5 @@ Expected: exact `k` near 0.027, Kramers near 0.030, direct MFPT near 36.
   force dependence of section 4.
 - Time accounting in biased or accelerated schemes (infrequent metadynamics, parallel replica) must be reweighted; do not
   quote wall-clock or biased time as physical time.
+
+See also: [vitrimer-bond-swap-simulation](../../vitrimer-bond-swap-simulation/SKILL.md) (choosing and checking the exchange model for bond-swap networks).

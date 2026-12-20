@@ -75,7 +75,7 @@ The Rouse model with "sticker" groups that transiently associate has two timesca
 | Stress relaxation | G(t) | spectrum, stretched-exponential `τ*, β` | choose the reported time |
 | Creep recovery | permanent set | exchange vs permanent network | needs unloading at fixed T |
 | Rheo-SAXS / SANS | anisotropy after step | orientation time | stress-optic assumption |
-| XPCS / DLS | `g₂(q,t)` | `τ(q)`, plateau (gel) | contrast: single-component networks scatter weakly |
+| XPCS / DLS | `g₂(q,t)` | `τ(q)`, plateau (gel) | contrast: single-component networks scatter weakly; `τ(q)` at rest or after cessation, because under shear advection sets `τ ≈ 1/(q_x γ̇ σ_y)` (see [rheo-xpcs](../rheo-xpcs/SKILL.md)) |
 | FTIR / NMR / dielectric | bond population, local rates | `k(T)`, `K_eq(T)` | local, not network, time |
 
 ## Diagnostic Checklist
@@ -97,3 +97,5 @@ The Rouse model with "sticker" groups that transiently associate has two timesca
 ## Delegation
 
 For the stochastic bond-kinetics derivation, delegate to `statistical-physicist`. For fitting relaxation data to a broader constitutive framework, see `science-suite:constitutive-equations`; for DMA and TTS practice, `science-suite:dma-rheology`. For filled and self-healing composites, `science-suite:nanocomposites-and-adaptive-materials`. For memory write/read protocols, `science-suite:physical-learning-systems`.
+
+See also: [vitrimer-bond-swap-simulation](../vitrimer-bond-swap-simulation/SKILL.md) (choosing and checking the exchange model for bond-swap networks).

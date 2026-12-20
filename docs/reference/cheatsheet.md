@@ -36,7 +36,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 |-----------|-------|---------|
 | Agents | 2 | research-expert (opus), research-spark-orchestrator (opus) |
 | Commands | 2 registered | `/paper-implement`, `/replicate` |
-| Skills | 5 registered → 14 sub | lit-review (`/lit-review`), research-hub, research-spark, scientific-review, daily-research-journal (slash-only) (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
+| Skills | 5 registered → 15 sub | lit-review (`/lit-review`), research-hub, research-spark, scientific-review, daily-research-journal (slash-only) (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
 | Hooks | 4 events | SessionStart (artifact-resume), PostToolUse (scientific-review deliverable check), SubagentStop (research-spark artifact check), TaskCompleted (audit log) |
 
 ### 3. Science Suite (`science-suite`)
@@ -47,7 +47,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 |-----------|-------|---------|
 | Agents | 13 | 4 opus, 9 sonnet |
 | Commands | 2 registered | `/analyze-data`, `/run-experiment` |
-| Skills | 23 registered → 128 sub | md-sim (`/md-sim`), benchmark (`/benchmark`), science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, deep-learning-hub, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, statistical-physics-hub, time-series-analysis |
+| Skills | 23 registered → 135 sub | md-sim (`/md-sim`), benchmark (`/benchmark`), science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, deep-learning-hub, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, statistical-physics-hub, time-series-analysis |
 | Hooks | 5 events | SessionStart, UserPromptSubmit, PostToolUse, SessionEnd, SubagentStop |
 
 **Total hook events across all suites:** 16

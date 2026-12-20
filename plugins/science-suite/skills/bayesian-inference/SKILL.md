@@ -55,7 +55,7 @@ Posterior validation: R-hat, ESS, BFMI, trace plots, and convergence diagnostics
 > **Bayesian PINN note**: Bayesian PINNs (BPINN / BNNODE) live in `../bayesian-pinn/SKILL.md` — separated from the deterministic `../neural-pde/SKILL.md` to keep both skills under context budget. NeuralPDE uses its own internal AdvancedHMC integration that does not go through Turing.
 
 ## Relaxation and Kinetics Parameters (this skill)
-Priors for positive time constants, stretched-exponential versus multi-mode comparison, label switching, posterior predictive checks and NLSQ warm start then NUTS, for stress relaxation, DMA, XPCS/DLS `g2` and structure kinetics: `references/relaxation-kinetics-inference.md`. Model forms: `nonlinear-dynamics`, `continuum-mechanics-and-rheology`.
+Priors for positive time constants, stretched-exponential versus multi-mode comparison, label switching, posterior predictive checks and NLSQ warm start then NUTS, for stress relaxation, DMA, XPCS/DLS `g2` and structure kinetics: `references/relaxation-kinetics-inference.md`. Model forms: `nonlinear-dynamics`, `continuum-mechanics-and-rheology`. Spectrum inversion, mode count, kinetic rates and what to report: [Relaxation Spectrum Inference](../relaxation-spectrum-inference/SKILL.md). Whether the data determine the parameters at all (profile likelihood, Fisher information): [Parameter Identifiability](../parameter-identifiability/SKILL.md).
 
 ## JAX Bayesian Ecosystem Map
 

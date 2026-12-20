@@ -155,3 +155,5 @@ Observed: `t1 = 3.40`, hump maximum 0.882 at `s = 4.67`, decaying to about 4e-5 
 ## Related skills
 
 `equation-discovery` (identifying these laws from data), `bayesian-inference` (parameter posteriors), `network-coupled-dynamics` (adaptive edges), `transient-networks-and-can` and `constitutive-equations` (stress closures, Prony fits), `glass-and-collective-dynamics` (aging physics), `physical-learning-systems` (training protocols).
+
+See also: [interacting-hysteron-simulation](../../interacting-hysteron-simulation/SKILL.md) (interacting-hysteron ensembles, return-point-memory tests and state-transition graphs); [memory-variable-dynamics](../../memory-variable-dynamics/SKILL.md) (memory models as first-order ODEs, Kovacs and stiffness checks, identifying protocols).

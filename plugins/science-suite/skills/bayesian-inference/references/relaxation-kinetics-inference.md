@@ -37,7 +37,7 @@ for tau0 in (1.0, 8.0):                                           # tau inside t
     print("tau = %.0f: corr(log tau, beta) = %.2f, corr(log <tau>, beta) = %.2f" % (tau0, corr(LT, BE), corr(LM, BE)))
 ```
 
-Consequences: report the 1/e time `tau` as the primary timescale (inside the window it is the best-determined), and `<tau>` only with its dependence on the tail model stated. A separate test (script below; noise-free two-mode data `G = 0.5 exp(-t/0.3) + 0.5 exp(-t/5)`, true 1/e time 1.57, true `<tau>` = 2.65, 100 log-spaced points, windows to `t_max` = 3, 10, 30, 100) gave a fitted KWW `tau` of 1.44 to 1.62 and `<tau>` of 2.06 to 3.01, depending on the lower window edge (0.01 or 0.1); `<tau>` is the less stable of the two. The residual rms of 0.023 to 0.036 flags the misfit that a posterior predictive check would show.
+Consequences: no time is best determined in every window. Report the time the window fixes (a time defined at the window centre, or `tau` when the window brackets it) together with the window, and `<tau>` only with its dependence on the tail model stated (see [relaxation-identifiability](../../parameter-identifiability/references/relaxation-identifiability.md) section 3). A separate test (script below; noise-free two-mode data `G = 0.5 exp(-t/0.3) + 0.5 exp(-t/5)`, true 1/e time 1.57, true `<tau>` = 2.65, 100 log-spaced points, windows to `t_max` = 3, 10, 30, 100) gave a fitted KWW `tau` of 1.44 to 1.62 and `<tau>` of 2.06 to 3.01, depending on the lower window edge (0.01 or 0.1); `<tau>` is the less stable of the two. The residual rms of 0.023 to 0.036 flags the misfit that a posterior predictive check would show.
 
 ```python
 import numpy as np
@@ -81,7 +81,7 @@ Candidates: single exponential, KWW, `M`-mode sum (`M = 2, 3`), optionally a fra
 ```python
 # illustrative, not run
 import arviz as az
-idatas = {"kww": az.from_numpyro(mcmc_kww), "M2": az.from_numpyro(mcmc_m2), "M3": az.from_numpyro(mcmc_m3)}
+idatas = {"kww": az.from_numpyro(mcmc_kww, log_likelihood=True), "M2": az.from_numpyro(mcmc_m2, log_likelihood=True), "M3": az.from_numpyro(mcmc_m3, log_likelihood=True)}
 print(az.compare(idatas))     # pointwise; the 0.x argument `ic="loo"` raises in ArviZ 1.x; repeat with held-out curves before believing it
 ```
 
@@ -149,3 +149,5 @@ mcmc.run(jax.random.PRNGKey(0), t, log_y=jnp.log(y_obs), M=2)
 | Stationary kernel on aging data | `tau` drifts between windows | Model `t_w` dependence |
 | Single shared start | Misses separated modes | Dispersed starts or several NLSQ optima |
 | NLSQ `pcov` as uncertainty | Symmetric, local error bars | Posterior from NUTS |
+
+See also: [relaxation-spectrum-inference](../../relaxation-spectrum-inference/SKILL.md) (relaxation spectra, mode count and kinetic rates, and what to report); [parameter-identifiability](../../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters).

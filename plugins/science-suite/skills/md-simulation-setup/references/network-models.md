@@ -31,7 +31,7 @@ units           lj
 atom_style      bond
 newton          on off                  # bonds stored on both atoms, as fix bond/swap needs for exchangeable bonds; before read_data
 boundary        p p p
-read_data       network.data            # beads + FENE bonds; type 2 = crosslink bead (one shared molecule ID for all crosslinks), type 3 = strand-end bead (unique molecule ID per strand end)
+read_data       network.data            # beads + FENE bonds; type 2 = crosslink bead (molecule ID X shared by all crosslinks), type 3 = strand-end bead (molecule ID Y shared by all strand-end beads, Y != X)
 bond_style      fene
 bond_coeff      * 30.0 1.5 1.0 1.0      # K = 30 eps/sigma^2, R0 = 1.5 sigma, eps, sigma
 special_bonds   fene                    # lj/coul 0 1 1: no pair force between bonded beads
@@ -64,7 +64,7 @@ fix             sw xl bond/swap 50 0.5 1.3 8123      # Nevery fraction cutoff se
 |-----------|-------------|-------|
 | Physical association (stickers) | attractive pair potential between sticker beads | bonds form and break physically; lifetime is Arrhenius-like in the well depth; equilibrium is Boltzmann |
 | Rule-based association/dissociation | `fix bond/create` (`Nevery itype jtype Rmin bondtype ... prob fraction seed`), `fix bond/break` (`Nevery bondtype Rmax ... prob fraction seed`) | rates set by `Nevery`, `prob` and the distance cutoffs; no energy function, so the stationary state is defined by the rules, not by detailed balance; check that `Rmin < Rmax` hysteresis does not flicker |
-| Bond exchange (vitrimer-like, sticker pairs) | `fix bond/swap Nevery fraction cutoff seed` | Metropolis on the energy change: bonds `A1-A2`, `B1-B2` become `A1-B2`, `B1-A2`; accepted if `ΔE ≤ 0` or with probability `exp(−ΔE/kT)`. Eligible 4-tuples: all four beads in the fix group; the four distances A1-A2, B1-B2, A1-B2, B1-A2 below `cutoff` (keep `cutoff < R₀`); **A1 and B1 carry the same molecule ID**. Requires `special_bonds` 0 1 1, molecule IDs (`atom_style bond`) and `newton on off` (the manual requires it for the sticker model, so that the bond is stored on both atoms); no dihedral or improper; angle energy changes are included for chain-melt swaps, but for sticker pairs angles must not include bonds between sticker sites. The manual's documented sticker use case gives all sticker sites one molecule ID, so sticker-sticker bonds exchange partners while chain lengths are untouched. Giving every bead of a chain the same ID restricts swaps to that chain; one ID for all chains makes chain lengths change (see manual note) |
+| Bond exchange (vitrimer-like, sticker pairs) | `fix bond/swap Nevery fraction cutoff seed` | Metropolis on the energy change: bonds `A1-A2`, `B1-B2` become `A1-B2`, `B1-A2`; accepted if `ΔE ≤ 0` or with probability `exp(−ΔE/kT)`. Eligible 4-tuples: all four beads in the fix group; the four distances A1-A2, B1-B2, A1-B2, B1-A2 below `cutoff` (keep `cutoff < R₀`); **A1 and B1 carry the same molecule ID, and so do A2 and B2** (both conditions are in the source; the manual states only the first) [verify on your build]. Requires `special_bonds` 0 1 1, molecule IDs (`atom_style bond`) and `newton on off` (the manual requires it for the sticker model, so that the bond is stored on both atoms); no dihedral or improper; angle energy changes are included for chain-melt swaps, but for sticker pairs angles must not include bonds between sticker sites. The manual's documented sticker use case gives all sticker sites one molecule ID, so sticker-sticker bonds exchange partners while chain lengths are untouched. Giving every bead of a chain the same ID restricts swaps to that chain; one ID for all chains makes chain lengths change (see manual note) |
 | Template-based reactions | `fix bond/react` | for chemistry with explicit reaction templates; not used for simple swaps |
 
 Setting the exchange rate for bond swap:
@@ -80,8 +80,7 @@ Setting the exchange rate for bond swap:
   equilibrium distribution unchanged and only slows the kinetics. This needs a custom move; the fix does not offer it.
   The rate per eligible pair is the attempt frequency times the acceptance probability; calibrate it empirically
   from the measured bond-exchange lifetime (see `trajectory-analysis`).
-- Crosslink exchange: take group = crosslinks plus strand-end beads, one molecule ID shared by all crosslinks and a unique ID per
-  strand end, and `newton on off`. Then A1 and B1 can only be crosslinks, and A2, B2 only strand ends (if no two crosslinks are bonded
+- Crosslink exchange: take group = crosslinks plus strand-end beads, one molecule ID X shared by all crosslinks and a second ID Y shared by all strand-end beads (not a unique ID per strand end: the source requires A2 and B2, as well as A1 and B1, to share a molecule ID, so unique IDs leave no eligible swap) [verify on your build], and `newton on off`. Then A1 and B1 can only both be crosslinks (or both strand ends), and A2, B2 the strand ends (or crosslinks) (if no two crosslinks are bonded
   to each other), so every swap conserves crosslink valence, strand length and the number of bonds. The manual documents only the
   chain-melt and sticker-pair use cases, so crosslink swaps with valence above two are undocumented: keep the small-system test of those
   three conservation laws.
@@ -95,3 +94,5 @@ Three distinct times in an exchanging network, not to be conflated: first-passag
 exchange time `τ_ex` (a bond end binds a different partner), and stress relaxation time `τ_s` (from `G(t)`). Rebinding of
 the same partner makes `τ_C < τ_ex`; strand topology and the number of stickers per strand set how `τ_s` relates to them
 (sticky-Rouse and Green-Tobolsky pictures: `transient-networks-and-can`).
+
+See also: [vitrimer-bond-swap-simulation](../../vitrimer-bond-swap-simulation/SKILL.md) (choosing and checking the exchange model for bond-swap networks).

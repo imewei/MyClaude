@@ -96,3 +96,5 @@ Acquisition checks, derivations, a runnable decomposition and the model-fitting 
 ## Delegation
 
 For building master curves via time-temperature superposition, see `science-suite:harmonic-response-superposition`. For fitting a constitutive model to the extracted moduli, relaxation-spectrum inversion and history-dependent models, see `science-suite:constitutive-equations`. For bond-lifetime kinetics behind the moduli of associative networks, see `science-suite:transient-networks-and-can`.
+
+See also: [relaxation-spectrum-inference](../relaxation-spectrum-inference/SKILL.md) (relaxation spectra, mode count and kinetic rates, and what to report).

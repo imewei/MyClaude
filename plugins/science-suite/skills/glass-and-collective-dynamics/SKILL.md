@@ -85,3 +85,5 @@ Dynamics in dense/disordered systems are often dominated by cooperative rearrang
 ## Delegation
 
 Computing g₂ or two-time maps from detector data: `science-suite:correlation-experimental-data`. Memory write/read protocols and Kovacs: `science-suite:physical-learning-systems`. Applying a percolation threshold to nanocomposite property prediction: `science-suite:nanocomposites-and-adaptive-materials`. Fluctuation theorems and FDT derivations: `science-suite:non-equilibrium-theory`. Active-matter collective phenomena (self-propelled particles, flocking): `science-suite:active-matter`, a driven, non-equilibrium mechanism distinct from the quenched-disorder mechanisms here.
+
+See also: [parameter-identifiability](../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters); [interacting-hysteron-simulation](../interacting-hysteron-simulation/SKILL.md) (interacting-hysteron ensembles, return-point-memory tests and state-transition graphs).

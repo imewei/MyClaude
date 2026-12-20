@@ -121,3 +121,5 @@ print(az.bfmi(idata))                        # energy diagnostic
 - [ ] Overall-scale and background-subtraction systematics reported separately
 - [ ] Residuals in σ units shown, reduced χ² stated
 - [ ] Seeds, versions and priors recorded
+
+See also: [parameter-identifiability](../../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters).

@@ -50,13 +50,14 @@ Hybrid physics + neural-network ODEs with posterior uncertainty. A UDE is a dyna
 
 ## History-Dependent Dynamics (models with memory)
 
-Memory is state: exponential-sum kernels, Erlang delays and structure parameters are internal-variable ODEs; a hysteron stores an extremum sequence; a fractional derivative is a broad relaxation-time distribution. Equations, tests and runnable examples: `references/history-dependent-models.md`.
+Memory is state: exponential-sum kernels, Erlang delays and structure parameters are internal-variable ODEs; a hysteron stores an extremum sequence; a fractional derivative is a broad relaxation-time distribution. Equations, tests and runnable examples: `references/history-dependent-models.md`. Writing a memory model as first-order ODEs, the Kovacs and stiffness checks, and the protocols that identify it: [Memory-Variable Dynamics](../memory-variable-dynamics/SKILL.md).
 
 | Observation | Model class |
 |---|---|
 | Loop persists as drive rate goes to 0; return-point memory | Hysteron / Preisach (rate-independent) |
 | Loop area proportional to rate | Viscous lag, not hysteresis |
-| Waiting-time dependence; non-monotone recovery (Kovacs) | Aging kinetics with two or more internal variables |
+| Waiting-time dependence | Aging: a slow variable sets the rates |
+| Non-monotone recovery (Kovacs) | Two or more internal variables with distinct times; a linear model already gives it |
 | Power-law `G'`, `G''` over decades | Fractional model = broad spectrum; fit as a Prony series |
 | Oscillation or instability from latency in feedback | Delay or distributed-delay model |
 
@@ -67,7 +68,8 @@ What is the analysis goal?
 |
 +-- History dependence / memory (hysteresis, aging, delay, relaxation spectra)?
 |   --> references/history-dependent-models.md (pick the model class),
-|       then equation-discovery (identify it) and bayesian-inference (parameters with uncertainty)
+|       then science-suite:memory-variable-dynamics (first-order ODE form, Kovacs and stiffness checks,
+|       identifying protocols), equation-discovery (identify it) and bayesian-inference (parameters with uncertainty)
 |
 +-- Memory-formation protocols (training, annealing, shear history) or physical learning rules?
 |   --> science-suite:physical-learning-systems

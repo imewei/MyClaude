@@ -206,3 +206,5 @@ def fcs_analysis(tau, G, r0=0.2e-6, omega=5):
 - `references/scattering-models-diagnostics.md`: choosing a model, R_g, Q, specific surface, P(q) vs S(q), what the q-range resolves.
 - `references/insitu-series.md`: kinetics, SVD rank, peak and invariant tracking, hysteresis and memory read-outs (runnable example).
 - `references/xpcs-analysis.md`: any g₂ or two-time analysis; shared notation (β, Γ, α), stationarity, Γ(q) table, non-ergodic and counting-statistics rules.
+
+See also: [gisaxs-dwba-fitting](../gisaxs-dwba-fitting/SKILL.md) (GISAXS Born versus DWBA modelling and fitting); [rheo-xpcs](../rheo-xpcs/SKILL.md) (XPCS under shear or flow: advective envelope and protocols).

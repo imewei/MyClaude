@@ -125,3 +125,5 @@ Result of the run: singular values 451 and 77 above an edge of 21.0 (third value
 - Treating unweighted SVD rank as species count.
 - Fitting a smooth monotonic kinetic law to x(t) that has an induction time or two stages: inspect residuals against time.
 - Averaging frames across a transition: the average is a mixture, not an intermediate state.
+
+See also: [rheo-xpcs](../../rheo-xpcs/SKILL.md) (XPCS under shear or flow: advective envelope and protocols); [gisaxs-dwba-fitting](../../gisaxs-dwba-fitting/SKILL.md) (GISAXS Born versus DWBA modelling and fitting); [parameter-identifiability](../../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters).

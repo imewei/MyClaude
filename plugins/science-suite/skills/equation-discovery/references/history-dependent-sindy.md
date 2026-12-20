@@ -137,3 +137,5 @@ Observed when run (30 seeds, untuned, numpy 2.5): noise 0: finite difference `kd
 | Weak form on a quadratic library with noisy data | Constant offset bias | Debias or pre-smooth; keep terms linear in the noisy state where possible |
 | Steady-state data only | Rates unidentified | Add transients |
 | Validation on the same protocol | Memory effects not tested | Hold out a protocol |
+
+See also: [memory-variable-dynamics](../../memory-variable-dynamics/SKILL.md) (memory models as first-order ODEs, Kovacs and stiffness checks, identifying protocols); [parameter-identifiability](../../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters).
