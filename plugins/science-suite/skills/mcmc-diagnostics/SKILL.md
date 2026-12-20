@@ -53,7 +53,7 @@ autocorplot(chain[:parameter])
 | Metric | Target | Meaning |
 |--------|--------|---------|
 | R-hat | < 1.01 | Chains converged |
-| ESS | > 400 | Sufficient samples |
+| ESS (bulk and tail) | > 400 in total (about 100 per chain, 4 chains) | Sufficient samples |
 | Trace plots | Good mixing | Stationarity |
 | Divergences | 0 | No sampling issues |
 
@@ -63,7 +63,7 @@ autocorplot(chain[:parameter])
 
 | Issue | Solution |
 |-------|----------|
-| R-hat > 1.1 | Run longer, reparameterize |
+| R-hat > 1.01 | Run longer, reparameterize |
 | Low ESS | More samples or better geometry (reparameterize); thinning discards draws and does not raise ESS |
 | Divergences | Non-centered parameterization |
 | Poor mixing | Adjust step size |
@@ -95,9 +95,9 @@ az.plot_rank(idata)               # Rank plots — robust alternative to trace
 az.plot_energy(idata)             # HMC energy / BFMI
 ```
 
-**Model comparison** (PSIS-LOO / WAIC):
+**Model comparison** (PSIS-LOO):
 ```python
-az.compare({"model_a": idata_a, "model_b": idata_b}, ic="loo")
+az.compare({"model_a": idata_a, "model_b": idata_b})  # ArviZ 1.x: no ic= argument (TypeError); build each idata with az.from_numpyro(mcmc, log_likelihood=True)
 az.loo_pit(idata, y="obs")        # arviz 0.x keyword (arviz 1.x: var_names="obs" instead of y=); "obs" = observed site name; needs posterior_predictive above
 ```
 
@@ -108,7 +108,7 @@ az.loo_pit(idata, y="obs")        # arviz 0.x keyword (arviz 1.x: var_names="obs
 ## Checklist
 
 - [ ] R-hat < 1.01 for all parameters
-- [ ] ESS > 400 per chain
+- [ ] Bulk and tail ESS > 400 in total (about 100 per chain with 4 chains)
 - [ ] Trace plots show good mixing
 - [ ] No divergent transitions
 

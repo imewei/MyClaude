@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: parameter-identifiability
+runs: 3
+execution:
+  prompt: "My stretched-exponential fit to a stress-relaxation curve gives a huge covariance for tau and beta. Are the parameters identifiable? Check with a profile likelihood or the Fisher information."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|ml-and-data-science|bayesian-inference)"'
+    min: 1

@@ -1,9 +1,9 @@
 Scientific Computing Suite
 ==========================
 
-High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 128 sub-skills.
+High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 135 sub-skills.
 
-**Version:** 4.1.0 | **13 Agents** | **2 Registered Commands** | **23 Registered Skills → 128 Sub-skills** | **5 Hook Events**
+**Version:** 4.1.0 | **13 Agents** | **2 Registered Commands** | **23 Registered Skills → 135 Sub-skills** | **5 Hook Events**
 
 .. note::
 
@@ -100,7 +100,7 @@ The legacy ``paper-review`` command moved to ``research-suite`` and was then rem
 Hub Skills
 ----------
 
-Skills use a hub architecture: 23 skills registered in ``plugin.json`` (21 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 128 specialized sub-skills. Hubs
+Skills use a hub architecture: 23 skills registered in ``plugin.json`` (21 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 135 specialized sub-skills. Hubs
 overlap by design — a sub-skill reachable from several hubs is listed under each; counts below are per-hub routing
 fan-out, not disjoint partitions. ``science-hub`` is the top-level router.
 
@@ -218,7 +218,7 @@ Meta-orchestrator for Scientific Machine Learning and differential equations in 
 - ``bifurcation-analysis`` — Numerical continuation, codim-1/2 bifurcations, normal forms; AUTO-07p engine (BifurcationKit.jl blocked on Julia 1.12)
 - ``bayesian-ude-workflow`` — Turing + DiffEq + Lux staged pipeline for Bayesian Universal Differential Equations *(new in v3.1.4)*
 
-Hub: nonlinear-dynamics (7 sub-skills)
+Hub: nonlinear-dynamics (8 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for nonlinear dynamics analysis.
@@ -230,8 +230,9 @@ Meta-orchestrator for nonlinear dynamics analysis.
 - ``equation-discovery`` — SINDy, DataDrivenDiffEq.jl, PySINDy, sparse regression
 - ``jax-julia-interop`` — Bridge JAX and Julia SciML ecosystems via PythonCall.jl
 - ``bayesian-ude-workflow`` — Turing + DiffEq + Lux staged pipeline for Bayesian Universal Differential Equations *(new in v3.1.4)*
+- ``memory-variable-dynamics`` — Prony, internal-variable, fractional and hysteron memory models written as first-order ODEs; Kovacs and stiffness checks, identifying protocols
 
-Hub: statistical-physics-hub (8 sub-skills)
+Hub: statistical-physics-hub (9 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for statistical physics and soft matter.
@@ -246,9 +247,10 @@ Routes to hubs: ``statistical-physics``, ``advanced-simulations``
 - ``extreme-value-statistics`` — GEV/GPD/Hill/Pickands/POT, return levels, non-stationary EVT *(new in v3.1.4)*
 - ``glass-and-collective-dynamics`` — Glassy relaxation, jamming, aging, cooperative dynamics, percolation in disordered media
 - ``physical-learning-systems`` — Coupled / contrastive Hebbian learning in physical networks, plasticity and memory in disordered materials
+- ``interacting-hysteron-simulation`` — Interacting two-state hysterons: avalanche update, return-point-memory tests, state-transition graph, multi-period cycles
 
-Hub: statistical-physics (8 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: statistical-physics (10 sub-skills)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Equilibrium and non-equilibrium statistical mechanics, active matter, stochastic dynamics, and correlation analysis.
 
@@ -260,8 +262,10 @@ Equilibrium and non-equilibrium statistical mechanics, active matter, stochastic
 - ``correlation-physical-systems`` — Condensed matter, soft matter, biological, non-equilibrium correlations
 - ``correlation-computational-methods`` — FFT-based autocorrelation, multi-tau correlators, JAX-accelerated GPU
 - ``correlation-experimental-data`` — DLS, SAXS/SANS, XPCS, FCS, rheology data interpretation
+- ``gisaxs-dwba-fitting`` — GISAXS Born versus DWBA modelling, Yoneda band, BornAgain set-up and fits
+- ``rheo-xpcs`` — XPCS under shear or flow: advective decorrelation envelope, oscillatory, start-up and step protocols
 
-Hub: advanced-simulations (4 sub-skills)
+Hub: advanced-simulations (5 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 MD setup, ML force fields, multiscale modeling, trajectory analysis, rare-event sampling, and non-equilibrium transport.
@@ -270,6 +274,7 @@ MD setup, ML force fields, multiscale modeling, trajectory analysis, rare-event 
 - ``ml-force-fields`` — NequIP, MACE, DeePMD, active learning workflows
 - ``multiscale-modeling`` — Coarse-graining, DPD
 - ``trajectory-analysis`` — MDAnalysis, RMSD, RDF, free energy, clustering
+- ``vitrimer-bond-swap-simulation`` — Choosing the exchange model for bond-swap and exchangeable-bond networks, what LAMMPS bond/swap does, pre-production checks
 
 Hub: simulation-and-hpc (8 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -309,7 +314,7 @@ Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheol
 - ``transient-networks-and-can`` — Physical gels and covalent adaptable networks (vitrimers): sticky Rouse, Green-Tobolsky, bond-exchange kinetics
 - ``nanocomposites-and-adaptive-materials`` — Effective-medium theory (Halpin-Tsai, Mori-Tanaka), percolation-aware property prediction, self-healing composites
 
-Hub: bayesian-inference (11 sub-skills)
+Hub: bayesian-inference (13 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for Bayesian inference and probabilistic programming.
@@ -325,6 +330,8 @@ Meta-orchestrator for Bayesian inference and probabilistic programming.
 - ``variational-inference-patterns`` — ELBO, mean-field, normalizing flows, amortized inference
 - ``mcmc-diagnostics`` — R-hat, ESS, BFMI, trace plots, ArviZ convergence diagnostics
 - ``neural-pde`` — NeuralPDE.jl: PINNs with ModelingToolkit
+- ``relaxation-spectrum-inference`` — Relaxation spectra and kinetic rates from G(t), G*(ω), J(t) or conversion curves: representation, regulariser as prior, mode count, what to report
+- ``parameter-identifiability`` — Profile likelihood, Fisher information and prior contraction: whether the data determine the parameters
 
 Hub: deep-learning-hub (5 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -363,7 +370,7 @@ Comprehensive Classical Machine Learning suite.
 - ``model-deployment-serving`` — FastAPI, TorchServe, Triton, BentoML, REST/gRPC
 - ``devops-ml-infrastructure`` — Docker, Kubernetes, GPU provisioning, cloud ML
 
-Hub: ml-and-data-science (7 sub-skills)
+Hub: ml-and-data-science (8 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for machine learning and data science.
@@ -377,6 +384,7 @@ Routes to hubs: ``machine-learning``
 - ``nlsq-core-mastery`` — JAX-accelerated non-linear least squares curve fitting
 - ``experiment-tracking`` — MLflow, Weights & Biases, DVC
 - ``zarr-cloud-arrays`` — Zarr chunk design, parallel writes, NetCDF/HDF5 migration (Python and Julia)
+- ``parameter-identifiability`` — Profile likelihood, Fisher information and prior contraction for fits of relaxation and kinetics data
 
 Hub: time-series-analysis (2 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

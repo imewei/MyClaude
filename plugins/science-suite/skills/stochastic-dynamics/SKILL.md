@@ -1,7 +1,7 @@
 ---
 name: stochastic-dynamics
 disable-model-invocation: true
-description: Model stochastic dynamics using master equations, Fokker-Planck, Langevin dynamics, Green-Kubo transport theory, and jump-diffusion SDEs (dx = f dt + g dW + J dN). Use when simulating noise-driven systems, calculating transport coefficients, modeling rare events, or simulating general physics jump-diffusion SDEs outside the reaction-network context (for biochemical reaction networks use catalyst-reactions instead).
+description: Model stochastic dynamics using master equations, Fokker-Planck, Langevin dynamics, the generalized Langevin equation (memory kernel, non-Markovian dynamics, Markovian embedding, Mori-Zwanzig), Green-Kubo transport theory, and jump-diffusion SDEs (dx = f dt + g dW + J dN). Use when simulating noise-driven systems, estimating a memory kernel from a trajectory, computing transport coefficients or the stress-relaxation modulus G(t), or simulating physics jump-diffusion SDEs (for biochemical reaction networks use catalyst-reactions). Rare-event rates go to rare-events-sampling; fluctuation theorems and entropy production to non-equilibrium-theory.
 ---
 
 # Stochastic Dynamics & Transport
@@ -29,19 +29,21 @@ For stochastic modeling, Langevin simulations, and rare event sampling, delegate
 ## Gillespie Algorithm (Master Equation)
 
 ```python
-def gillespie_step(state, propensities):
+rng = np.random.default_rng(0)  # explicit seed
+
+def gillespie_step(propensities, rng):
     total_rate = sum(propensities)
-    tau = np.random.exponential(1/total_rate)
-    reaction = np.random.choice(len(propensities), p=propensities/total_rate)
+    tau = rng.exponential(1/total_rate)
+    reaction = rng.choice(len(propensities), p=np.asarray(propensities)/total_rate)
     return tau, reaction
 ```
 
 ## Langevin Dynamics
 
 ```python
-def langevin_step(x, F, mu, D, dt):
+def langevin_step(x, F, mu, D, dt, rng):
     # Euler-Maruyama integration
-    return x + mu*F(x)*dt + np.sqrt(2*D*dt)*np.random.randn()
+    return x + mu*F(x)*dt + np.sqrt(2*D*dt)*rng.standard_normal()
 ```
 
 White noise: ⟨ξ(t)ξ(t')⟩ = δ(t-t')
@@ -51,12 +53,42 @@ White noise: ⟨ξ(t)ξ(t')⟩ = δ(t-t')
 | Property | Formula |
 |----------|---------|
 | Diffusion | D = (1/d) ∫₀^∞ ⟨v(t)·v(0)⟩ dt (d = spatial dimension) |
-| Viscosity | η = (V/kT)∫⟨σ_xy(t)σ_xy(0)⟩ dt |
-| Thermal conductivity | κ = (V/kT²)∫⟨J_q(t)·J_q(0)⟩ dt |
+| Viscosity | η = (V/kT)∫₀^∞⟨σ_xy(t)σ_xy(0)⟩ dt (σ_xy: intensive stress component, kinetic + virial) |
+| Thermal conductivity | κ = V/(d k_B T²) · ∫₀^∞⟨j_q(t)·j_q(0)⟩ dt (T² multiplies k_B; j_q: heat-flux density) |
 
 **Einstein relations**: D = kT·μ (diffusion-mobility)
 
+**Relaxation modulus**: liquid, G(t) = (V/kT)⟨σ_xy(t)σ_xy(0)⟩ and η = ∫₀^∞G dt (needs G → 0). Solid or permanent network
+(NVT): G(t) = G_eq + C(t), C the connected autocorrelation (decays to 0), G_eq = μ_A − μ_F; the raw autocorrelation plateaus at the
+quenched-stress variance, not at G_eq, and η is undefined. Formulas: `non-equilibrium-theory`
+(`references/dissipation-and-fluctuation-relations.md`).
+
+## Generalized Langevin equation (non-Markovian dynamics)
+
+Projecting out fast variables gives memory (Mori-Zwanzig). For a tagged coordinate x (mass m) with potential of mean force W:
+
+```
+m dv/dt = -W'(x) - ∫₀^t K(t-s) v(s) ds + F_R(t),     ⟨F_R(t)F_R(s)⟩ = kT K(|t-s|)
+```
+
+Assumes a stationary canonical bath and K independent of x. Markov limit: K = 2γδ(t), γ = ∫₀^∞K dt, D = kT/γ.
+Markovian embedding: K(t) = Σ_k (γ_k/τ_k) e^(-t/τ_k) (γ_k ≥ 0) is exact with one auxiliary Ornstein-Uhlenbeck
+variable per mode, dz_k = -(z_k + γ_k v)/τ_k dt + (√(2kTγ_k)/τ_k) dW_k, m dv/dt = -W' + Σ_k z_k. Estimate K(t)
+from stationary force and velocity correlators with the second-kind Volterra equation
+kT K(t) = ⟨F(t)F(0)⟩ − ∫₀^t K(s)⟨F(t−s)v(0)⟩ ds; the raw ⟨F(t)F(0)⟩ is not K(t). Do not use these on
+aging, sheared or driven data without checking stationarity. Test whether memory is needed (implied-timescale
+plateau, Chapman-Kolmogorov) before fitting one.
+
+## Further reading in this skill
+
+- `references/numerical-fokker-planck.md`: `py-pde` time-dependent example and DOLFINx notes.
+- `references/gle-memory-kernels.md`: full GLE derivation and assumptions, Laplace-domain results, embedding, kernel
+  estimation pitfalls, tracer-microrheology link, and a run-checked numpy example. Open it before fitting a kernel
+  or building an embedded SDE.
+
 ## Rare Event Sampling
+
+Method selection, rates and code: `rare-events-sampling`.
 
 | Method | Approach |
 |--------|----------|
@@ -72,7 +104,7 @@ White noise: ⟨ξ(t)ξ(t')⟩ = δ(t-t')
 | Chemical kinetics | Master equation, Gillespie |
 | Polymer dynamics | Langevin (Rouse/Zimm) |
 | Transport properties | Green-Kubo, NEMD |
-| Glass relaxation | Stress autocorrelation |
+| Glass / network relaxation | Stress autocorrelation G(t); GLE with memory kernel |
 
 ## JAX-accelerated Langevin pattern
 
@@ -114,34 +146,17 @@ When the state space is 1-2D (or 3D for simple geometries), solve the Fokker-Pla
 | **`MethodOfLines.jl`** (Julia) | Structured grids | MOL discretization feeding into any DifferentialEquations.jl solver — stiff implicit integration comes free |
 | **`Gridap.jl`** / **`Ferrite.jl`** (Julia) | Unstructured FEM | Julia-native FEM; pair with `DifferentialEquations.jl` for time integration |
 
-### Time-dependent FP with `py-pde`
+### Time-dependent FP and irregular domains
 
-Overdamped FP in 2D: `∂ₜ P = -∇·(μF P) + D ∇²P` with a scalar drift `F = -∇U`.
-
-```python
-from pde import PDE, ScalarField, CartesianGrid
-
-grid = CartesianGrid([[-5, 5], [-5, 5]], [128, 128], periodic=False)
-P0   = ScalarField.from_expression(grid, "exp(-(x**2+y**2)/0.2) / (0.2*pi)")  # initial delta-ish
-
-# U(x,y) = -x^2/2 + x^4/4 + y^2/2  (double well in x, harmonic in y)
-# F = -grad U = (x - x^3, -y); FP = -div(F*P) + D*lap(P)
-eq = PDE(
-    {"P": "-d_dx((x - x**3) * P) + d_dy(y * P) + 0.1 * laplace(P)"},
-    bc=[{"value": 0}, {"value": 0}],   # Dirichlet=0 on all sides
-)
-result = eq.solve(P0, t_range=5.0, dt=1e-3, tracker=["progress"])
-```
-
-`py-pde` exposes `d_dx`, `d_dy`, `laplace`, `divergence`, `gradient` as operator shorthand. For non-Cartesian geometries use `PolarGrid`, `CylindricalSymGrid`, `SphericalSymGrid`. See `numerical-methods-implementation` for the full `py-pde` interface.
-
-### Irregular domains with `DOLFINx` (FEniCSx)
-
-For geometries that a structured grid cannot express — curved boundaries, spatially-varying drift/diffusion — use DOLFINx with implicit Euler + Lagrange elements. Weak form: `∂ₜP = -∇·(F P) + D ΔP`. For reactive extensions, switch to `NonlinearProblem` + SNES. Full DOLFINx catalog: `numerical-methods-implementation`.
+Overdamped FP in 2D, `∂ₜP = -∇·(μF P) + D ∇²P`, with `F = -∇U`: define the operator as a `py-pde` `PDE` on a
+`CartesianGrid` (structured grids), or use DOLFINx with implicit Euler and Lagrange elements (curved boundaries,
+spatially varying drift/diffusion; `NonlinearProblem` + SNES for reactive terms). Worked `py-pde` and DOLFINx
+snippets: `references/numerical-fokker-planck.md`. Full catalog: `numerical-methods-implementation`.
 
 ### Stationary distribution via the generator eigenproblem
 
-The stationary FP solution (periodic or no-flux boundaries only; with absorbing boundaries, as in the example above, the leading mode decays and there is no stationary state) is the zero-eigenvalue eigenvector of `L†`. Discretize as sparse matrix, solve for the smallest-magnitude eigenvalue with `scipy.sparse.linalg.eigs(Ldag, k=1, sigma=1e-6)` (a mass-conserving `L†` is exactly singular, so `sigma=0.0` fails in shift-invert; eigenvalues have Re ≤ 0, so a small positive shift is safe), or replace one row of `L†` with the normalization constraint ΣP·dx = 1 and solve the linear system. Works in 2D via `kron` of 1D operators, or via `DOLFINx` + `slepc4py` for unstructured meshes. Julia: `ArnoldiMethod.jl` or `KrylovKit.jl` on `SparseMatrixCSC`.
+Zero-eigenvalue eigenvector of `L†` (periodic or no-flux boundaries only; a mass-conserving `L†` is singular, so use a small
+positive shift-invert `sigma` or replace one row by the normalization). Recipe and Julia pointers: `references/numerical-fokker-planck.md`.
 
 ### When to use FP-PDE vs Langevin ensemble
 
@@ -149,7 +164,7 @@ The stationary FP solution (periodic or no-flux boundaries only; with absorbing 
 |--------|--------|
 | High dimension (≥ 4) | Langevin ensemble — FP PDE discretization scales as N^d |
 | Want stationary distribution on a 1D/2D potential | Eigenproblem of `L†` — no time-to-equilibrium wait |
-| Rare-event tails matter | Langevin + forward-flux sampling (see `advanced-simulations`) |
+| Rare-event tails matter | Langevin + forward-flux sampling (see `rare-events-sampling`) |
 | Committor / reaction-coordinate PDE | FP PDE with Dirichlet BCs on the two basins; DOLFINx is the right tool |
 | Drift is learned from data | Langevin ensemble (grad via autodiff); see `bayesian-ude-workflow` for uncertainty
 
@@ -166,7 +181,7 @@ See `sciml-and-diffeq` for the surrounding SciML ecosystem and `jax-diffeq-pro` 
 
 ## Research applications
 
-- **Rare events** — combine ensemble pattern with FFS or weighted ensemble (`advanced-simulations`). BAR/Jarzynski free-energy: `non-equilibrium-theory`.
+- **Rare events** — combine ensemble pattern with FFS or weighted ensemble (`rare-events-sampling`). BAR/Jarzynski free-energy: `non-equilibrium-theory`.
 - **Learning drift from data** — fit U(x) with Lux/Equinox MLP; see `bayesian-ude-workflow` for uncertainty.
 - **Jump-diffusion / PDMP** — physical jumps (stick-slip, Levy, regime switches) via `JumpProcesses.jl`. For **biochemical reaction networks** (mass-action, Gillespie SSA) route to `catalyst-reactions`.
 
@@ -184,7 +199,7 @@ See `sciml-and-diffeq` for the surrounding SciML ecosystem and `jax-diffeq-pro` 
 
 - SDE/ODE numerics → `sciml-and-diffeq`, `jax-diffeq-pro`
 - Bayesian UDE posterior on drift → `bayesian-ude-workflow`, `bayesian-ude-jax`
-- Rare-event samplers (WESTPA, OPS, milestoning) → `advanced-simulations`
+- Rare-event samplers (WESTPA, OPS, milestoning, FFS) → `rare-events-sampling`
 - Fluctuation theorems (Jarzynski/Crooks/BAR) → `non-equilibrium-theory`
 - Chemical reaction jump processes → `catalyst-reactions`
 

@@ -1,7 +1,7 @@
 ---
 name: correlation-computational-methods
 disable-model-invocation: true
-description: Implement efficient correlation algorithms including FFT-based O(N log N) autocorrelation (50,000× speedup), multi-tau correlators for wide dynamic ranges, KD-tree spatial correlations, JAX-accelerated GPU computation (200× speedup), and statistical validation (bootstrap, convergence). Use when optimizing calculations for MD trajectories, DLS, XPCS, or large experimental datasets.
+description: Implement efficient correlation algorithms including FFT-based O(N log N) autocorrelation (50,000× speedup), multi-tau correlators for wide dynamic ranges, KD-tree spatial correlations, JAX-accelerated GPU computation (200× speedup), and statistical validation (bootstrap, convergence). Includes XPCS g₂ estimators on detector-frame stacks (symmetric normalization, two-time maps, pixel-group error bars, masked frames). Use when optimizing calculations for MD trajectories, DLS, XPCS, or large experimental datasets; interpreting the result goes to correlation-experimental-data.
 ---
 
 # Computational Methods & Algorithms
@@ -24,6 +24,7 @@ For high-performance correlation analysis, GPU acceleration, and efficient algor
 | 1000 < N < 10⁶ | FFT-based | O(N log N) |
 | N > 10⁶ | Block averaging + FFT | O(N log N) |
 | Wide dynamic range | Multi-tau correlator | O(m log N) |
+| XPCS pixel stack (n_t, n_pix) | Multi-tau g₂ or two-time matrix product, symmetric normalization | O(m n_t n_pix) / O(n_t² n_pix) |
 
 ## FFT-Based Correlation
 
@@ -99,6 +100,8 @@ class MultiTauCorrelator:
 ```
 
 **Memory**: O(m log N) instead of O(N)
+
+This class returns the raw ⟨x(t)x(t+lag)⟩ of one signal. g₂ for XPCS needs ensemble averaging over the pixels of a q-bin and symmetric normalization: use the XPCS section below.
 
 ## Spatial Correlation (KD-Tree)
 
@@ -198,6 +201,7 @@ def convergence_test(data, fractions=[0.25, 0.5, 0.75, 1.0]):
 ### Robust Statistics
 ```python
 def robust_correlation(data):
+    # shortcut: deleting samples shifts the lags; for series with gaps use frame weights (references/xpcs-correlators.md)
     median = np.median(data)
     mad = np.median(np.abs(data - median))
     mask = np.abs(data - median) < 3*mad
@@ -223,52 +227,13 @@ def robust_correlation(data):
 | Convergence | Compare N/2 vs N results |
 | Physical constraints | Check sum rules, positivity |
 
+## XPCS: g₂ and two-time estimators
+
+For a q-bin with frames F of shape (n_t, n_pix): `g₂(k) = ⟨I_p(t)I_p(t+k)⟩_{p,t} / (⟨I_p(t)⟩ ⟨I_p(t+k)⟩)`, each mean over the frames entering that factor (symmetric normalization); two-time `C = (F @ F.T / n_pix) / outer(m, m)`, `m = F.mean(axis=1)`; the stationary g₂ is its band average. Drop τ = 0 (shot noise), weight masked frames instead of deleting them, and take error bars from independent pixel groups, not √counts. Code run against an exact model: `references/xpcs-correlators.md`. Interpretation: `correlation-experimental-data/references/xpcs-analysis.md`.
+
 ## `freud` — algorithmic notes
 
-The Glotzer group's `freud` library is the production tool for trajectory correlation analysis. Its internals matter because the same neighbor-list infrastructure is reused across every analyzer (RDF, structure factor, Steinhardt) — building it once per frame amortizes the cost.
-
-### Neighbor-list construction
-
-`freud` uses a cell-list with O(N) build cost and O(N log N) query cost. The list supports:
-
-- **Periodic boundary handling** for triclinic boxes (correct minimum-image convention on any cell geometry)
-- **Reuse across analyses** — build once with `freud.locality.AABBQuery`, pass to downstream analyzers via the `neighbors` keyword
-- **k-nearest-neighbor queries** with `{"num_neighbors": K}` for bond-orientational analyses
-- **Cutoff-radius queries** with `{"mode": "ball", "r_max": R}` for RDF-type analyses
-
-```python
-# Reuse a single neighbor list across multiple analyses
-query = freud.locality.AABBQuery(box, points)
-q4 = freud.order.Steinhardt(l=4); q4.compute(system=query, neighbors={"num_neighbors": 12})
-q6 = freud.order.Steinhardt(l=6); q6.compute(system=query, neighbors={"num_neighbors": 12})
-```
-
-### Multi-frame averaging
-
-Across a trajectory, pass `reset=False` to accumulate statistics without zeroing the histogram:
-
-```python
-rdf = freud.density.RDF(bins=100, r_max=5.0)
-for frame_idx, (box_f, points_f) in enumerate(trajectory):
-    rdf.compute(system=(box_f, points_f), reset=(frame_idx == 0))
-# rdf.rdf is now the trajectory-averaged g(r)
-```
-
-### GPU acceleration
-
-`freud` supports a CuPy backend for neighbor-list construction and the heavier analyzers. Noticeable speedup at N ≥ 10⁴; below that, the CPU path is faster due to GPU launch overhead.
-
-### Comparison with alternatives
-
-| Tool | Strength | Weakness |
-|------|----------|----------|
-| **`freud`** | Fastest single-frame analysis, best neighbor-list infrastructure, GPU-ready | Does not read trajectory files itself |
-| **`MDAnalysis`** | Best trajectory-reader integration, broadest analysis catalog | Slower per-frame than `freud` for pure correlation tasks |
-| **`MDTraj`** | Fast frame iteration, Keras-compatible for ML, huge format support | Correlation analyses less comprehensive than `freud` |
-
-Typical production pattern: use `MDAnalysis` or `MDTraj` as the frame iterator, pass each frame's `(box, positions)` tuple to `freud` for the analysis.
-
-See `correlation-physical-systems` for the "what to compute" side (RDF, S(q), Steinhardt worked examples).
+`freud` is the production tool for trajectory RDF, S(q) and Steinhardt analyses: build the neighbor list once per frame (`freud.locality.AABBQuery`), reuse it across analyzers, accumulate RDFs with `reset=False`, read frames with `MDAnalysis` or `MDTraj`. Details and tool comparison: `references/freud.md`; what to compute: `correlation-physical-systems`.
 
 ## Checklist
 
@@ -278,3 +243,9 @@ See `correlation-physical-systems` for the "what to compute" side (RDF, S(q), St
 - [ ] Convergence verified
 - [ ] Outliers removed (3-MAD)
 - [ ] Physical constraints validated
+- [ ] XPCS: symmetric normalization, τ = 0 excluded, masked frames weighted (not deleted), error bars from pixel groups
+
+## Further reading in this skill
+
+- `references/xpcs-correlators.md`: open when computing g₂ or two-time maps from detector frames (code, checks, JAX variant).
+- `references/freud.md`: open for neighbor-list reuse, multi-frame averaging and tool comparison in trajectory analysis.

@@ -1,7 +1,7 @@
 ---
 name: nlsq-core-mastery
 disable-model-invocation: true
-description: Master NLSQ library for high-performance curve fitting (150-270x faster than SciPy). Use when fitting >10K points, parameter estimation, robust optimization, streaming datasets (100M+ points), or migrating from SciPy.
+description: Master NLSQ library for high-performance curve fitting (150-270x faster than SciPy). Use when fitting >10K points, parameter estimation, robust optimization, streaming datasets (100M+ points), or migrating from SciPy. Also covers weighted fits of relaxation and scattering curves (stretched or compressed exponential g₂, Γ(q) power laws, Guinier or peak fits) with sigma, parameter covariance and correlation matrix, and the hand-off to NumPyro; posterior sampling itself goes to bayesian-inference.
 sources:
   - https://github.com/imewei/NLSQ
   - https://pypi.org/project/nlsq/
@@ -32,13 +32,28 @@ For complex optimization problems, GPU acceleration setup, and large-scale curve
 from nlsq import fit
 import jax.numpy as jnp
 
-def model(x, params):
-    A, lambda_, c = params
+def model(x, A, lambda_, c):          # f(x, *params), jax.numpy only (see references/api_reference.md)
     return A * jnp.exp(-lambda_ * x) + c
 
 # workflow="auto" handles memory management automatically
-result = fit(model, x, y, p0=[5.0, 0.5, 1.0], workflow="auto")
+popt, pcov = fit(model, x, y, p0=[5.0, 0.5, 1.0], workflow="auto")
 ```
+
+## Weighted Fits and Parameter Covariance
+
+Relaxation and scattering curves carry per-point error bars. Pass them as `sigma` with `absolute_sigma=True`; then `pcov` is the covariance in parameter units, and `np.sqrt(np.diag(pcov))` is the standard error.
+
+```python
+# illustrative, not run (the `fit` signature is read from the NLSQ source)
+def g2(tau, beta, ln_gamma, alpha):    # g2 = 1 + beta exp[-2 (Gamma tau)^alpha], tau > 0 only
+    return 1.0 + beta * jnp.exp(-2.0 * (jnp.exp(ln_gamma) * tau) ** alpha)
+
+popt, pcov = fit(g2, tau, y, p0=[0.2, jnp.log(g0), 1.0], sigma=sig, absolute_sigma=True,
+                 bounds=([0.0, -10.0, 0.2], [1.0, 10.0, 3.0]), workflow="auto")
+corr = pcov / jnp.sqrt(jnp.outer(jnp.diag(pcov), jnp.diag(pcov)))
+```
+
+Fit ln Γ, bound the exponent, exclude τ = 0, report the correlation matrix and reduced χ², and propagate derived quantities with the full covariance. `pcov` is optimistic for correlated points (multi-tau) and near bounds; use a bootstrap or NUTS (NLSQ estimate as warm start) there. Worked example, global fit across q, ln Γ–α correlation and the NumPyro hand-off: `references/relaxation-fits.md`.
 
 ## Global Optimization
 
@@ -92,7 +107,7 @@ configure_mixed_precision(enable=True)  # 50% memory savings
 
 | Strategy | Implementation | Use Case |
 |----------|----------------|----------|
-| **Batching** | `jax.vmap(fit_fn)` | 100k independent curves |
+| **Batching** | Python loop over curves with `fit`; for vmapped batches use a pure-JAX solver (`optimistix.least_squares`) inside `jax.jit` | many independent curves |
 | **Data Parallel** | `jax.pmap` / DDP | 100M+ data points (1 curve) |
 | **Hybrid** | `StreamingOptimizer` | Infinite data stream (online) |
 | **Pipeline** | `jax.lax.scan` | Sequential dependencies |
@@ -152,3 +167,9 @@ sol = optx.least_squares(residual_fn, solver, y0=p0, args=(x, y))
 - [ ] Run `diagnose_result()` to verify convergence metrics after fitting
 - [ ] Validate fitted parameters against physical constraints and expected ranges
 - [ ] Confirm checkpoint directory exists and is writable for `hpc` workflow
+- [ ] For weighted fits: `sigma` with `absolute_sigma=True`, correlation matrix reported, reduced χ² near 1, residuals checked against the independent variable
+
+## Further reading in this skill
+
+- `references/relaxation-fits.md`: open for stretched or compressed exponential g₂ fits, Γ(q) power laws, shared-parameter global fits, delta-method errors and the NumPyro/ArviZ hand-off.
+- `references/api_reference.md`, `references/convergence_diagnostics.md`, `references/loss_functions.md`: API, convergence checks and robust losses.

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: interacting-hysteron-simulation
+runs: 3
+execution:
+  prompt: "Simulate an ensemble of interacting hysterons under cyclic driving, test whether return-point memory holds, and build the state-transition graph to find limit cycles of period two."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|statistical-physics-hub|nonlinear-dynamics)"'
+    min: 1

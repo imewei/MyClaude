@@ -41,6 +41,8 @@ Publication-quality plots: matplotlib, seaborn, plotly, and domain-specific visu
 ### [NLSQ Core Mastery](../nlsq-core-mastery/SKILL.md)
 Non-linear least squares: curve fitting, residual analysis, parameter uncertainty, and JAX-accelerated NLSQ.
 
+### [Parameter Identifiability](../parameter-identifiability/SKILL.md)
+Whether fitted relaxation, creep, aging or g2 parameters are determined by the data: Fisher information, profile likelihood, reparameterisation, prior-dominated posteriors.
 ### [Experiment Tracking](../experiment-tracking/SKILL.md)
 MLflow, Weights & Biases, DVC: logging metrics, artifacts, and reproducible experiment management.
 
@@ -75,6 +77,9 @@ What is the ML / data science task?
 |
 +-- Fit curves / non-linear models to data?
 |   --> science-suite:nlsq-core-mastery
+|
++-- Are the fitted parameters determined by the data (flat profile, huge covariance)?
+|   --> science-suite:parameter-identifiability
 |
 +-- Large N-D arrays, data cubes, Zarr, or NetCDF/HDF5-to-cloud conversion?
 |   --> science-suite:zarr-cloud-arrays

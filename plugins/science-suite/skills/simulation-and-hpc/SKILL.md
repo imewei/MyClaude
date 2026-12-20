@@ -1,6 +1,6 @@
 ---
 name: simulation-and-hpc
-description: Meta-orchestrator for simulation, HPC, and computational methods. Routes to MD setup, trajectory analysis, ML force fields, parallel computing, GPU acceleration, numerical methods, and applied math methods (signal processing, time series, optimization, control theory). Use when setting up MD simulations, analyzing trajectories, training ML force fields, writing GPU kernels, or applying numerical methods in simulation/HPC contexts. To set up and run one MD simulation now use md-sim; for multi-stage MD study design (force-field training, multiscale bridging, rare events) use advanced-simulations; for MPI, OpenMP, or SLURM use parallel-computing; for forecasting or stationarity use time-series-analysis. For JAX-specific implementation use jax-computing; for Julia DiffEq/SciML use sciml-and-diffeq; for general data analysis use ml-and-data-science.
+description: Meta-orchestrator for simulation, HPC, and computational methods. Routes to MD setup, trajectory analysis, ML force fields, parallel computing, GPU acceleration, numerical methods, and applied math (signal processing, time series, optimization, control). Use for MD setup, trajectory analysis, ML force fields, GPU kernels, or numerical methods. To run one MD simulation now use md-sim; for multi-stage study design (nonequilibrium network protocols, S(q) and F(q,t), rare events, multiscale) use advanced-simulations; for generalized Langevin or entropy-production theory use statistical-physics-hub; for MPI or SLURM use parallel-computing; for JAX use jax-computing; for Julia SciML use sciml-and-diffeq.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -22,7 +22,7 @@ Orchestrator for simulation and high-performance computing. Routes problems to t
 ## Core Skills
 
 ### [MD Simulation Setup](../md-simulation-setup/SKILL.md)
-Molecular dynamics setup: GROMACS/LAMMPS force fields, system preparation, and equilibration protocols.
+Molecular dynamics setup: GROMACS/LAMMPS force fields, system preparation, equilibration protocols, and Kremer-Grest network set-up.
 
 ### [Trajectory Analysis](../trajectory-analysis/SKILL.md)
 Post-processing MD trajectories: MDAnalysis, RMSD, RDF, free energy, and clustering.
@@ -61,6 +61,19 @@ What is the simulation / HPC task?
 |
 +-- MD setup reference (input scripts, force fields, ensembles)?
 |   --> science-suite:md-simulation-setup
+|
++-- Nonequilibrium polymer-network runs (shear, LAOS, quench, aging, training, bond-swap networks)?
+|   --> science-suite:md-simulation-setup (references/network-models.md, references/nonequilibrium-protocols.md)
+|
++-- S(q), F(q,t), G(t), bond lifetimes from trajectories (SAXS / XPCS comparison)?
+|   --> science-suite:trajectory-analysis
+|
++-- Multi-stage study combining these with force-field validation, multiscale bridging and rare events?
+|   --> the `advanced-simulations` skill (a registered hub, invoked directly)
+|
++-- Statistical-mechanics theory behind a simulation (generalized Langevin / memory kernel,
+|   entropy production, fluctuation theorems, aging)?
+|   --> science-suite:statistical-physics-hub
 |
 +-- Running or scaling a Monte Carlo simulation?
 |   --> Delegate to simulation-expert (sampler choice: science-suite:statistical-physics)

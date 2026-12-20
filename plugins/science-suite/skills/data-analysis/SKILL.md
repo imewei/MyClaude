@@ -1,7 +1,7 @@
 ---
 name: data-analysis
 disable-model-invocation: true
-description: Reference patterns for analyzing experimental correlation data from DLS, SAXS/SANS, rheology, and microscopy using Green-Kubo relations, Bayesian inference (MCMC), and model validation. Provides domain knowledge for the /analyze-data command. Use when interpreting scattering data, validating non-equilibrium theories, or predicting transport coefficients.
+description: Reference patterns for analyzing experimental correlation data from DLS, SAXS/SANS, rheology, and microscopy using Green-Kubo relations, Bayesian inference (MCMC), and model validation, with Poisson counting-statistics error propagation through scattering reductions, parameter covariance, and NumPyro/ArviZ fits of SAXS or XPCS curves. Provides domain knowledge for the /analyze-data command. Use when interpreting scattering data, quantifying the uncertainty of fitted parameters, validating non-equilibrium theories, or predicting transport coefficients; curve-fit mechanics go to nlsq-core-mastery.
 ---
 
 # Data Analysis & Model Validation
@@ -22,7 +22,7 @@ For statistical analysis, Bayesian inference, and model validation, delegate to 
 |------|---------|-------------|
 | Velocity (VAC) | C_v(t) = ⟨v(t)·v(0)⟩/⟨v²⟩ | Diffusion: D = (⟨v²⟩/d)∫C_v(t)dt |
 | Stress | C_σ(t) = ⟨σ(t)σ(0)⟩ | Viscosity: η = (V/kT)∫C_σ(t)dt |
-| Orientational | C_l(t) = ⟨P_l[cos(Δθ)]⟩ | Rotational diffusion: τ_r = 1/D_r |
+| Orientational | C_l(t) = ⟨P_l[cos(Δθ)]⟩ | 3D rotational diffusion: C_l = exp[-l(l+1)D_r t] |
 | Pair (RDF) | g(r) = ⟨ρ(r)⟩/ρ_bulk | Structure at equilibrium |
 | Structure | S(q) = 1 + ρ∫[g(r)-1]e^{iq·r}dr | Scattering experiments |
 
@@ -58,9 +58,9 @@ def fit_dls_correlation(tau, g1, q):
 
 | Regime | Formula | Interpretation |
 |--------|---------|----------------|
-| Guinier (qR < 1) | I(q) ~ exp(-q²R_g²/3) | Radius of gyration |
-| Porod (qR > 1) | I(q) ~ q^(-d) | Fractal dimension |
-| Peak at q* | λ = 2π/q* | Characteristic length |
+| Guinier (q R_g ≲ 1.3) | I(q) ≈ I(0) exp(-q²R_g²/3) | Radius of gyration (window chosen self-consistently) |
+| Power law, q ≫ 1/R | I(q) ~ q^(-p) | p = 4 sharp interface (Porod); 3 < p < 4 surface fractal, p = 6 - D_s; 1 < p < 3 mass fractal, p = D_m |
+| Peak at q* | d ≈ 2π/q* | Characteristic spacing |
 
 ## Bayesian Inference
 
@@ -90,6 +90,26 @@ samples = sampler.get_chain(discard=1000, flat=True)
 # Report: median, 16th/84th percentiles (68% CI)
 ```
 
+## Counting Statistics and Parameter Uncertainty
+
+Scattering data are photon counts. Carry Poisson variance through every step: sums add counts and variances, ratios of sums keep variance ΣN/(Σc)², subtractions add variances, and monitor division adds relative variances. Transmission, thickness and absolute-scale errors are common to all q: report them as an overall-scale term, not as per-point error.
+
+- Weighting a fit with σ² = observed N biases it low where counts are small; use the Poisson likelihood or model-variance weights. In a seeded test (counts near 1 per bin in the tail) it biased ξ by +12% and the background by -69%, against +3% and +10% for Poisson maximum likelihood.
+- Parameter covariance: (JᵀWJ)⁻¹ for weighted least squares, the inverse Fisher information for Poisson. Report the correlation matrix and propagate derived quantities with the delta method, σ_f² = ∇fᵀC∇f.
+- Correlated points (pixel splitting, multi-tau) make the diagonal covariance optimistic; check with a block bootstrap.
+- Bayesian route: NLSQ or maximum-likelihood warm start, NumPyro NUTS with a Poisson likelihood, ArviZ r̂, effective sample size and BFMI, posterior predictive check.
+
+```python
+# illustrative, not run
+def model(q, N=None):
+    A = numpyro.sample("A", dist.LogNormal(jnp.log(30.0), 1.0))
+    xi = numpyro.sample("xi", dist.LogNormal(jnp.log(20.0), 1.0))
+    bg = numpyro.sample("bg", dist.LogNormal(jnp.log(0.5), 1.0))
+    numpyro.sample("N", dist.Poisson(A / (1 + (q * xi) ** 2) + bg), obs=N)
+```
+
+Propagation table, the run Poisson example with Fisher covariance, full NumPyro/ArviZ block and a reporting checklist: `references/uncertainty-and-bayesian-fits.md`.
+
 ## Model Selection
 
 | Method | Formula | Use Case |
@@ -103,9 +123,9 @@ samples = sampler.get_chain(discard=1000, flat=True)
 
 | Property | Correlation | Formula |
 |----------|-------------|---------|
-| Diffusion | Velocity | D = ∫⟨v(t)·v(0)⟩dt |
+| Diffusion | Velocity | D = (1/d)∫⟨v(t)·v(0)⟩dt |
 | Viscosity | Stress | η = (V/kT)∫⟨σ_xy(t)σ_xy(0)⟩dt |
-| Thermal conductivity | Heat flux | κ = (V/kT²)∫⟨J_q(t)·J_q(0)⟩dt |
+| Thermal conductivity | Heat-flux density | κ = (V/kT²)∫⟨J_x(t)J_x(0)⟩dt (one component; with the dot product include 1/3) |
 
 ## Active Matter Observables
 
@@ -154,3 +174,9 @@ def compare_distributions(data1, data2):
 - [ ] Uncertainties reported (credible intervals)
 - [ ] Statistical vs systematic errors distinguished
 - [ ] Analysis scripts documented and reproducible
+- [ ] Poisson variance carried through reduction; weighting by observed N avoided at low counts
+- [ ] Covariance and correlation matrix (or posterior) reported; overall-scale systematics separate
+
+## Further reading in this skill
+
+- `references/uncertainty-and-bayesian-fits.md`: open for error propagation through a scattering reduction, fitting low-count data without bias, Fisher covariance and the NumPyro/ArviZ workflow with diagnostics.

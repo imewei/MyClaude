@@ -1,7 +1,7 @@
 ---
 name: equation-discovery
 disable-model-invocation: true
-description: Data-driven equation discovery with SINDy (Sparse Identification of Nonlinear Dynamics) using DataDrivenDiffEq.jl (Julia) and PySINDy (Python). Covers library construction, sparse regression (STLSQ, SR3), implicit SINDy, weak-form / integral SINDy, physics-constrained SINDy (conservation-law penalties), Bayesian SINDy (posterior over discovered coefficients via sparsifying priors or HMC on the coefficient vector), symbolic regression, and model validation. Use when identifying governing equations from trajectory data, including when uncertainty quantification on the discovered terms is required.
+description: Data-driven equation discovery with SINDy (Sparse Identification of Nonlinear Dynamics) using DataDrivenDiffEq.jl (Julia) and PySINDy (Python). Covers library construction, sparse regression (STLSQ, SR3), implicit and weak-form / integral SINDy, symbolic regression, validation, and history-dependent laws (internal state variables, memory and integral terms, identifiability with a partly observed state). Use when identifying governing equations or kinetic and constitutive laws from trajectory data, including hysteresis, aging or structure-recovery kinetics, and relaxation spectra from stress or scattering time series. Posterior uncertainty on discovered terms goes to bayesian-sindy-workflow.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -85,6 +85,20 @@ Full solver calls for each algorithm are in `references/julia-datadriven-diffeq.
 
 ---
 
+## History-Dependent Laws (memory, hysteresis, aging)
+
+Plain SINDy assumes the measured state is complete. When the output depends on the past of the input, pick one remedy: augment the state with an internal variable plus input-state cross terms (`|gamma_dot| * lambda`); add exponentially weighted memory features as library columns; or delay-embed output and input.
+
+- Use the weak / integral form: it removes differentiation of noise, not noise inside `Theta(x)`.
+- Steady-state data fix only rate ratios (`k_d/k_b`); add transients. One oscillation frequency identifies two numbers (`G'`, `G''`).
+- Exponential-memory dictionaries are ill-conditioned: report integrated functionals (`G_inf`, sum of weights, mean log relaxation time), not mode lists.
+- Rate-independent hysteresis needs library terms of degree one in the input rate; SINDy does not find relay thresholds (hysteron fit: `../nonlinear-dynamics/references/history-dependent-models.md`).
+- Validate on a protocol (rate, amplitude, waiting time) that was not fitted.
+
+Worked examples: `references/history-dependent-sindy.md`.
+
+---
+
 ## Connection to UDE
 
 After training a Universal Differential Equation (UDE), use SINDy on the trained neural network to extract symbolic equations -- the **UDE+SINDy pipeline**:
@@ -98,7 +112,7 @@ After training a Universal Differential Equation (UDE), use SINDy on the trained
 
 ## Bayesian SINDy — posterior uncertainty on discovered coefficients
 
-Bayesian SINDy with horseshoe priors, ensemble SINDy, and UQ-SINDy are covered in the dedicated **[bayesian-sindy-workflow](../bayesian-sindy-workflow/SKILL.md)** skill. That skill contains a full Lorenz-63 worked example (generate data → build candidate library → fit horseshoe prior with NumPyro + NUTS → diagnose with ArviZ PSIS-LOO → extract threshold-exceedance probabilities with credible intervals), a prior-sensitivity sweep, and a Julia Turing sidebar. Use it when you need credible intervals on SINDy coefficients, threshold-exceedance probabilities P(|Xi| > 0.1) for library terms (not model-inclusion probabilities), or pointwise PSIS-LOO diagnostics on one fitted library (it does not compare candidate libraries).
+Horseshoe-prior Bayesian SINDy, ensemble SINDy and UQ-SINDy live in **[bayesian-sindy-workflow](../bayesian-sindy-workflow/SKILL.md)**: a Lorenz-63 worked example (NumPyro + NUTS, ArviZ diagnostics), a prior-sensitivity sweep and a Julia Turing sidebar. Use it for credible intervals on coefficients, threshold-exceedance probabilities P(|Xi| > 0.1) (not model-inclusion probabilities), or PSIS-LOO diagnostics on one fitted library (pointwise LOO within one trajectory overstates evidence; compare candidate libraries on held-out trajectories or protocols).
 
 ---
 
@@ -121,6 +135,7 @@ Bayesian SINDy with horseshoe priors, ensemble SINDy, and UQ-SINDy are covered i
 
 - **`references/julia-datadriven-diffeq.md`** - Basis construction, thresholding algorithm calls, implicit SINDy, DifferentialEquations.jl discover-simulate-validate loop, threshold sweep script
 - **`references/pysindy-and-symbolic-regression.md`** - Full PySINDy API, related Python packages (PyDMD, PySR, gplearn), Julia `SymbolicRegression.jl` symbolic regression
+- **`references/history-dependent-sindy.md`** - Augmented-state and memory-feature libraries, weak-form SINDy for noisy data, identifiability with a partly observed state, runnable numpy examples (open when the output depends on input history)
 
 ## Routing Decision Tree
 
@@ -128,11 +143,18 @@ Bayesian SINDy with horseshoe priors, ensemble SINDy, and UQ-SINDy are covered i
 Data-driven equation discovery from trajectory data (SINDy / PySINDy)?
   → This skill (science-suite:equation-discovery)
 
-Need posterior uncertainty / inclusion probabilities on discovered terms?
+Need posterior uncertainty / threshold-exceedance probabilities on discovered terms?
   → science-suite:bayesian-sindy-workflow (../bayesian-sindy-workflow/SKILL.md)
 
 Discovering residual dynamics inside a physics-based ODE?
   → UDE + SINDy pipeline — start with science-suite:bayesian-ude-workflow
+
+Output depends on input history (internal state, memory terms, hysteresis)?
+  → This skill, references/history-dependent-sindy.md; model classes in
+    science-suite:nonlinear-dynamics (references/history-dependent-models.md)
+
+Parameters of a known relaxation or kinetics model with uncertainty?
+  → science-suite:bayesian-inference (references/relaxation-kinetics-inference.md)
 ```
 
 ## Checklist
@@ -146,3 +168,4 @@ Discovering residual dynamics inside a physics-based ODE?
 - [ ] Compare STLSQ, SR3, and ADMM results to assess robustness of discovered terms
 - [ ] Verify coordinate system is physically meaningful before applying SINDy
 - [ ] Confirm UDE+SINDy pipeline extracts symbolic equations consistent with known physics
+- [ ] For history-dependent laws, include input-state cross terms, fit in weak form, and validate on a protocol not used in the fit

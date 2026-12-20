@@ -1,7 +1,7 @@
 ---
 name: md-simulation-setup
 disable-model-invocation: true
-description: Set up classical MD simulations using LAMMPS, GROMACS, and HOOMD-blue for materials and biomolecular systems. Use when writing input scripts, selecting force fields, configuring ensembles, or optimizing parallel execution.
+description: Set up classical MD simulations using LAMMPS, GROMACS, and HOOMD-blue for materials, biomolecular and coarse-grained polymer systems. Use when writing input scripts, selecting force fields, configuring ensembles, optimizing parallel execution, building Kremer-Grest bead-spring polymer networks (crosslinks, bond-swap or reversible bonds), or designing nonequilibrium protocols (steady and oscillatory shear, LAOS, quench and anneal, aging runs, training cycles). ML potentials go to ml-force-fields; observables go to trajectory-analysis.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -68,6 +68,26 @@ gmx grompp -f npt.mdp -c nvt.gro -r nvt.gro -t nvt.cpt -p topol.top -o npt.tpr &
 gmx grompp -f md.mdp -c npt.gro -t npt.cpt -p topol.top -o md.tpr && gmx mdrun -deffnm md -nb gpu
 ```
 
+## Polymer networks and nonequilibrium protocols
+
+Coarse-grained (Kremer-Grest) networks use `units lj`, FENE bonds (`K = 30 ε/σ²`, `R₀ = 1.5 σ`), WCA repulsion
+cut at `2^(1/6) σ`, `special_bonds fene`, `k_BT = 1`, `Δt ≈ 0.005-0.012 τ`, Langevin thermostat. Reversible or exchangeable crosslinks:
+`fix bond/swap` (Metropolis swap of two bonds; all four beads in the group and A1, B1 with the same molecule ID and A2, B2 with the same molecule ID, `special_bonds` 0 1 1, `newton on off`, no dihedrals, at most one swap per processor per call),
+`fix bond/create` and `fix bond/break` (rule-based, no energy function), or attractive stickers. History-dependent runs:
+
+| Protocol | Core commands (LAMMPS) | Key rule |
+|----------|------------------------|----------|
+| Steady shear | `fix deform 0 xy erate γ̇ units box remap v` + `fix nvt/sllod`, `compute temp/deform` | profile-unbiased thermostat; `σ_xy = −P_xy`; N = 0 for NEMD |
+| LAOS | `fix deform 0 xy wiggle A Tp units box remap v` + `fix nvt/sllod ... kick no`; `γ₀ = A/L_y`, `ω = 2π/Tp` | wiggle is incompatible with `kick yes` (the default); integer cycles, discard transients |
+| Quench / anneal | thermostat `Tstart Tstop` ramp, then hold | waiting time zero at end of ramp; report cooling rate |
+| Aging | restart files at log-spaced `t_w` | origin fixed at `t_w`; replicas, not time-origin averages |
+| Training / memory | `n_c` cycles at `γ_t`, read out on copies | aging control at `γ = 0` is mandatory |
+
+Older LAMMPS versions lack the `kick` keyword and N = 0; use `deform 1` there. Details, scripts (unrun templates; syntax checked against the LAMMPS manual), exchange-rate calibration and pitfalls:
+
+- `references/network-models.md`: KG parameters, network construction, reversible and bond-swap setups, rate calibration.
+- `references/nonequilibrium-protocols.md`: shear, LAOS, quench, Kovacs, aging, training and read-out, controls.
+
 ## Equilibration
 
 | Stage | Purpose | Duration |
@@ -130,6 +150,12 @@ Analyze trajectory after the simulation?
 
 Bridge atomistic → mesoscale / coarse-grained model?
   → science-suite:multiscale-modeling (../multiscale-modeling/SKILL.md)
+
+Bond-exchange rate or barrier from an atomistic model?
+  → science-suite:rare-events-sampling (../rare-events-sampling/SKILL.md)
+
+Polymer network, shear/LAOS, quench, aging or training run?
+  → This skill, references/network-models.md and references/nonequilibrium-protocols.md
 ```
 
 ## Checklist

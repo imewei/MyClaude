@@ -1,7 +1,7 @@
 ---
 name: multiscale-modeling
 disable-model-invocation: true
-description: Bridge atomistic MD to mesoscale using coarse-graining and DPD. Use when developing CG models, implementing DPD simulations, or coupling scales. Also use when building MARTINI models, performing force matching, designing sequential or concurrent multiscale workflows, or simulating soft matter and polymers at mesoscale. Use proactively when the user needs to connect molecular-level detail to larger-scale behavior, even if they only mention "coarse-graining" or "mesoscale."
+description: Bridge atomistic MD to mesoscale using coarse-graining and DPD. Use when developing CG models (force matching, relative entropy, iterative Boltzmann inversion, MARTINI), implementing DPD simulations, or coupling scales. Also for bead-spring polymer-network models, mapping simulation units and time to physical units, passing simulation results to constitutive laws (relaxation spectrum, generalized Maxwell, transient networks), and connecting CG structure and dynamics to SAXS and XPCS. Use proactively when the user needs to connect molecular-level detail to larger-scale behavior, even if they only mention "coarse-graining" or "mesoscale."
 ---
 
 # Multiscale Modeling
@@ -39,6 +39,14 @@ Coarse-graining and mesoscale methods bridging atomistic to continuum.
 4. Validate structure/thermodynamics
 5. Backmapping for atomistic detail
 
+**Definitions** (details in `references/polymer-network-bridging.md`):
+- Iterative Boltzmann inversion: `U_{i+1} = U_i + k_BT ln[g_i(r)/g_target(r)]`; one state point, pair structure only.
+- Force matching: minimise `⟨Σ_I |F_I^ref − F_I^CG(M(r))|²⟩`; the minimiser is the conditional mean force (many-body PMF).
+- Relative entropy: gradient `β(⟨∂U_CG/∂λ⟩_AA − ⟨∂U_CG/∂λ⟩_CG)`.
+- The CG potential is a free energy (state-point dependent). Dynamics are not preserved: eliminated degrees of freedom
+  become friction and memory (see `stochastic-dynamics`), so CG time runs fast by an observable-dependent factor. A single
+  time rescaling is a heuristic; check a second observable.
+
 ---
 
 ## DPD (Dissipative Particle Dynamics)
@@ -55,6 +63,23 @@ dpd.params[('A', 'A')] = dict(A=25.0, gamma=4.5)
 **Parameterization**: χ-parameter → a_ij repulsion
 
 ---
+
+## Polymer networks: simulation to constitutive law and scattering
+
+| Target | Route | Where |
+|--------|-------|-------|
+| Linear viscoelastic law | `G(t)` from step strain, oscillatory runs, or the stress autocorrelation (liquid: `G = (V/kT)⟨σσ⟩`; solid: `G = G_eq + C(t)`, connected `C`, `G_eq = μ_A − μ_F`); fit `G_eq + Σ g_i e^(−t/τ_i)`; Boltzmann superposition `σ = ∫G(t−s)γ̇(s)ds` | reference; `non-equilibrium-theory`, `trajectory-analysis` |
+| Transient-network parameters | `ν`, `G₀ = νk_BT` (affine), `k_off` from continuous bond lifetime, `η₀ = Σ g_iτ_i` | reference; `transient-networks-and-can` |
+| Nonlinear law | LAOS and steady-shear data plus stress-dependent exchange rate | `md-simulation-setup`, `rare-events-sampling` |
+| SAXS / XPCS | `S(q)`, `F(q,t)` with bead form factor; compare shape and scaling, not absolute time | `trajectory-analysis` |
+| Units | choose `σ`, `ε = k_BT`; stress unit `ε/σ³` (≈ 4 MPa for 1 nm, 298 K) | reference |
+
+Unit and time mapping are modelling choices: report them. Errors in `G(t)` are correlated across lags, so use a replica
+bootstrap rather than a diagonal likelihood.
+
+- `references/polymer-network-bridging.md`: CG method definitions and limits, the simulation-to-constitutive-law steps, an
+  illustrative NumPyro generalized-Maxwell fit, and the scattering-comparison rules. Open before mapping a network simulation
+  to a continuum model or to experiment.
 
 ## Scale Coupling
 
@@ -81,6 +106,7 @@ dpd.params[('A', 'A')] = dict(A=25.0, gamma=4.5)
 - [ ] CG potential validated
 - [ ] Thermodynamic properties preserved
 - [ ] Backmapping tested if needed
+- [ ] Unit and time mapping recorded; a second dynamic observable checked under the same rescaling
 
 ---
 

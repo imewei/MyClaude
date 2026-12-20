@@ -1,7 +1,7 @@
 ---
 name: rare-events-sampling
 disable-model-invocation: true
-description: Sample rare events and compute their rates with Forward Flux Sampling (FFS), Transition Path Sampling (TPS/TIS/RETIS), Adaptive Multilevel Splitting (AMS), Weighted Ensemble (WE), milestoning, and large-deviation cloning algorithms. Also covers self-organized criticality (SOC), sandpile / Bak-Tang-Wiesenfeld models, crackling noise, and avalanche-size distributions with power-law exponents. Use when direct simulation never reaches the basin of interest, when you need the rate of a thermally-activated barrier crossing, when computing Jarzynski / Crooks free energies from non-equilibrium pulling, or when extracting avalanche / cascade statistics from driven systems. Use proactively when the user mentions FFS, TIS, RETIS, TPS, OPS, WESTPA, pyretis, weighted ensemble, milestoning, metadynamics, umbrella sampling, cloning, SCGF, large-deviation, rate function, rare event, SOC, self-organized criticality, avalanche size, crackling noise, sandpile, or Bak-Tang-Wiesenfeld. For tail-index estimation and GEV/GPD inference on extreme magnitudes, see extreme-value-statistics.
+description: Sample rare events and compute their rates with Forward Flux Sampling (FFS), Transition Path/Interface Sampling (TPS, TIS, RETIS), Adaptive Multilevel Splitting, Weighted Ensemble (WESTPA), milestoning, metadynamics, umbrella sampling, OpenPathSampling/pyretis and large-deviation cloning (SCGF). Also self-organized criticality, sandpile avalanche exponents, crackling noise. Use when direct simulation never reaches the basin, for barrier-crossing rates, committors, bond-exchange or sticker-dissociation lifetimes, rearrangement events in networks, or force-dependent (Bell) rates. Jarzynski/Crooks free energies go to non-equilibrium-theory, GEV/GPD tail fits to extreme-value-statistics.
 ---
 
 # Rare-Events Sampling
@@ -45,7 +45,7 @@ Symptom-driven decision table:
 | **Weighted Ensemble (WE)** | Parallel walkers with replication + pruning under a fixed bin structure | Large-scale MD; embarrassingly parallel; what WESTPA provides |
 | **Metadynamics / Umbrella Sampling** | Bias-potential methods that flatten the free-energy landscape in CV space | Free-energy surfaces when good CVs exist |
 | **Milestoning** | Short trajectories between Voronoi cells in committor space | Rate via first-hitting matrix; no bias applied |
-| **Cloning / GKLT** | Population Monte Carlo with replica branching | SCGF of large-deviation observables; avalanche exponents |
+| **Cloning / GKLT** | Population Monte Carlo with replica branching | SCGF (large-deviation function) of time-integrated observables |
 
 ---
 
@@ -75,61 +75,35 @@ Julia has no direct equivalent to OPS / WESTPA — instead, rare-event workflows
 | Walker population for AMS / WE | hand-rolled ensemble + resampling | `EnsembleProblem` + `EnsembleThreads` + custom resampler |
 | Tipping / escape indicators | **`CriticalTransitions.jl`** | escape rates, tipping proximity, mean-first-passage times |
 | Agent-based cloning populations | **`Agents.jl`** | particle branching for SCGF / population MC |
-| Power-law avalanche fits | **`HeavyTails.jl`** | MLE power-law exponents and cutoffs |
 
 ---
 
-## Minimal pattern — OPS two-state TPS
+## Minimal patterns
 
-```python
-import openpathsampling as paths
-from openpathsampling import engines
+Two unrun templates, an OpenPathSampling two-state TPS run (`TPSNetwork`, `OneWayShootingMoveScheme`,
+`PathSampling`) and a JAX multinomial-cloning step for the SCGF `λ(s) = (1/T) log⟨exp(s·A_T)⟩`, are in
+`references/minimal-patterns.md`.
 
-# Define the state volumes A and B via a collective variable
-cv  = paths.MDTrajFunctionCV("q", md_q_function, topology)
-A   = paths.CVDefinedVolume(cv, -1e6, 0.0)    # reactant basin
-B   = paths.CVDefinedVolume(cv,  1.0, 1e6)    # product basin
+---
 
-# Wrap an engine (OpenMM / LAMMPS / GROMACS) via OPS's engine adapter
-engine = engines.OpenMMEngine(topology, system, integrator)
-engine.initialized = True
+## Bond exchange, dissociation and network rearrangements
 
-# Build the TPS network + move scheme
-network = paths.TPSNetwork(initial_states=A, final_states=B)
-scheme  = paths.OneWayShootingMoveScheme(network=network, engine=engine)
+Target quantities: first-passage bond lifetime (continuous, not intermittent), exchange rate `k_ex(T, stress)`, barrier,
+committor, pathway. Choose the method by what is known:
 
-# Run Metropolis in trajectory space
-storage = paths.Storage("tps.nc", mode="w")
-# An initial reactive trajectory (A -> B) is required, e.g. from high-T MD or steered MD
-# (`initial_trajectory` is a paths.Trajectory you supply)
-initial_conditions = scheme.initial_conditions_from_trajectories(initial_trajectory)
-sampler = paths.PathSampling(storage=storage, move_scheme=scheme, sample_set=initial_conditions)
-sampler.run(5000)                              # 5000 Metropolis steps in path space
-```
+| Known | Method |
+|---|---|
+| Endpoints only | TPS / TIS-RETIS, committor from shooting points |
+| Good CV (e.g. `s = d_AB − d_AC`) | `F(s)` by umbrella sampling or metadynamics, then `k = κ·k_TST` (Bennett-Chandler) |
+| Driven or loaded network | FFS or WE, no equilibrium measure needed |
+| Events observable in the run | survival analysis, right-censored at run end: `k̂ = n_events / Σ t_at_risk`, SE `k̂/√n_events` (exponential case) |
 
-## Minimal pattern — JAX cloning for SCGF
-
-```python
-import jax, jax.numpy as jnp, jax.random as jr
-
-def simulate_one(step_fn, x0, n_steps, key):
-    keys = jr.split(key, n_steps)
-    return jax.lax.scan(step_fn, x0, keys)
-
-def cloning_step(key, replicas, s, observable):
-    # `key`: a fresh PRNG key per call (e.g. jr.split in the caller's loop)
-    # `observable` returns the increment of A over the segment just simulated; replicas enter with equal weights (resampled every step)
-    log_w = s * jax.vmap(observable)(replicas)
-    w = jnp.exp(log_w - log_w.max())
-    w /= w.sum()
-    # Resample (multinomial cloning)
-    n = replicas.shape[0]
-    idx = jr.choice(key, n, shape=(n,), p=w, replace=True)
-    log_branch = jax.scipy.special.logsumexp(log_w) - jnp.log(n)   # log of mean(exp(log_w)), stable
-    return replicas[idx], log_branch                               # branching factor contributes to λ(s)
-```
-
-Accumulate the branching-factor logs to estimate `λ(s) = (1/T) log⟨exp(s · A_T)⟩`, then Legendre-transform to recover the rate function `I(a)`.
+Overdamped Kramers (high barrier): `k = √(U''(a)|U''(b)|)/(2πγ) · e^(−βΔU)`; force dependence (Bell, single barrier):
+`k(f) = k₀ exp(f x‡/k_BT)`. A barrier error δE changes a rate by `e^(δE/k_BT)` (factor ≈ 5.4 per kcal/mol at 300 K).
+Validate any sampler on a 1-D double well whose exact first-passage rate is computable (`U(x) = ΔU (x² − 1)²`, ΔU = 5 k_BT, overdamped, γ = k_BT = 1: exact first-passage
+rate k ≈ 0.027 from the left to the right well; Kramers gives 0.030). Rates need a barrier ≳ 3-5 k_BT and state definitions with hysteresis.
+Details, committor test, infrequent metadynamics, pitfalls, and run-checked code:
+`references/bond-exchange-and-rearrangement-events.md`.
 
 ---
 
@@ -143,6 +117,13 @@ Accumulate the branching-factor logs to estimate `λ(s) = (1/T) log⟨exp(s · A
 | **Committor test** | Short trajectories launched from the transition state should commit to product ~50% of the time |
 | **Replica mixing** (RETIS / parallel tempering) | Replicas should round-trip through the full interface ladder |
 | **Avalanche exponent stability** | MLE exponents stable under sub-sampling and choice of cutoff (`xmin`) |
+
+---
+
+## Further reading in this skill
+
+- `references/bond-exchange-and-rearrangement-events.md`: events, rate theory, method choice, force-dependent rates, censored survival analysis, 1-D validation case.
+- `references/minimal-patterns.md`: OPS TPS and JAX cloning templates.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: research-and-domains
-description: Meta-orchestrator for specialized scientific domains, scientific Python systems, and AI-research methods not covered by the main JAX, Julia, ML, simulation, or research methodology hubs. Routes to self-improving-AI research surveys, DSPy scientific prompt programs, RLAIF training, Python systems engineering (uv packaging, PyO3/Rust extensions, type-driven design, asyncio concurrency, profiling, property-based tests with the Hypothesis library), and domain skills such as quantum computing, bioinformatics, computer vision, reinforcement learning, and symbolic math. Use when the user asks about AI-research techniques or scientific Python/domain work; for general study design, literature synthesis, or paper methodology, use research-suite research-hub.
+description: Meta-orchestrator for AI-research methods, scientific Python systems, and specialized domains outside the main JAX, Julia, ML, simulation, and research hubs. Routes to self-improving-AI surveys, DSPy scientific prompt programs, RLAIF training, Python systems engineering (uv packaging, PyO3/Rust extensions, type-driven design, asyncio, profiling, Hypothesis property-based tests), and domain skills such as quantum computing, bioinformatics, computer vision, reinforcement learning, and symbolic math. Not for soft-matter memory or physical learning, scattering data, or rheology (reach those through science-hub); reinforcement learning here means software agents. For study design or literature synthesis use research-suite research-hub.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -14,6 +14,8 @@ description: Meta-orchestrator for specialized scientific domains, scientific Py
 Orchestrator for scientific Python systems, AI-research methods, and specialized scientific domains. Routes problems to the appropriate specialized skill.
 
 > **General research methodology has moved.** Study design, paper implementation, quality assessment, scientific writing (IMRaD), and evidence synthesis (PRISMA, meta-analysis, GRADE) now live behind the `research-hub` hub in `research-suite` (it loads `research-practice`). This hub retains AI-research methods (autonomous-agent research, scientific DSPy programs, RLAIF training) and Python/domain specializations that pair naturally with scientific computing.
+
+> **Soft-matter and materials questions are not routed here.** Memory formation, aging, physical learning, XPCS or in situ SAXS/GISAXS data, rheology, and coarse-grained network MD belong to `science-hub` targets (`statistical-physics-hub`, `correlation-analysis`, `continuum-mechanics-and-rheology`, `simulation-and-hpc`). Words such as "train", "learning", and "memory" in those prompts do not make them RL, DSPy, or RLAIF tasks.
 
 ## Core Skills
 
@@ -38,6 +40,9 @@ Orchestrator for scientific Python systems, AI-research methods, and specialized
 
 ```
 What is the task category?
+|
++-- Material that remembers or learns / scattering or rheology data / polymer-network simulation ("train a polymer network to remember a strain", "XPCS g2 vs waiting time")?
+|   --> (out of hub) science-suite:science-hub, then its statistical-physics-hub, correlation-analysis, continuum-mechanics-and-rheology, or simulation-and-hpc
 |
 +-- General research methodology (study design, paper write-up, lit review, meta-analysis)?
 |   --> (out of hub) research-suite:research-hub
@@ -73,6 +78,20 @@ What is the task category?
         primary concern and re-enter the routing decision tree.
 ```
 
+## Using This Hub in Adaptive-Network Research
+
+Skills here that support a soft-matter and scattering program as tools; the physics itself lives elsewhere (see the note above).
+
+| Need | Skill |
+|------|-------|
+| Typed config and metadata objects for experiment or beamtime records | `science-suite:type-driven-design` |
+| Concurrent file I/O or parallel frame processing in a data pipeline | `science-suite:modern-concurrency` |
+| Property-based checks of reduction or analysis invariants (normalization, monotonic q, shape) | `science-suite:robust-testing` |
+| Derive or check a constitutive or relaxation equation symbolically, then generate code | `science-suite:symbolic-math` |
+| Micrographs of filler dispersion or 2D detector images treated as images | `science-suite:computer-vision` |
+| Closed-loop agent design that proposes the next experiment (loop design only) | `science-suite:self-improving-ai` |
+| Software RL agent as a digital baseline for a physical-learning task | `science-suite:reinforcement-learning` |
+
 ## Checklist
 
 - [ ] Use routing tree to identify task category before selecting a sub-skill
@@ -83,3 +102,4 @@ What is the task category?
 - [ ] Confirm bioinformatics pipelines handle both DNA and protein alphabets
 - [ ] Use `mypy --strict` when applying type-driven design patterns
 - [ ] Validate RL agents against known baselines before novel environment testing
+- [ ] Send prompts about materials that store history or learn, or about scattering and rheology data, to `science-hub` instead of answering from this hub

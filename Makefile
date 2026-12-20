@@ -197,9 +197,11 @@ test-coverage: ## Run tests with coverage report
 
 ##@ Pre-push Verification
 
-eval-triggers: ## Skill-triggering eval (spends API tokens; needs a logged-in claude CLI; not part of verify)
+EVAL_ARGS ?= -j 4
+
+eval-triggers: ## Skill-triggering eval (spends API tokens; needs a logged-in claude CLI; not part of verify). Override with EVAL_ARGS='--model <m> --no-publish -j 1'
 	@for s in dev-suite research-suite science-suite; do \
-		claude plugin eval plugins/$$s --ablation none --trust-plugin -j 4 || true; \
+		claude plugin eval plugins/$$s --ablation none --trust-plugin $(EVAL_ARGS) || true; \
 	done
 
 verify: ## Full local CI (lint + validate + tests) — run before push

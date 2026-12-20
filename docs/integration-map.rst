@@ -1,7 +1,7 @@
 Integration Map
 ===============
 
-How the 3 MyClaude suites (27 agents, 48 registered skills (hubs and workflow skills) routing to 176 sub-skills) connect to each other and to external tools.
+How the 3 MyClaude suites (27 agents, 49 registered skills (hubs and workflow skills) routing to 184 sub-skills) connect to each other and to external tools.
 
 Suite Dependencies
 ------------------
@@ -17,7 +17,7 @@ Suite Dependencies
    * - **research-suite**
      - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 5 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``) route to 14 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, and the ``_research-commons`` resource hub). MCP: Context7 for journal guideline lookups.
    * - **science-suite**
-     - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 23 registered skills route to 128 sub-skills. MCP: Context7.
+     - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 23 registered skills route to 135 sub-skills. MCP: Context7.
 
 MCP Server Roles
 ----------------
@@ -65,7 +65,7 @@ Intra-Suite Delegation Patterns
 Skill Coverage
 ~~~~~~~~~~~~~~
 
-All 48 registered skills (hubs and workflow skills) route to 176 sub-skills with 100% Expert Agent coverage:
+All 49 registered skills (hubs and workflow skills) route to 184 sub-skills with 100% Expert Agent coverage:
 
 .. list-table::
    :header-rows: 1
@@ -84,12 +84,12 @@ All 48 registered skills (hubs and workflow skills) route to 176 sub-skills with
    * - research-suite
      - 2
      - 5
-     - 14
+     - 15
      - 100% — scientific-review and daily-research-journal standalone + research-spark pipeline + research-practice (reached via research-hub)
    * - science-suite
      - 13
      - 23
-     - 128
+     - 135
      - 100% — including Julia ML/HPC and nonlinear dynamics hubs
 
 Official Plugin Agents

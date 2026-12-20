@@ -1,7 +1,7 @@
 ---
 name: correlation-analysis
 disable-model-invocation: true
-description: Meta-orchestrator for correlation function analysis. Routes to mathematical foundations, physical systems, computational methods, and experimental data interpretation skills. Use when computing correlation functions, analyzing DLS/SAXS/XPCS data, implementing FFT-based correlators, or connecting microscopic correlations to macroscopic response.
+description: Meta-orchestrator for correlation function analysis. Routes to mathematical foundations, physical systems, computational methods, and experimental data interpretation skills. Use when computing correlation functions, analyzing DLS/SAXS/WAXS/GISAXS or XPCS data (in situ synchrotron scattering, g₂, two-time correlation, aging), implementing FFT-based or XPCS correlators, or connecting microscopic correlations to macroscopic response. Also lists the fitting, uncertainty, data-container, signal-processing and figure skills that scattering workflows need.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -34,6 +34,12 @@ Numerical computation: FFT-based correlators, Monte Carlo estimators, and GPU-ac
 ### [Correlation Experimental Data](../correlation-experimental-data/SKILL.md)
 Experimental analysis: noise correction, resolution deconvolution, and fitting correlation models to scattering data.
 
+### [GISAXS DWBA Fitting](../gisaxs-dwba-fitting/SKILL.md)
+Modelling and fitting grazing-incidence patterns: the Yoneda band, the four distorted-wave terms, BornAgain set-up, and when the Born approximation is not enough.
+
+### [Rheo-XPCS](../rheo-xpcs/SKILL.md)
+XPCS under shear or flow: which q sees advection, the beam-profile envelope on g₂, oscillatory, start-up and step two-time protocols, clock synchronisation.
+
 > **Python `freud` ecosystem** (RDF / S(q) / Steinhardt / F(q,t) / neighbor lists): see `correlation-physical-systems` for worked examples + `correlation-computational-methods` for algorithmic notes. No native Julia equivalent — Julia users go through `PythonCall.jl` per the handoff pattern in `chaos-attractors`.
 
 ## Routing Decision Tree
@@ -52,6 +58,19 @@ What is the correlation analysis task?
 |
 +-- Analyze experimental scattering / spectroscopy data?
 |   --> science-suite:correlation-experimental-data
+|       (in situ SAXS/WAXS/GISAXS reduction and models, time-resolved series, XPCS g2 and two-time fits)
+|
++-- Model or fit a grazing-incidence (GISAXS) pattern: Born versus DWBA, Yoneda band, BornAgain?
+|   --> science-suite:gisaxs-dwba-fitting (reduction first: correlation-experimental-data)
+|
++-- XPCS while the sample is sheared or flowing (advective decay, stroboscopic or start-up two-time maps)?
+|   --> science-suite:rheo-xpcs (g2 fits: correlation-experimental-data)
+|
++-- Compute g2 or two-time maps from detector frames?
+|   --> science-suite:correlation-computational-methods (references/xpcs-correlators.md)
+|
++-- Why g2 = 1 + beta|g1|^2, speckle or photon-count statistics?
+|   --> science-suite:correlation-math-foundations (references/intensity-correlations.md)
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to statistical-physicist for open-ended triage, or clarify the
@@ -66,6 +85,23 @@ What is the correlation analysis task?
 | Structure factor, critical exponents | `science-suite:correlation-physical-systems` |
 | FFT correlators, MC estimators | `science-suite:correlation-computational-methods` |
 | Noise correction, model fitting | `science-suite:correlation-experimental-data` |
+| SAXS/WAXS/GISAXS reduction, in situ series, XPCS g₂ fits | `science-suite:correlation-experimental-data` |
+| Multi-tau, two-time maps, pixel-group errors | `science-suite:correlation-computational-methods` |
+| Siegert relation, speckle statistics, aging definitions | `science-suite:correlation-math-foundations` |
+| Network, gel, nanocomposite signatures; Γ(q) scaling | `science-suite:correlation-physical-systems` |
+| GISAXS DWBA modelling and fitting (Yoneda band, four terms, BornAgain) | `science-suite:gisaxs-dwba-fitting` |
+| Shear- or flow-coupled XPCS (advective envelope, stroboscopic and start-up protocols) | `science-suite:rheo-xpcs` |
+
+## Companion Skills for Scattering Workflows
+
+Outside this hub (data and fitting side, reached through `ml-and-data-science`):
+
+- [nlsq-core-mastery](../nlsq-core-mastery/SKILL.md): weighted fits of relaxation curves, covariance and correlation matrix of parameters, warm start for NUTS.
+- [data-analysis](../data-analysis/SKILL.md): Poisson error propagation through a reduction, Bayesian fits with NumPyro and ArviZ diagnostics.
+- [zarr-cloud-arrays](../zarr-cloud-arrays/SKILL.md): HDF5/NeXus layouts and chunked Zarr stores for detector-frame time series.
+- [signal-processing](../signal-processing/SKILL.md): lock-in demodulation of stimulus-modulated series, baselines, peak finding, irregular time stamps.
+- [scientific-visualization](../scientific-visualization/SKILL.md): conventions for I(q), g₂ with residuals, two-time maps, GISAXS panels.
+- [parameter-identifiability](../parameter-identifiability/SKILL.md): whether τ, β, the amplitude or mode parameters of a g₂ fit are determined by the lag window and the noise (profile likelihood, Fisher information).
 
 ## Checklist
 
@@ -74,5 +110,11 @@ What is the correlation analysis task?
 - [ ] Check ergodicity assumptions when applying time-average = ensemble-average
 - [ ] Use FFT-based methods (O(N log N)) rather than direct summation (O(N²))
 - [ ] Confirm statistical uncertainty estimates are included in all fitted parameters
+- [ ] For XPCS: check stationarity (two-time map) before reading a stretched exponent, and the normalization (pixel-ensemble, symmetric) before reading a plateau
+- [ ] For in situ scattering: one calibration and mask per series, Poisson variance carried through every subtraction, radiation-damage control
 - [ ] Validate computational correlators against analytic results for simple test cases
 - [ ] Account for finite-size effects in simulation correlation lengths near criticality
+
+## Further reading in this skill
+
+This hub has no `references/` directory of its own. Scattering and XPCS material lives in the sub-skills: `correlation-experimental-data/references/` (reduction, models, in situ series, XPCS analysis), `correlation-computational-methods/references/xpcs-correlators.md` (estimators) and `correlation-math-foundations/references/intensity-correlations.md` (Siegert and speckle statistics).

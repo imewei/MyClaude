@@ -1,7 +1,7 @@
 ---
 name: network-coupled-dynamics
 disable-model-invocation: true
-description: Coupled dynamics on networks with NetworkDynamics.jl (Julia) and JAX sparse graph operations. Covers Kuramoto synchronization, master stability function, chimera states, epidemic models (SIR/SIS), graph Laplacian dynamics, and synchronization order parameters. Use Julia for small networks (<1K nodes), JAX for large-scale GPU simulation (>1K nodes). Use when modeling coupled oscillators on graphs, analyzing synchronization transitions, or simulating epidemic spreading on networks.
+description: Coupled dynamics on networks with NetworkDynamics.jl (Julia) and JAX sparse graph operations. Covers Kuramoto synchronization, master stability function, chimera states, epidemic models (SIR/SIS), graph Laplacian dynamics, synchronization order parameters, and adaptive networks (edge weights or bond strengths as slow variables, adaptation versus relaxation timescales, basins as stored memories, bifurcation view of memory capacity). Julia for small networks (<1K nodes), JAX for large-scale GPU simulation (>1K nodes). Use when modeling coupled oscillators on graphs, synchronization transitions, epidemic spreading, or a network model of an adaptive material. Learning rules go to physical-learning-systems; bond-exchange rheology to transient-networks-and-can.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -32,7 +32,8 @@ For the underlying spectral graph theory (Laplacian eigenvalues, algebraic conne
 ### Julia (Graphs.jl)
 
 ```julia
-using Graphs, LinearAlgebra, SparseArrays
+using Graphs, LinearAlgebra, SparseArrays, Random
+Random.seed!(0)                       # explicit seed for the random generators below (illustrative, not run)
 
 # Standard topologies
 g_er = erdos_renyi(N, p)              # random graph
@@ -58,27 +59,7 @@ end
 
 ### JAX (Sparse BCOO)
 
-```python
-import jax
-import jax.numpy as jnp
-from jax.experimental.sparse import BCOO
-
-def build_sparse_laplacian(edge_list, weights, n_nodes):
-    """Construct graph Laplacian as BCOO sparse matrix from edge list."""
-    src, dst = edge_list[:, 0], edge_list[:, 1]
-    # Off-diagonal: -w_{ij}
-    indices = jnp.concatenate([
-        jnp.stack([src, dst], axis=1),
-        jnp.stack([dst, src], axis=1),
-    ])
-    off_diag = jnp.concatenate([-weights, -weights])
-    # Diagonal: sum of incident weights
-    deg = jnp.zeros(n_nodes).at[src].add(weights).at[dst].add(weights)
-    diag_indices = jnp.stack([jnp.arange(n_nodes)] * 2, axis=1)
-    all_indices = jnp.concatenate([indices, diag_indices])
-    all_data = jnp.concatenate([off_diag, deg])
-    return BCOO((all_data, all_indices), shape=(n_nodes, n_nodes))
-```
+Sparse-BCOO weighted Laplacian from an edge list (large networks): `references/kuramoto-chimera-epidemic-code.md`.
 
 ## Kuramoto Model
 
@@ -101,84 +82,9 @@ $$K_c = \frac{2}{\pi \, g(0)}$$
 
 where g(0) is the natural frequency distribution evaluated at the mean.
 
-### Julia (NetworkDynamics.jl)
+### Implementations
 
-```julia
-using NetworkDynamics, OrdinaryDiffEq, Graphs
-
-function kuramoto_vertex!(dv, v, edges, p, t)
-    omega = p[1]
-    dv[1] = omega
-    for e in edges
-        dv[1] += e[1]  # sum coupling from edges
-    end
-end
-
-function kuramoto_edge!(e, v_s, v_d, p, t)
-    K = p[1]
-    e[1] = K * sin(v_d[1] - v_s[1])
-end
-
-vert = ODEVertex(; f=kuramoto_vertex!, dim=1)
-edge = StaticEdge(; f=kuramoto_edge!, dim=1, coupling=:antisymmetric)
-
-g = watts_strogatz(100, 6, 0.3)
-nd = network_dynamics(vert, edge, g)
-
-# Natural frequencies from Lorentzian
-omega = tan.(pi .* (rand(nv(g)) .- 0.5))
-p_v = [(w,) for w in omega]
-p_e = [(0.5,) for _ in edges(g)]
-
-theta0 = 2pi .* rand(nv(g))
-prob = ODEProblem(nd, theta0, (0.0, 50.0), (p_v, p_e))
-sol = solve(prob, Tsit5(); saveat=0.1)
-
-# Order parameter
-R(theta) = abs(mean(exp.(im .* theta)))
-R_t = [R(sol[:, i]) for i in 1:size(sol, 2)]
-```
-
-### JAX (Large-Scale GPU)
-
-```python
-import jax
-import jax.numpy as jnp
-from functools import partial
-
-@jax.jit
-def kuramoto_rhs(theta, t, L_data, L_indices, K, omega):
-    """Kuramoto RHS using sparse Laplacian coupling."""
-    n = theta.shape[0]  # static under jit; a traced argument cannot set an array shape
-    src, dst = L_indices[:, 0], L_indices[:, 1]
-    coupling = jnp.zeros(n).at[src].add(
-        K * jnp.sin(theta[dst] - theta[src]) * (-L_data[: len(src)])
-    )
-    return omega + coupling
-
-def order_parameter(theta):
-    """Global synchronization order parameter R(t)."""
-    return jnp.abs(jnp.mean(jnp.exp(1j * theta)))
-
-@partial(jax.jit, static_argnums=(4,))
-def simulate_kuramoto(theta0, K, omega, L_sparse, n_steps, dt=0.01):
-    """Integrate Kuramoto with lax.scan for GPU efficiency."""
-    def step(theta, _):
-        dtheta = kuramoto_rhs(theta, 0.0, L_sparse.data,
-                              L_sparse.indices, K, omega)
-        theta_new = theta + dt * dtheta
-        R = order_parameter(theta_new)
-        return theta_new, R
-    final_theta, R_trace = jax.lax.scan(step, theta0, jnp.arange(n_steps))
-    return final_theta, R_trace
-
-# Sweep over coupling strengths with vmap
-K_values = jnp.linspace(0.0, 5.0, 200)
-sweep_fn = jax.vmap(lambda K: simulate_kuramoto(
-    theta0, K, omega, L_sparse, 5000
-)[1][-1])
-R_final = sweep_fn(K_values)  # R vs K phase diagram
-```
+NetworkDynamics.jl (small networks) and JAX sparse-BCOO `lax.scan` (large networks, `vmap` over `K` for an `R(K)` sweep) code is in `references/kuramoto-chimera-epidemic-code.md`.
 
 ## Master Stability Function (MSF)
 
@@ -218,69 +124,37 @@ $$R_j = \left| \frac{1}{2\delta+1} \sum_{|k-j| \le \delta} e^{i\theta_k} \right|
 
 A bimodal distribution of R_j (one cluster near R ~ 1, another near R << 1) marks a chimera **candidate**. Confirm it by persistence over long integration and by spatially contiguous coherent and incoherent domains.
 
-### Detection and Visualization
+### Detection
 
-```julia
-using CairoMakie
-
-function local_order_param(theta_matrix, delta)
-    N, T = size(theta_matrix)
-    R_local = zeros(N, T)
-    for t in 1:T, j in 1:N
-        neighbors = mod1.(j-delta:j+delta, N)
-        R_local[j, t] = abs(mean(exp.(im .* theta_matrix[neighbors, t])))
-    end
-    return R_local
-end
-
-# Space-time heatmap of local order parameter
-R_loc = local_order_param(theta_history, 5)
-fig = Figure(size=(800, 400))
-ax = Axis(fig[1,1]; xlabel="Time", ylabel="Oscillator index")
-heatmap!(ax, R_loc; colormap=:viridis, colorrange=(0, 1))
-Colorbar(fig[1,2]; colormap=:viridis, label="R_local")
-save("chimera_spacetime.png", fig)
-```
-
-### Bimodal Distribution Detection
-
-```python
-from scipy.signal import find_peaks
-
-def detect_chimera(R_local_snapshot, prominence=0.05):
-    """Detect chimera by checking bimodality of local R distribution."""
-    hist, bin_edges = jnp.histogram(R_local_snapshot, bins=50)
-    peaks, props = find_peaks(hist, prominence=prominence * hist.max())
-    return len(peaks) >= 2  # bimodal => chimera candidate only; check persistence and spatial domains
-```
+Space-time heatmaps of `R_j` and bimodality detection code: `references/kuramoto-chimera-epidemic-code.md`.
 
 ## Epidemic Models on Networks
 
-### SIR with NetworkDynamics.jl
-
-```julia
-function sir_vertex!(dv, v, edges, p, t)
-    beta, gamma = p
-    S, I, R = v[1], v[2], v[3]
-    infection_pressure = sum(e[1] for e in edges; init=0.0)
-    dv[1] = -beta * S * infection_pressure   # dS/dt
-    dv[2] =  beta * S * infection_pressure - gamma * I  # dI/dt
-    dv[3] =  gamma * I                       # dR/dt
-end
-
-function sir_edge!(e, v_s, v_d, p, t)
-    e[1] = v_s[2]  # pass infected fraction of source
-end
-
-sir_v = ODEVertex(; f=sir_vertex!, dim=3)
-sir_e = StaticEdge(; f=sir_edge!, dim=1, coupling=:directed)
-```
+SIR vertex/edge code for NetworkDynamics.jl: `references/kuramoto-chimera-epidemic-code.md`.
 
 ### Basic Reproduction Number on Networks
 
-$$R_0 = \frac{\beta}{\gamma} \cdot \frac{\langle k^2 \rangle}{\langle k \rangle}$$
+SIR on a configuration-model (uncorrelated) graph has a sharp threshold in the per-edge transmissibility `T = beta/(beta + gamma)` (per-edge infection rate `beta`, exponential recovery at rate `gamma`):
 
-where <k> and <k^2> are the first and second moments of the degree distribution. Heterogeneous networks (scale-free) have diverging <k^2>, making epidemic threshold vanishingly small.
+$$T\,\frac{\langle k^2 \rangle - \langle k \rangle}{\langle k \rangle} > 1$$
+
+where <k> and <k^2> are the first and second moments of the degree distribution (Newman 2002). The heterogeneous mean-field SIR form is `R_0 = (beta/gamma)(<k^2> - <k>)/<k>`. The SIS mean-field form `(beta/gamma) <k^2>/<k>` has no `- <k>` and is the wrong threshold for SIR. Scale-free graphs have diverging <k^2>, so the threshold vanishes. The quenched mean-field SIR code in the reference file has threshold `beta/gamma > 1/lambda_max(A)`, which none of these formulas reproduces.
+
+## Adaptive Networks and Memory
+
+Model an adaptive material as fast node dynamics `x_dot = F(x; w)` on slowly changing edge weights `w_dot_e = epsilon * Phi_e(w_e, x_i, x_j)`, a local rule; the bond-kinetics form is `w_dot_e = k_a (w_max - w_e) - k_d(f_e) w_e` with a load-dependent breakage rate. The ratio of `tau_x` (fast relaxation at frozen weights; `1/(sigma * lambda_2)` for diffusive coupling) to `tau_w = 1/epsilon` decides what the model means:
+
+| Ratio | Verdict |
+|---|---|
+| `tau_w >> tau_x` | Memory lives in `w`; frozen-weight tools (MSF, basin counts) are valid |
+| `tau_w ~ tau_x` | Analyse `(x, w)` jointly; frozen-weight results do not apply |
+| `tau_w << tau_x` | Edges track the fast state; no memory beyond it |
+
+- A stored memory is an attractor (basin) of the frozen-weight dynamics: write by changing `w`, read by relaxing from a probe that does not change `w`.
+- Folds (saddle-nodes) bound memories: retention under noise grows as `exp(Delta V / D)`; relaxation slows as `(mu - mu_c)^(-1/2)` near a fold.
+- Hopfield capacity (`P/N` about 0.138 for random patterns) is an analogy, not a material property. Hebbian rules need decay or bounds; physical bonds are symmetric.
+
+Equations, the write/read/erase recipe and a runnable Hopfield example: `references/adaptive-networks-memory.md`. Learning rules (coupled and contrastive learning): `physical-learning-systems`.
 
 ## Ecosystem Selection
 
@@ -300,6 +174,7 @@ where <k> and <k^2> are the first and second moments of the degree distribution.
 | All-to-all coupling assumption | Mean-field K_c formula fails on sparse networks | Use network-specific MSF or numerical sweep for K_c |
 | Finite-size effects | Order parameter R never reaches 0 (scales as 1/sqrt(N)) | Report R with finite-size correction; compare against R_null = 1/sqrt(N) |
 | Chimera vs transient | Apparent chimera dissolves after long integration | Integrate for t > 1000/K; verify persistence with time-windowed R_local |
+| MSF with fast edge adaptation | Wrong stability verdict | Use the frozen-weight MSF only for tau_w >> tau_x |
 
 ## Checklist
 
@@ -310,5 +185,11 @@ where <k> and <k^2> are the first and second moments of the degree distribution.
 - [ ] Ensure master stability function is evaluated for all Laplacian eigenvalues k >= 2
 - [ ] Test chimera persistence by integrating for t > 1000/K with time-windowed local order parameter
 - [ ] Verify bimodal distribution detection uses appropriate prominence threshold
-- [ ] Confirm epidemic R_0 accounts for degree heterogeneity: R_0 = (beta/gamma) * <k^2>/<k>
+- [ ] Use the SIR threshold `T (<k^2> - <k>)/<k> > 1`, `T = beta/(beta + gamma)`, for degree-heterogeneous graphs (not the SIS form)
 - [ ] Use JAX sparse BCOO for networks >1K nodes to avoid dense memory overhead
+- [ ] For adaptive networks, measure `tau_x` and `tau_w` before using frozen-weight analysis; check that the rule has decay or bounds
+
+## Further reading in this skill
+
+- `references/adaptive-networks-memory.md`: two-layer formulation, timescale ratio, basins and folds as memory, write/read/erase recipe. Open it for any network model of a material that adapts.
+- `references/kuramoto-chimera-epidemic-code.md`: NetworkDynamics.jl and JAX implementations of Kuramoto, chimera detection and SIR (moved out of this file).
