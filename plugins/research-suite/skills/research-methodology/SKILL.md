@@ -1,7 +1,7 @@
 ---
 name: research-methodology
 disable-model-invocation: true
-description: Design-phase guide for scientific research — experimental design, hypothesis formulation, power analysis, sample-size justification, ablation planning, and statistical-test selection *before* data collection. This skill should be used when the user asks to "run a power analysis", "justify this sample size", "pick a statistical test", "design an ablation study", "pre-register this experiment", "how many samples do I need", "is a t-test or Mann-Whitney right here", "plan a randomized design", or any design-phase methodology question asked before data is collected. For evaluating existing work, use `research-quality-assessment`; for writing up the finished study, use `scientific-communication`; for systematic reviews or meta-analysis, use `evidence-synthesis`; for reproducing a specific paper, use `research-paper-implementation`. Inside an active research-spark project, Stage 7's `experiment-designer` handles DoE, instrument capability mapping, and pre-registered metrics under stricter artifact conventions.
+description: Design-phase guide for scientific research — experimental design, hypothesis formulation, power analysis, sample-size justification, ablation planning, and statistical-test selection *before* data collection. This skill should be used when the user asks to "run a power analysis", "justify this sample size", "pick a statistical test", "design an ablation study", "pre-register this experiment", "how many samples do I need", "is a t-test or Mann-Whitney right here", "plan a randomized design", "how many specimens do I need", "replicate specimens or repeated scans", "does protocol order matter", "precision of a relaxation time", or any design-phase methodology question asked before data is collected. For evaluating existing work, use `research-quality-assessment`; for writing up the finished study, use `scientific-communication`; for systematic reviews or meta-analysis, use `evidence-synthesis`; for reproducing a specific paper, use `research-paper-implementation`. Inside an active research-spark project, Stage 8's `experiment-designer` handles DoE, instrument capability mapping, pre-registered metrics, memory and aging controls and in situ run plans under stricter artifact conventions.
 ---
 
 # Research Methodology
@@ -34,14 +34,16 @@ The research-spark stack (`research-spark` — 9-stage pipeline + optional theor
 ### Core Principles
 - **Power Analysis**: Conduct power analysis (target 0.80) to justify sample sizes *before* data collection. Post-hoc power is not informative.
 - **Ablation Studies**: Systematically remove components to quantify their individual contributions to the overall result.
-- **Baseline Comparisons**: Compare against multiple state-of-the-art baselines to ensure fair and rigorous evaluation.
+- **Baseline Comparisons**: Compare against the field's standard baselines and controls (for materials work: untrained or unaged specimens, an idle control, a conventional reference) to ensure fair and rigorous evaluation.
 - **Pre-registration**: Register hypotheses, analysis plan, and success criteria on OSF or PROSPERO before looking at data. Downstream this blocks HARKing and p-hacking without needing discipline.
 
 ### Design Checklist
 - [ ] Research question clearly stated as a testable hypothesis (null + alternative).
 - [ ] Sample size justified via formal power analysis for the target effect size.
 - [ ] Independent, dependent, and control variables explicitly listed.
-- [ ] Randomization and (where feasible) blinding plan specified.
+- [ ] Randomization and (where feasible) blinding plan specified. Where history persists (aging, training, memory), protocol order is randomised or counterbalanced with a verified reset.
+- [ ] Unit of replication named (the specimen, not the scan) and the sample size planned on it.
+- [ ] Precision target for key estimates (a relaxation time, an exponent) stated, not only a test power.
 - [ ] Systematic parameter-space exploration plan (grid, random, or Bayesian optimization).
 - [ ] Interaction effects explicitly modeled, not assumed additive.
 - [ ] Pre-registration filed where field conventions permit.
@@ -58,6 +60,7 @@ Choose the test *before* seeing the data. Adjusting the test to the data distrib
 - **Paired measurements**: paired t-test or Wilcoxon signed-rank.
 - **Correlation**: Pearson if linear + normal; Spearman or Kendall for monotonic but nonlinear.
 - **Regression**: linear/logistic/mixed-effects/survival depending on outcome type and data structure.
+- **Nested measurements** (scans within specimens within batches): mixed-effects with a specimen random effect, or one value per specimen. Positive quantities such as relaxation times and rates: analyse on a log scale unless there is a reason not to.
 
 ### Assumption Checks
 
@@ -77,13 +80,17 @@ When the design involves multiple tests, commit to the correction scheme in adva
 
 ## 3. Effect Size and Uncertainty
 
-Report effect sizes *and* confidence intervals, not p-values alone.
+Report effect sizes *and* confidence intervals, not p-values alone. For ratio quantities (relaxation times, moduli) report the ratio with its interval.
 
 - **Standardized effect sizes**: Cohen's d (two groups), η² (ANOVA), R² (regression), odds ratio (logistic).
 - **95% confidence intervals** on all primary estimates.
 - **Error bars**: clarify SD vs SEM vs CI explicitly in figure legends — these are routinely conflated.
 
 A small p-value with a tiny effect size is a statistical fact, not a scientific finding. The effect size carries the practical meaning.
+
+## Worked domain notes: history-dependent soft matter
+
+For memory, aging, training and physical-learning studies: the specimen is the unit of replication, protocol order is a factor, and a relaxation time or exponent needs a planned interval width, not only a power calculation. `references/soft-matter-examples.md` has a simulation of the false-positive inflation from treating scans as replicates (41% against a nominal 5%), ratio-scale analysis, the limits of three-specimen designs and a pre-registration list for a memory study. Controls, order and reset, and in situ run plans (dose budget, log-spaced sampling, XPCS checks) are in `../experiment-designer/references/`. Technical depth: `science-suite:statistical-physics-hub` and `science-suite:continuum-mechanics-and-rheology`.
 
 ## Related skills
 

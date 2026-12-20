@@ -3,7 +3,7 @@ Research Suite
 
 Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), and ``research-practice`` (general methodology hub).
 
-**Version:** 4.1.0 | **2 Agents** | **2 Registered Commands** | **5 Registered Skills → 14 Sub-skills** | **4 Hook Events**
+**Version:** 4.1.0 | **2 Agents** | **2 Registered Commands** | **5 Registered Skills → 15 Sub-skills** | **4 Hook Events**
 
 Created in v3.4.0 by extracting ``research-expert`` plus 5 methodology skills from ``science-suite`` and adding the research-spark pipeline (new orchestrator + 7 stage-specialist skills + ``_research-commons`` resource hub).
 
@@ -87,7 +87,7 @@ research-practice Hub (methodology)
 
 For free-form methodology questions that are neither structured pipelines nor peer reviews.
 
-Hub: research-practice (5 sub-skills)
+Hub: research-practice (6 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for the research lifecycle. Routes to the appropriate phase-aligned specialist.
@@ -97,6 +97,7 @@ Meta-orchestrator for the research lifecycle. Routes to the appropriate phase-al
 - ``research-paper-implementation`` — **Reproduce phase.** Translate a published paper's methods + appendix into runnable code.
 - ``scientific-communication`` — **Write-up phase.** IMRaD structure, abstracts (see ``_research-commons/templates/abstract.md``), technical reports.
 - ``evidence-synthesis`` — **Synthesize phase.** PRISMA systematic reviews, meta-analysis (effect-size pooling, I^2/Q heterogeneity), GRADE evidence grading.
+- ``beamtime-experiment-log`` — **Run phase.** Pre-run record, per-scan entries and post-run reconciliation for beamtime and experiment series, with a stdlib checker (``scripts/check_log.py``).
 
 Phase to research-spark stage mapping
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

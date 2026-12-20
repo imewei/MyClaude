@@ -1,7 +1,7 @@
 ---
 name: spark-articulator
 disable-model-invocation: true
-description: Stages 1-3 of the research-spark pipeline. Turns sparse, disconnected or fragmentary notes into a portfolio of 5-10 competing candidate research ideas by decomposing them into knowledge primitives with epistemic tags, mapping the relationships between them, and applying ten intellectual operations, without searching any literature and without converging on one problem statement. Use whenever the user shares scattered notes, "I have a pile of observations", a rough idea, odd results, half-formed questions, or asks to brainstorm research directions, "what could this become", "what could I do with this", "help me find a good research question", "I had this thought about...", "rough idea:", "what if we could...", "I've been wondering whether...", or "I'm stuck on where to start". Also the entry point when the orchestrator advances to Stage 1, 2 or 3. Anything the notes do not contain is reported as an empty category, which is a finding.
+description: Stages 1-3 of the research-spark pipeline. Turns sparse, disconnected or fragmentary notes into a portfolio of 5-10 competing candidate research ideas by decomposing them into knowledge primitives with epistemic tags, mapping the relationships between them, and applying ten intellectual operations, without searching any literature and without converging on one problem statement. Use whenever the user shares scattered notes, "I have a pile of observations", a rough idea, odd results, half-formed questions, or asks to brainstorm research directions, "what could this become", "what could I do with this", "help me find a good research question", "I had this thought about...", "rough idea:", "what if we could...", "I've been wondering whether...", or "I'm stuck on where to start", including rheology, scattering or beamtime notes ("turn these notes into a research question", "what could these data mean"). Also the entry point when the orchestrator advances to Stage 1, 2 or 3. Anything the notes do not contain is reported as an empty category, which is a finding.
 ---
 
 # spark-articulator
@@ -15,6 +15,7 @@ A single early problem statement is the fastest way to a feasible but uninterest
 ## Rules for all three stages
 - Never invent a fact, dataset, effect size, mechanism or citation. When a step needs something the notes lack, mark it Unknown, list it as an empty category, or put it under a card's Evidence required. At most three targeted questions to the user; then proceed.
 - Running several stages in one conversation: at the start of each, re-read its inputs and take that stage's role fresh. Do not defend the earlier stage's output.
+- Soft-matter, rheology or scattering notes: read [references/soft-matter-examples.md](references/soft-matter-examples.md) for the questions to ask (specimen history, run order, controls, replicates) and seeds for the ten operations.
 - Artifacts go in `artifacts/`. Time boxes are defaults; overriding one needs a logged reason in `_state.yaml`.
 - `<workspace>` is the project folder holding `_state.yaml`. Check each artifact from anywhere (exit 0 pass, 1 findings, 2 usage) and fix findings before the exit gate:
   ```bash
