@@ -1,7 +1,7 @@
 Integration Map
 ===============
 
-How the 3 MyClaude suites (27 agents, 48 registered skills (hubs and workflow skills) routing to 176 sub-skills) connect to each other and to external tools.
+How the 3 MyClaude suites (27 agents, 49 registered skills (hubs and workflow skills) routing to 184 sub-skills) connect to each other and to external tools.
 
 Suite Dependencies
 ------------------
@@ -65,7 +65,7 @@ Intra-Suite Delegation Patterns
 Skill Coverage
 ~~~~~~~~~~~~~~
 
-All 48 registered skills (hubs and workflow skills) route to 176 sub-skills with 100% Expert Agent coverage:
+All 49 registered skills (hubs and workflow skills) route to 184 sub-skills with 100% Expert Agent coverage:
 
 .. list-table::
    :header-rows: 1

@@ -96,7 +96,9 @@ What is the Bayesian inference task?
 +-- Relaxation / kinetics parameters (positive time constants, stretched-exponential
 |   vs multi-mode, label switching, XPCS g2 or DMA fits)?
 |   --> references/relaxation-kinetics-inference.md in this skill, then science-suite:nlsq-core-mastery
-|       (point fit), numpyro-core-mastery (or turing-model-design) and mcmc-diagnostics
+|       (point fit), numpyro-core-mastery (or turing-model-design) and mcmc-diagnostics;
+|       spectrum or mode count --> science-suite:relaxation-spectrum-inference;
+|       are the parameters determined at all --> science-suite:parameter-identifiability
 |
 +-- Event-time / self-exciting / Hawkes data?
 |   --> science-suite:point-processes

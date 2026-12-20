@@ -154,6 +154,8 @@ def main() -> None:
     ri, ti = fresnel(0.25 * np.pi / 180, d, b, wl)
     rf, tf = fresnel(ay, d, b, wl)
     assert np.isclose(1 + ri + rf + ri * rf, ti * tf) and 3.9 < abs(tf) ** 2 <= 4.0
+    # the line above is an algebraic identity of fresnel(); the physical statement is the column limit h -> 0 of island_amplitude
+    assert np.allclose(island_amplitude(0.25 * np.pi / 180, np.array([ay]), d, b, wl, 1e-6), ti * tf, rtol=1e-6)
     print("Yoneda alpha_f / alpha_c =", round(ay / ac["PS"], 4), " |t_f|^2 =", round(float(abs(tf) ** 2), 3))
 
     # islands on a substrate (delta 5e-6, 12 keV, alpha_c = 0.181 deg): the four-term sum has its maximum at alpha_c only for

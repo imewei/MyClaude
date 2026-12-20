@@ -190,7 +190,7 @@ def main() -> None:
         q1, q3 = np.percentile(est, [25, 75])
         print(f"{name:5s} coverage of the nominal 95% interval for ln tau: profile {cov_p / 200:.3f}, Wald {cov_w / 200:.3f}; "
               f"sd of the MLE / Cramer-Rao sd {np.std(est) / crb:.2f}, interquartile-based {(q3 - q1) / 1.349 / crb:.2f}")
-        assert cov_p / 200 >= 0.88
+        assert cov_p / 200 >= 0.92  # nominal 0.95, binomial sd 0.015 on 200 draws: an interval built at the 90 % level (about 0.90) fails
         assert cov_w / 200 > 0.92 if name == "wide" else cov_w / 200 < cov_p / 200 - 0.03
         assert 0.8 < (q3 - q1) / 1.349 / crb < 1.3  # the spread is of the order of the bound in both windows
     t = np.geomspace(*WIN["wide"], N)
@@ -301,6 +301,14 @@ def main() -> None:
     print(f"design: best added time {cand[i]:.3g} tau-units (window ends at {WIN['short'][1]}); linearised sd(ln tau) "
           f"{np.sqrt(Fi[1, 1]):.3f} -> {np.sqrt(Fi[1, 1] - gain[i]):.3f}; profile width of ln tau after refit: {w_before:.2f} -> {w_after:.2f}")
     assert cand[i] > WIN["short"][1] and w_after < w_before / 3
+    # 9. boundary: a normal mean constrained to mu >= 0 and tested at mu = 0 has Delta = max(z, 0)^2, z ~ N(0, 1): a
+    #    half-half mixture of a point mass at 0 and chi2_1 (Chernoff 1954; Self and Liang 1987), so its 95% quantile is the
+    #    90% point of chi2_1, 2.71, not the 95% point 3.84. Valid with the other parameters interior and identified.
+    z = np.random.default_rng(2024).standard_normal(2_000_000)
+    delta = np.maximum(z, 0.0) ** 2
+    q95, p0 = float(np.quantile(delta, 0.95)), float(np.mean(delta == 0))
+    print(f"boundary: P(Delta = 0) {p0:.3f}, 95% quantile {q95:.3f} (chi2_1 90% point {chi2.ppf(0.9, 1):.3f}, 95% point {C1:.2f})")
+    assert abs(p0 - 0.5) < 2e-3 and abs(q95 - chi2.ppf(0.9, 1)) < 0.05
     print("all self-checks passed")
 
 

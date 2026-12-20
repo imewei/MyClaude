@@ -1,7 +1,7 @@
 ---
 name: network-coupled-dynamics
 disable-model-invocation: true
-description: Coupled dynamics on networks with NetworkDynamics.jl (Julia) and JAX sparse graph operations. Covers Kuramoto synchronization, master stability function, chimera states, epidemic models (SIR/SIS), and adaptive networks (edge weights or bond strengths as slow variables, adaptation versus relaxation timescales, basins as stored memories, bifurcation view of memory capacity). Julia for small networks (<1K nodes), JAX for large-scale GPU simulation (>1K nodes). Use when modeling coupled oscillators on graphs, synchronization transitions, epidemic spreading, or a network model of an adaptive material. Learning rules go to physical-learning-systems; bond-exchange rheology to transient-networks-and-can.
+description: Coupled dynamics on networks with NetworkDynamics.jl (Julia) and JAX sparse graph operations. Covers Kuramoto synchronization, master stability function, chimera states, epidemic models (SIR/SIS), graph Laplacian dynamics, synchronization order parameters, and adaptive networks (edge weights or bond strengths as slow variables, adaptation versus relaxation timescales, basins as stored memories, bifurcation view of memory capacity). Julia for small networks (<1K nodes), JAX for large-scale GPU simulation (>1K nodes). Use when modeling coupled oscillators on graphs, synchronization transitions, epidemic spreading, or a network model of an adaptive material. Learning rules go to physical-learning-systems; bond-exchange rheology to transient-networks-and-can.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

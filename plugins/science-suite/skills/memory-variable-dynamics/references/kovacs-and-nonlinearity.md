@@ -41,4 +41,4 @@ Replace the total `T_f = δ` by each mode's own `T_f,i = δ_i/w_i` in `Θ` (so e
 
 ## 5. Statement to carry
 
-For this model class: the hump needs a spread of relaxation times and no nonlinearity of the rate creates it; linear kinetics fix its sign and, given `w_i` and `τ_i`, its height; a structure-dependent `τ` shared by all modes moves it in time and distorts its shape without changing its height; within the tested class only a mode-specific nonlinearity changes the height and the up-down asymmetry of heights.
+For this model class: the hump needs a spread of relaxation times and no nonlinearity of the rate creates it; linear kinetics fix its sign and, given `w_i` and `τ_i`, its height; a structure-dependent `τ` shared by all modes moves it in time and distorts its shape without changing its height, when conditions (i) to (iv) hold (a finite-rate ramp changes the height slightly: 0.4364 against 0.4398); within the tested class only a mode-specific nonlinearity changes the height of instantaneous-step protocols and the up-down asymmetry of heights.

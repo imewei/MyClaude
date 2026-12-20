@@ -91,7 +91,7 @@ print(az.compare(idatas))     # pointwise; the 0.x argument `ic="loo"` raises in
 2. Residuals against `log t`: structure means misfit; lag-1 autocorrelation of residuals as a test statistic (should be near the value under the noise model).
 3. Discrepancy statistics: early-time slope `d ln y/d ln t`, long-time plateau, half-time `t_1/2`, area under the curve; posterior predictive p-values near 0 or 1 flag misfit (heuristic).
 4. **Predict an unseen protocol** (another amplitude, temperature after shifting, waiting time, `q`), including the noise and the hierarchical spread.
-5. Standard plots: `az.plot_ppc` in ArviZ 0.x; in 1.x `plot_ppc` does not exist and `plot_ppc_dist` is the replacement (`plot_loo_pit` in 1.x: [verify]). `mcmc-diagnostics` does not cover the PPC plot rename, so check the installed ArviZ.
+5. Standard plots: `az.plot_ppc` in ArviZ 0.x; in 1.x `plot_ppc` does not exist and `plot_ppc_dist` is the replacement (`plot_loo_pit` exists in arviz-plots 1.3.2; read in its source, not run). `mcmc-diagnostics` does not cover the PPC plot rename, so check the installed ArviZ.
 
 ## 6. Diagnostics (mandatory in this stack)
 
@@ -102,7 +102,7 @@ Use at least 4 chains, dispersed initial values, and report all of the following
 | R-hat | < 1.01 for every parameter | `az.rhat(idata)`, `az.summary(idata)` |
 | Bulk and tail ESS | > 400 each (4 chains, >= 100 per chain) | `az.ess(idata, method="bulk")` and `method="tail"` |
 | Divergences | 0, or explained and removed by reparameterising | `idata.sample_stats["diverging"].sum()` |
-| BFMI | > 0.3 per chain | `az.bfmi(idata)`; plot with `az.plot_energy(idata)` [verify the plot name in ArviZ 1.x] |
+| BFMI | > 0.3 per chain | `az.bfmi(idata)`; plot with `az.plot_energy(idata)` (the 1.x name; read in the arviz-plots source, not run) |
 | Max tree depth hits | rare | NumPyro extra fields |
 
 With label switching or merging modes, compute R-hat and ESS on permutation-invariant quantities (`G(t)` at selected times, the weighted mean `log tau`), not on `tau_i`.
@@ -111,7 +111,7 @@ With label switching or merging modes, compute R-hat and ESS on permutation-inva
 
 1. **NLSQ point fit** in a bounded, log-parameterised model on a log-time grid (`from nlsq import fit`; `popt, pcov = fit(f, xdata, ydata, p0=p0, bounds=(lo, hi))`, `f` written with `jax.numpy`; `workflow="auto_global"` runs a multi-start and requires `bounds`; see `nlsq-core-mastery`). Multi-modal landscapes are normal for sums of exponentials: start from several log-spaced `tau` guesses and keep the lowest cost.
 2. **Read `pcov`** as an identifiability screen: a singular or huge covariance, or two `tau` that merge, means too many modes. Reduce `M` or fix parameters before sampling.
-3. **Initialise NUTS** from the NLSQ solution (`NUTS(model, init_strategy=init_to_value(values=...), dense_mass=True, target_accept_prob=0.9)`) to skip long warm-up. All chains then share one start, which can hide separated modes: also run a check with the default dispersed initialisation, or give each chain a different NLSQ local optimum. `MCMC.run(init_params=...)` takes UNCONSTRAINED values for a model kernel, whereas `init_to_value` takes constrained site values: map each NLSQ optimum with `numpyro.infer.util.unconstrain_fn` and stack along a leading chain axis [verify the exact helper name and signature in the installed NumPyro].
+3. **Initialise NUTS** from the NLSQ solution (`NUTS(model, init_strategy=init_to_value(values=...), dense_mass=True, target_accept_prob=0.9)`) to skip long warm-up. All chains then share one start, which can hide separated modes: also run a check with the default dispersed initialisation, or give each chain a different NLSQ local optimum. `MCMC.run(init_params=...)` takes UNCONSTRAINED values for a model kernel, whereas `init_to_value` takes constrained site values: map each NLSQ optimum with `numpyro.infer.util.unconstrain_fn` and stack along a leading chain axis (`unconstrain_fn(model, model_args, model_kwargs, params)`, an experimental NumPyro interface; read in the source, not run).
 4. **Do not treat NLSQ error bars as the answer.** They are local, symmetric and positive-parameter-blind; use them only to size priors and initial values.
 5. **Report** the diagnostics table, posterior predictive checks and permutation-invariant summaries.
 

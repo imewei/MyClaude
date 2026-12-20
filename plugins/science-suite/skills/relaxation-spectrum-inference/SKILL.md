@@ -39,7 +39,7 @@ By question: a count of processes needs a continuous spectrum with its band, and
 ## Ill-posedness and what it does to the uncertainty
 
 - The kernels are smooth: the G'' kernel `x/(1 + x^2)`, `x = w tau`, has FWHM 2.63 in ln tau (1.14 decades). Peaks closer than about that width are not separated by a model-free recovery. This is a heuristic scale for separating peaks: below it, at ratio 4, the width of the spectrum was still recovered and a single mode was rejected in every draw.
-- Script (two modes, 5 % noise, 40 points over four decades): at adjacent-time ratio 4 and 1.5 the regularised spectrum shows one peak. With M = 2 imposed, the 90 % range of ln tau over noise draws is 0.07 to 0.12 at ratio 4, but at least 0.9 at ratio 1.5, where the separation is ln 1.5 = 0.41. Tight times at ratio 4 come from assuming M = 2, not from the data alone.
+- Script (two modes, 5 % noise, 40 points over four decades): at adjacent-time ratio 4 and 1.5 the regularised spectrum shows one peak. With M = 2 imposed, the 90 % range of ln tau over noise draws is 0.10 to 0.14 at ratio 4, but at least 0.9 at ratio 1.5, where the separation is ln 1.5 = 0.41. Tight times at ratio 4 come from assuming M = 2, not from the data alone.
 - eta_0 and the strength were recovered to within about 4 % in the same runs (replicate sd of eta_0 under a fixed M = 2: below 1 %). Report functionals, with spread over model choices, not within one.
 - The penalty is a prior: eta_0 is biased low as lam grows (about -1 % to -4 % at the discrepancy value, up to -20 % at ten times it).
 

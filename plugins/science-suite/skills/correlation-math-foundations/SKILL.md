@@ -80,7 +80,7 @@ S(ω) = ∫₋∞^∞ C(t) e^(-iωt) dt
 | Field | g₂ - 1 |
 |-------|--------|
 | Gaussian, ergodic (homodyne) | β\|g₁\|² |
-| Static speckle plus dynamic fraction f, pixel-ensemble average | β[(1-f) + f g₁,d]² |
+| Static speckle plus dynamic fraction f, pixel-ensemble average | β\|(1-f) + f g₁,d\|² |
 | Deterministic reference field, dynamic fraction f (heterodyne) | β[2f(1-f) Re g₁,d + f²\|g₁,d\|²] |
 
 Counts: var(k) = k̄ + βk̄²; g₂(0) - 1 = β + 1/k̄ (shot noise, exclude τ = 0). Two-time: C(t₁,t₂) reduces to g₂(τ) by band average only if it depends on t₂ - t₁ alone; aging gives τ_c ∝ t_w^μ. Finite exposure T multiplies β by 2(e^(-x) - 1 + x)/x², x = 2ΓT, for exponential g₁. Derivations, assumptions and a numerical check: `references/intensity-correlations.md`.

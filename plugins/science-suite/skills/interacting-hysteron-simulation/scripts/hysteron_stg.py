@@ -45,7 +45,9 @@ class Hysterons:
     def relax(self, s: Arr, u: float, rule: str = "max") -> tuple[Arr, int]:
         """Avalanche at fixed u. rule 'max'/'min': flip the most/least overshooting unstable hysteron first."""
         s = s.copy()
-        for flips in range(2**self.n + 1):
+        seen = {s.tobytes()}  # the flip rule is deterministic, so a repeated state is a cycle: it never ends
+        flips = 0
+        while True:
             ov = self.over(s, u)
             k = np.flatnonzero(ov >= 0)
             if k.size == 0:
@@ -54,7 +56,10 @@ class Hysterons:
             i = int(k[np.argmax(ov[k])] if rule == "max" else k[np.argmin(ov[k])])
             self.min_gap = min(self.min_gap, float(np.abs(np.delete(ov, i)).min(initial=np.inf)))
             s[i] = 1.0 - s[i]
-        raise RuntimeError("avalanche does not terminate (non-reciprocal J)")
+            flips += 1
+            if s.tobytes() in seen:
+                raise RuntimeError("avalanche does not terminate (non-reciprocal J)")
+            seen.add(s.tobytes())  # shortcut: a long transient before the cycle costs memory, one entry per flip
 
     def event(self, s: Arr, up: bool) -> tuple[float, int]:
         """Next switching drive and the hysteron that triggers it, for a state stable at the current drive."""
@@ -427,11 +432,12 @@ def main() -> None:
 
     # 8. read-out of a trained amplitude (A_t = 0.6): first-read-cycle change d1 and repeat change d2, N = 60
     grid = [0.2, 0.4, 0.5, 0.55, 0.6, 0.65, 0.7, 0.8, 1.0, 1.3]
-    for kind, j in [("none", 0.0), ("ferro", 0.04), ("mixed", 0.2)]:
+    for kind, j in [("none", 0.0), ("ferro", 0.01), ("mixed", 0.2)]:  # ferro at 0.04 saturates: all up, d1 = 0 at every amplitude
         d = read_out(family(kind, 60, np.random.default_rng(0), j), 0.6, grid)
         print(f"[8] {kind:5s} N=60 trained at 0.6, read at {grid}:\n      d1 = {[x[0] for x in d]}\n      d2 = {[x[1] for x in d]}")
         if kind != "mixed":
             assert all(x[1] == 0 for x in d)  # J >= 0: period 1 after one cycle, so a repeat cycle changes nothing
+            assert max(x[0] for x in d) > 0  # the read-out must switch something, or the line above tests nothing
         if kind == "none":
             below, above = [x[0] for x in d[:4]], [x[0] for x in d[6:]]
             assert d[4][0] == 0 and max(below) > 0 and max(below) < max(above)  # zero at A_t, larger beyond it

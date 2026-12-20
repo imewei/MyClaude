@@ -80,14 +80,18 @@ def free_fit(d: Arr, m: int, rng: np.random.Generator, rows: Idx | None = None, 
     return float(np.sqrt(2 * best.cost / rows.size)), np.exp(best.x[:m])[order], np.exp(best.x[m:])[order]
 
 
+NSTART1, NSTART2 = 3, 8  # random starts of the M=1 and M=2 fits: the same for the data, the bootstrap and the size check
+def delta_chi2_12(d: Arr, rng: np.random.Generator) -> float:
+    """Delta chi2 for M = 1 -> 2 with the one fit procedure that is applied to data and to every bootstrap draw."""
+    return float(d.size * (free_fit(d, 1, rng, nstart=NSTART1)[0] ** 2 - free_fit(d, 2, rng, nstart=NSTART2)[0] ** 2) / SIGMA**2)
 def replicates(ratio: float, rng: np.random.Generator, n_rep: int = 30) -> dict[str, Arr]:
     """Refit M=1, 2, 3 on fresh noise: ln tau and eta0 error of M=2, chi2 p-value of M=1, delta chi2 for 1 -> 2 and 2 -> 3."""
     tau_t, clean = two_modes(ratio)
     out: dict[str, list[Arr | float]] = {"ln_tau": [], "eta_err": [], "p1": [], "d12": [], "d23": []}
     for _ in range(n_rep):
         d = clean * np.exp(rng.normal(0, SIGMA, clean.size))
-        r2, g2, t2 = free_fit(d, 2, rng)
-        r1 = free_fit(d, 1, rng, nstart=3)[0]
+        r2, g2, t2 = free_fit(d, 2, rng, nstart=NSTART2)
+        r1 = free_fit(d, 1, rng, nstart=NSTART1)[0]
         r3 = free_fit(d, 3, rng, nstart=6)[0]
         out["ln_tau"].append(np.log(t2))
         out["eta_err"].append(float(g2 @ t2) / float(STRENGTH @ tau_t) - 1)
@@ -177,15 +181,15 @@ if __name__ == "__main__":
     #     the later sections keep their random stream). The critical value is applied to the 30 draws of `rep`.
     brng = np.random.default_rng(7)
     fit1 = kernel(W, t1) @ g1
-    null = []
-    for _ in range(60):
-        db = fit1 * np.exp(brng.normal(0, SIGMA, fit1.size))
-        null.append(db.size * (free_fit(db, 1, brng, nstart=3)[0] ** 2 - free_fit(db, 2, brng, nstart=5)[0] ** 2) / SIGMA**2)
+    null = [delta_chi2_12(fit1 * np.exp(brng.normal(0, SIGMA, fit1.size)), brng) for _ in range(300)]
     crit = float(np.percentile(null, 95))
+    srng = np.random.default_rng(11)  # size: fresh M=1 draws, same procedure, must be rejected about 5 % of the time
+    size = float(np.mean([delta_chi2_12(fit1 * np.exp(srng.normal(0, SIGMA, fit1.size)), srng) > crit for _ in range(60)]))
     detect, gof_reject = float(np.mean(rep["d12"] > crit)), float(np.mean(rep["p1"] < 0.05))
     print(f"bootstrap 95% point of delta chi2 (1 -> 2): {crit:.2f} (chi2(2): 5.99); second mode detected in {detect:.0%} of 30 draws "
-          f"(chi2 goodness of fit: {gof_reject:.0%})")
+          f"(chi2 goodness of fit: {gof_reject:.0%}); false rejections on 60 fresh one-mode draws {size:.0%}")
     assert 2.5 < crit < 12.0  # the naive chi2(2) value is not guaranteed, but here it is close
+    assert size <= 0.2  # nominal 5 % (binomial sd 2.8 % on 60 draws; 10 % seen); a cutoff from a much weaker fit than the data's would fail here
     assert detect > 0.8 and detect > 2 * gof_reject  # a calibrated difference test sees the second mode that chi2 misses
 
     # 3b. Ratio 4: given M = 2 the times are tight (a conditional statement), M = 1 is rejected, M = 3 adds nothing.
@@ -193,7 +197,7 @@ if __name__ == "__main__":
     span = np.ptp(np.percentile(rep["ln_tau"], [5, 95], axis=0), axis=0)
     print(f"ratio 4: 90% range of ln tau {span.round(2)}, M=1 rejected in {np.mean(rep['p1'] < 0.05):.0%}, "
           f"median delta chi2 2->3 {np.median(rep['d23']):.1f}, eta0 error sd {rep['eta_err'].std():.3f}")
-    assert span.max() < np.log(4.0) / 4 and np.mean(rep["p1"] < 0.05) > 0.95 and np.median(rep["d23"]) < 4
+    assert span.max() < 0.2 and np.mean(rep["p1"] < 0.05) > 0.95 and np.median(rep["d23"]) < 4  # 0.14 seen; a quarter of ln 4 would be 0.35
 
     # 3c. The window decides which moments exist: cut the data below 3 rad/s (terminal regime lost) at ratio 4.
     tau_t, clean = two_modes(4.0)
