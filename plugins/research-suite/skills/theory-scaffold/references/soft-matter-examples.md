@@ -80,7 +80,7 @@ print("kovacs check passes")
 
 Limits to check first: the no-training arm reproduces pure aging; the erase protocol resets t_w to zero within tolerance; g_2 from a stationary window agrees with the time-averaged g_2 of a stationary reference sample.
 
-Hubs for detail: `science-suite:statistical-physics-hub` (then glass-and-collective-dynamics) and `science-suite:science-hub` (then correlation-experimental-data).
+Hubs for detail: `science-suite:statistical-physics-hub` (then glass-and-collective-dynamics) and `science-suite:science-hub` (then correlation-analysis, which routes to correlation-experimental-data).
 
 ## 3. Learning or adaptation claim
 

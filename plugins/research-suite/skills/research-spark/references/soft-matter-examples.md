@@ -36,5 +36,5 @@ These suites hold the detail; reach a sibling suite through its hub, not by path
 | Vitrimers, associative networks, bond exchange, sticky Rouse | `science-suite:continuum-mechanics-and-rheology`, then transient-networks-and-can |
 | Aging, rejuvenation, Kovacs | `science-suite:statistical-physics-hub`, then glass-and-collective-dynamics |
 | Memory formation, coupled learning | `science-suite:statistical-physics-hub`, then physical-learning-systems |
-| XPCS two-time correlation, in situ scattering analysis | `science-suite:science-hub`, then correlation-experimental-data |
+| XPCS two-time correlation, in situ scattering analysis | `science-suite:science-hub`, then correlation-analysis (which routes to correlation-experimental-data) |
 | NumPyro models, ArviZ and MCMC diagnostics | `science-suite:bayesian-inference` |

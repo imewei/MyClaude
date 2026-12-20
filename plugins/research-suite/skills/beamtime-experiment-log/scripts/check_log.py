@@ -15,9 +15,11 @@ Finding codes:
     d  timestamp unreadable, without UTC offset or clock source, or out of order
     e  deviation without a reason (`n/a`, `none`, `tbd`, `-` or blank do not count), or
        Planned differing from Actual while the deviation cell says `none` or `n/a`;
-       Actual is exactly `as planned` or `as planned (<source>)`, anything else is a deviation
+       Actual is exactly `as planned` or `as planned (<source>)`, anything else is a deviation;
+       an Actual of `not recorded` is accepted, since an unknown value is not a difference
     f  scan row naming a sample ID, instrument-state record (IS1, ...) or spot that is not
-       in its list; a sample ID repeated in the specimen register
+       in its list; a sample ID repeated in the specimen register; a cumulative dose with
+       no spot index, which leaves the dose at a spot unchecked
     g  cumulative dose falls at the same sample and spot index without a `reset` note
 
 The check proves the form of the log, not that the values are true. It does not verify clock
@@ -30,8 +32,12 @@ shortcut: `as planned (<source>)` accepts any parenthesis without a word of depa
 """
 
 import argparse
+import contextlib
+import io
 import re
 import sys
+import tempfile
+from collections import Counter
 from datetime import datetime
 from itertools import pairwise
 from pathlib import Path
@@ -162,7 +168,7 @@ def _columns(head: list[str], wanted: tuple[str, ...], where: str, out: list[Fin
         return {}
     idx: dict[str, int] = {}
     for key in wanted:
-        hit = next((i for i, h in enumerate(head) if _norm(h).startswith(key)), None)
+        hit = next((i for i, h in enumerate(head) if _norm(h).startswith(key) or (key == "monitor" and _norm(h).startswith("transmission"))), None)
         if hit is None:
             out.append(Finding("a", f"{where}: missing column '{key}'"))
         else:
@@ -245,6 +251,8 @@ def _check_scans(
             if rec.lower() not in states:
                 out.append(Finding("f", f"scan {label}: instrument-state record '{rec}' is not listed under the scan table"))
         dose = c["cumulative dose"]
+        if not _SPOT.search(dose) and not _blank(dose) and not _unknown(dose) and _DOSE.search(dose):
+            out.append(Finding("f", f"scan {label}: cumulative dose '{dose.strip()}' has no spot index (write `<value> (spot <index>)`), so dose at a spot cannot be checked"))
         if sp := _SPOT.search(dose):
             name = f"{sid.strip()} spot {sp.group(1)}"
             key = _norm(name)
@@ -255,15 +263,19 @@ def _check_scans(
                 if val < dose_at.get(key, 0.0) and "reset" not in (dose + dev).lower():
                     out.append(Finding("g", f"scan {label}: cumulative dose {val:g} is below {dose_at[key]:g} already logged at '{name}'; new spot, or say `reset`"))
                 dose_at[key] = val
-    for dup in sorted({v for v in nums if nums.count(v) > 1}):
+    for dup in sorted(v for v, k in Counter(nums).items() if k > 1):
         out.append(Finding("c", f"scan number {dup} appears more than once"))
     for a, b in pairwise(nums):
         if b < a:
             out.append(Finding("c", f"scan {b} is listed after scan {a}"))
     if nums:
-        gaps = sorted(set(range(min(nums), max(nums) + 1)) - set(nums))
+        uniq = sorted(set(nums))
+        gaps = [(a + 1, b - 1) for a, b in pairwise(uniq) if b - a > 1]  # from the interval ends: a typo of 10**9 allocates nothing
+        total = sum(hi - lo + 1 for lo, hi in gaps)
         if gaps:
-            out.append(Finding("c", "missing scan number(s) " + ", ".join(map(str, gaps)) + " (add a row, even for an aborted scan)"))
+            shown = (", ".join(str(n) for lo, hi in gaps for n in range(lo, hi + 1)) if total <= 50
+                     else ", ".join(f"{lo}-{hi}" if hi > lo else str(lo) for lo, hi in gaps[:10]) + f" ... ({total} missing in all)")
+            out.append(Finding("c", f"missing scan number(s) {shown} (add a row, even for an aborted scan)"))
 
 
 def _check_events(lines: list[str], out: list[Finding]) -> None:
@@ -438,6 +450,16 @@ def self_test() -> None:
     s1 = next(ln for ln in lines if ln.startswith("| S1 |"))
     assert hit(check(text.replace(s1, s1 + "\n" + s1, 1)), "f", "'S1' appears more than once")
     assert hit(check(text.replace("Monitor or transmission", "Beam", 1)), "a", "missing column 'monitor'")
+    assert check(text.replace("Monitor or transmission", "Transmission (%)", 1)) == []  # a transmission column is accepted
+    with tempfile.TemporaryDirectory() as tmp:  # a log that is not UTF-8 is unreadable input (exit 2), not a traceback
+        unreadable = Path(tmp) / "bad.md"
+        unreadable.write_bytes(b"\xff\xfe not utf-8")
+        with contextlib.redirect_stderr(io.StringIO()):  # the expected error message is not test output
+            assert main([str(unreadable)]) == 2
+    assert hit(edit(9, ("28 (spot 1)", "28")), "f", "has no spot index")  # a dose without a spot index is flagged, not skipped
+    assert not hit(edit(9, ("28 (spot 1)", "not recorded")), "f", "has no spot index")
+    big = edit(9, ("| 9 |", "| 900000000 |"))  # a typo in the scan number must not allocate the whole interval
+    assert hit(big, "c", "-899999999 ... (") and hit(big, "c", " missing in all)"), big  # intervals, not 9e8 numbers
     # dose may not fall at one sample and spot unless the spot changes or the row says `reset`
     assert hit(edit(9, ("28 (spot 1)", "12 (spot 1)")), "g", "cumulative dose 12")
     assert edit(9, ("28 (spot 1)", "12 (spot 1, reset)")) == []
@@ -475,7 +497,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("give a log file or --self-test")
     try:
         text = Path(args.log).read_text(encoding="utf-8")
-    except OSError as err:
+    except (OSError, UnicodeDecodeError) as err:  # a log that is not UTF-8 is unreadable input, exit 2, not a traceback
         print(f"cannot read {args.log}: {err}", file=sys.stderr)
         return 2
     found = check(text)

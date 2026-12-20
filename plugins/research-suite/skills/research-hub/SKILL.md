@@ -57,6 +57,7 @@ Whose manuscript / whose idea?
 |       +-- Plan a paper reproduction (to run it: /paper-implement or /replicate) → research-suite:research-paper-implementation
 |       +-- Draft a manuscript / report / poster       → research-suite:scientific-communication
 |       +-- Systematic review / meta-analysis / GRADE  → research-suite:evidence-synthesis
+|       +-- Keep or check a beamtime / experiment log  → research-suite:beamtime-experiment-log
 |
 +-- Literature review / survey of a topic?
 |   --> research-suite:lit-review
@@ -75,7 +76,7 @@ Whose manuscript / whose idea?
 |---|---|
 | Peer review, referee report, review someone's paper, journal submission; critique manuscript or assess preprint when the deliverable is a referee-style review; novelty, statistical-claim or data-integrity checks when they are part of a formal referee report (to audit an existing paper without a referee report, use `research-quality-assessment` via `research-practice`) | `research-suite:scientific-review` |
 | Refine my idea, fundable plan, research spark pipeline, continue project, resume stage, back to X work, redo stage N, premortem the plan, novelty or literature check on my idea, rank my ideas, specific aims, minimum viable evidence; design an experiment for my own memory, aging or learning claim, "is my result real", beamtime or run plan, rheology or scattering notes into a question | `research-suite:research-spark` |
-| Study design, planning a paper reproduction (to run one: `/paper-implement` or `/replicate`), write manuscript, evidence synthesis, "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis | `research-suite:research-practice` |
+| Study design, planning a paper reproduction (to run one: `/paper-implement` or `/replicate`), write manuscript, evidence synthesis, beamtime or experiment log (pre-run record, scan log, dose bookkeeping), "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis | `research-suite:research-practice` |
 | Literature review or survey of a topic, "what does the literature say on X", annotated bibliography | `research-suite:lit-review` |
 | Catch up on journal feeds, new-papers digest | user-invoked only: tell the user to run `/research-suite:daily-research-journal` |
 
