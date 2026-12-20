@@ -1,6 +1,6 @@
 ---
 name: daily-research-journal
-description: Catch up on scientific journal RSS feeds in NetNewsWire, screen new articles against 40 research topics, and file evidence-graded paper notes plus a dated research digest into an Obsidian vault through the claude-obsidian engine. Modes - setup, preview (default), catchup, status, review.
+description: Catch up on scientific journal RSS feeds in NetNewsWire, screen new articles against 40 research topics (physical learning, material memory, directed aging, XPCS, vitrimers, rheology), and file evidence-graded paper notes plus a dated research digest into an Obsidian vault through the claude-obsidian engine. Modes - setup, preview (default), catchup, status, review.
 argument-hint: "[setup | preview | catchup | status | review]"
 disable-model-invocation: true
 ---
@@ -142,6 +142,10 @@ number of requests in this conversation.
 - `review`: read notes that already exist in the vault's paper folder (a bounded number; say how many)
   and describe trends across them with links to the notes. Add no fact that is not in a note. This mode
   writes nothing; to keep the synthesis, the user saves it with claude-obsidian's own save skill.
+
+## Domain notes
+
+For papers on memory, aging, physical learning or in situ scattering, write `not reported in the abstract` for the read-out, an aging or drift control, a positive or negative control, the specimen count, a dose test and a stationarity check; without them a claim stays the authors' claim.
 
 ## The personal journal
 

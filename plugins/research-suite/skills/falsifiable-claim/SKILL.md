@@ -1,7 +1,7 @@
 ---
 name: falsifiable-claim
 disable-model-invocation: true
-description: Stages 6 and 7 of the research-spark pipeline. Stage 6 turns the selected primary idea into a seven-component scientific argument (context, limitation, consequence, knowledge gap, central insight, evidence, contribution) and a one-paragraph pitch. Stage 7 builds the research architecture (overarching objective, central research question, central claim typed hypothesis, proposition or evaluation-criteria, a three-aim table, dependency check, Fermi feasibility screen, theory-track decision). Use after 05_selection.md exists, or on phrases like "what is my research question", "write the hypothesis", "specific aims", "structure the aims", "what is my central insight", "write the pitch", "explain why this matters", "is this falsifiable", "what would prove me wrong", "is this even measurable", "order-of-magnitude check", or "turn this into something testable". Use it even when the idea is theoretical, qualitative or design-oriented and a hypothesis does not fit, and it states how the project can fail without forcing a hypothesis.
+description: Stages 6 and 7 of the research-spark pipeline. Stage 6 turns the selected primary idea into a seven-component scientific argument (context, limitation, consequence, knowledge gap, central insight, evidence, contribution) and a one-paragraph pitch. Stage 7 builds the research architecture (overarching objective, central research question, central claim typed hypothesis, proposition or evaluation-criteria, a three-aim table, dependency check, Fermi feasibility screen, theory-track decision). Use after 05_selection.md exists, or on phrases like "what is my research question", "write the hypothesis", "specific aims", "structure the aims", "what is my central insight", "write the pitch", "explain why this matters", "is this falsifiable", "what would prove me wrong", "is this even measurable", "order-of-magnitude check", "turn this into something testable", or, for memory and learning claims, "is this a real memory effect", "memory or aging or drift", "history-dependent response", "what would falsify 'the network learned'". Use it even when the idea is theoretical, qualitative or design-oriented and a hypothesis does not fit, and it states how the project can fail without forcing a hypothesis.
 ---
 
 # falsifiable-claim
@@ -63,6 +63,11 @@ Add the `## Weakest assumption` block, fill `templates/architecture_template.md`
 - **Hypothesis theater.** A threshold or criterion invented to satisfy the checker. If the project is a design or theory aim, change the type.
 - **Aims in a chain.** Aim 3 needing Aim 2 needing Aim 1 to succeed.
 - **Skipping the Fermi screen because the effect feels obvious.** Obvious effects are sometimes orders of magnitude below the noise.
+- **A threshold below the noise.** A `Refuted if` smaller than the replicate-to-replicate spread is met or missed by chance. State it against that spread, with the estimator named.
+
+## Worked domain notes
+
+For memory, history-dependent response, aging or physical-learning claims (adaptive soft matter, rheology, in situ scattering), read `references/memory-and-learning-claims.md` at Stage 6 or 7, before writing the central insight or choosing the claim type. It defines memory against aging, drift, fatigue and linear fading memory, lists the controls and nulls a claim must name, says what falsifies "the network learned", and gives two copy-ready claim blocks. Technical depth: invoke `science-suite:statistical-physics-hub` or `science-suite:continuum-mechanics-and-rheology`.
 
 ## Files
 Under `${CLAUDE_PLUGIN_ROOT}/skills/falsifiable-claim/`: `templates/argument_template.md`, `templates/architecture_template.md`, `templates/claim_schema.md`, `templates/fermi_screen.md`; `scripts/claim_check.py`. `templates/falsifiability_checklist.md` (direct, achievable, pre-specified, distinguishing) is applied in Stage 8 to each hypothesis-type claim, not here.

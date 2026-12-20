@@ -1,7 +1,7 @@
 ---
 name: premortem-critique
 disable-model-invocation: true
-description: Stage 9 of the research-spark pipeline, adversarial review and refinement. Attacks the whole core (01-08, plus T1/T2/T3 if they exist) from eight reviewer perspectives (domain expert, novelty skeptic, theorist, methodologist, statistician, feasibility, funding, impact), grades every objection fatal, major or minor, and forces fatal flaws to be fixed in the earlier artifact (research question, literature search, design) before the concept note is built. Also writes the premortem, the $100k kill switch and the bottleneck route per aim. Use whenever the user says "poke holes in this", "reviewer objections", "what would kill this", "do a premortem", "stress-test the proposal", "is this fundable", "play devil's advocate", "find the fatal flaw", "red-team my idea", or after Stage 8 completes. Success is that an earlier artifact changed, not that the review reads well.
+description: Stage 9 of the research-spark pipeline, adversarial review and refinement. Attacks the whole core (01-08, plus T1/T2/T3 if they exist) from eight reviewer perspectives (domain expert, novelty skeptic, theorist, methodologist, statistician, feasibility, funding, impact), grades every objection fatal, major or minor, and forces fatal flaws to be fixed in the earlier artifact (research question, literature search, design) before the concept note is built. Also writes the premortem, the $100k kill switch and the bottleneck route per aim. Use whenever the user says "poke holes in this", "reviewer objections", "what would kill this", "do a premortem", "stress-test the proposal", "is this fundable", "play devil's advocate", "find the fatal flaw", "red-team my idea", "poke holes in my beamtime plan", "what could go wrong at the beamline", or after Stage 8 completes. Success is that an earlier artifact changed, not that the review reads well.
 ---
 
 # premortem-critique
@@ -32,7 +32,7 @@ Every objection gets one resolution: a scope change, a named validation step, `l
 
 ### 4. Premortem
 
-Assume the project failed two years on and write a past-tense narrative (months, incidents, the ignored first sign), seeded with the fatal and major objections. Cluster the failure modes by root cause (theoretical error, measurement artifact, scale or resource limit, external dependency, timeline mismatch), at least two clusters. Name the cheapest diagnostic that would show each cluster brewing in month 1 or 2, and turn each into a milestone or an edit in 07 or 08, recorded in the `Change made` column. Structure and a worked example: `templates/premortem_template.md`.
+Assume the project failed two years on and write a past-tense narrative (months, incidents, the ignored first sign), seeded with the fatal and major objections. Cluster the failure modes by root cause (theoretical error, measurement artifact, scale or resource limit, external dependency, timeline mismatch), at least two clusters. Name the cheapest diagnostic that would show each cluster brewing in month 1 or 2, and turn each into a milestone or an edit in 07 or 08, recorded in the `Change made` column. Structure and a worked example: `templates/premortem_template.md`. For beamtime-limited in situ work the diagnostic must run before the allocation or in its first shift, not in month 1 or 2; clusters, diagnostics and edits: `references/beamtime-premortem.md`.
 
 ### 5. Kill switch and bottleneck route
 
@@ -68,4 +68,5 @@ Hand back to the orchestrator (`research-spark`) to assemble the concept note wi
 ## References
 
 - `templates/review_template.md`, `templates/premortem_template.md`, `scripts/review_check.py`
+- `references/beamtime-premortem.md`: failure clusters for beamtime-limited in situ work; open it at Stage 9 step 4 when the plan depends on synchrotron scattering
 - Shared: `../_research-commons/templates/hostile_self_audit.md`, `reviewer2_persona.md`, `onepage.md`

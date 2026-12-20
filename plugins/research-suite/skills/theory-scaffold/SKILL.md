@@ -1,7 +1,7 @@
 ---
 name: theory-scaffold
 disable-model-invocation: true
-description: Optional track of the research-spark pipeline, called from Stage 7 (research architecture) when an aim is "explain the mechanism or develop a model" and 07_architecture.md records a Theory track decision of Needed = yes. It is not a numbered stage and never appears in `stages_completed`. Derives a theoretical framework from first principles, formalizes it in LaTeX, checks known limits, and identifies governing dimensionless groups. Triggers on phrases like "derive the equations", "write down the theory for this claim", "formalize the model", "check the limits", "identify the dimensionless groups", "build the Fokker-Planck / Langevin / GLE / variational structure for this", "work out the math for the claim", or when Stage 7 marks the theory track as needed. Also triggers on SciML gray-box specifications where the user needs to draw the boundary between physics-prescribed and learned components. Enforces a stepwise derivation protocol that blocks multi-step mathematical leaps, because that is where symbolic errors concentrate. Produces artifacts/T1_theory.md plus a compilable artifacts/T2_formalism.tex.
+description: Optional track of the research-spark pipeline, called from Stage 7 (research architecture) when an aim is "explain the mechanism or develop a model" and 07_architecture.md records a Theory track decision of Needed = yes. It is not a numbered stage and never appears in `stages_completed`. Derives a theoretical framework from first principles, formalizes it in LaTeX, checks known limits, and identifies governing dimensionless groups. Triggers on phrases like "derive the equations", "write down the theory for this claim", "formalize the model", "check the limits", "identify the dimensionless groups", "build the Fokker-Planck / Langevin / GLE / variational structure for this", "work out the math for the claim", "what equations and limits for a relaxation, aging or learning claim", or when Stage 7 marks the theory track as needed. Also triggers on SciML gray-box specifications where the user needs to draw the boundary between physics-prescribed and learned components. Enforces a stepwise derivation protocol that blocks multi-step mathematical leaps, because that is where symbolic errors concentrate. Produces artifacts/T1_theory.md plus a compilable artifacts/T2_formalism.tex.
 ---
 
 # theory-scaffold
@@ -75,6 +75,10 @@ The prose companion the user re-reads to remember what the theory says; it point
 - **Implicit dimensionless groups.** Write them down even when they feel obvious; a mental list does not transfer to the prototype track.
 - **Gray-box boundary without per-component validation plans.** A component that "learns what the physics does not" is unvalidated until you state what would falsify it in isolation.
 - **Notation drifting from the community's.** The Stage 4 terminology map exists so reviewers can read the formalism.
+
+## Worked domain notes
+
+For relaxation, aging, memory or learning claims in soft matter (polymer networks, rheology, XPCS), read `references/soft-matter-examples.md` at step 1: the equations and assumptions to state first, the limits to check, the dimensionless groups, and the prototype stack. Detail lives in the science suite: invoke `science-suite:continuum-mechanics-and-rheology`, `science-suite:statistical-physics-hub` or `science-suite:science-hub`.
 
 ## Templates and scripts
 

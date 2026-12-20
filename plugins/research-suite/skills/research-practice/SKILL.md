@@ -1,7 +1,7 @@
 ---
 name: research-practice
 disable-model-invocation: true
-description: Meta-orchestrator for the research lifecycle. Routes to specialized skills for *designing* experiments (power analysis, DoE, hypothesis planning), *evaluating* existing work (CONSORT/STROBE/PRISMA, red-flag detection), *reproducing* published papers, *writing* manuscripts (IMRaD, reports), and *synthesizing* literature (PRISMA, meta-analysis, GRADE). This skill should be used when the user asks any open-ended methodology question — "how should I design this study", "is this paper trustworthy", "reproduce this result", "help me write this up", "what does the literature say on X" — and the task is neither a structured artifact-gated pipeline (use `research-spark`) nor a formal journal peer review (use `scientific-review`).
+description: Meta-orchestrator for the research lifecycle. Routes to specialized skills for *designing* experiments (power analysis, DoE, hypothesis planning), *evaluating* existing work (CONSORT/STROBE/PRISMA, red-flag detection), *reproducing* published papers, *writing* manuscripts (IMRaD, reports), and *synthesizing* literature (PRISMA, meta-analysis, GRADE). This skill should be used when the user asks any open-ended methodology question — "how should I design this study", "is this paper trustworthy", "reproduce this result", "help me write this up", "what does the literature say on X", "design a memory or aging study", "plan a beamtime run", "report a relaxation or XPCS result" — and the task is neither a structured artifact-gated pipeline (use `research-spark`) nor a formal journal peer review (use `scientific-review`).
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -94,10 +94,14 @@ What is the task category?
         primary concern and re-enter the routing decision tree.
 ```
 
+## Worked domain notes: soft matter and history-dependent materials
+
+For polymer-network, nanocomposite, memory, aging, physical-learning, rheology and in situ scattering questions, `references/soft-matter-routing.md` maps each request to the skill and the note that hold the detail, and to the science-suite hub for the physics (`science-suite:statistical-physics-hub`, `science-suite:statistical-physics`, `science-suite:continuum-mechanics-and-rheology`, `science-suite:bayesian-inference`). In this domain the specimen is the unit of replication, protocol order is a confound, and memory and learning claims need a read-out and controls that are separate from the training protocol.
+
 ## Checklist
 
 - [ ] For paper implementation, read the methods section *and* appendix fully before writing code — critical details often live in the appendix.
 - [ ] For quality assessment, check sample-size justification and multiple-comparison handling *before* commenting on effect sizes.
 - [ ] For manuscript drafting, align terminology with the target journal's conventions and run `_research-commons/scripts/style_lint.py` before finalizing.
 - [ ] For evidence synthesis, pre-register the inclusion and exclusion criteria on OSF or PROSPERO.
-- [ ] For study design, identify the null and alternative hypotheses, the effect size of interest, and the kill criterion before running power analysis.
+- [ ] For study design, identify the null and alternative hypotheses, the effect size of interest, and the kill criterion before running power analysis. For history-dependent materials also name the unit of replication, the control for ordinary aging and the read-out distinct from the training protocol.

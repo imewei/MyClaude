@@ -1,7 +1,7 @@
 ---
 name: scientific-communication
 disable-model-invocation: true
-description: Structure scientific arguments and write technical reports (IMRaD), abstracts, and grant-style one-pagers. This skill should be used when the user asks to "structure the Introduction", "write the abstract", "IMRaD outline", "turn this into a paper", "draft the methods section", "make a one-pager", "Heilmeier catechism", "tighten the writing", or any request to organize or clarify scientific prose. For peer-review reports targeting a specific journal, use `scientific-review`; for designing the study the methods section will describe, use `research-methodology`; for the Stage 1 compression inside a research-spark project, use `spark-articulator`.
+description: Structure scientific arguments and write technical reports (IMRaD), abstracts, and grant-style one-pagers. This skill should be used when the user asks to "structure the Introduction", "write the abstract", "IMRaD outline", "turn this into a paper", "draft the methods section", "make a one-pager", "Heilmeier catechism", "tighten the writing", "write up the XPCS or SAXS result", "protocol table", "figure for relaxation data", "how to report the uncertainty on a relaxation time", "word the memory claim", or any request to organize or clarify scientific prose. For peer-review reports targeting a specific journal, use `scientific-review`; for designing the study the methods section will describe, use `research-methodology`; for the Stage 1 compression inside a research-spark project, use `spark-articulator`.
 ---
 
 # Scientific Communication
@@ -54,6 +54,10 @@ The standard format for original research papers.
 - **Zotero/Mendeley**: Reference managers.
 - **Style**: Follow journal/conference guidelines (IEEE, APA, Nature).
 
+## Worked domain notes: scattering, rheology and relaxation results
+
+For memory, aging, physical-learning and in situ scattering papers, `references/soft-matter-reporting.md` lists what a reader needs to judge a memory claim (write protocol, separate read-out, aging, drift, positive and negative controls, how it fades, specimen count, results for every specimen), a protocol-table layout, figure conventions for scattering, XPCS, rheology and relaxation data, how to state uncertainty, and how to match the verb to the controls ("consistent with" against "demonstrates"). Technical depth: `science-suite:statistical-physics` and `science-suite:continuum-mechanics-and-rheology`.
+
 ## Shared templates
 
 For the structural details of specific artifacts, consult the shared commons templates:
@@ -76,7 +80,8 @@ For the structural details of specific artifacts, consult the shared commons tem
 
 - [ ] Narrative flow is logical and coherent.
 - [ ] Jargon is defined or avoided.
-- [ ] Figures are referenced in text.
+- [ ] Figures are referenced in text. Error bars say what they are, and specimens and scans are counted separately.
+- [ ] For history-dependent materials: a protocol table gives the full history and the read-out is stated separately from the write protocol.
 - [ ] Citations are accurate and formatted correctly.
 - [ ] Abstract summarizes the entire paper (Background, Methods, Results, Conclusion).
 - [ ] Banned-vocabulary lint passed via `../_research-commons/scripts/style_lint.py` before submission.

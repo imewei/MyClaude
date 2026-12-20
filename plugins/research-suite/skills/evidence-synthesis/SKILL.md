@@ -1,7 +1,7 @@
 ---
 name: evidence-synthesis
 disable-model-invocation: true
-description: Conduct systematic literature reviews (PRISMA), meta-analyses, and evidence grading (GRADE). This skill should be used when the user asks to "systematic review", "meta-analysis", "PRISMA flow diagram", "grade this evidence", "pool effect sizes", "compute I-squared / Q-statistic", "GRADE summary table", "publication-bias funnel plot", or any request to aggregate findings across multiple studies or evaluate evidence quality at the field level. For a structured three-layer literature scan inside an active research-spark project, use `landscape-scanner`; for peer-reviewing a single manuscript, use `scientific-review`.
+description: Conduct systematic literature reviews (PRISMA), meta-analyses, and evidence grading (GRADE). This skill should be used when the user asks to "systematic review", "meta-analysis", "PRISMA flow diagram", "grade this evidence", "pool effect sizes", "compute I-squared / Q-statistic", "GRADE summary table", "publication-bias funnel plot", "weigh evidence across studies with different protocols", or any request to aggregate findings across multiple studies (including small-n soft-matter or materials studies) or evaluate evidence quality at the field level. For a structured three-layer literature scan inside an active research-spark project, use `landscape-scanner`; for peer-reviewing a single manuscript, use `scientific-review`.
 ---
 
 # Evidence Synthesis
@@ -22,8 +22,8 @@ For complex reviews and meta-analyses, delegate to:
 ## Systematic Reviews (PRISMA)
 
 ### Workflow
-1.  **Protocol Registration**: Define inclusion/exclusion criteria (PROSPERO).
-2.  **Search Strategy**: Boolean logic across databases (PubMed, IEEE Xplore, arXiv).
+1.  **Protocol Registration**: Define inclusion/exclusion criteria. PROSPERO takes only reviews with a health-related outcome; for materials topics date and publish the protocol (for example on OSF).
+2.  **Search Strategy**: Boolean logic across databases (PubMed, IEEE Xplore, arXiv; Web of Science or Scopus for materials and soft matter).
 3.  **Screening**: Title/Abstract screening followed by Full-text review.
 4.  **Extraction**: Standardized data extraction forms.
 5.  **Synthesis**: Qualitative or quantitative (meta-analysis) synthesis.
@@ -69,6 +69,10 @@ Funnel plot: effect (x) against standard error (y, axis inverted). Asymmetry sug
 3.  **Indirectness**: Population/intervention differs from PICO.
 4.  **Imprecision**: Wide confidence intervals.
 5.  **Publication Bias**: Missing negative studies.
+
+## Soft-matter and materials evidence
+
+When the studies differ in chemistry, protocol, specimen preparation and read-out, with few specimens each, read `references/soft-matter-examples.md`: when to synthesise without pooling, an extraction table with the controls that matter, a checklist in place of a score, how to compare studies that disagree, and small-n handling.
 
 ## Related skills
 

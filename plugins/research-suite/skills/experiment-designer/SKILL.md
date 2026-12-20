@@ -1,7 +1,7 @@
 ---
 name: experiment-designer
 disable-model-invocation: true
-description: Stage 8 of the research-spark pipeline, Minimum Viable Evidence (MVE). Use when the user asks what evidence would convince a skeptic, how to support a claim, "claim-to-evidence", "design the minimum study", which controls and baselines are needed, what alternative explanations to rule out, what pilot to run first, "plan the experiment", "power analysis", "check instrument capability", "pre-register the metrics", or after Stage 7 (07_architecture.md) completes. Builds the evidence around the claim to be supported, not around the experiment the researcher wants to run. It builds a claim-to-evidence matrix (claim type, evidence required, supporting and refuting evidence, alternative explanations, minimum meaningful outcome), a design table where every control names the alternative it rules out, the smallest pilot that cuts the top uncertainty, and a falsifiability check for hypothesis claims. Optional Detailed plan mode adds an instrument capability map (3x margin rule), pre-registered metrics, power analysis, DoE matrix and risk register when the user wants to proceed toward execution.
+description: Stage 8 of the research-spark pipeline, Minimum Viable Evidence (MVE). Use when the user asks what evidence would convince a skeptic, how to support a claim, "claim-to-evidence", "design the minimum study", which controls and baselines are needed, what alternative explanations to rule out, what pilot to run first, "plan the experiment", "power analysis", "check instrument capability", "pre-register the metrics", "memory protocol", "order effects", "how many specimens", "beamtime run plan", "dose budget", "XPCS stationarity", or after Stage 7 (07_architecture.md) completes. Builds the evidence around the claim to be supported, not around the experiment the researcher wants to run. It builds a claim-to-evidence matrix (claim type, evidence required, supporting and refuting evidence, alternative explanations, minimum meaningful outcome), a design table where every control names the alternative it rules out, the smallest pilot that cuts the top uncertainty, and a falsifiability check for hypothesis claims. Optional Detailed plan mode adds an instrument capability map (3x margin rule), pre-registered metrics, power analysis, DoE matrix and risk register when the user wants to proceed toward execution.
 ---
 
 # experiment-designer
@@ -73,10 +73,22 @@ Contents (steps and criteria in `references/detailed_plan.md`):
 
 - Instrument capability map with the 3x margin rule: `templates/instrument_capability_map.md`; baseline for APS Rheo-XPCS in `references/aps_rheo_xpcs_capabilities.md`.
 - Pre-registered metrics: `templates/metrics_prereg.md`.
-- Controls (positive, negative, null), power analysis (`${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/power_analysis.py`; its two-sample n uses normal quantiles, so it is approximate and too low for a t-test at small n (d=4 returns 1 per group): confirm small-n designs with a noncentral-t calculation), DoE matrix (`templates/doe_matrix.md`, `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/doe_generator.py`), multimodal sequencing (`references/multimodal_sequencing.md`), risk register with early signals (`templates/risk_register.md`), timeline.
+- Controls (positive, negative, null), power analysis (`${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/power_analysis.py`; its two-sample n uses normal quantiles, so it is approximate and too low for a t-test at small n (d=4 returns 1 per group): confirm small-n designs with a noncentral-t calculation; for the interval of a relaxation time or exponent use `references/precision-planning.md`), DoE matrix (`templates/doe_matrix.md`, `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/doe_generator.py`), multimodal sequencing (`references/multimodal_sequencing.md`), risk register with early signals (`templates/risk_register.md`), timeline.
+
+## Domain notes: history-dependent materials and in situ scattering
+
+For memory, aging, training, physical-learning or in situ synchrotron claims, order is a confound and the specimen, not the scan, is the replicate. A memory claim needs a read-out distinct from the write protocol, plus aging, drift, positive and negative controls. Procedure controls (drift sentinel, dose test, order randomisation) go under `### Controls`; design-table controls still need a Stage 4 baseline or a `Replaced baseline:` line; extra `###` headings in `## Detailed plan` must not contain capability map, pre-registered metrics, controls, power analysis or risk register.
+
+### Further reading in this skill
+
+- `references/history-dependent-design.md`: memory and learning claims, order and reset, replicates, drift and aging controls. Open when the study writes or reads a history.
+- `references/in-situ-run-plan.md`: dose budget, kinetics sampling, frozen analysis plan, fallbacks, data management, XPCS checks. Open when the plan uses beamtime.
+- `references/precision-planning.md`: runnable simulation of the interval on a relaxation time or exponent, and the number of specimens. Open at the power-analysis step.
+- Technical depth: `science-suite:statistical-physics-hub`, `science-suite:continuum-mechanics-and-rheology`.
 
 ## Failure modes
 
+- Treating repeated scans on one specimen as replicates.
 - Designing the experiment first and back-filling claims to fit it.
 - A refuting-evidence cell that restates the supporting evidence. Refuting evidence is an observation that would make the claim lose.
 - Controls that do not come from the literature baselines, so the comparison is against a straw man.

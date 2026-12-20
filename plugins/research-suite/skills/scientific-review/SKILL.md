@@ -79,6 +79,8 @@ All lenses run in every mode. Tie every observation to a specific section, figur
 - All modes: verify IRB/IACUC approval, COI disclosure, funding statement, data availability statement.
 - Integrity concerns → Confidential Comments to Editor only. Phrase as "features that may warrant the editor's attention."
 
+**Domain notes: memory, aging, physical learning, in situ scattering.** For manuscripts on these topics (also rheology and relaxation of polymer networks and nanocomposites, SAXS, WAXS, GISAXS, XPCS), load `references/soft-matter-review-checks.md` in `standard` and `comprehensive` mode. In `simple` mode check at least: a read-out distinct from the training protocol; an aging or idle control; specimen-level replication (scans are not replicates); a task metric on held-out inputs for any learning claim; a dose or beam-damage test for in situ scattering and a stationarity check for XPCS; and intervals on the headline relaxation time or exponent.
+
 ## Phase 4: Quantitative verification
 
 - **Direct:** Recompute reported statistics, percentages, derived quantities, unit conversions. Show the arithmetic.

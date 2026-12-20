@@ -1,7 +1,7 @@
 ---
 name: research-quality-assessment
 disable-model-invocation: true
-description: Evaluate scientific research quality against CONSORT/STROBE/PRISMA/MOOSE reporting guidelines, score methodology and statistical rigor, and detect red flags (p-hacking, HARKing, selective reporting, circular analysis). This skill should be used when the user asks to "assess this manuscript", "audit this preprint", "score the methodology", "check for p-hacking", "is this reproducible", "red-flag this grant proposal", "run a CONSORT / STROBE / PRISMA / MOOSE check", "evaluate statistical rigor", or wants a scored rubric on *existing* work without producing a journal-ready referee report. For a .docx peer-review deliverable, use `scientific-review`; for *designing* a new study before data collection, use `research-methodology`.
+description: Evaluate scientific research quality against CONSORT/STROBE/PRISMA/MOOSE reporting guidelines, score methodology and statistical rigor, and detect red flags (p-hacking, HARKing, selective reporting, circular analysis). This skill should be used when the user asks to "assess this manuscript", "audit this preprint", "score the methodology", "check for p-hacking", "is this reproducible", "red-flag this grant proposal", "run a CONSORT / STROBE / PRISMA / MOOSE check", "evaluate statistical rigor", "does this paper show memory", "is the aging controlled", "pseudoreplication check", "XPCS dose and stationarity check", or wants a scored rubric on *existing* work without producing a journal-ready referee report. For a .docx peer-review deliverable, use `scientific-review`; for *designing* a new study before data collection, use `research-methodology`.
 ---
 
 # Research Quality Assessment
@@ -62,6 +62,7 @@ For research quality evaluation, methodology assessment, and publication readine
 | Observational | STROBE | Selection, confounding, bias |
 | Systematic Reviews | PRISMA | Search strategy, selection, synthesis |
 | Meta-Analysis | MOOSE | Heterogeneity, publication bias |
+| Materials physics, rheology, scattering | none standard | Use `references/soft-matter-red-flags.md` |
 
 ---
 
@@ -74,6 +75,8 @@ For research quality evaluation, methodology assessment, and publication readine
 | HARKing | Hypothesis after results known |
 | Selective reporting | Cherry-picked outcomes |
 | Circular analysis | Same data for discovery and validation |
+| Pseudoreplication | Scans or frames treated as independent specimens |
+| Confounded history | Memory or aging claim with no read-out distinct from the training protocol or no aging control |
 
 ---
 
@@ -126,6 +129,10 @@ For designing these elements into a new study (vs checking that an existing stud
 | Poor documentation | Detailed methods, supplementary info |
 
 ---
+
+## Worked domain notes: memory, rheology and in situ scattering
+
+For work on memory, aging, physical learning, relaxation fits and in situ synchrotron scattering, open `references/soft-matter-red-flags.md`: red flags with the detection signal and the dimension each lowers (separate read-out, aging and drift controls, specimen-level replication, untested time-temperature superposition, relaxation times without intervals, dose and stationarity checks in XPCS). Apply it with the six dimensions above; when the claim has no valid test, say so rather than averaging it into the score. The referee-report form of the same checks is in `scientific-review`.
 
 ## Related skills
 

@@ -1,6 +1,6 @@
 ---
 name: research-spark
-description: Orchestrator for a research idea discovery, development and validation pipeline. Turns sparse, fragmentary, even disconnected notes into a literature-informed 2-3 page research concept note through nine stages that expand the idea space before narrowing it (decompose, relationship map, competing candidate ideas, two-pass literature, ranking, scientific argument, research architecture, minimum viable evidence, adversarial review). Optional theory and prototype tracks plug in for formalizable systems. Triggers on phrases like "work on my idea about X", "here are my notes, what could this become", "I have a pile of observations and no direction", "turn this into a research question", "refine this research spark", "which of my ideas is worth pursuing", "walk this idea through research-spark", "continue the project on Y", or "back to the X work". Also the single entry point for any one piece of the pipeline on its own, for example "has this been done / novelty check / literature gap", "rank my ideas / which should I pursue", "what is my research question / specific aims / central insight", "what evidence would convince a skeptic / design the pilot", "poke holes in my plan / premortem / is this fundable", "derive the equations", "prototype the model". It works out from the request which stage is needed, jumps straight there, enforces the artifact contract and keeps state; the specialist stage skills are not listed separately. Not for refereeing someone else's manuscript (scientific-review).
+description: Orchestrator for a research idea discovery, development and validation pipeline. Turns sparse or disconnected notes into a literature-informed 2-3 page research concept note through nine stages that expand the idea space before narrowing it (decompose, relationship map, competing candidate ideas, two-pass literature, ranking, scientific argument, research architecture, minimum viable evidence, adversarial review). Optional theory and prototype tracks plug in for formalizable systems. Triggers on phrases like "work on my idea about X", "here are my notes, what could this become", "I have a pile of observations and no direction", "turn this into a research question", "refine this research spark", "which of my ideas is worth pursuing", "walk this idea through research-spark", "continue the project on Y", or "back to the X work". Also the single entry point for any one piece of the pipeline on its own, for example "has this been done / novelty check / literature gap", "rank my ideas / which should I pursue", "what is my research question / specific aims / central insight", "what evidence would convince a skeptic / design the pilot", "poke holes in my plan or beamtime plan / premortem / is this fundable", "is this result real", "derive the equations", "prototype the model". It works out which stage the request needs, jumps there, enforces the artifact contract and keeps state. Not for refereeing someone else's manuscript (scientific-review).
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
@@ -12,11 +12,11 @@ description: Orchestrator for a research idea discovery, development and validat
 
 # research-spark
 
-The only registered entry point for the research idea pipeline. The seven specialist skills (spark-articulator, landscape-scanner, falsifiable-claim, experiment-designer, premortem-critique, and the optional theory-scaffold and numerical-prototype) are sub-skills: they are not offered to the model or listed in the plugin, and are loaded here by Read. This skill reads the request, detects or jumps to the stage, loads the specialist, enforces the artifact contract and keeps state.
+The only registered entry point for the research idea pipeline. The seven specialist skills (spark-articulator, landscape-scanner, falsifiable-claim, experiment-designer, premortem-critique, and the optional theory-scaffold and numerical-prototype) are sub-skills, not offered to the model or listed in the plugin; load them here by Read. This skill reads the request, detects or jumps to the stage, loads the specialist, enforces the artifact contract and keeps state.
 
 **Speak in plain terms.** Users need not know the stage numbers. Say what is being done ("checking novelty against the literature", "attacking the plan as a reviewer would"), and use a stage number or artifact name only when the user asks or when naming a file.
 
-The principle: expand the idea space before narrowing it, and narrow it before investing heavily. Converging on one problem statement too early yields a feasible but uninteresting proposal, so the first three stages diverge on purpose and the choice of idea waits for literature evidence.
+The principle: expand the idea space before narrowing it, and narrow it before investing heavily. The first three stages diverge on purpose, and the choice of idea waits for literature evidence.
 
 ## The nine stages
 
@@ -68,7 +68,7 @@ Match the request to a row, then follow the jump rules below; a named request be
 | "Brainstorm directions", "give me candidate ideas" | Stage 3 | 01, 02 |
 | "Has this been done", novelty or prior-art check, literature gap, "am I about to be scooped" | Stage 4 | 03 |
 | "Which idea should I pursue", rank, compare, pick a backup | Stage 5 | 03, 04 |
-| Research question, hypothesis, central insight, pitch, "is this falsifiable" | Stage 6 | 01, 03, 04, 05 |
+| Research question, hypothesis, central insight, pitch, "is this falsifiable", "is my result real" | Stage 6 | 01, 03, 04, 05 |
 | Specific aims, structure the project, feasibility, aim dependencies | Stage 7 | 04, 06 |
 | What evidence would convince a skeptic, controls, baselines, pilot, power, pre-registration | Stage 8 | 04, 06, 07 |
 | Poke holes in the user's own plan, premortem, reviewer objections, red-team, "is this fundable" | Stage 9 | 01 to 08 |
@@ -95,7 +95,7 @@ Every artifact from Stage 4 on ends with a `## Weakest assumption` block (checke
 
 ## Starting, resuming, jumping
 
-**New project.** Propose a short slug, confirm the location, create the workspace, initialize `_state.yaml` and `idea_canvas.md`, load spark-articulator. **Resuming.** Read `_state.yaml`, summarize the stage, the primary idea and the top uncertainty, ask whether to continue or jump. **Jumping.** Check inputs; log the jump. Re-entering a completed stage keeps the old artifact as `NN_name.v1.md` and marks that stage itself and every later artifact stale before any work starts (see Loop-backs), so an interrupted re-run cannot resume past it; the user chooses when to re-run them, but assembly waits until `stale:` is empty.
+**New project.** Propose a short slug, confirm the location, create the workspace, initialize `_state.yaml` and `idea_canvas.md`, load spark-articulator. **Resuming.** Read `_state.yaml`, summarize the stage, the primary idea and the top uncertainty, ask whether to continue or jump. **Jumping.** Check inputs; log the jump. Re-entering a completed stage keeps the old artifact as `NN_name.v1.md` and marks that stage and every later artifact stale before any work starts (see Loop-backs); the user chooses when to re-run them, but assembly waits until `stale:` is empty.
 
 ## State file
 
@@ -121,6 +121,10 @@ overrides:
 **The core is a valid endpoint.** A ranked, argued, evidenced and attacked concept note is a finished result.
 **Overrides are legitimate but logged.** Time boxes, the source depth and the review are defaults that exist because skipping them usually costs later. Record each skip in `_state.yaml` and `project_log.md` with a one-line reason.
 **Evidence status travels.** Facts, observations, inferences and speculation keep their labels from Stage 1 to the note; `unverified` literature claims are never upgraded.
+
+## Domain notes
+
+For soft-matter memory, aging, learning, rheology or scattering projects, read `references/soft-matter-examples.md`; depth: `science-suite:science-hub`.
 
 ## Default workspace
 
