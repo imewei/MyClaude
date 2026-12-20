@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: vitrimer-bond-swap-simulation
+runs: 3
+execution:
+  prompt: "I am simulating a vitrimer network in LAMMPS with fix bond/swap. Does the swap rate correspond to an Arrhenius bond-exchange time, and what checks should I run before production?"
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|advanced-simulations|simulation-and-hpc|continuum-mechanics-and-rheology)"'
+    min: 1

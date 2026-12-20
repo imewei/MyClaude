@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: relaxation-spectrum-inference
+runs: 3
+execution:
+  prompt: "Infer a discrete relaxation spectrum from G prime and G double prime data with a Bayesian approach, decide how many modes the data support, and tell me what to report."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|bayesian-inference|continuum-mechanics-and-rheology|ml-and-data-science)"'
+    min: 1
