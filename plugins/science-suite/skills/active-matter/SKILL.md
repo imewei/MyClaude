@@ -1,7 +1,7 @@
 ---
 name: active-matter
 disable-model-invocation: true
-description: Model active matter including self-propelled particles, flocking, pattern formation, and collective behavior. Use when simulating ABPs, Vicsek model, MIPS, reaction-diffusion systems, or designing bio-inspired materials.
+description: Model active matter including self-propelled particles, flocking, pattern formation, and collective behavior. Use when simulating ABPs, Vicsek model, MIPS, reaction-diffusion systems, designing bio-inspired materials, or asking how active (nonequilibrium) driving relates to memory and adaptation. Cyclic-shear training and memory protocols go to physical-learning-systems; aging and rejuvenation to glass-and-collective-dynamics.
 ---
 
 # Active Matter & Complex Systems
@@ -28,20 +28,27 @@ For simulating active matter systems, analyzing collective motion, and modeling 
 ## Active Brownian Particles
 
 ```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+
 def abp_step(r, theta, v0, Dr, Dt, dt):
     r += v0 * np.array([np.cos(theta), np.sin(theta)]) * dt
-    r += np.sqrt(2*Dt*dt) * np.random.randn(2)
-    theta += np.sqrt(2*Dr*dt) * np.random.randn()
+    r += np.sqrt(2*Dt*dt) * rng.standard_normal(2)
+    theta += np.sqrt(2*Dr*dt) * rng.standard_normal()
     return r, theta
 ```
 
 **Parameters**: v₀ (propulsion), D_r (rotational diffusion), D_t (translational diffusion)
+
+**Check**: in 2D, `MSD(t) = 4 D_t t + (2v₀²/D_r)[t − (1 − e^(−D_r t))/D_r]`, so the long-time diffusivity is `D_eff = D_t + v₀²/(2D_r)`. A vectorised version of this update reproduced the formula within 1% (20,000 particles, seed 0).
 
 ### JAX-accelerated ensemble ABP
 
 For production active-matter simulation (thousands of particles, many replicas), vectorize across the particle axis with `jax.vmap` and scan over time with `jax.lax.scan`:
 
 ```python
+# illustrative, not run
 import jax, jax.numpy as jnp, jax.random as jr
 
 def abp_step(state, key, v0, Dt, Dr, dt):
@@ -119,6 +126,15 @@ Applications: Cell aggregation, wound healing
 | Bio-inspired materials | Artificial cilia, self-healing |
 | Microfluidic control | Bacteria-driven mixing |
 | Swarm robotics | Collective decision-making |
+
+## Nonequilibrium Driving, Memory & Adaptation (Scope Boundary)
+
+This skill covers units that convert internal energy into motion (ABPs, Vicsek, MIPS, active gels). What connects to memory and physical learning, and what does not:
+
+- **Driving as a protocol.** Activity acts as athermal agitation. `D_eff` above gives a scale to compare with thermal annealing, but an effective temperature is a heuristic that fails when statistics are non-Boltzmann. Active forces can anneal or rejuvenate dense glassy or jammed systems (established in simulation); using activity to write a retrievable memory in a soft network is an open question.
+- **Cyclic shear is driven, not active.** Oscillatory-shear training, return-point memory, and Kovacs protocols are in `science-suite:physical-learning-systems`; aging kinetics in `science-suite:glass-and-collective-dynamics`.
+- **Learning rules assume an energy.** Coupled learning and equilibrium propagation need one energy minimised by the state and reciprocal couplings. Self-propulsion and non-reciprocal interactions break this, so those rules do not apply as written; learning in active or non-reciprocal networks is open.
+- **Adaptation in active systems** (chemotactic sensitivity that adapts to the ambient signal, as in Barkai-Leibler-type models of bacterial chemotaxis; the Keller-Segel model above has no adaptation) is feedback control of a driven system. It is physical learning only if the material's own structure stores the change. Machine-learning "active learning" (query selection) is a different subject: `science-suite:machine-learning`.
 
 ## Best Practices
 

@@ -1,7 +1,7 @@
 ---
 name: pattern-formation
 disable-model-invocation: true
-description: Spatiotemporal pattern formation in reaction-diffusion systems. Covers Turing instability analysis, dispersion relations, reaction-diffusion on graphs, Swift-Hohenberg equation, spiral waves, and amplitude equations (Ginzburg-Landau). Julia (MethodOfLines.jl, ModelingToolkit.jl) for symbolic PDE and JAX for GPU pseudo-spectral methods. Use when analyzing Turing patterns, simulating reaction-diffusion PDEs, or deriving amplitude equations for spatial instabilities.
+description: Spatiotemporal pattern formation in reaction-diffusion and related PDE systems. Covers Turing instability analysis, dispersion relations, reaction-diffusion on graphs, Swift-Hohenberg equation, spiral waves, amplitude equations (Ginzburg-Landau), and history dependence of patterns (subcritical onset with hysteresis and bistability, Eckhaus wavelength band, Cahn-Hilliard phase separation and arrested coarsening). Julia (MethodOfLines.jl, ModelingToolkit.jl) for symbolic PDE, JAX for GPU pseudo-spectral methods. Use when analyzing Turing patterns, simulating reaction-diffusion or phase-separation PDEs, or deriving amplitude equations. Glassy aging goes to glass-and-collective-dynamics.
 ---
 
 # Pattern Formation
@@ -97,38 +97,7 @@ def gray_scott_step(state, dt, dx, D_u, D_v, F, k):
 
 ### FitzHugh-Nagumo (Julia + MethodOfLines.jl)
 
-```julia
-using ModelingToolkit, MethodOfLines, DomainSets, OrdinaryDiffEq
-
-@parameters t x y D_u D_v a b epsilon
-@variables u(..) v(..)
-Dt = Differential(t); Dx = Differential(x); Dy = Differential(y)
-
-eqs = [
-    Dt(u(t,x,y)) ~ D_u*(Dx(Dx(u(t,x,y))) + Dy(Dy(u(t,x,y))))
-                    + u(t,x,y) - u(t,x,y)^3 - v(t,x,y),
-    Dt(v(t,x,y)) ~ D_v*(Dx(Dx(v(t,x,y))) + Dy(Dy(v(t,x,y))))
-                    + epsilon*(u(t,x,y) - a*v(t,x,y) - b)
-]
-
-domains = [t in Interval(0.0, 100.0),
-           x in Interval(0.0, 50.0),
-           y in Interval(0.0, 50.0)]
-
-# Initial conditions and periodic boundaries (illustrative values)
-bcs = [u(0,x,y) ~ 0.1*cos(2pi*x/50)*cos(2pi*y/50),
-       v(0,x,y) ~ 0.0,
-       u(t,0,y) ~ u(t,50,y), u(t,x,0) ~ u(t,x,50),
-       v(t,0,y) ~ v(t,50,y), v(t,x,0) ~ v(t,x,50)]
-ps = [D_u, D_v, a, b, epsilon]  # symbolic parameters; their values go in initial_conditions below (ModelingToolkit 11 PDESystem)
-
-discretization = MOLFiniteDifference([x => 0.5, y => 0.5], t)
-@named pdesys = PDESystem(eqs, bcs, domains, [t,x,y],
-                          [u(t,x,y), v(t,x,y)], ps;
-                          initial_conditions = Dict(D_u => 1.0, D_v => 10.0, a => 0.5, b => 0.1, epsilon => 0.1))
-prob = discretize(pdesys, discretization)
-sol = solve(prob, ROCK2(), saveat=1.0)
-```
+Periodic 2D FitzHugh-Nagumo PDESystem with `MOLFiniteDifference` and `ROCK2`: `references/excitable-media-code.md`.
 
 ## Reaction-Diffusion on Graphs
 
@@ -137,7 +106,8 @@ Replace the spatial Laplacian with the **graph Laplacian** L = D_deg - A, where 
 ### Julia: RD on Watts-Strogatz Graph
 
 ```julia
-using Graphs, DifferentialEquations, LinearAlgebra
+using Graphs, DifferentialEquations, LinearAlgebra, Random
+Random.seed!(0)  # explicit seed: graph rewiring and the initial noise below (illustrative, not run)
 
 g = watts_strogatz(100, 4, 0.3)  # 100 nodes, rewiring prob 0.3
 A = Float64.(adjacency_matrix(g))
@@ -167,7 +137,7 @@ The Swift-Hohenberg equation models pattern selection near onset:
 du/dt = r*u - (1 + nabla^2)^2 u + N(u)
 ```
 
-where N(u) is typically a cubic nonlinearity (e.g., -u^3 or quadratic-cubic).
+where N(u) is typically a cubic nonlinearity (e.g., -u^3 or quadratic-cubic). The sign of the cubic coefficient sets sub- or supercritical onset (see History Dependence of Patterns).
 
 ### JAX: Pseudo-Spectral Semi-Implicit Step
 
@@ -191,31 +161,11 @@ def swift_hohenberg_step(u_hat, dt, r, kx, ky):
 
 ## Spiral Waves
 
-Spiral waves arise in excitable media (e.g., FitzHugh-Nagumo, Barkley model). The spiral **tip** is located at the intersection of nullclines u = u* and v = v* in physical space.
+Spiral waves arise in excitable media (e.g., FitzHugh-Nagumo, Barkley model). The spiral **tip** is located at the intersection of the iso-contours u = u* and v = v* in physical space (thresholds chosen inside the excitable range).
 
 ### Tip Tracking via Contour Intersection
 
-```python
-from skimage.measure import find_contours
-
-def track_spiral_tip(U, V, u_thresh, v_thresh):
-    """Locate spiral tip as intersection of iso-contours."""
-    contours_u = find_contours(U, u_thresh)
-    contours_v = find_contours(V, v_thresh)
-    # Find closest point between the two contour sets
-    min_dist = float('inf')
-    tip = None
-    for cu in contours_u:
-        for cv in contours_v:
-            dists = jnp.sqrt((cu[:, None, 0] - cv[None, :, 0])**2
-                           + (cu[:, None, 1] - cv[None, :, 1])**2)
-            idx = jnp.unravel_index(jnp.argmin(dists), dists.shape)
-            d = dists[idx]
-            if d < min_dist:
-                min_dist = d
-                tip = cu[idx[0]]
-    return tip
-```
+Contour-intersection tip finder (`skimage.measure.find_contours`): `references/excitable-media-code.md`.
 
 ## Amplitude Equations: Complex Ginzburg-Landau
 
@@ -239,6 +189,14 @@ def cgle_step(A_hat, dt, c1, c2, k2):
     return A_hat_new
 ```
 
+## History Dependence of Patterns
+
+- **Subcritical onset** (Swift-Hohenberg with `+b3 u^3 - u^5`, `b3 > 0`): flat and patterned states coexist for `-9 b3^2/40 < r < 0` (weakly nonlinear, 1D), so ramping `r` up and down traces a hysteresis loop. Measure it at several ramp rates and extrapolate to rate zero.
+- **Wavelength is not unique:** stripes of wavenumber `1 + q` are Eckhaus-stable for `q^2 < r/12` (1D supercritical Swift-Hohenberg). The realised wavelength depends on the quench or ramp history and changes only through defect motion.
+- **Phase separation (Cahn-Hilliard):** `sigma(k) = -M k^2 (f'' + kappa k^2)`; a deeper quench gives a finer initial scale. Diffusive coarsening `L ~ t^(1/3)` erases it unless gelation or a long-range term arrests it.
+
+Derivations, a runnable 1D check and the ramp protocol: `references/hysteresis-and-phase-separation.md`.
+
 ## Common Pitfalls
 
 | Pitfall | Symptom | Fix |
@@ -260,3 +218,9 @@ def cgle_step(A_hat, dt, c1, c2, k2):
 - [ ] Verify spiral wave tip tracking uses contour intersection (not thresholding alone)
 - [ ] Confirm amplitude equation coefficients (c1, c2 in CGLE) match the physical regime
 - [ ] Test pattern persistence with longer integration times to rule out transient structures
+- [ ] For subcritical onset, measure the hysteresis loop at several ramp rates and compare the fold with a long-time simulation or continuation
+
+## Further reading in this skill
+
+- `references/hysteresis-and-phase-separation.md`: subcritical Swift-Hohenberg and its fold, Eckhaus band, Cahn-Hilliard linear theory. Open it when a pattern's state depends on how it was reached.
+- `references/excitable-media-code.md`: FitzHugh-Nagumo `MethodOfLines.jl` system and spiral-tip tracking code (moved out of this file).

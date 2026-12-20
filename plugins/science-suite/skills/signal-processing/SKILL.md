@@ -1,7 +1,7 @@
 ---
 name: signal-processing
 disable-model-invocation: true
-description: "Implement signal processing with SciPy and NumPy including FFT analysis, digital filtering (FIR/IIR), wavelet transforms, spectral estimation, and signal conditioning. Use when processing sensor data, implementing frequency analysis, designing filters, or performing spectral analysis."
+description: "Implement signal processing with SciPy and NumPy including FFT analysis, digital filtering (FIR/IIR), wavelet transforms, spectral estimation, and signal conditioning. Includes lock-in (harmonic) demodulation of stimulus-modulated intensity series from in situ scattering, Lomb-Scargle for irregular time stamps, baselines and peak finding for 1D profiles. Use when processing sensor data, implementing frequency analysis, designing filters, or performing spectral analysis; correlation functions (g2, two-time) go to the correlation skills."
 ---
 
 # Signal Processing
@@ -162,6 +162,10 @@ def downsample_safe(signal: np.ndarray, factor: int) -> np.ndarray:
     return decimate(signal, factor, ftype="fir", zero_phase=True)
 ```
 
+## In Situ Series: Lock-In, Irregular Time Stamps, Peaks
+
+For a structural quantity y(t) measured under a periodic stimulus of frequency f, fit y = y₀ + Σₙ Aₙ cos(2πnft + φₙ) by least squares on cos and sin terms (c = A cos φ, s = −A sin φ, φ = atan2(−s, c)). A frame exposure T attenuates harmonic n by sinc(nfT) = sin(πnfT)/(πnfT) (divide it out); require nf < f_frame/2; take phases relative to the measured stimulus. Unevenly sampled series: `scipy.signal.lombscargle` (angular frequencies), no resampling. Profiles: asymmetric-least-squares baseline and `find_peaks` on a smoothed copy for detection only, then fit the unsmoothed data. Truncated SVD of D/σ is for display, not for fits. Code that ran, with checks: `references/insitu-series-processing.md`; what to extract from the series: `correlation-experimental-data/references/insitu-series.md`.
+
 ## Signal Processing Checklist
 
 - [ ] Characterize signal: sample rate, duration, expected frequency content
@@ -172,3 +176,8 @@ def downsample_safe(signal: np.ndarray, factor: int) -> np.ndarray:
 - [ ] Verify filter stability (all poles inside unit circle for IIR)
 - [ ] Check for aliasing: signal bandwidth < fs/2
 - [ ] Validate results against known test signals
+- [ ] Modulated series: exposure attenuation, aliasing and stimulus phase reference checked before reading harmonics
+
+## Further reading in this skill
+
+- `references/insitu-series-processing.md`: open for lock-in demodulation with uncertainty, Lomb-Scargle on irregular stamps, baseline and peak finding, SVD display (runnable code).

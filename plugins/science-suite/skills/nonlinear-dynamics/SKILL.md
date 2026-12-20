@@ -1,6 +1,6 @@
 ---
 name: nonlinear-dynamics
-description: Meta-orchestrator for nonlinear dynamics analysis. Routes to specialized skills for bifurcation analysis, chaos/attractors, network dynamics, pattern formation, and equation discovery. Use when analyzing dynamical systems, computing Lyapunov exponents, discovering governing equations from data (SINDy), reconstructing attractors, studying coupled oscillators, spatiotemporal chaos, or data-driven model discovery.
+description: Meta-orchestrator for nonlinear dynamics analysis. Routes to bifurcation analysis, chaos/attractors, network dynamics (including adaptive networks), pattern formation, and equation discovery (SINDy). Holds the model catalogue for history-dependent dynamics (hysteresis, return-point memory, internal-variable aging and Kovacs models, delay and fractional memory). Use when analyzing dynamical systems, Lyapunov exponents, attractors, coupled oscillators, multistability, dynamical models of memory and history dependence, or governing-equation discovery from data. Viscoelastic fits go to continuum-mechanics-and-rheology, memory-formation protocols and physical-learning rules to statistical-physics-hub, parameter posteriors to bayesian-inference.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -30,15 +30,17 @@ Parameter continuation, codimension-1/2 bifurcations, and stability diagrams. Pr
 Lyapunov exponents, attractor reconstruction, fractal dimensions, and ergodic measures. Primary ecosystem: Julia (DynamicalSystems.jl) with JAX for parallel Lyapunov computation.
 
 ### [Network-Coupled Dynamics](../network-coupled-dynamics/SKILL.md)
-Coupled oscillators, synchronization, master stability function, and chimera states. Primary ecosystem: Julia for small networks (<1K nodes), JAX for large-scale GPU-accelerated networks (>1K nodes).
+Coupled oscillators, synchronization, master stability function, chimera states, and adaptive networks (edge weights as slow variables, basins as stored memories). Primary ecosystem: Julia for small networks (<1K nodes), JAX for large-scale GPU-accelerated networks (>1K nodes).
 
 ### [Pattern Formation](../pattern-formation/SKILL.md)
-Turing patterns, reaction-diffusion systems, spatiotemporal chaos, and amplitude equations. Primary ecosystem: Julia for symbolic PDE analysis, JAX for GPU-accelerated spatial simulations.
+Turing patterns, reaction-diffusion systems, spatiotemporal chaos, amplitude equations, and hysteresis at subcritical onset. Primary ecosystem: Julia for symbolic PDE analysis, JAX for GPU-accelerated spatial simulations.
 
 ### [Equation Discovery](../equation-discovery/SKILL.md)
-SINDy, symbolic regression, neural ODEs, and data-driven model identification. Primary ecosystem: Julia (DataDrivenDiffEq.jl) and Python (PySINDy).
+SINDy, symbolic regression, neural ODEs, and data-driven model identification, including history-dependent laws (memory terms, weak form). Primary ecosystem: Julia (DataDrivenDiffEq.jl) and Python (PySINDy).
 
 ## Related Skills
+
+Neighbours for stress closures, relaxation fits and training protocols: `science-suite:continuum-mechanics-and-rheology`, `science-suite:transient-networks-and-can`, `science-suite:glass-and-collective-dynamics`, `science-suite:physical-learning-systems`, `science-suite:bayesian-inference`.
 
 ### [JAX-Julia Interop](../jax-julia-interop/SKILL.md)
 Cross-language workflows for hybrid analysis pipelines. Use when a problem benefits from both Julia's symbolic tools and JAX's GPU acceleration.
@@ -46,10 +48,35 @@ Cross-language workflows for hybrid analysis pipelines. Use when a problem benef
 ### [Bayesian UDE Workflow](../bayesian-ude-workflow/SKILL.md)
 Hybrid physics + neural-network ODEs with posterior uncertainty. A UDE is a dynamical-systems technique as much as a SciML technique — reach for this when the goal is to *identify* the unknown part of a dynamical system from data while retaining known physics.
 
+## History-Dependent Dynamics (models with memory)
+
+Memory is state: exponential-sum kernels, Erlang delays and structure parameters are internal-variable ODEs; a hysteron stores an extremum sequence; a fractional derivative is a broad relaxation-time distribution. Equations, tests and runnable examples: `references/history-dependent-models.md`.
+
+| Observation | Model class |
+|---|---|
+| Loop persists as drive rate goes to 0; return-point memory | Hysteron / Preisach (rate-independent) |
+| Loop area proportional to rate | Viscous lag, not hysteresis |
+| Waiting-time dependence; non-monotone recovery (Kovacs) | Aging kinetics with two or more internal variables |
+| Power-law `G'`, `G''` over decades | Fractional model = broad spectrum; fit as a Prony series |
+| Oscillation or instability from latency in feedback | Delay or distributed-delay model |
+
 ## Routing Decision Tree
 
 ```
 What is the analysis goal?
+|
++-- History dependence / memory (hysteresis, aging, delay, relaxation spectra)?
+|   --> references/history-dependent-models.md (pick the model class),
+|       then equation-discovery (identify it) and bayesian-inference (parameters with uncertainty)
+|
++-- Memory-formation protocols (training, annealing, shear history) or physical learning rules?
+|   --> science-suite:physical-learning-systems
+|
++-- Adaptive network (edge weights change, memory stored in basins)?
+|   --> science-suite:network-coupled-dynamics (references/adaptive-networks-memory.md)
+|
++-- Viscoelastic modulus, DMA or Prony-series fit?
+|   --> science-suite:continuum-mechanics-and-rheology
 |
 +-- Parameter dependence / stability boundaries?
 |   --> science-suite:bifurcation-analysis (external Fortran AUTO-07p -- BifurcationKit blocked on Julia 1.12, JAX vmap sweeps)
@@ -113,3 +140,8 @@ What is the analysis goal?
 - [ ] Ensure bifurcation analysis uses continuation (not brute-force parameter sweeps) for critical points
 - [ ] Cross-validate Julia symbolic results with JAX numerical sweeps when using hybrid workflows
 - [ ] Document all discovered dynamical features (fixed points, limit cycles, chaos) with parameter values
+- [ ] For history-dependent response, run a drive-rate series and a waiting-time test before choosing a model class
+
+## Further reading in this skill
+
+- `references/history-dependent-models.md`: hysteron/Preisach, structure-kinetics and Kovacs models, delay and fractional models, runnable numpy examples. Open it to choose a memory model for an observation.

@@ -1,6 +1,6 @@
 ---
 name: continuum-mechanics-and-rheology
-description: Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, and nanocomposites. Use when formulating finite element models, fitting viscoelastic/hyperelastic constitutive laws, interpreting DMA or rheology data, modeling covalent adaptable networks (vitrimers) or physical gels, or predicting nanocomposite effective properties.
+description: Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, and nanocomposites. Use when formulating finite element models, fitting viscoelastic, hyperelastic or history-dependent laws (relaxation spectrum, Kohlrausch, thixotropy, Mullins), reading LAOS or DMA data, judging whether time-temperature superposition holds, relating bond lifetime to relaxation time and modulus in vitrimers, associative networks or gels, or predicting nanocomposite properties. Aging, memory formation and physical learning go to statistical-physics-hub; XPCS and scattering correlation analysis to science-hub.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -25,19 +25,22 @@ Orchestrator for continuum-scale materials engineering. Routes problems to the a
 Weak-form formulation, mesh convergence, element selection, nonlinear solvers. For mesh-connectivity graph representations, see [Graph Theory](../graph-theory/SKILL.md).
 
 ### [Constitutive Equations](../constitutive-equations/SKILL.md)
-Linear/nonlinear viscoelasticity, hyperelastic models (Neo-Hookean, Mooney-Rivlin), Prony series fitting.
+Linear/nonlinear viscoelasticity, hyperelastic models (Neo-Hookean, Mooney-Rivlin), Prony series fitting, relaxation/retardation-spectrum inversion and why it is non-unique, Kohlrausch, Havriliak-Negami and fractional forms, honest uncertainty on relaxation times (NLSQ, NumPyro), history-dependent models (thixotropy structure kinetics, Mullins-type softening, structure-variable networks), bond lifetime to relaxation time to modulus.
 
 ### [DMA & Rheology](../dma-rheology/SKILL.md)
-Storage/loss modulus interpretation, oscillatory shear, shear and extensional flow curves.
+Storage/loss modulus interpretation, oscillatory shear from SAOS to MAOS and LAOS (Lissajous curves, Fourier-transform rheology, intra-cycle elastic and viscous measures), amplitude sweeps and history, shear and extensional flow curves.
 
 ### [Harmonic Response & Superposition](../harmonic-response-superposition/SKILL.md)
-Complex modulus under harmonic loading, WLF time-temperature superposition, master curves.
+Complex modulus under harmonic loading, WLF and Arrhenius time-temperature superposition, master curves with shift-factor uncertainty, and where superposition fails (thermorheological complexity, exchange vs segmental activation energies, aging).
 
 ### [Transient Networks & CAN](../transient-networks-and-can/SKILL.md)
 Physical gels, covalent adaptable networks (vitrimers), bond-exchange kinetics, sticky Rouse and Green-Tobolsky models.
 
 ### [Nanocomposites & Adaptive Materials](../nanocomposites-and-adaptive-materials/SKILL.md)
 Effective-medium theory (Halpin-Tsai, Mori-Tanaka), percolation-aware property prediction, self-healing composites.
+
+### Neighbouring skills outside this hub
+[Glass & Collective Dynamics](../glass-and-collective-dynamics/SKILL.md) (aging, rejuvenation, jamming) and [Physical Learning Systems](../physical-learning-systems/SKILL.md) (memory formation, coupled learning), both entered through `statistical-physics-hub`; [Correlation: Experimental Data](../correlation-experimental-data/SKILL.md) (XPCS, DLS, SAXS), entered through `science-hub`. This hub supplies the stress law and rheology for them; it does not re-derive their physics.
 
 ## Routing Decision Tree
 
@@ -53,10 +56,27 @@ What is the continuum-mechanics task?
 +-- Stress-strain law selection / fitting (elastic, hyperelastic, viscoelastic)?
 |   --> science-suite:constitutive-equations
 |
++-- Relaxation/retardation spectrum, Prony non-uniqueness, Kohlrausch/Havriliak-Negami/fractional
+|   form, uncertainty on relaxation times (NLSQ, NumPyro)?
+|   --> science-suite:constitutive-equations
+|
++-- History-dependent response: thixotropy, structure variable, Mullins-type softening,
+|   bond lifetime -> relaxation time -> modulus?
+|   --> science-suite:constitutive-equations (kinetics of the bonds themselves:
+|       science-suite:transient-networks-and-can)
+|
 +-- DMA data (storage/loss modulus, tan delta) / rheology (shear, extensional)?
 |   --> science-suite:dma-rheology
 |
++-- Nonlinear oscillatory rheology: MAOS/LAOS, Lissajous curves, FT rheology, higher harmonics,
+|   intra-cycle stiffening/thickening, amplitude-sweep hysteresis?
+|   --> science-suite:dma-rheology
+|
 +-- Harmonic/complex modulus / time-temperature superposition / master curves?
+|   --> science-suite:harmonic-response-superposition
+|
++-- Does TTS hold? Thermorheological complexity, vitrimer or sticker activation energy vs
+|   segmental WLF, vertical shifts, Boltzmann superposition under aging?
 |   --> science-suite:harmonic-response-superposition
 |
 +-- Physical gel / vitrimer / covalent adaptable network / bond-exchange kinetics?
@@ -65,9 +85,20 @@ What is the continuum-mechanics task?
 +-- Filler-matrix composite / effective modulus / percolation threshold for properties?
 |   --> science-suite:nanocomposites-and-adaptive-materials
 |
++-- Glassy aging, rejuvenation, jamming, Kovacs or return-point memory?
+|   --> science-suite:statistical-physics-hub (glass-and-collective-dynamics)
+|
++-- Memory formation by training protocol / coupled or physical learning?
+|   --> science-suite:statistical-physics-hub (physical-learning-systems)
+|
++-- XPCS two-time correlation, in situ SAXS/DLS correlation functions?
+|   --> science-suite:science-hub (correlation-analysis, correlation-experimental-data)
+|
 +-- None of the above / concern is ambiguous?
     --> Delegate to continuum-mechanics-engineer for open-ended triage.
 ```
+
+Typical chain for an associative network or vitrimer: amplitude sweep and LAOS (`dma-rheology`) -> frequency sweeps at several temperatures and a superposition test (`harmonic-response-superposition`) -> spectrum or empirical form with intervals (`constitutive-equations`) -> bond lifetime and strand density from the spectrum (`constitutive-equations`, `transient-networks-and-can`) -> history-dependent model if the response depends on protocol (`constitutive-equations`).
 
 ## Skill Selection Table
 
@@ -75,15 +106,24 @@ What is the continuum-mechanics task?
 |------|-------|
 | Weak form, mesh, FEniCS/Gridap.jl | `science-suite:fem-fea` |
 | Neo-Hookean, Mooney-Rivlin, Prony series | `science-suite:constitutive-equations` |
+| Relaxation spectrum, Kohlrausch, Havriliak-Negami, fractional, uncertainty on relaxation times | `science-suite:constitutive-equations` |
+| Thixotropy, structure kinetics, Mullins softening, bond lifetime to modulus | `science-suite:constitutive-equations` |
 | Storage/loss modulus, oscillatory rheology | `science-suite:dma-rheology` |
-| WLF equation, master curves | `science-suite:harmonic-response-superposition` |
+| SAOS/MAOS/LAOS, Lissajous, FT rheology, higher harmonics | `science-suite:dma-rheology` |
+| WLF equation, master curves, shift-factor uncertainty | `science-suite:harmonic-response-superposition` |
+| TTS breakdown, thermorheological complexity, Boltzmann superposition limits | `science-suite:harmonic-response-superposition` |
 | Vitrimer, bond exchange, sticky Rouse | `science-suite:transient-networks-and-can` |
 | Halpin-Tsai, Mori-Tanaka, percolation | `science-suite:nanocomposites-and-adaptive-materials` |
 | Mesh-connectivity graph representations, spectral graph theory | `science-suite:graph-theory` |
+| Aging, rejuvenation, jamming, Kovacs | `science-suite:statistical-physics-hub` -> `glass-and-collective-dynamics` |
+| Memory formation, physical or coupled learning | `science-suite:statistical-physics-hub` -> `physical-learning-systems` |
+| XPCS two-time correlation, DLS/SAXS correlation analysis | `science-suite:science-hub` -> `correlation-experimental-data` |
 
 ## Checklist
 
 - [ ] Identify discretization vs. constitutive-modeling vs. experimental-interpretation before routing
 - [ ] Confirm whether the material is elastic, viscoelastic, or exhibits bond-exchange dynamics before selecting a constitutive model
+- [ ] Before linear fits (spectrum, Prony, master curve), confirm the data are inside the linear regime and the sample is not aging; otherwise route to the history-dependent route above
+- [ ] Report relaxation-time information as functionals with intervals (viscosity, mean time, loss-peak position), not as single mode times from a free Prony fit
 - [ ] Cross-check percolation/composite claims with `statistical-physics-hub` rather than re-deriving percolation theory here
 - [ ] Verify mesh convergence for any FEM result before reporting it as final

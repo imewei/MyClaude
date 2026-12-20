@@ -1,6 +1,6 @@
 ---
 name: md-sim
-description: Set up and run one molecular dynamics simulation end to end, covering topology prep, force field selection, equilibration protocol and trajectory analysis. Use when the user wants a simulation actually executed from a structure file, e.g. "run MD on this PDB" or "equilibrate this protein". For reference guidance on force fields, multiscale methods or rare events use advanced-simulations.
+description: Set up and run one molecular dynamics simulation end to end, covering topology prep, force field selection, equilibration protocol and trajectory analysis. Use when the user wants a simulation actually executed from a structure file, e.g. "run MD on this PDB" or "equilibrate this protein". For reference guidance on force fields, multiscale methods or rare events use advanced-simulations; designing polymer-network or nonequilibrium runs (shear, LAOS, quench, aging, bond-swap) is also advanced-simulations, not this command.
 argument-hint: "[--engine gromacs|openmm|jax-md] [--system path/to/pdb] [--steps N]"
 allowed-tools: ["Read", "Write", "Bash", "Edit", "Glob"]
 ---
@@ -44,3 +44,9 @@ sub-skill named above; it names the `.mdp` settings but ships no template files.
 `${CLAUDE_PLUGIN_ROOT}/skills/jax-physics-applications/SKILL.md` instead. JAX-MD has no PDB or topology reader: positions and box
 must be loaded into arrays (e.g. with MDAnalysis), and the energy function, parameters, and units are defined explicitly in code,
 so `jax-md` suits simple systems such as Lennard-Jones fluids, not biomolecular force fields.
+
+## Not covered by this command
+
+Polymer-network builds and history-dependent protocols (steady or oscillatory shear, quench and aging, bond-swap networks,
+training cycles) have no `--engine` option here. Design them through `science-suite:advanced-simulations`, which points to the
+`md-simulation-setup` references for the LAMMPS commands.

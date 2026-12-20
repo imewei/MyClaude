@@ -1,7 +1,7 @@
 ---
 name: scientific-visualization
 disable-model-invocation: true
-description: Create publication-quality scientific visualizations across physics, biology, chemistry, and climate science. Supports uncertainty quantification, multi-dimensional data, and domain-specific plots in both Python and Julia. Use when making figures for Nature/Science journals, plotting error bars and confidence intervals, or choosing a plot type for domain data (phase diagrams, molecular structures). Also use proactively when the user needs matplotlib or Makie figures with proper DPI, font sizes, and color palettes for academic papers.
+description: Create publication-quality scientific visualizations across physics, biology, chemistry, and climate science, in Python and Julia, with uncertainty quantification, multi-dimensional data, domain-specific plots, and scattering and relaxation figures (I(q) with Poisson error bands, in situ I(q,t) maps with a stimulus trace, g₂ fits with residual panels, two-time maps, GISAXS panels). Use when making journal figures (Nature/Science), plotting error bars and confidence intervals, choosing a plot type for domain data, or setting matplotlib or Makie DPI, fonts and palettes for papers.
 ---
 
 # Scientific Visualization
@@ -66,3 +66,16 @@ plot(x, y, ribbon=y_std, fillalpha=0.3, label="Data ± σ (variability)")
 For large datasets (>10^6 points):
 - **Python**: Use `Datashader` or `VisPy` for GPU-accelerated rendering.
 - **Julia**: Use `Makie.jl` for native GL-based interactive visualization.
+
+## 5. Scattering and Relaxation Figures
+
+- I(q) on log-log axes with the unit on the axis (Å⁻¹ or nm⁻¹, never mixed); mask non-positive values and detector gaps (grey "bad" colour), do not clip them to zero.
+- Error bars are ±1σ from counting statistics, stated in the caption; overall-scale (transmission, thickness) uncertainty goes in the caption.
+- Series: heatmap of log I(q,t) with the stimulus trace in a panel sharing the axis, or I versus stimulus value with sweep arrows when the response is history-dependent.
+- Fits: data with error bars, fit line, residual panel in σ units, baseline g₂ = 1 as a thin line; Γ versus q on log-log with slope guides.
+- Two-time maps: diagonal masked, limits from 1 to 1 + β. Intensity maps: perceptually uniform colormap, log norm from the noise floor, same limits across compared panels.
+- Colour-blind-safe palette (Okabe-Ito) for categorical series; rasterize meshes in vector files.
+
+## Further reading in this skill
+
+- `references/scattering-figures.md`: runnable code for a g₂ fit with residuals, a series map with a stimulus panel and a two-time map, plus a plot-type table and a journal checklist.

@@ -1,6 +1,6 @@
 ---
 name: advanced-simulations
-description: Hub for multi-stage molecular simulation workflows, covering MD setup, ML force fields, coarse-graining and multiscale bridging, trajectory analysis, equilibrium Green-Kubo transport, and rare-event sampling (weighted ensemble, path sampling). Use when planning an MD study end to end, choosing or training a force field, bridging atomistic to mesoscale models, extracting transport coefficients, or estimating rare-event rates. To set up and run one simulation now use md-sim; for general HPC, GPU, or numerical-method routing use simulation-and-hpc.
+description: Hub for multi-stage molecular simulation workflows, covering MD setup, ML force fields, coarse-graining and multiscale bridging, trajectory analysis, Green-Kubo transport, nonequilibrium polymer-network studies (shear and oscillatory-shear protocols, quench and aging runs, bond-swap networks, S(q) and F(q,t) against SAXS and XPCS), and rare-event sampling. Use when planning an MD study end to end, choosing or training a force field, bridging atomistic to mesoscale models, extracting transport coefficients or relaxation spectra, or estimating bond-exchange rates. To set up and run one simulation now use md-sim; for general HPC, GPU, or numerical-method routing use simulation-and-hpc.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -52,13 +52,32 @@ What is the simulation concern?
 +-- Extracting RDF/MSD/transport/mechanical observables from trajectories?
 |   --> science-suite:trajectory-analysis
 |
-+-- Designing an equilibrium Green-Kubo transport study (no skill covers driven-NEMD forcing protocols)?
++-- Designing an equilibrium Green-Kubo transport study (viscosity, relaxation modulus G(t))?
 |   --> science-suite:stochastic-dynamics (method), then md-simulation-setup (run setup)
 |       and trajectory-analysis (extraction)
 |
-+-- Rare-event sampling / weighted ensemble / path sampling?
++-- Driven or history-dependent run: steady or oscillatory shear (LAOS), quench, anneal, aging,
+|   training cycles, Kremer-Grest or bond-swap network?
+|   --> science-suite:md-simulation-setup (references/network-models.md, references/nonequilibrium-protocols.md),
+|       then trajectory-analysis for observables and non-equilibrium-theory for dissipation
+|
++-- Memory kernel / generalized Langevin equation from a trajectory?
+|   --> science-suite:stochastic-dynamics (references/gle-memory-kernels.md)
+|
++-- Entropy production, fluctuation relations, FDT violation, Green-Kubo versus NEMD in a driven run?
+|   --> science-suite:non-equilibrium-theory
+|
++-- S(q), F(q,t) or g2 against SAXS/XPCS; bond lifetime; stress autocorrelation and relaxation spectrum?
+|   --> science-suite:trajectory-analysis (references/scattering-from-trajectories.md,
+|       references/network-dynamics-observables.md)
+|
++-- Rare-event sampling / weighted ensemble / path sampling / bond-exchange or dissociation rate?
 |   --> science-suite:rare-events-sampling
 |       (FFS, TIS/RETIS, WE/WESTPA, OPS, AMS, milestoning; see Section 4 here for Python reference stack)
+|
++-- Aging and rejuvenation theory (glass-and-collective-dynamics), memory formation and physical learning
+|   (physical-learning-systems), via statistical-physics-hub; constitutive fits of network rheology
+|   (transient networks, vitrimers, relaxation spectrum): science-suite:continuum-mechanics-and-rheology
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to simulation-expert for open-ended triage, or clarify the
@@ -70,11 +89,25 @@ What is the simulation concern?
 | Trigger | Skill |
 |---|---|
 | LAMMPS, GROMACS, OpenMM setup, topology, ensemble | `science-suite:md-simulation-setup` |
-| MLIP, MLFF, MACE, NequIP, ACE, active learning | `science-suite:ml-force-fields` |
+| MLIP, MLFF, MACE, NequIP, ACE, active learning, validating a potential for polymers | `science-suite:ml-force-fields` |
 | coarse-graining, MARTINI, DPD, mesoscale | `science-suite:multiscale-modeling` |
 | trajectory post-processing, RDF, MSD, viscosity | `science-suite:trajectory-analysis` |
-| Green-Kubo (equilibrium) transport design; driven NEMD is only named there, not covered | `science-suite:stochastic-dynamics` |
-| WESTPA, weighted ensemble, TPS/TIS, rare event | `science-suite:rare-events-sampling` |
+| Green-Kubo transport, G(t), generalized Langevin / memory kernel | `science-suite:stochastic-dynamics` |
+| Shear, LAOS, quench, aging, training cycles, Kremer-Grest or bond-swap network set-up | `science-suite:md-simulation-setup` |
+| Entropy production, fluctuation theorems, dissipation per cycle | `science-suite:non-equilibrium-theory` |
+| S(q), F(q,t), XPCS/SAXS comparison, bond lifetime, relaxation spectrum | `science-suite:trajectory-analysis` |
+| Network CG, simulation-to-constitutive-law, unit and time mapping | `science-suite:multiscale-modeling` |
+| WESTPA, weighted ensemble, TPS/TIS, rare event, bond-exchange rate | `science-suite:rare-events-sampling` |
+
+## Workflow: nonequilibrium polymer-network study
+
+1. Build and relax the network (Kremer-Grest bead-spring, crosslinks, bond swap): `md-simulation-setup`.
+2. Get exchange rates or barriers from an atomistic model: `rare-events-sampling`, with `ml-force-fields` for the potential and its validation.
+3. Run the protocol (shear, LAOS, quench, aging, training with controls) on independent replicas: `md-simulation-setup`.
+4. Extract `G(t)`, spectra, bond lifetimes, two-time functions, `S(q)`, `F(q,t)`: `trajectory-analysis`.
+5. Dissipation and fluctuation checks: `non-equilibrium-theory`; memory kernels: `stochastic-dynamics`.
+6. Map to constitutive laws and to physical units and times: `multiscale-modeling`. S(q), F(q,t) and g2 against SAXS/XPCS come from the
+   trajectories in step 4 (`trajectory-analysis`), not from this step.
 
 ## 1. Molecular Dynamics Workflows
 

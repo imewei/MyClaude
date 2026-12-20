@@ -1,7 +1,7 @@
 ---
 name: ml-force-fields
 disable-model-invocation: true
-description: Design, train, and deploy ML interatomic potentials (MLIPs) including equivariant GNNs (NequIP, MACE, Allegro, SchNet, PaiNN, TensorNet), Julia ACE potentials (ACEpotentials.jl, PotentialLearning.jl), and foundation/universal potentials (MACE-MP, fairchem UMA). Use when training neural network potentials on DFT data, fine-tuning a foundation MLIP, running active learning loops, deploying potentials in LAMMPS (pair_style mliap / pace / mace), OpenMM, HOOMD-blue, or Molly.jl, quantifying ensemble uncertainty, or choosing between equivariant GNN and linear ACE architectures. Use proactively when the user mentions MLIP, MLFF, neural network potential, machine learning force field, foundation potential, or wants DFT-quality forces at classical MD speed.
+description: Design, train, validate and deploy ML interatomic potentials (MLIPs), including equivariant GNNs (NequIP, MACE, Allegro, SchNet, PaiNN, TensorNet), Julia ACE (ACEpotentials.jl, PotentialLearning.jl), foundation potentials (MACE-MP, fairchem UMA), and learned coarse-grained potentials. Use when training on DFT data, fine-tuning a foundation MLIP, running active learning, deploying in LAMMPS (pair_style mliap / pace / mace), OpenMM, HOOMD-blue or Molly.jl, quantifying uncertainty, or validating a potential for polymers and networks (long-range terms, bond-exchange barriers, stress, data leakage). Use proactively on MLIP, MLFF, neural network potential, or machine learning force field.
 ---
 
 # ML Force Fields
@@ -81,63 +81,11 @@ mace_run_train \
 
 Python API entry point: `mace.tools.build_default_arg_parser` + `mace.tools.run`.
 
-### NequIP — compile and deploy to LAMMPS ML-IAP
+### Other deployment examples
 
-```bash
-# (1) Train with nequip-train config.yaml   (see upstream docs for full config schema)
-# (2) Compile for deployment
-nequip-compile model.nequip.zip compiled.nequip.pt2 \
-    --mode aotinductor --device cuda --target ase --tf32
-
-# (3) Prepare LAMMPS ML-IAP interface file
-nequip-prepare-lmp-mliap compiled.nequip.pt2 output.nequip.lmp.pt
-```
-
-```lammps
-units         metal
-atom_style    atomic
-atom_modify   map yes
-newton        on
-read_data     system.data
-pair_style    mliap unified output.nequip.lmp.pt 0
-pair_coeff    * * H O
-```
-
-### fairchem UMA — zero-shot ASE calculator
-
-```python
-from fairchem.core import FAIRChemCalculator, pretrained_mlip
-from ase.build import fcc100, add_adsorbate, molecule
-from ase.optimize import LBFGS
-
-predictor = pretrained_mlip.get_predict_unit("uma-s-1p1", device="cuda")
-calc = FAIRChemCalculator(predictor, task_name="oc20")
-
-slab = fcc100("Cu", (3, 3, 3), vacuum=8, periodic=True)
-add_adsorbate(slab, molecule("CO"), 2.0, "bridge")
-slab.calc = calc
-LBFGS(slab).run(fmax=0.05, steps=100)
-```
-
-### ACEpotentials.jl — install and tutorial entry point (Julia 1.12, v0.10.x; no fit call shown, not verified)
-
-```julia
-# Pkg setup (shell)
-# julia --project=.
-# pkg> add ACEpotentials
-
-using ACEpotentials
-# ACEpotentials.copy_tutorial()   # drops Jupyter notebook tutorials into cwd
-# Then follow the upstream tutorials in examples/ for `acemodel` construction,
-# `acefit!` fitting, and export. The v0.10 API surface is stable relative to
-# v0.9 — see https://acesuit.github.io/ACEpotentials.jl/dev for current calls.
-```
-
-[unverified API shape: exact symbol names for `acemodel` / `acefit!` / `export2lammps` in v0.10; consult `ACEpotentials.jl` docs before committing downstream code.]
-
-### Molly.jl — native Julia MD
-
-Any `AtomsCalculators.jl`-compatible potential (including ACE) plugs into Molly. Supports CUDA via KernelAbstractions, Float32/Float64, and differentiable MD as a first-class feature for gradient-based potential fitting.
+NequIP to LAMMPS ML-IAP (`nequip-prepare-lmp-mliap` from a checkpoint or package file, `pair_style mliap unified`), fairchem UMA zero-shot
+ASE calculator, ACEpotentials.jl entry point (API names unverified), and Molly.jl via `AtomsCalculators.jl`:
+`references/deployment-examples.md`.
 
 ## Deployment matrix
 
@@ -151,6 +99,23 @@ Any `AtomsCalculators.jl`-compatible potential (including ACE) plugs into Molly.
 | ACEpotentials.jl | LAMMPS | `pair_style pace` (ACE LAMMPS pair style) |
 | ACEpotentials.jl | Molly.jl | `AtomsCalculators.jl` interface |
 | Any MLIP | HOOMD-blue | HOOMD-ML plug-ins / custom force compute |
+
+## Polymers, networks, and coarse-grained ML potentials
+
+An atomistic MLIP costs 10²-10³ times a classical force field: use it for strand chemistry, bond-exchange barriers and
+single-strand mechanics, then parametrise a coarse-grained model; it does not reach aging or terminal-relaxation times.
+Validation traps that low force error does not catch:
+
+- Local cutoffs omit electrostatics and dispersion (hydrogen-bonded, ionic and metal-ligand stickers).
+- Transition states and stretched bonds are absent from 300 K data: add them by biased sampling; a barrier error δE changes a rate by
+  `e^(δE/k_BT)` (≈ 5.4 per kcal/mol at 300 K).
+- Random frame splits leak correlated snapshots: split by trajectory, chain, composition.
+- Conformer-energy errors above about 0.5 kcal/mol distort chain statistics [heuristic]; check torsion scans, `⟨R²⟩`, density(T).
+- Stress, `G(t)` and LAOS from an MLIP need a stress-trained model and a virial from the engine interface.
+- Learned CG potentials (force matching, `F_cg = −∇U_θ`) are free energies at the training state point: structure can be right
+  while dynamics and thermodynamics are not; test on held-out strain.
+
+Acceptance table, CG force-matching loss stub, and the full trap list: `references/polymer-validation-traps.md`.
 
 ## Datasets and benchmarks
 
@@ -200,9 +165,10 @@ Any `AtomsCalculators.jl`-compatible potential (including ACE) plugs into Molly.
 
 - [ ] Decided: foundation-model fine-tune vs train-from-scratch before committing DFT budget
 - [ ] Training set spans bulk, surface, defect, and high-T configurations
-- [ ] Force error < 50 meV/Å on held-out test set
+- [ ] Force error < 50 meV/Å on held-out test set (split by trajectory or molecule, per configuration class)
 - [ ] Ensemble or MC-dropout uncertainty quantified for OOD probes
-- [ ] Physical observables (RDF, phonons, elastic constants) match reference DFT/experiment
+- [ ] Physical observables (RDF, phonons, elastic constants; for polymers torsions, density(T), chain size) match reference DFT/experiment
+- [ ] Transition-state and strained configurations covered when the target is bond exchange or loaded networks
 - [ ] Potential exported to the target production engine (LAMMPS / OpenMM / Molly.jl)
 - [ ] Deployment smoke-tested in the target engine at production system size
 - [ ] Checkpoint, config, training data, and random seeds archived for reproducibility

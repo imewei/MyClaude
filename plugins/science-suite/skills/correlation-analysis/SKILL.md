@@ -1,7 +1,7 @@
 ---
 name: correlation-analysis
 disable-model-invocation: true
-description: Meta-orchestrator for correlation function analysis. Routes to mathematical foundations, physical systems, computational methods, and experimental data interpretation skills. Use when computing correlation functions, analyzing DLS/SAXS/XPCS data, implementing FFT-based correlators, or connecting microscopic correlations to macroscopic response.
+description: Meta-orchestrator for correlation function analysis. Routes to mathematical foundations, physical systems, computational methods, and experimental data interpretation skills. Use when computing correlation functions, analyzing DLS/SAXS/WAXS/GISAXS or XPCS data (in situ synchrotron scattering, g₂, two-time correlation, aging), implementing FFT-based or XPCS correlators, or connecting microscopic correlations to macroscopic response. Also lists the fitting, uncertainty, data-container, signal-processing and figure skills that scattering workflows need.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -52,6 +52,13 @@ What is the correlation analysis task?
 |
 +-- Analyze experimental scattering / spectroscopy data?
 |   --> science-suite:correlation-experimental-data
+|       (in situ SAXS/WAXS/GISAXS reduction and models, time-resolved series, XPCS g2 and two-time fits)
+|
++-- Compute g2 or two-time maps from detector frames?
+|   --> science-suite:correlation-computational-methods (references/xpcs-correlators.md)
+|
++-- Why g2 = 1 + beta|g1|^2, speckle or photon-count statistics?
+|   --> science-suite:correlation-math-foundations (references/intensity-correlations.md)
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to statistical-physicist for open-ended triage, or clarify the
@@ -66,6 +73,20 @@ What is the correlation analysis task?
 | Structure factor, critical exponents | `science-suite:correlation-physical-systems` |
 | FFT correlators, MC estimators | `science-suite:correlation-computational-methods` |
 | Noise correction, model fitting | `science-suite:correlation-experimental-data` |
+| SAXS/WAXS/GISAXS reduction, in situ series, XPCS g₂ fits | `science-suite:correlation-experimental-data` |
+| Multi-tau, two-time maps, pixel-group errors | `science-suite:correlation-computational-methods` |
+| Siegert relation, speckle statistics, aging definitions | `science-suite:correlation-math-foundations` |
+| Network, gel, nanocomposite signatures; Γ(q) scaling | `science-suite:correlation-physical-systems` |
+
+## Companion Skills for Scattering Workflows
+
+Outside this hub (data and fitting side, reached through `ml-and-data-science`):
+
+- [nlsq-core-mastery](../nlsq-core-mastery/SKILL.md): weighted fits of relaxation curves, covariance and correlation matrix of parameters, warm start for NUTS.
+- [data-analysis](../data-analysis/SKILL.md): Poisson error propagation through a reduction, Bayesian fits with NumPyro and ArviZ diagnostics.
+- [zarr-cloud-arrays](../zarr-cloud-arrays/SKILL.md): HDF5/NeXus layouts and chunked Zarr stores for detector-frame time series.
+- [signal-processing](../signal-processing/SKILL.md): lock-in demodulation of stimulus-modulated series, baselines, peak finding, irregular time stamps.
+- [scientific-visualization](../scientific-visualization/SKILL.md): conventions for I(q), g₂ with residuals, two-time maps, GISAXS panels.
 
 ## Checklist
 
@@ -74,5 +95,11 @@ What is the correlation analysis task?
 - [ ] Check ergodicity assumptions when applying time-average = ensemble-average
 - [ ] Use FFT-based methods (O(N log N)) rather than direct summation (O(N²))
 - [ ] Confirm statistical uncertainty estimates are included in all fitted parameters
+- [ ] For XPCS: check stationarity (two-time map) before reading a stretched exponent, and the normalization (pixel-ensemble, symmetric) before reading a plateau
+- [ ] For in situ scattering: one calibration and mask per series, Poisson variance carried through every subtraction, radiation-damage control
 - [ ] Validate computational correlators against analytic results for simple test cases
 - [ ] Account for finite-size effects in simulation correlation lengths near criticality
+
+## Further reading in this skill
+
+This hub has no `references/` directory of its own. Scattering and XPCS material lives in the sub-skills: `correlation-experimental-data/references/` (reduction, models, in situ series, XPCS analysis), `correlation-computational-methods/references/xpcs-correlators.md` (estimators) and `correlation-math-foundations/references/intensity-correlations.md` (Siegert and speckle statistics).

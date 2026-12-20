@@ -1,7 +1,7 @@
 ---
 name: correlation-math-foundations
 disable-model-invocation: true
-description: Mathematical foundations of correlation functions including two-point C(r), higher-order χ₄(t), cumulants, Fourier/Laplace/wavelet transforms, Wiener-Khinchin theorem, Ornstein-Zernike equations, fluctuation-dissipation theorem, and Green's functions. Use when developing correlation theory or connecting microscopic correlations to macroscopic response.
+description: Mathematical foundations of correlation functions including two-point C(r), higher-order χ₄(t), cumulants, Fourier/Laplace/wavelet transforms, Wiener-Khinchin theorem, Ornstein-Zernike equations, fluctuation-dissipation theorem, and Green's functions, plus intensity correlations for coherent scattering (Siegert relation g₂ = 1 + β|g₁|², speckle and photon-count statistics, intermediate scattering function, two-time C(t₁,t₂) and aging). Use when developing correlation theory or connecting microscopic correlations to macroscopic response; fitting measured g₂ goes to correlation-experimental-data.
 ---
 
 # Mathematical Foundations of Correlation Functions
@@ -28,7 +28,7 @@ For theoretical derivations, Green's function analysis, and fluctuation-dissipat
 ## Higher-Order
 
 - **Three-point**: C³(r₁,r₂) = ⟨φ(0)φ(r₁)φ(r₂)⟩ - factorizable
-- **Four-point**: χ₄(t) = ⟨[C(0,t)]²⟩ - ⟨C(0,t)⟩² (dynamic heterogeneity)
+- **Four-point**: χ₄(t) = N(⟨[C(0,t)]²⟩ - ⟨C(0,t)⟩²) with C the global overlap of N particles (dynamic heterogeneity)
 - **Cumulants**: κ₂ (variance), κ₃ (skewness), κ₄ (non-Gaussian tails)
 
 ## Transforms
@@ -72,6 +72,18 @@ S(ω) = ∫₋∞^∞ C(t) e^(-iωt) dt
 |---------|-----|
 | Percus-Yevick | Hard spheres |
 | HNC | Charged systems |
+
+## Intensity Correlations (Coherent Scattering)
+
+**Siegert**: g₂(τ) = ⟨I(0)I(τ)⟩/⟨I⟩² = 1 + β|g₁(τ)|², with g₁ = F(q,τ)/S(q) (intermediate scattering function) and β the speckle contrast (≈ 1/M for M averaged speckle modes). Exact for a zero-mean circular Gaussian field; fourth moments factorize (Isserlis).
+
+| Field | g₂ - 1 |
+|-------|--------|
+| Gaussian, ergodic (homodyne) | β\|g₁\|² |
+| Static speckle plus dynamic fraction f, pixel-ensemble average | β[(1-f) + f g₁,d]² |
+| Deterministic reference field, dynamic fraction f (heterodyne) | β[2f(1-f) Re g₁,d + f²\|g₁,d\|²] |
+
+Counts: var(k) = k̄ + βk̄²; g₂(0) - 1 = β + 1/k̄ (shot noise, exclude τ = 0). Two-time: C(t₁,t₂) reduces to g₂(τ) by band average only if it depends on t₂ - t₁ alone; aging gives τ_c ∝ t_w^μ. Finite exposure T multiplies β by 2(e^(-x) - 1 + x)/x², x = 2ΓT, for exponential g₁. Derivations, assumptions and a numerical check: `references/intensity-correlations.md`.
 
 ## Fluctuation-Dissipation
 
@@ -177,3 +189,8 @@ print(sp.stats.cumulant(x, 4))                # Gaussian: kappa_4 = 0
 - [ ] Check finite-size corrections when correlation length xi approaches system size L
 - [ ] Confirm sum rules (compressibility, conservation) are satisfied within numerical tolerance
 - [ ] Validate cumulant calculations: kappa_4 = <(delta phi)^4> - 3*var^2 (excess kurtosis)
+- [ ] Before using g₂ = 1 + β|g₁|²: Gaussian field, no static or reference field, stationarity, ensemble = time average
+
+## Further reading in this skill
+
+- `references/intensity-correlations.md`: open for the Siegert derivation, static and heterodyne variants, speckle and photon-count statistics, exposure averaging, two-time functions and a runnable numerical check. Applied fitting and notation: `correlation-experimental-data/references/xpcs-analysis.md`.

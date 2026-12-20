@@ -1,7 +1,7 @@
 ---
 name: correlation-physical-systems
 disable-model-invocation: true
-description: Map correlation functions to physical systems including condensed matter (spin correlations, critical exponents ξ ~ |T-Tc|^(-ν)), soft matter (polymer Rouse/Zimm dynamics, colloidal g(r), glass χ₄), biological systems (protein folding, membrane fluctuations), and non-equilibrium (active matter, transfer entropy). Use for materials characterization, transport predictions, or connecting experiments to theory. Use when mapping correlation functions to condensed matter, soft matter, biological systems, or non-equilibrium processes.
+description: Map correlation functions to physical systems including condensed matter (spin correlations, critical exponents ξ ~ |T-Tc|^(-ν)), soft matter (polymer Rouse/Zimm dynamics, colloidal g(r), glass χ₄, gels, polymer networks and nanocomposites with S(q) signatures, relaxation rate Γ(q) scaling, non-ergodic and aging two-time correlation), biological systems (protein folding, membrane fluctuations), and non-equilibrium (active matter, transfer entropy). Use for materials characterization, transport predictions, or connecting experiments to theory; fitting measured data goes to correlation-experimental-data.
 ---
 
 # Physical Systems & Correlation Functions
@@ -56,7 +56,7 @@ def ising_correlation_critical(r, xi, eta=0.036):
 |-------|-------------------------|--------|
 | Rouse | ⟨R²(t)⟩ ~ t^(1/2) | No hydrodynamics |
 | Zimm | ⟨R²(t)⟩ ~ t^(2/3) | With solvent |
-| Reptation | C(t) ~ t^(-1/4) | Entangled, τe < t < τd |
+| Reptation (monomer MSD) | ⟨R²(t)⟩ ~ t^(1/4) for τe < t < τR, then t^(1/2) up to τd | Entangled |
 
 ### Colloidal Systems
 
@@ -76,6 +76,22 @@ def four_point_susceptibility(positions, dt, w_cutoff=0.3):
 
 - **χ₄(t)**: Growing correlation length ξ₄ near Tg
 - **KWW**: φ(t) = exp[-(t/τ)^β], β < 1
+
+### Networks, Gels, and Nanocomposites
+
+Which correlation to measure for an adaptive (dynamic-bond or filled) network, and what it says. Details and models: `correlation-experimental-data/references/`.
+
+| Feature | Static signature, I(q) | Dynamic signature, g₂(q,τ) |
+|---------|------------------------|----------------------------|
+| Permanent crosslinks, mesh ξ | Lorentzian I(0)/(1+q²ξ²) plus excess low-q scattering from frozen inhomogeneities | Plateau (non-ergodicity parameter); DLS gel mode Γ = D_c q², D_c = (K + 4G/3)/f |
+| Reversible associations (ionic, hydrogen-bond, metal-ligand clusters) | Cluster peak or shoulder whose strength follows the association equilibrium (model-dependent) | Relaxation tied to bond lifetime; q-independent Γ for a local, non-transport process [heuristic] |
+| Filler aggregates | Fractal slope between 1/R_agg and 1/R_p; S(q) peak at q* ≈ 2π/d_nn | Slow, often compressed decay (α > 1) with Γ ∝ q reported for gels, glasses and jammed networks (empirical; mechanism open) |
+| Aging, rejuvenation | I(q) evolving slowly | Two-time contours fan out; τ_c ∝ t_w^μ (μ = 1 simple aging) |
+| History or memory | I(q) differs at the same stimulus value for different histories | g₂ and two-time maps differ at the same state for different histories |
+
+Exponent bookkeeping (established for Gaussian displacements): MSD ∝ τ^x gives α = x and Γ ∝ q^(2/x). Reported α ≈ 1.5 with Γ ∝ q violates this mapping and signals non-Gaussian, heterogeneous or intermittent displacements. De Gennes narrowing: collective Γ(q) = D₀q²H(q)/S(q) slows near the S(q) peak.
+
+Non-ergodic means time averages differ from ensemble averages: the field correlation has a plateau f_q > 0 (frozen part). Aging means the correlation depends on both times, C(t_w, t_w+τ). Averaging over an aging window makes a locally exponential decay look stretched. See `correlation-experimental-data/references/xpcs-analysis.md` for the diagnostics.
 
 ## Biological Systems
 
@@ -133,16 +149,16 @@ def transfer_entropy(X, Y, delay=1):
 |------------|------------|-------------|
 | DLS | g₂(τ) | Diffusion D |
 | SAXS/SANS | I(q) | Structure factor S(q) |
-| XPCS | C(t₁,t₂) | Aging, non-stationarity |
+| XPCS | C(t₁,t₂) | Aging, non-stationarity, Γ(q) scaling |
 | FCS | G(τ) | Concentration, binding |
 
 ## Transport Coefficients
 
 | Coefficient | Green-Kubo Formula |
 |-------------|-------------------|
-| Diffusion D | ∫⟨v(t)·v(0)⟩dt |
+| Diffusion D | (1/d)∫⟨v(t)·v(0)⟩dt (d = dimension) |
 | Viscosity η | (V/kT)∫⟨σxy(t)σxy(0)⟩dt |
-| Conductivity σ | ∫⟨J(t)·J(0)⟩dt |
+| Conductivity σ | (1/(d V k_BT))∫⟨J(t)·J(0)⟩dt (J the total current; V volume, d dimension) |
 
 ## Best Practices
 
@@ -195,3 +211,7 @@ q6.compute(system=(box, points), neighbors={"num_neighbors": 12})
 - [ ] Timescales understood
 - [ ] Experimental comparison planned
 - [ ] Critical behavior (if applicable) characterized
+
+## Further reading in this skill
+
+This skill has no `references/` directory of its own. For the experimental side of the network, gel and XPCS rows above, see `correlation-experimental-data/references/scattering-models-diagnostics.md` (S(q) signatures, q-range limits) and `correlation-experimental-data/references/xpcs-analysis.md` (Γ(q), non-ergodic and aging analysis).
