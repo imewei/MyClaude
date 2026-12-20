@@ -27,6 +27,8 @@ Each sub-skill owns one phase of research. The boundaries are deliberate — see
 ### [Research Methodology](../research-methodology/SKILL.md) — *design phase*
 Hypothesis formulation, power analysis, sample-size justification, ablation planning, statistical-test selection, pre-registration. Used *before* data collection.
 
+### [Beamtime and Experiment Log](../beamtime-experiment-log/SKILL.md) — *run phase*
+Pre-run record, per-scan entries, post-run reconciliation and a not-recorded policy for beamtime and in situ logs, with a checker script.
 ### [Research Quality Assessment](../research-quality-assessment/SKILL.md) — *evaluate phase*
 Score methodology against CONSORT/STROBE/PRISMA guidelines, detect red flags (p-hacking, HARKing, selective reporting, circular analysis), check reproducibility. Used on *existing* manuscripts, preprints, or grant proposals.
 

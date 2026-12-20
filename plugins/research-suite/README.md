@@ -106,12 +106,13 @@ after you approve the plan. It has not yet been run against a live NetNewsWire: 
 
 | Skill | Role |
 |-------|------|
-| `research-practice` | Hub routing to the five methodology sub-skills below |
+| `research-practice` | Hub routing to the six methodology sub-skills below |
 | `research-methodology` | Study design, hypothesis formulation, literature review strategy |
 | `research-paper-implementation` | Reproduce published results from methods sections |
 | `research-quality-assessment` | Evaluate statistical rigor, reproducibility, sample-size justification |
 | `scientific-communication` | IMRaD structure, technical reports, posters |
 | `evidence-synthesis` | PRISMA, meta-analysis, GRADE |
+| `beamtime-experiment-log` | Pre-run record, per-scan entries and reconciliation for beamtime and experiment series, with a log checker |
 
 > **Figures:** publication-quality scientific visualization is provided by `scientific-visualization` in `science-suite`
 > — cross-suite because it's useful beyond research (ML training curves, physics sweeps). Load it when figures matter.

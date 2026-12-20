@@ -12,7 +12,7 @@ Where a methodology question about polymer networks, nanocomposites, memory, agi
 | Referee report on such a manuscript | `scientific-review` (a separate workflow); its checks are in `../../scientific-review/references/soft-matter-review-checks.md` | |
 | Write up scattering, rheology or relaxation results; protocol tables | `../../scientific-communication/references/soft-matter-reporting.md` | |
 | Reproduce a soft-matter paper | `/paper-implement` or `/replicate`; `../../research-paper-implementation/references/soft-matter-papers.md` for omitted constants, units and protocol details | |
-| Log a beamtime or experiment series | the template in `experiment-designer`, `references/beamtime-log-template.md` (a paste-in template) | |
+| Log a beamtime or experiment series: pre-run record, per-scan entries, reconciliation, checker | `../../beamtime-experiment-log/SKILL.md`; paste-in template `../../experiment-designer/references/beamtime-log-template.md` | |
 | Topic literature scan | `lit-review` | |
 
 Order of work for a new memory or physical-learning study: design the claim and its controls (methodology), plan precision and specimens, plan the run, prototype the analysis against known limits, run with a plan-versus-actual log, report with a protocol table. Each step has a note above; none replaces the technical hub for the physics.
