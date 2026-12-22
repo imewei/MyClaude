@@ -30,16 +30,16 @@ Verified with Julia 1.13.1, Zarr.jl 0.11.1, NCDatasets 0.14.15, and DiskArrays 0
 ```julia
 using Zarr
 
-z = zcreate(Float32, 1000, 1000; path = "data.zarr", chunks = (100, 100),
+z = zcreate(Float64, 1000, 1000; path = "data.zarr", chunks = (100, 100),
             compressor = Zarr.BloscCompressor(cname = "zstd", clevel = 3, shuffle = true))
-z[1:100, 1:100] .= 1f0
+z[1:100, 1:100] .= 1.0
 z2 = zopen("data.zarr")       # lazy; add "r" for read-only
 z2[1:10, 1:10]
 ```
 
 **Dimension order is reversed from Python.** Zarr.jl shapes and `chunks` are in Julia (column-major) order, so a file stored as `(time, lat, lon)` is `(lon, lat, time)` in Julia, and `chunks = (12, 60, 80)` here means 80 time steps per chunk when Python reads it as `(time, lat, lon)`. Write the chunks you want in Python order, reverse them, and confirm with `zopen(...).metadata.chunks` or a Python `zarr.open_array(...).chunks` before copying data.
 
-Use one index per dimension (`z[:, :]`). Chunk size is `prod(chunks) * sizeof(T)`: `(100, 100)` of `Float32` is 40 KB, so scale it to the 1–100 MB target in the main skill. Zarr.jl accepts `zarr_format = 3` and supports sharding; check the current docs for the exact keywords before relying on a sharded layout.
+Use one index per dimension (`z[:, :]`). Chunk size is `prod(chunks) * sizeof(T)`: `(100, 100)` of `Float64` is 80 KB, so scale it to the 1–100 MB target in the main skill. Zarr.jl accepts `zarr_format = 3` and supports sharding; check the current docs for the exact keywords before relying on a sharded layout.
 
 ## Cloud stores
 

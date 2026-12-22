@@ -6,6 +6,8 @@ JAX is heavily used in "AI for Science" (Physics, Biology, Chemistry). This refe
 
 ### Floating-Point Precision
 
+Scientific computation runs in float64 (`jax.config.update("jax_enable_x64", True)`). The lower types below need the user's explicit authorization for a named component, a float64 reference comparison and a disclosed error.
+
 ```python
 import jax.numpy as jnp
 
@@ -14,7 +16,7 @@ x_f32 = jnp.array([1.0], dtype=jnp.float32)   # 7 decimal digits
 x_bf16 = jnp.array([1.0], dtype=jnp.bfloat16) # 3 decimal digits, same range as f32
 x_f16 = jnp.array([1.0], dtype=jnp.float16)   # 3 decimal digits, limited range
 
-# Mixed precision training pattern
+# Mixed precision training pattern (only with that authorization)
 def mixed_precision_step(params_f32, x_bf16, y_bf16):
     # Forward in lower precision
     params_bf16 = jax.tree.map(lambda p: p.astype(jnp.bfloat16), params_f32)

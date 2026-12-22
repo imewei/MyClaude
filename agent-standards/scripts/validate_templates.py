@@ -29,7 +29,7 @@ EVIDENCE_REQUIRED = ("JL", "JX", "MX")
 # Deliberate overlaps between the standalone project policy and the user level (see README).
 EQUIVALENTS = [("U-02", "NI-01"), ("U-05", "NI-02"), ("U-09", "SC-05"), ("U-15", "AG-02"),
                ("U-16", "AG-01"), ("U-17", "AG-01"), ("U-27", "AG-03"), ("U-28", "AG-04"),
-               ("U-25", "AG-05"), ("U-30", "VF-09")]
+               ("U-25", "AG-05"), ("U-30", "VF-09"), ("U-31", "SC-13"), ("U-31", "SC-16")]
 
 errors, warnings, ids = [], [], {}
 rel = lambda p: p.relative_to(ROOT)

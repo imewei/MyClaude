@@ -185,7 +185,7 @@ result = jax.lax.cond(
 For optimization engineering beyond basics, consult:
 
 - **`references/advanced-optimization.md`** - XLA/HLO analysis, memory hierarchy management, SPMD parallelism (sharding, pmap, shard_map), Pallas custom kernels
-- **`references/scientific-numerical.md`** - Numerical stability (float32 vs bfloat16, NaN handling), custom primitives, advanced control flow (lax.scan, lax.cond, lax.while_loop)
+- **`references/scientific-numerical.md`** - Numerical stability (float64 by default, reduced precision only when authorized, NaN handling), custom primitives, advanced control flow (lax.scan, lax.cond, lax.while_loop)
 
 ### Example Files
 

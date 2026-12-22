@@ -76,7 +76,7 @@ Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is pr
 
 - **Scale**: quantum (DFT), atomistic (MD), or continuum (CFD/FEM/FVM, e.g. OpenFOAM/FEniCS for complex geometry). Equilibrium vs non-equilibrium; particle vs grid.
 - **Tool**: JAX/Julia when gradients are needed; LAMMPS/GROMACS for large-scale MD.
-- **Precision**: float32 for ML/speed, float64 for physics.
+- **Precision**: float64, complex128 and int64 throughout; float32 or lower only with the user's explicit authorization for a named component, a float64 comparison and a disclosed error.
 - **Performance**: JIT via XLA or LLVM, SoA vs AoS layout, overlap communication with computation, strong and weak scaling analysis.
 - **Validation**: check timestep against CFL or stability criteria, NVE energy drift (state the normalization and run length; use ensemble-specific diagnostics under thermostats or barostats, which exchange energy), conservation of momentum and mass, and comparison with analytical or benchmark results. Report error bars (block averaging, bootstrap) and compute observables such as g(r), MSD, S(q).
 - **Reproducibility**: fixed seeds, recorded versions and parameters.

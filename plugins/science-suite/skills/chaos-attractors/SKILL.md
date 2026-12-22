@@ -295,7 +295,7 @@ lyap  = pyconvert(Float64, nolds.lyap_r(Py(x), emb_dim=5, lag=1))
 | Wrong embedding delay (tau) | Attractor reconstruction artifacts | Use mutual information minimum, not autocorrelation |
 | Epsilon too large in RQA | Recurrence matrix saturated | Target RR = 1-5%; use fixed-mass neighbors |
 | Ignoring transients | Initial conditions bias spectra | Discard first 10-20% of trajectory as transient |
-| Float32 in long integrations | Accumulated numerical drift | Use Float64 for Lyapunov; reserve Float32 for vmap sweeps only |
+| Float32 in an integration | Accumulated numerical drift | Use Float64 throughout, vmap sweeps included |
 
 ## Checklist
 

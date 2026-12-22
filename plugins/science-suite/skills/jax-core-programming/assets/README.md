@@ -86,7 +86,7 @@ Full Sharding: P('data', 'model')
 |-----------|------------------|------------------|
 | Baseline | 1x | 0% |
 | Rematerialization | 2-5x | 30-50% |
-| Mixed Precision (bf16) | 2x | -50% (faster!) |
+| Mixed Precision (bf16; only if the user authorizes it) | 2x | -50% (faster!) |
 | Gradient Accumulation | 1-4x | Proportional |
 | Sharding | Per-device | Communication cost |
 

@@ -205,7 +205,7 @@ def eigenfunctions_periodic(x, w0, M):
     Basis functions for the approximation of the periodic kernel.
     """
     m1 = jnp.tile(w0 * x[:, None], M)
-    m2 = jnp.diag(jnp.arange(M, dtype=jnp.float32))
+    m2 = jnp.diag(jnp.arange(M, dtype=jnp.float64))
     mw0x = m1 @ m2
     cosines = jnp.cos(mw0x)
     sines = jnp.sin(mw0x)
@@ -529,7 +529,7 @@ def parse_arguments():
     parser.add_argument("--num-warmup", nargs="?", default=1000, type=int)
     parser.add_argument("--num-chains", nargs="?", default=1, type=int)
     parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
-    parser.add_argument("--x64", action="store_true", help="Enable double precision")
+    parser.add_argument("--x64", action=argparse.BooleanOptionalAction, default=True, help="Enable double precision (default; --no-x64 needs the user's explicit authorization)")
     parser.add_argument(
         "--save-figure",
         default="",

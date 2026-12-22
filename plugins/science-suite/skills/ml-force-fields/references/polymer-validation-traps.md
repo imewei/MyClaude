@@ -37,7 +37,7 @@ rates and barriers of bond exchange are in `rare-events-sampling`; mapping CG re
    Test density, `g(r)` and `S(q)` of the melt before fine-tuning decisions.
 7. Stress and virial. Green-Kubo, LAOS, or modulus work from an MLIP needs a model trained with stresses and an engine
    interface that returns the virial. Test: analytic versus finite-difference stress on strained cells; equilibrium pressure.
-8. Precision and time step. float32 inference can drift in long NVE runs; check energy conservation at the production time step and precision.
+8. Precision and time step. Run in float64: float32 inference can drift in long NVE runs; check energy conservation at the production time step and precision.
 9. Valence and reactivity. An MLIP does not enforce valence; bond breaking appears as a smooth surface and unphysical products
    are possible. Test: count species and connectivity through the run; include both bonded states and intermediates in training.
 10. Uncertainty. Ensemble variance underestimates error out of distribution. Calibrate against held-out reference points before

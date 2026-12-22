@@ -64,7 +64,7 @@ Lux for new projects and SciML; Flux for legacy code or quick prototypes.
 | MPI deadlock | Job hangs | All ranks call matching collectives with matching types and sizes |
 | CUDA OOM | `CUDA error: out of memory` | Smaller batch, `CUDA.reclaim()`, gradient checkpointing |
 | Lux state not updated | Stale BatchNorm statistics | Return and use the updated `st` from the forward pass |
-| Float64 on GPU | Extremely slow training | Cast data and params to `Float32` |
+| Float64 on a GPU with weak FP64 | Slow training | Keep `Float64`; use a device with FP64 throughput or report the cost; `Float32` only with the user's explicit authorization |
 | Package load time | Minutes to first prediction | PackageCompiler sysimage (`julia-model-deployment`) |
 | Irreproducible runs | Different results per run | Seed `Random.seed!` and `CUDA.seed!`; checkpoint long jobs (JLD2) |
 
