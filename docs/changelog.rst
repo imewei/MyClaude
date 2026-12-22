@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+v4.1.0 (2026-12-22)
+-------------------
 
 **dev-suite: three-brain-gui and three-brain-tui restored** alongside ``two-brain-gui`` and
 ``two-brain-tui``. "ask codex", "second opinion" and "cross-check" route to three-brain;
@@ -16,9 +16,6 @@ a title stay apart, ``<sup>``/``<sub>`` survive text extraction, papers filed un
 URL are not filed again, and failed searches and new versions of filed papers are reported.
 ``plan`` refuses leftover template text and empty sections. Priority A/B/C criteria and a
 two-works rule for cross-paper statements are new. Checked against the stub engine only.
-
-v4.1.0 (2026-12-12)
--------------------
 
 **Routing: fewer overlapping hubs, two commands become skills.** ``julia-mastery`` and
 ``python-development`` are demoted to sub-skills reached through ``julia-language`` and ``research-and-domains``
