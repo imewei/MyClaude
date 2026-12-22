@@ -46,4 +46,6 @@ jobs:
           # CVE-2026-3219 affects pip 26.x; no fix available — re-evaluate when a patched pip ships
           # CVE-2026-6357 affects pip 26.0.x; fixed in pip 26.1 but setup-python pins system pip
           #   at 26.0.1 — remove this ignore once setup-python ships a runner image with pip>=26.1
-          uv run pip-audit --ignore-vuln CVE-2026-3219 --ignore-vuln CVE-2026-6357
+          # CVE-2026-137940 affects pillow 13.0.0 (transitive via matplotlib); no fix released —
+          #   remove this ignore once a patched pillow is on PyPI and uv.lock picks it up
+          uv run pip-audit --ignore-vuln CVE-2026-3219 --ignore-vuln CVE-2026-6357 --ignore-vuln CVE-2026-137940
