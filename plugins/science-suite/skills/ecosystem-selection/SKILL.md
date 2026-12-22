@@ -91,7 +91,7 @@ model = sklearn.LinearRegression().fit(X_train, y_train)
 - [ ] Verify Julia prototype achieves >10x speedup over Python baseline on the target workload
 - [ ] Confirm PyJulia bridge uses `compiled_modules=False` to avoid precompilation issues
 - [ ] Ensure Python and Julia environments are locked (`uv.lock` / `Manifest.toml`) for reproducibility
-- [ ] Check dtype consistency at language boundaries (Python float32 vs Julia Float64)
+- [ ] Check that both languages run in 64-bit at their boundaries (JAX needs x64 enabled: it defaults to float32, Julia to Float64)
 - [ ] Validate that hybrid workflows agree with the single-language reference within stated tolerances and model-specific invariants (solvers and kernels can round differently)
 - [ ] Ensure GIL-sensitive operations are offloaded to Julia or use multiprocessing
 - [ ] Confirm package manager isolation (no mixing pip and CondaPkg in the same environment)

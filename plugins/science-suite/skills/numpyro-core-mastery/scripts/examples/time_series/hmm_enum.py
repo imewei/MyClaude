@@ -104,7 +104,7 @@ def model_1(sequences, lengths, args, include_prior=True):
                 numpyro.sample("y", dist.Bernoulli(probs_y[x.squeeze(-1)]), obs=y)
         return (x, t + 1), None
 
-    x_init = jnp.zeros((num_sequences, 1), dtype=jnp.int32)
+    x_init = jnp.zeros((num_sequences, 1), dtype=jnp.int64)
     # NB swapaxes: we move time dimension of `sequences` to the front to scan over it
     scan(transition_fn, (x_init, 0), jnp.swapaxes(sequences, 0, 1))
 
@@ -146,8 +146,8 @@ def model_2(sequences, lengths, args, include_prior=True):
                 y = numpyro.sample("y", dist.Bernoulli(probs_y[x, y_prev, tones]), obs=y)
         return (x, y, t + 1), None
 
-    x_init = jnp.zeros((num_sequences, 1), dtype=jnp.int32)
-    y_init = jnp.zeros((num_sequences, data_dim), dtype=jnp.int32)
+    x_init = jnp.zeros((num_sequences, 1), dtype=jnp.int64)
+    y_init = jnp.zeros((num_sequences, data_dim), dtype=jnp.int64)
     scan(transition_fn, (x_init, y_init, 0), jnp.swapaxes(sequences, 0, 1))
 
 
@@ -203,8 +203,8 @@ def model_3(sequences, lengths, args, include_prior=True):
                 numpyro.sample("y", dist.Bernoulli(probs_y[w, x, tones]), obs=y)
         return (w, x, t + 1), None
 
-    w_init = jnp.zeros((num_sequences, 1), dtype=jnp.int32)
-    x_init = jnp.zeros((num_sequences, 1), dtype=jnp.int32)
+    w_init = jnp.zeros((num_sequences, 1), dtype=jnp.int64)
+    x_init = jnp.zeros((num_sequences, 1), dtype=jnp.int64)
     scan(transition_fn, (w_init, x_init, 0), jnp.swapaxes(sequences, 0, 1))
 
 
@@ -259,8 +259,8 @@ def model_4(sequences, lengths, args, include_prior=True):
                 numpyro.sample("y", dist.Bernoulli(probs_y[w, x, tones]), obs=y)
         return (w, x, t + 1), None
 
-    w_init = jnp.zeros((num_sequences, 1), dtype=jnp.int32)
-    x_init = jnp.zeros((num_sequences, 1), dtype=jnp.int32)
+    w_init = jnp.zeros((num_sequences, 1), dtype=jnp.int64)
+    x_init = jnp.zeros((num_sequences, 1), dtype=jnp.int64)
     scan(transition_fn, (w_init, x_init, 0), jnp.swapaxes(sequences, 0, 1))
 
 
@@ -318,8 +318,8 @@ def model_6(sequences, lengths, args, include_prior=False):
                 numpyro.sample("y", dist.Bernoulli(probs_y_t), obs=y)
         return (x_prev, x_curr, t + 1), None
 
-    x_prev = jnp.zeros((num_sequences, 1), dtype=jnp.int32)
-    x_curr = jnp.zeros((num_sequences, 1), dtype=jnp.int32)
+    x_prev = jnp.zeros((num_sequences, 1), dtype=jnp.int64)
+    x_curr = jnp.zeros((num_sequences, 1), dtype=jnp.int64)
     scan(transition_fn, (x_prev, x_curr, 0), jnp.swapaxes(sequences, 0, 1), history=2)
 
 
@@ -392,6 +392,7 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    numpyro.enable_x64()  # int64 state arrays and float64 sampling
     numpyro.set_platform(args.device)
     numpyro.set_host_device_count(args.num_chains)
 

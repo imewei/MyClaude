@@ -196,15 +196,15 @@ max_nfev=200 * n_params  # More iterations per parameter
 - Slow performance
 
 **Solutions:**
-1. Estimate memory: `n_points * n_params * 4 bytes`
+1. Estimate memory: `n_points * n_params * 8 bytes` (float64)
 2. If > GPU memory, use StreamingOptimizer
 3. Reduce chunk size
-4. Use float32 instead of float64
+4. Keep float64 (float32 only with the user's explicit authorization and a float64 comparison)
 
 **Example:**
 ```python
 # Check if streaming needed
-memory_gb = n_points * n_params * 4 / 1e9
+memory_gb = n_points * n_params * 8 / 1e9
 gpu_memory = 8  # GB
 
 if memory_gb > gpu_memory * 0.8:

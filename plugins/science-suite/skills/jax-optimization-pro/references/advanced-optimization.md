@@ -224,7 +224,7 @@ def matmul_kernel(x_ref, y_ref, o_ref, *, block_k):
     col_idx = pl.program_id(axis=1)
 
     # Accumulator
-    acc = jnp.zeros((block_k,), dtype=jnp.float32)
+    acc = jnp.zeros((block_k,), dtype=x_ref.dtype)   # keep the input's dtype (float64 in scientific code)
 
     def body(i, acc):
         x_block = x_ref[row_idx, i * block_k:(i + 1) * block_k]

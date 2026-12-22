@@ -20,8 +20,8 @@ import jax.numpy as jnp
 from jax import Array
 
 # --- Dtype policy ------------------------------------------------------------
-# Pick one and document the reason. Mixed-precision requires an explicit policy
-# in a separate module-level comment.
+# float64 is the default. A narrower dtype needs the user's explicit authorization
+# for a named component, noted in a separate module-level comment.
 DTYPE = jnp.float64
 # Reason: the observable is a small number (O(1e-3)) accumulated over many steps,
 # so float32 accumulated error exceeds the claimed precision of the prediction.

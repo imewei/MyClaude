@@ -6,6 +6,8 @@ description: Master Lux.jl and Flux.jl for deep learning in Julia. Covers explic
 
 # Julia Neural Networks
 
+> **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error.
+
 ## Expert Agent
 
 For neural network training in Julia, delegate to:

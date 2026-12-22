@@ -159,6 +159,8 @@ jax.profiler.stop_trace()
 
 ## 4. Mixed Precision Training
 
+> Reduced precision (bf16, fp16, TF32) is for general ML training. Scientific computation runs in float64 (`jax_enable_x64`); use these patterns for a scientific model only when the user has explicitly authorized reduced precision for a named component, with a float64 reference comparison and a disclosed error.
+
 ### BF16 for 2-3x Speedup
 
 ```python
@@ -330,8 +332,8 @@ MEMORY:
 ✓ Use gradient accumulation for large batches
 
 PRECISION:
-✓ Use bf16/fp16 for compute (2-3x faster)
-✓ Keep fp32 for parameters
+✓ Scientific code: float64 with x64 enabled
+✓ bf16/fp16 for compute (2-3x faster) only where the user has authorized reduced precision (section 4)
 ✓ Test numerical stability
 
 MULTI-DEVICE:
@@ -417,8 +419,8 @@ def optimized_inference(params, x_batch):
 # Prefer larger batch sizes (better GPU utilization)
 BATCH_SIZE = 256  # GPU likes powers of 2
 
-# Use mixed precision (bf16 on A100, fp16 on V100)
-# Enable TF32 on A100
+# Reduced precision (bf16 on A100, fp16 on V100, TF32) only with the user's explicit authorization;
+# scientific code stays float64. TF32 on A100:
 import jax
 jax.config.update('jax_default_matmul_precision', 'tensorfloat32')
 ```

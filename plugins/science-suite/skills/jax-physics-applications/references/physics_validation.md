@@ -148,6 +148,6 @@
 - [ ] Compilation time reasonable
 
 ### Numerical Precision
-- [ ] Results stable with float32 vs float64
+- [ ] Results stable under refinement (tolerance, step size) in float64
 - [ ] No catastrophic cancellation
 - [ ] Conditioning acceptable (condition number < 10⁶)

@@ -98,9 +98,11 @@ result = fit(
 
 ## Mixed Precision
 
+Off for scientific fits. It needs the user's explicit authorization for a named fit, a float64 reference comparison and a disclosed error; use `StreamingOptimizer` or chunking for memory limits.
+
 ```python
 from nlsq.config import configure_mixed_precision
-configure_mixed_precision(enable=True)  # 50% memory savings
+configure_mixed_precision(enable=True)  # 50% memory savings; only with that authorization
 ```
 
 ## Parallel Optimization
@@ -163,7 +165,7 @@ sol = optx.least_squares(residual_fn, solver, y0=p0, args=(x, y))
 - [ ] Check that bounds are set for `auto_global` and `hpc` workflows
 - [ ] Select loss function based on outlier fraction (linear for clean, cauchy/arctan for heavy outliers)
 - [ ] Choose TRF for bounded problems >10K points, LM for unbounded <10K points
-- [ ] Enable mixed precision (`configure_mixed_precision`) for memory-constrained workloads
+- [ ] Keep float64 for memory-constrained workloads (`StreamingOptimizer`, chunking); `configure_mixed_precision` only with the user's explicit authorization
 - [ ] Run `diagnose_result()` to verify convergence metrics after fitting
 - [ ] Validate fitted parameters against physical constraints and expected ranges
 - [ ] Confirm checkpoint directory exists and is writable for `hpc` workflow

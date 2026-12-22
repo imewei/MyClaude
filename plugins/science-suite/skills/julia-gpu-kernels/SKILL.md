@@ -20,8 +20,8 @@ CuArray broadcasting and linear algebra work out of the box:
 ```julia
 using CUDA
 
-# Array operations on GPU
-x = CUDA.rand(Float32, 10_000, 10_000)
+# Pass the element type: CUDA.rand(n), CUDA.zeros(n) and cu(A) produce Float32
+x = CUDA.rand(Float64, 10_000, 10_000)
 y = x * x'                    # cuBLAS gemm
 z = x .+ sin.(x)              # Fused broadcast kernel
 result = Array(z)              # Transfer back to CPU
@@ -42,11 +42,12 @@ using Lux, CUDA
 
 model = Chain(Dense(784, 256, relu), Dense(256, 10))
 ps, st = Lux.setup(Random.default_rng(), model)
+ps, st = f64(ps), f64(st)     # Lux initializes in Float32; widen
 
 dev = gpu_device()
 ps_gpu = ps |> dev
 st_gpu = st |> dev
-x_gpu  = CUDA.rand(Float32, 784, 64)
+x_gpu  = CUDA.rand(Float64, 784, 64)
 
 y_gpu, st_gpu = model(x_gpu, ps_gpu, st_gpu)
 ```
@@ -65,8 +66,8 @@ function vector_add_kernel!(C, A, B, N)
 end
 
 N = 1_000_000
-A = CUDA.rand(Float32, N)
-B = CUDA.rand(Float32, N)
+A = CUDA.rand(Float64, N)
+B = CUDA.rand(Float64, N)
 C = similar(A)
 
 threads = 256
@@ -127,13 +128,13 @@ Use shared memory for efficient parallel reductions:
 # Launch constraint: threads per block must be a power of two no larger than 256 (the buffer size);
 # a larger block indexes past shmem, a non-power-of-two block drops entries in the halving loop.
 function reduce_sum_kernel!(output, input, N)
-    shmem = @cuStaticSharedMem(Float32, 256)
+    shmem = @cuStaticSharedMem(Float64, 256)
 
     tid = threadIdx().x
     gid = (blockIdx().x - 1) * blockDim().x + threadIdx().x
 
     # Load to shared memory
-    shmem[tid] = gid <= N ? input[gid] : 0f0
+    shmem[tid] = gid <= N ? input[gid] : 0.0
     sync_threads()
 
     # Tree reduction in shared memory
@@ -195,7 +196,7 @@ comms = NCCL.Communicators(ndevs)
 @sync for (i, dev) in enumerate(CUDA.devices())
     @async begin
         CUDA.device!(dev)
-        sendbuf = CUDA.rand(Float32, 1024)
+        sendbuf = CUDA.rand(Float64, 1024)
         recvbuf = similar(sendbuf)
         NCCL.Allreduce!(sendbuf, recvbuf, +, comms[i])
     end
@@ -240,7 +241,7 @@ nsys profile -o report.nsys-rep julia script.jl
 | Non-coalesced access | Low bandwidth | Access consecutive memory per warp |
 | Excessive `synchronize()` | Kills concurrency | Sync only at pipeline boundaries |
 | Small kernel launches | Launch overhead dominates | Batch work, use grid-stride |
-| `Float64` where `Float32` suffices | FP64 throughput varies by device (about 1/2 on many datacenter GPUs, 1/32 or worse on many consumer GPUs) and by kernel | Choose precision from the numerical requirements; profile on the target device |
+| `Float32` by default or through `cu(A)` | `CUDA.zeros(n)`, `CUDA.rand(n)` and `cu(A)` narrow scientific data to Float32 without an error | Pass `Float64`, `ComplexF64` or `Int64` and use `CuArray(A)`. FP64 throughput is lower on many GPUs (about 1/2 on many datacenter GPUs, 1/32 or worse on many consumer GPUs): report that cost, and narrow only with the user's explicit authorization |
 
 ## Occupancy Optimization
 
@@ -260,7 +261,7 @@ kernel(C, A, B, N; threads=threads, blocks=blocks)
 
 - [ ] Use `CuArray` broadcasting before writing custom kernels
 - [ ] Profile with `CUDA.@time` and `CUDA.@profile` before optimizing
-- [ ] Prefer `Float32` over `Float64` for throughput
+- [ ] Keep `Float64`, `ComplexF64` and `Int64` on the device (pass the type; `CuArray(A)`, not `cu(A)`); narrow only with the user's explicit authorization
 - [ ] Use grid-stride loops for arbitrary input sizes
 - [ ] Avoid scalar indexing on GPU arrays
 - [ ] Use `KernelAbstractions.jl` for multi-backend portability

@@ -104,7 +104,7 @@ assert np.isfinite(masked_autocorr(x, w, [1, 5, 50])).all()
 | Aging, protocol steps, stimulus during acquisition | `two_time`, then `g2_from_two_time` with `t_slice` windows |
 | n_t large (10⁴ or more) | bin frames in time first (state the factor), or compute only the band |τ| ≤ τ_max rather than the full matrix |
 
-Two-time memory is n_t² floats per q-bin; at n_t = 10⁴ in float32 it is 400 MB. The matrix product frames @ frames.T dominates the cost.
+Two-time memory is n_t² float64 values per q-bin; at n_t = 10⁴ it is 800 MB. The matrix product frames @ frames.T dominates the cost.
 
 ## Scaling to large stacks (JAX, illustrative)
 
@@ -113,7 +113,7 @@ Two-time memory is n_t² floats per q-bin; at n_t = 10⁴ in float32 it is 400 M
 import jax, jax.numpy as jnp
 
 @jax.jit
-def two_time_jax(frames):                      # frames (n_t, n_pix), float32
+def two_time_jax(frames):                      # frames (n_t, n_pix), float64 (widen detector counts on read)
     m = frames.mean(axis=1)
     return (frames @ frames.T / frames.shape[1]) / jnp.outer(m, m)
 
@@ -126,7 +126,7 @@ def two_time_chunked(frames_iter, n_pix_total):  # accumulate over pixel chunks
     return acc / n_pix_total / jnp.outer(m, m)
 ```
 
-Float32 accumulation of sums over 10⁶ pixels loses digits; accumulate in float64 on CPU or use pairwise sums when contrast is small (check against a float64 reference on one q-bin). Batch over q-bins with `jax.vmap` only when all bins have equal pixel counts (pad and mask otherwise).
+Accumulate in float64, because a float32 sum over 10⁶ pixels loses digits; use pairwise sums when contrast is small, and check against a reference on one q-bin. Batch over q-bins with `jax.vmap` only when all bins have equal pixel counts (pad and mask otherwise).
 
 ## Pitfalls
 

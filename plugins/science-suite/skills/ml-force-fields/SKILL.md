@@ -53,7 +53,7 @@ Foundation-potential note: MACE-MP-0 checkpoints ("small"/"medium"/"large") and 
 
 1. **Data generation** — AIMD or single-point DFT (VASP, Quantum ESPRESSO, CP2K) at 1-10k configs minimum; for complex chemistry start from a foundation model instead.
 2. **Active learning** — committee disagreement or MC-dropout selects high-uncertainty configs for new DFT labels.
-3. **Training** — energy + force (+ stress + virial) loss; force-weighted objective; EMA; mixed precision.
+3. **Training** — energy + force (+ stress + virial) loss; force-weighted objective; EMA; float64 (reduced precision only with the user's explicit authorization).
 4. **Validation** — held-out test set, physical observables (RDF, phonons, elastic constants, melting point), and out-of-distribution probes.
 5. **Deployment** — export to LAMMPS / OpenMM / HOOMD / Molly.jl via a pair style or calculator.
 
@@ -76,7 +76,7 @@ mace_run_train \
   --batch_size=2 \
   --max_num_epochs=10 \
   --ema --ema_decay=0.99 --amsgrad \
-  --default_dtype="float32" --device=cuda --seed=42
+  --default_dtype="float64" --device=cuda --seed=42
 ```
 
 Python API entry point: `mace.tools.build_default_arg_parser` + `mace.tools.run`.

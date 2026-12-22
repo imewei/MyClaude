@@ -54,12 +54,13 @@ model = Chain(
 rng = Random.default_rng()
 Random.seed!(rng, 42)
 ps, st = Lux.setup(rng, model)
+ps, st = f64(ps), f64(st)    # Lux initializes in Float32; widen
 ```
 
 ### Forward Pass
 
 ```julia
-x = rand(Float32, 2, 64)  # (features, batch)
+x = rand(Float64, 2, 64)  # (features, batch)
 y, st_new = model(x, ps, st)
 ```
 
@@ -104,6 +105,7 @@ nn = Chain(Dense(2 => 32, tanh), Dense(32 => 32, tanh), Dense(32 => 2))
 rng = Random.default_rng()
 Random.seed!(rng, 42)
 ps_nn, st_nn = Lux.setup(rng, nn)
+ps_nn, st_nn = f64(ps_nn), f64(st_nn)    # Lux initializes in Float32; widen
 p_nn = ComponentArray(ps_nn)
 
 # UDE: known structure + neural network unknown
@@ -118,8 +120,8 @@ function ude!(du, u, p, t)
     du[2] += nn_out[2]
 end
 
-u0 = Float32[1.0, 1.0]
-tspan = (0.0f0, 10.0f0)
+u0 = [1.0, 1.0]
+tspan = (0.0, 10.0)
 prob = ODEProblem(ude!, u0, tspan, p_nn)
 ```
 
@@ -131,7 +133,7 @@ Use ADAM for rough convergence, then switch to BFGS/L-BFGS for fine convergence:
 using Optimization, OptimizationOptimisers, OptimizationOptimJL
 
 # Generate or load training data
-t_data = 0.0f0:0.5f0:10.0f0
+t_data = 0.0:0.5:10.0
 # Input (user-supplied, define before `loss`): u_data, a 2 x length(t_data) matrix of observed states
 
 function loss(p, _)
@@ -203,7 +205,7 @@ This pipeline: (1) train UDE on data, (2) evaluate trained NN on state-space gri
 | Conservation law violation | Encode in architecture (skew-symmetric J) |
 | Solver failures (`Inf` loss) | `retcode` check; implicit solver for stiff |
 
-**Tips**: Start 2-3 layers/32-64 neurons. Use `Float32` for training, `Float64` for validation. Stiff UDEs: `TRBDF2`/`Rodas5P` + `InterpolatingAdjoint`.
+**Tips**: Start 2-3 layers/32-64 neurons. Use `Float64` for training and validation (`f64(ps)`; Lux initializes in `Float32`). Stiff UDEs: `TRBDF2`/`Rodas5P` + `InterpolatingAdjoint`.
 
 ---
 
@@ -305,8 +307,9 @@ model = Chain(
 
 rng = Random.default_rng()
 ps, st = Lux.setup(rng, model)
+ps, st = f64(ps), f64(st)    # Lux initializes in Float32; widen
 
-x = rand(Float32, 2, 16)
+x = rand(Float64, 2, 16)
 y, st_new = model(x, ps, st)
 ```
 

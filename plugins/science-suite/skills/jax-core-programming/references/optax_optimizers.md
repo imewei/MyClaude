@@ -378,6 +378,8 @@ optimizer = optax.chain(
 
 ### Mixed Precision Training
 
+Reduced precision needs the user's explicit authorization for a named model or component, a float64 reference comparison and a disclosed error; scientific code stays float64.
+
 ```python
 # Dynamic loss scaling for mixed precision
 optimizer = optax.chain(

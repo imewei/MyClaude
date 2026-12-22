@@ -104,7 +104,7 @@ result_jax = jnp.array(result_np)  # host-to-device transfer
 | Python | Julia | Notes |
 |--------|-------|-------|
 | `float` | `Float64` | Direct conversion |
-| `np.float32` | `Float32` | Direct conversion |
+| `np.float32` | `Float32` | Direct conversion; widen to `Float64` before computing |
 | `np.ndarray` | `Matrix{Float64}` | Zero-copy via PyArray |
 | `jnp.array` | Requires `np.asarray` | Device-to-host copy needed |
 | `dict` | `Dict` | Recursive conversion |
@@ -270,7 +270,7 @@ for step in range(5000):
 | Slow first call | Julia JIT warmup (~30-60s) | Precompile with `PackageCompiler.jl`, or call once before timing |
 | Memory doubling | JAX arrays require copy to host | Batch transfers; avoid per-element copies |
 | GIL blocking | Julia calls hold Python GIL | Use `@spawn` in Julia for long computations |
-| Float32 vs Float64 mismatch | JAX defaults to float32, Julia to Float64 | Explicitly set dtypes at boundaries: `jnp.array(x, dtype=jnp.float64)` |
+| Float32 vs Float64 mismatch | JAX defaults to float32, Julia to Float64 | Enable x64 first (`jax.config.update("jax_enable_x64", True)`; without it `dtype=jnp.float64` is truncated to float32 with a warning), then set dtypes at boundaries: `jnp.array(x, dtype=jnp.float64)` |
 | CondaPkg vs pip conflicts | Mixed package managers | Use CondaPkg exclusively from Julia side, pip exclusively from Python side |
 
 ---
@@ -291,7 +291,7 @@ for step in range(5000):
 
 - [ ] Verify Julia JIT warmup is complete before benchmarking interop performance
 - [ ] Confirm JAX arrays are converted to NumPy (`np.asarray`) before passing to Julia (device-to-host copy)
-- [ ] Check dtype consistency at boundaries: JAX defaults to float32, Julia to Float64
+- [ ] Enable JAX x64 and check that both sides are 64-bit at boundaries: JAX defaults to float32, Julia to Float64
 - [ ] Ensure CondaPkg.jl manages Python dependencies from Julia side for reproducibility
 - [ ] Validate zero-copy NumPy-Julia array sharing via `PythonCall.PyArray`
 - [ ] Test that batch transfers minimize per-element copy overhead for large arrays

@@ -81,7 +81,7 @@ def model_1(capture_history, sex):
         first_capture_mask = first_capture_mask | y.astype(bool)
         return (first_capture_mask, z), None
 
-    z = jnp.ones(N, dtype=jnp.int32)
+    z = jnp.ones(N, dtype=jnp.int64)
     # we use this mask to eliminate extraneous log probabilities
     # that arise for a given individual before its first capture.
     first_capture_mask = capture_history[:, 0].astype(bool)
@@ -122,7 +122,7 @@ def model_2(capture_history, sex):
         first_capture_mask = first_capture_mask | y.astype(bool)
         return (first_capture_mask, z), None
 
-    z = jnp.ones(N, dtype=jnp.int32)
+    z = jnp.ones(N, dtype=jnp.int64)
     # we use this mask to eliminate extraneous log probabilities
     # that arise for a given individual before its first capture.
     first_capture_mask = capture_history[:, 0].astype(bool)
@@ -171,7 +171,7 @@ def model_3(capture_history, sex):
         first_capture_mask = first_capture_mask | y.astype(bool)
         return (first_capture_mask, z), None
 
-    z = jnp.ones(N, dtype=jnp.int32)
+    z = jnp.ones(N, dtype=jnp.int64)
     # we use this mask to eliminate extraneous log probabilities
     # that arise for a given individual before its first capture.
     first_capture_mask = capture_history[:, 0].astype(bool)
@@ -214,7 +214,7 @@ def model_4(capture_history, sex):
         first_capture_mask = first_capture_mask | y.astype(bool)
         return (first_capture_mask, z), None
 
-    z = jnp.ones(N, dtype=jnp.int32)
+    z = jnp.ones(N, dtype=jnp.int64)
     # we use this mask to eliminate extraneous log probabilities
     # that arise for a given individual before its first capture.
     first_capture_mask = capture_history[:, 0].astype(bool)
@@ -262,7 +262,7 @@ def model_5(capture_history, sex):
         first_capture_mask = first_capture_mask | y.astype(bool)
         return (first_capture_mask, z), None
 
-    z = jnp.ones(N, dtype=jnp.int32)
+    z = jnp.ones(N, dtype=jnp.int64)
     # we use this mask to eliminate extraneous log probabilities
     # that arise for a given individual before its first capture.
     first_capture_mask = capture_history[:, 0].astype(bool)
@@ -352,4 +352,5 @@ if __name__ == "__main__":
         "--algo", default="NUTS", type=str, help='whether to run "NUTS" or "HMC"'
     )
     args = parser.parse_args()
+    numpyro.enable_x64()  # int64 state arrays and float64 sampling
     main(args)

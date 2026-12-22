@@ -21,8 +21,8 @@ using Random
 export Params, State, step!, integrate!, extract_observable
 
 # --- Dtype policy -------------------------------------------------------
-# Pick one and document the reason. Mixed precision requires an explicit
-# policy note, same discipline as the JAX skeleton's DTYPE constant.
+# Float64 is the default. A narrower type needs the user's explicit authorization
+# for a named component, same discipline as the JAX skeleton's DTYPE constant.
 const T = Float64
 # Reason: the observable is a small number (O(1e-3)) accumulated over many
 # steps, so Float32 accumulated error exceeds the claimed precision.

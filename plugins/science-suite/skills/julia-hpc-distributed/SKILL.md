@@ -131,8 +131,8 @@ data = rank == 0 ? rand(Float64, 1000) : Vector{Float64}(undef, 1000)
 MPI.Bcast!(data, 0, comm)
 
 # Scatter / Gather
-sendbuf = rank == 0 ? rand(Float32, 100 * nprocs) : nothing
-recvbuf = Vector{Float32}(undef, 100)
+sendbuf = rank == 0 ? rand(Float64, 100 * nprocs) : nothing
+recvbuf = Vector{Float64}(undef, 100)
 MPI.Scatter!(sendbuf, recvbuf, 0, comm)
 
 gathered = MPI.Gather(recvbuf, 0, comm)
