@@ -62,6 +62,7 @@ Scale process to risk:
 ## Scientific work
 
 - **MUST** follow the repository's scientific standards when present. Without them, **MUST** still report failed solves, nonfinite values, incorrect gradients, and convergence failures rather than conceal them, and **MUST** distinguish implementation verification, numerical verification, and scientific validation. [U-29]
+- **MUST** do scientific computation in float64, complex128, and int64 or wider, including tests and reference solutions. **MUST NOT** narrow precision (float32, float16, bfloat16, complex64, or integers below 64 bits, whether chosen or inherited from a framework or accelerator default) unless the user has explicitly authorized it for a named component. **MUST** then compare that component with a float64 reference and disclose the added error. Narrow values built only to test that a guard detects or widens them are exempt. Store computed results at the same precision, with no downcast, lossy filter, or truncated text digits; raw acquired data keeps its native dtype and is widened on read. [U-31]
 
 ## Reporting
 

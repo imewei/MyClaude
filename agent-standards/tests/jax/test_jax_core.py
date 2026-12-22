@@ -11,6 +11,7 @@ import textwrap
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 import pytest
 from jax import lax
 from jax.experimental import checkify
@@ -18,8 +19,9 @@ from jax.test_util import check_grads
 
 
 # --- JX-09 precision: run in a fresh process so this session's config cannot leak in --------
-def _fresh(code: str) -> str:
+def _fresh(code: str, **extra_env: str) -> str:
     env = {k: v for k, v in os.environ.items() if not k.startswith("JAX_ENABLE_X64")}
+    env.update(extra_env)
     out = subprocess.run([sys.executable, "-c", textwrap.dedent(code)], env=env,
                          capture_output=True, text=True, check=True)
     return out.stdout.strip()
@@ -50,6 +52,83 @@ def test_JX09_python_scalars_are_weakly_typed():
     x = jnp.ones(2, dtype=jnp.float16)
     assert (x * 2.0).dtype == jnp.float16, "a Python float does not promote the array"
     assert (x * jnp.float32(2.0)).dtype == jnp.float32, "a typed scalar does"
+
+
+# --- JX-09 / JX-17 / SC-13..15: float64, complex128 and int64 are mandatory -------------------
+def test_JX09_x64_off_truncates_complex_and_int_requests():
+    out = _fresh("""
+        import warnings, jax.numpy as jnp
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            c = jnp.zeros(2, dtype="complex128")
+            i = jnp.arange(3, dtype="int64")
+        print(c.dtype, i.dtype, jnp.arange(3).dtype, bool(w))
+    """)
+    assert out == "complex64 int32 int32 True", out
+
+
+def test_JX09_x64_on_gives_64_bit_defaults_by_env_var_and_by_config():
+    probe = ('print(jnp.zeros(()).dtype, jnp.arange(3).dtype, jnp.array(1j).dtype, '
+             'jnp.array([1, 2]).dtype, jax.config.jax_enable_x64)')
+    expected = "float64 int64 complex128 int64 True"
+    assert _fresh(f"import jax, jax.numpy as jnp\n{probe}", JAX_ENABLE_X64="1") == expected
+    assert _fresh(f"import jax\njax.config.update('jax_enable_x64', True)\n"
+                  f"import jax.numpy as jnp\n{probe}") == expected
+
+
+def test_JX09_x64_flag_is_readable_so_a_library_can_refuse_to_run_without_it():
+    read = "import jax; print(jax.config.jax_enable_x64)"
+    assert _fresh(read) == "False"
+    assert _fresh(read, JAX_ENABLE_X64="1") == "True"
+
+
+def test_JX17_32_bit_operand_survives_x64_scalar_arithmetic():
+    out = _fresh("""
+        import jax.numpy as jnp, numpy as np
+        a = jnp.ones(2, dtype=jnp.float32)
+        n = np.ones(2, dtype=np.float32)
+        print((a * 2.0).dtype, (a + jnp.ones(2)).dtype, jnp.asarray(n).dtype,
+              jnp.asarray(n, dtype=jnp.float64).dtype)
+    """, JAX_ENABLE_X64="1")
+    assert out == "float32 float64 float32 float64", out
+
+
+def test_JX17_default_device_executes_float64_complex128_and_int64():
+    # Runs on whatever device JAX selects: CPU in the locked environment, a GPU where a CUDA plugin is installed.
+    out = _fresh("""
+        import jax.numpy as jnp
+        z = jnp.arange(3, dtype=jnp.complex128) * (1 + 2j)
+        i = jnp.arange(3, dtype=jnp.int64) * 2**40
+        x = jnp.full((1_000_000,), 0.1, dtype=jnp.float64)
+        # a float32 sum of 1e6 * 0.1 is off by about 1e-2; a float64 sum is not
+        print(z.dtype, i.dtype, x.dtype, abs(float(x.sum()) - 1e5) < 1e-6, int(i[2]) == 2 * 2**40)
+    """, JAX_ENABLE_X64="1")
+    assert out == "complex128 int64 float64 True True", out
+
+
+def test_SC16_text_needs_17_digits_and_binary_formats_keep_the_dtype(tmp_path):
+    x = 0.1 + 0.2                                     # 0.30000000000000004
+    assert float(repr(x)) == x and float(format(x, ".17g")) == x
+    assert float(format(x, ".15g")) != x and float(format(x, ".6g")) != x
+    assert float(np.float32(x)) != x                  # a float32 write loses digits
+    z = np.array([x + 2j * x, 1 - 3j], dtype=np.complex128)
+    i = np.array([2**40 + 1], dtype=np.int64)
+    np.savez(tmp_path / "a.npz", z=z, i=i)
+    back = np.load(tmp_path / "a.npz")
+    assert back["z"].dtype == np.complex128 and np.array_equal(back["z"], z)
+    assert back["i"].dtype == np.int64 and np.array_equal(back["i"], i)
+    np.savetxt(tmp_path / "a.txt", [x])               # numpy's default format is %.18e
+    assert np.loadtxt(tmp_path / "a.txt") == x
+
+
+def test_SC15_int64_arithmetic_wraps_silently():
+    out = _fresh("""
+        import jax.numpy as jnp
+        x = jnp.asarray(2**62, dtype=jnp.int64)
+        top = jnp.asarray(2**63 - 1, dtype=jnp.int64)
+        print(int(x * 4), bool(top + 1 == jnp.asarray(-2**63, dtype=jnp.int64)))
+    """, JAX_ENABLE_X64="1")
+    assert out == "0 True", out
 
 
 # --- JX-08 randomness --------------------------------------------------------------

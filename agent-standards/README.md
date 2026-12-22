@@ -18,7 +18,7 @@ Current version: see `VERSION` (1.0.0-rc.3). Not 1.0 yet; see "Release status" b
 | `user/` | User-level policy (`core.md`) and Claude, Codex, and Antigravity adapters |
 | `scripts/` | `generate_templates.py`, `validate_templates.py`, `install.py` (user and project installer), `blocks.py` (the managed block) |
 | `tests/jax/` | `test_jax_core.py` (needs only JAX) and `test_diffrax.py`: probes for JX rules |
-| `tests/julia/` | `Project.toml`, `runtests.jl` (CPU), and `gpu.jl` (loaded only with a working CUDA device): probes for JL rules, written, not yet run |
+| `tests/julia/` | `Project.toml`, `runtests.jl` (CPU), and `gpu.jl` (loaded only with a working CUDA device): probes for JL rules; the CPU probes pass against the committed `Manifest.toml` |
 | `tests/fixtures/decay.toml` | One reference problem read by both the Julia and the JAX probes (MX-03) |
 | `tests/test_install.py`, `tests/test_blocks.py`, `tests/test_validator.py` | Installer tests in a throwaway home directory and repository; managed-block tests; validator tests that each break a copy of the repository |
 | `tests/agent-loading/` | Manual discovery, precedence, and compliance tests for each harness |
@@ -127,6 +127,8 @@ Project files stay self-contained, so some universal rules appear in both layers
 | U-28 | AG-04 | Evidence over agreement |
 | U-25 | AG-05 | Jev and Herdr are advisory |
 | U-30 | VF-09 | Completion reporting |
+| U-31 | SC-13 | 64-bit scientific computation |
+| U-31 | SC-16 | 64-bit stored results |
 
 Your preferred agent team (Claude Code, Codex, and a third agent chosen from AGY or OMP) is defined once, in U-26. The project-level AG-06 only governs substitution, because collaborators may use other tools.
 
@@ -153,7 +155,7 @@ Limits worth knowing: Bash rules match the command text Claude writes, so `git -
 | RC2 review findings addressed | Done (see `CHANGELOG.md` for each finding's disposition) |
 | MUST/SHOULD/MAY on every rule, with structural checks and negative tests | Done |
 | Single source; combined Julia–JAX template | Done |
-| Reproducible numerical test environments | Python: pinned and locked. Julia: `Project.toml` with compat bounds; Manifest **open** until first run |
+| Reproducible numerical test environments | Python: pinned and locked. Julia: `Project.toml` with compat bounds and a committed `Manifest.toml` |
 | JAX/Diffrax probes | 23 passing in the locked environment |
 | Julia CPU probes executed | **Open** |
 | Julia GPU probes executed | **Open** (needs a CUDA machine) |
