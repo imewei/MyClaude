@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v4.1.0 (2026-12-22)
 ### agent-standards: float64, complex128 and int64 mandatory
 - New SC-13 to SC-16 (SC-16 covers stored results) and user-level U-31: scientific computation, tests included, runs in float64, complex128 and int64; narrower types only with the user's explicit authorization for a named component, plus a float64 reference and a disclosed error.
 - JX-09 is now a MUST (enable x64), with new JX-17 and JL-15 and amended JL-03, JL-04 and MX-02. The Float32 genericity probes were replaced by `Float64`/`ComplexF64`/`BigFloat` ones.
@@ -61,8 +61,6 @@
 - Registered skills go from 20 to 21. `selftest_agents.py` (53 checks, fake Jev, no network) runs under `make verify`.
 - Calibrated on 43 labelled agent intents plus 24 fresh ones (`jev-agent-router/references/calibration.md`). Jev's choice was always an acceptable agent on a routable intent (one uncovered request picked an agent that only the `confidence` and `probability` gates stopped, so those stay), but the skill router's `review` 0.60 sent 10 of 32 clear delegations to `REVIEW`; `review` is now 0.85 for this skill (fresh set 21 to 23 correct of 24, no wrong route). The other six thresholds are unchanged, and `calibrate_agents.py` collects the replies.
 - `jev-skill-router`: its thresholds are unchanged; `calibrate.py` gains `compare` (score a whole set under fixed thresholds) and `collect` no longer records or hides a failed request (it exits 1, and its default output follows `--set`). The 25 fresh intents (`calibration-set-fresh.json`) scored 21 correct with no wrong route, and no candidate change met the rule of two more correct intents (`jev-skill-router/references/design.md`).
-
-## v4.1.0 (2026-12-12)
 
 ### Routing: fewer overlapping hubs, two commands become skills
 - science-suite: `julia-mastery` and `python-development` are no longer registered hubs. They are demoted, not folded in: each stays as a sub-skill reached through `julia-language` or `research-and-domains` (two hops), keeping its own links. `research-and-domains` already linked all 5 of `python-development`'s sub-skills; `julia-language` shared 10 of `julia-mastery`'s 23. 23 -> 21 science hubs.
