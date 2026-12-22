@@ -1,9 +1,9 @@
 # MyClaude
 
 [![Plugins](https://img.shields.io/badge/Plugins-3-blue.svg)](https://myclaude.readthedocs.io/en/latest/plugins/)
-[![Agents](https://img.shields.io/badge/Agents-26-green.svg)](docs/reference/agents.md)
-[![Commands](https://img.shields.io/badge/Commands-19-orange.svg)](docs/reference/commands.md)
-[![Skills](https://img.shields.io/badge/Skills-42_hubs_→_157_sub-purple.svg)](docs/reference/cheatsheet.md)
+[![Agents](https://img.shields.io/badge/Agents-27-green.svg)](docs/reference/agents.md)
+[![Commands](https://img.shields.io/badge/Commands-13-orange.svg)](docs/reference/commands.md)
+[![Skills](https://img.shields.io/badge/Skills-49_hubs_→_184_sub-purple.svg)](docs/reference/cheatsheet.md)
 [![Version](https://img.shields.io/badge/Version-4.1.0-red.svg)](https://github.com/imewei/MyClaude/releases/tag/v4.1.0)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-ReadTheDocs-brightgreen.svg)](https://myclaude.readthedocs.io/en/latest/)
