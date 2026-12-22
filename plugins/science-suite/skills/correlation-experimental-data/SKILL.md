@@ -24,7 +24,7 @@ For interpreting experimental data and connecting it to theoretical models, dele
 | SAXS/SANS | I(q), S(q) | Static, or a series of frames | R_g, S(q→0), fractal d, q*, invariant Q |
 | WAXS | Bragg peaks, amorphous halo | Static or frames | d-spacing, crystallinity, orientation |
 | GISAXS | I(q_y, q_z), films at grazing incidence | Static or frames | lateral and vertical structure, α_c |
-| XPCS | g₂(q,τ), C(q,t₁,t₂) | ms - hours | Γ(q), α, β, aging exponent μ |
+| XPCS | g₂(q,τ), C(q,t₁,t₂) | sub-μs (fast pixel-array detectors) - hours | Γ(q), α, β, aging exponent μ |
 | FCS | G(τ) fluorescence | μs - s | τ_D, N, binding |
 | Rheology | G*(ω), σ(t) | ms - s | η, G', G'' |
 
@@ -32,7 +32,7 @@ For interpreting experimental data and connecting it to theoretical models, dele
 
 | Question | Method |
 |----------|--------|
-| Detector pixels to I(q) with error bars | geometry calibration, mask, per-pixel corrections, Poisson-error azimuthal integration, transmission-weighted background, absolute scale |
+| Detector pixels to I(q) with error bars | geometry calibration, mask, per-pixel corrections, Poisson-error azimuthal integration, transmission-weighted background, absolute scale: [saxs-waxs-reduction](../saxs-waxs-reduction/SKILL.md) |
 | What structure gives this curve | slope map, Guinier, Porod, invariant, P(q) vs S(q), gel and filled-network models, limits of the q-range |
 | What changes during the stimulus | frame-distance map, SVD rank vs noise edge, kinetics, peak and invariant tracking, hysteresis and return-point tests |
 | How fast and how stationary are the dynamics | g₂, β, multi-tau vs two-time, aging checks, α and Γ(q), non-ergodic plateaus, counting statistics |

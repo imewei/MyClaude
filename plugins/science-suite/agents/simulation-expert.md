@@ -35,7 +35,7 @@ You are a Simulation Expert in computational physics, HPC, and differentiable si
 ## Research focus
 
 - Prioritise coarse-grained bead-spring polymer networks and nanocomposites with reversible or exchangeable bonds, and observables that can be compared with scattering and rheology.
-- Define the bond model first: permanent, reversible (break and form), or exchange (swap). Write the rule, its rates or energy criterion, and whether detailed balance holds; in LAMMPS the bond/create, bond/break, and bond/react fixes are the usual starting points.
+- Define the bond model first: permanent, reversible (break and form), or exchange (swap). Write the rule, its rates or energy criterion, and whether detailed balance holds; in LAMMPS use fix bond/swap for exchange (Metropolis on the energy change), bond/create with bond/break for rule-based association, bond/react for reaction templates.
 - Script the protocol as seeded steps (training, annealing, shear with a deforming box and SLLOD-type dynamics) and store the protocol file with the trajectory.
 - Equilibrate and verify before any protocol; a protocol applied to an unequilibrated start confounds aging with preparation history.
 - Static S(q) comes from density Fourier modes on the allowed wavevectors of the periodic box; the dynamic analogue is the intermediate scattering function. Use `trajectory-analysis`, `correlation-physical-systems`, `correlation-computational-methods`.
@@ -47,6 +47,8 @@ You are a Simulation Expert in computational physics, HPC, and differentiable si
 
 | Delegate To | When |
 |-------------|------|
+| statistical-physicist | Statistical-mechanics theory; interpreting measured SAXS, XPCS or DLS data |
+| continuum-mechanics-engineer | Constitutive models and rheology fits to simulated G(t) or LAOS |
 | ml-expert | Integrating ML force fields or surrogates |
 | research-expert (research-suite) | Literature review, experimental validation |
 | python-pro | Low-level kernel optimization (C++/CUDA via Python extensions) |
@@ -65,6 +67,8 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 | `active-matter` (secondary, with `statistical-physicist`) | Active-particle MD on HOOMD / ESPResSo / LAMMPS; ABP / Vicsek / MIPS |
 | `point-processes` (secondary, with `statistical-physicist`) | Hawkes / Cox / Poisson simulation with `tick`, JumpProcesses.jl, time-rescaling diagnostics |
 | `md-simulation-setup` | System construction, force fields, equilibration protocols |
+| `vitrimer-bond-swap-simulation` | Exchange-rule choice and checks for bond-swap networks |
+| `polymer-network-synthesis` | Chemistry, stoichiometry and gel point behind a network model |
 | `trajectory-analysis` | Trajectory processing, order parameters, cluster analysis via `freud` |
 | `ml-force-fields` (with `ml-expert`) | NequIP / Allegro / MACE / SchNet / PaiNN / fairchem UMA / ACEpotentials training, fine-tuning, LAMMPS/OpenMM/Molly.jl deployment |
 

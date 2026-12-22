@@ -31,9 +31,12 @@ trajectories, so the naive average underflows once `βW` is more than a few tens
 log space instead:
 
 ```python
-def jarzynski_free_energy(work_samples, T):
-    """ΔF = -kT ln⟨exp(-βW)⟩, evaluated stably."""
-    beta = 1.0 / (kB * T)
+import jax, jax.numpy as jnp
+jax.config.update("jax_enable_x64", True)
+
+def jarzynski_free_energy(work_samples, kT):
+    """ΔF = -kT ln⟨exp(-βW)⟩, evaluated stably; work_samples and kT in the same energy unit."""
+    beta = 1.0 / kT
     log_avg = jax.scipy.special.logsumexp(-beta * work_samples) - jnp.log(len(work_samples))
     return -log_avg / beta
 ```

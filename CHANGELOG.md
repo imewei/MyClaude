@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+### science-suite, research-suite: soft-matter and synchrotron focus
+- Five new sub-skills (135 → 140): `polymer-network-synthesis`, `saxs-waxs-reduction`, `xas-xes-spectroscopy`, `dielectric-spectroscopy`, `stimuli-responsive-autonomous-materials`, each routed from its hub and `science-hub`.
+- Targeted review of the research-facing skills and agents: corrections, cross-links and routing fixes.
+- Behaviour change in `experiment-designer` scripts: `doe_generator.py` fractional design is now a balanced 1/L fraction and raises on other inputs; the central-composite default axial distance is `(2^k)^(1/4)`; `power_analysis.py` two-sample n uses the noncentral t. Regression tests added.
+
 ## v4.1.0 (2026-12-22)
 ### agent-standards: float64, complex128 and int64 mandatory
 - New SC-13 to SC-16 (SC-16 covers stored results) and user-level U-31: scientific computation, tests included, runs in float64, complex128 and int64; narrower types only with the user's explicit authorization for a named component, plus a float64 reference and a disclosed error.

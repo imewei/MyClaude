@@ -101,7 +101,7 @@ Gels, glasses and network-filled composites have a frozen part of the scattered 
 ## Counting statistics and speckle
 
 - Fully developed speckle: single-pixel intensity is exponentially distributed (contrast 1). A pixel that averages M independent speckles has gamma-distributed intensity with β = 1/M. Photon counts with mean k̄ then obey var(k) = k̄ + β k̄² (checked numerically), so β can be measured from count histograms of a static scatterer.
-- For τ ≥ one frame the g₂ estimate is unbiased at any count rate (counts at different times are conditionally independent); low counts raise the noise, not the bias. For k̄ ≪ 1 the signal in ⟨k_t k_{t+τ}⟩ is β k̄² against a noise of about k̄/√(N_pix N_pairs), so SNR ≈ β k̄ √(N_pix N_pairs) = β · (count rate per pixel) · √(N_pix · T_total · t_frame): linear in flux (derived; this scaling is discussed by Lumma 2000 and Falus 2006 as recalled [verify the citations]).
+- For τ ≥ one frame the g₂ estimate is unbiased at any count rate (counts at different times are conditionally independent); low counts raise the noise, not the bias. For k̄ ≪ 1 the signal in ⟨k_t k_{t+τ}⟩ is β k̄² against a noise of about k̄/√(N_pix N_pairs), so SNR ≈ β k̄ √(N_pix N_pairs) = β · (count rate per pixel) · √(N_pix · T_total · t_frame): linear in flux (derived; signal-to-noise treatments: Lumma et al., Rev. Sci. Instrum. 71, 3274 (2000); Falus et al., J. Synchrotron Rad. 13, 253 (2006)).
 - Error bars: take the standard error across independent pixel groups of the ROI, or a block bootstrap over time segments longer than a few τ_c. The scatter of g₂(τ) across realizations scaled as 1/√N_pix in simulation. Closed-form variances exist in the photon-correlation literature but depend on β, k̄ and the number of independent samples; validate by simulation before using one. Do not use √(counts) as the error bar of g₂.
 - Neighboring lags and neighboring q-bins share data, so errors are correlated and the covariance of a fit is optimistic. Say so in the report.
 
@@ -121,5 +121,7 @@ Gels, glasses and network-filled composites have a frozen part of the scattered 
 4. Compare states by the whole curve (β, Γ, α with covariance) and by ⟨τ⟩, not by Γ alone.
 5. Repeat one stage to establish reproducibility before attributing a difference to history.
 6. Keep dose per spot constant across stages, or translate the sample between stages and state it.
+
+Cooperative or intermittent rearrangements: the variance of C at fixed τ over t̄ (a χ₄-like quantity, corrected for 1/N_pix noise) shows temporal heterogeneity that the averaged g₂ hides; definition in [intensity-correlations](../../correlation-math-foundations/references/intensity-correlations.md), interpretation in [glass-and-collective-dynamics](../../glass-and-collective-dynamics/SKILL.md).
 
 See also: [parameter-identifiability](../../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters).

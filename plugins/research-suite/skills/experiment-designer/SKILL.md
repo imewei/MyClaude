@@ -73,7 +73,7 @@ Contents (steps and criteria in `references/detailed_plan.md`):
 
 - Instrument capability map with the 3x margin rule: `templates/instrument_capability_map.md`; baseline for APS Rheo-XPCS in `references/aps_rheo_xpcs_capabilities.md`.
 - Pre-registered metrics: `templates/metrics_prereg.md`.
-- Controls (positive, negative, null), power analysis (`${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/power_analysis.py`; its two-sample n uses normal quantiles, so it is approximate and too low for a t-test at small n (d=4 returns 1 per group): confirm small-n designs with a noncentral-t calculation; for the interval of a relaxation time or exponent use `references/precision-planning.md`), DoE matrix (`templates/doe_matrix.md`, `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/doe_generator.py`), multimodal sequencing (`references/multimodal_sequencing.md`), risk register with early signals (`templates/risk_register.md`), timeline.
+- Controls (positive, negative, null), power analysis (`${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/power_analysis.py`; n counts specimens, not scans; for the interval of a relaxation time or exponent use `references/precision-planning.md`), DoE matrix (`templates/doe_matrix.md`, `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/scripts/doe_generator.py`), multimodal sequencing (`references/multimodal_sequencing.md`), risk register with early signals (`templates/risk_register.md`), timeline.
 
 ## Domain notes: history-dependent materials and in situ scattering
 
@@ -82,9 +82,9 @@ For memory, aging, training, physical-learning or in situ synchrotron claims, or
 ### Further reading in this skill
 
 - `references/history-dependent-design.md`: memory and learning claims, order and reset, replicates, drift and aging controls. Open when the study writes or reads a history.
-- `references/in-situ-run-plan.md`: dose budget, kinetics sampling, frozen analysis plan, fallbacks, data management, XPCS checks. Open when the plan uses beamtime.
+- `references/in-situ-run-plan.md`: dose budget, kinetics sampling, frozen analysis plan, fallbacks, data management, XPCS checks. Open when the plan uses beamtime; keep the run log with `../beamtime-experiment-log/SKILL.md`.
 - `references/precision-planning.md`: runnable simulation of the interval on a relaxation time or exponent, and the number of specimens. Open at the power-analysis step.
-- Technical depth: `science-suite:statistical-physics-hub`, `science-suite:continuum-mechanics-and-rheology`.
+- Technical depth: `science-suite:statistical-physics-hub`, `science-suite:continuum-mechanics-and-rheology` (then polymer-network-synthesis to specify and verify the specimens), `science-suite:statistical-physics` (then correlation-analysis, saxs-waxs-reduction for q-window and reduction).
 
 ## Failure modes
 

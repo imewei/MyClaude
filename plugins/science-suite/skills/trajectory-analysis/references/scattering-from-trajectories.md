@@ -60,7 +60,7 @@ equilibrium runs, averaging over time origins is fine and cheaper.
   use that plane to isolate non-affine dynamics.
 - Units: report `q` in `σ⁻¹`. Converting to `nm⁻¹` needs a stated `σ` (from a Kuhn length or monomer volume). Overlap
   with experiment: simulated `q` (about 0.5-10 nm⁻¹ for `σ ≈ 1 nm`) covers SAXS/WAXS but only the high-`q` end of XPCS; simulated
-  times (microseconds at most) rarely reach XPCS times (milliseconds to hours). Compare dimensionless features: shape
+  times (microseconds at most) rarely reach XPCS times (typically milliseconds to hours; below 1 μs only with fast pixel-array detectors). Compare dimensionless features: shape
   (stretching or compression exponent `p` of `f = exp[−(τ/τ_c)^p]`), the `q` dependence of the rate (`Γ ∝ q²` diffusive,
   `Γ ∝ q` ballistic or stress-driven), and the waiting-time scaling exponent, not absolute times.
 - Wavelength, coherence and sample thickness fix `β` and the speckle size in the experiment; the simulation has `β = 1` by construction.

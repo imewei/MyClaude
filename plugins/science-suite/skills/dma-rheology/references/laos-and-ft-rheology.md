@@ -110,6 +110,8 @@ import jax.numpy as jnp
 import numpyro
 import numpyro.distributions as dist
 
+numpyro.enable_x64()                              # float64: harmonics near 1e-3 of the fundamental
+
 def model(gamma0, omega, y_obs, y_sd, simulate):
     """y = [G'_1, G''_1, I3/I1 ...] per (gamma0, omega); theta = log-parameters."""
     theta = numpyro.sample("theta", dist.Normal(jnp.zeros(4), 3.0))

@@ -47,7 +47,8 @@ Skills in `science-suite` that name this agent as their expert reference. Read t
 
 - **Route in via**: `nonlinear-dynamics`
 - **Depth lives in**: `bifurcation-analysis`, `chaos-attractors`, `equation-discovery`, `graph-theory`,
-  `network-coupled-dynamics`, `pattern-formation`, `physical-learning-systems`
+  `network-coupled-dynamics`, `pattern-formation`, `physical-learning-systems`,
+  `memory-variable-dynamics`, `interacting-hysteron-simulation`, `stimuli-responsive-autonomous-materials`
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 

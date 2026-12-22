@@ -64,7 +64,7 @@ With the same number of points, a window that stops at `tau` leaves `tau` and `a
 
 For `n` specimens with spread `s` in `ln(tau)`, the 95% half-width of the mean is `t(0.975, n-1) * s / sqrt(n)`; `n_specimens` solves for `n`. At 15% specimen spread (`s = 0.15`), a plus or minus 10% interval needs 12 specimens. A pilot of three specimens fixes `s` only to between 0.52 and 6.3 times its estimate (95% range of the standard deviation from 2 degrees of freedom), so plan on an upper bound of `s`, or treat the first specimens as part of the pilot and re-plan.
 
-For a comparison between two protocols, plan for the difference of mean `ln(tau)` (a ratio of relaxation times) and its interval, with the minimum meaningful ratio from the claim-to-evidence matrix. `power_analysis.py` two-sample is a rough check on specimen-level values only, and is low at small `n` (see `SKILL.md`).
+For a comparison between two protocols, plan for the difference of mean `ln(tau)` (a ratio of relaxation times) and its interval, with the minimum meaningful ratio from the claim-to-evidence matrix. `power_analysis.py` two-sample applies to specimen-level values only.
 
 ## What to record
 

@@ -85,7 +85,7 @@ Equations, a checked step-down simulation and memory-readout protocols: `referen
 
 ## Bond Lifetime to Relaxation Time to Modulus
 
-Affine strands (active-strand density ν), one lifetime, breakage rate `k_off`: `G(t) = G₀e^(−t/τ)`, `G₀ = ν k_B T`, `τ = 1/k_off`, `η₀ = G₀τ`; several bond types give `H(τ) = k_B T ×` (active-strand density per ln τ at lifetime τ); Arrhenius `k_off` gives Arrhenius `a_T`. Heuristics, not laws: τ_relax exceeds the bond lifetime when a broken sticker rebinds nearby; the sticky-Rouse terminal time grows with sticker lifetime and a power of stickers per chain [verify exponent and regime]; vitrimer τ follows the exchange rate times a model-dependent prefactor. Kinetics: `science-suite:transient-networks-and-can`.
+Affine strands (active-strand density ν), one lifetime, breakage rate `k_off`: `G(t) = G₀e^(−t/τ)`, `G₀ = ν k_B T`, `τ = 1/k_off`, `η₀ = G₀τ`; several bond types give `H(τ) = k_B T ×` (active-strand density per ln τ at lifetime τ); Arrhenius `k_off` gives Arrhenius `a_T`. Heuristics, not laws: τ_relax exceeds the bond lifetime when a broken sticker rebinds nearby; the sticky-Rouse terminal time scales as `τ_s S²` for `S ≫ 1` stickers per unentangled chain; vitrimer τ follows the exchange rate times a model-dependent prefactor. Kinetics: `science-suite:transient-networks-and-can`.
 
 ## Selecting a Hyperelastic Model
 

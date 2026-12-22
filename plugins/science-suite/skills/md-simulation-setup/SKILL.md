@@ -114,7 +114,7 @@ Older LAMMPS versions lack the `kick` keyword and N = 0; use `deform 1` there. D
 |--------|----------|--------------|
 | **LAMMPS** | MPI + OpenMP | `mpirun -np 4 lmp_mpi -sf omp -pk omp 2` |
 | **GROMACS** | GPU Offload | `gmx mdrun -nb gpu -pme gpu -bonded gpu` |
-| **HOOMD** | Multi-GPU | `hoomd.communicator.Communicator(ranks=[...])` |
+| **HOOMD** | Multi-GPU | `mpirun -np 4 python run.py` with `hoomd.device.GPU()` on every rank (one GPU per rank) |
 | **OpenMM** | CUDA | `Platform.getPlatformByName('CUDA')` |
 
 ## Parallel
@@ -123,7 +123,7 @@ Older LAMMPS versions lack the `kick` keyword and N = 0; use `deform 1` there. D
 |--------|-----|-----|
 | LAMMPS | `mpirun -np 16 lmp -in script` | `-sf gpu -pk gpu 4` |
 | GROMACS | `-ntmpi 4 -ntomp 8` | `-nb gpu -pme gpu` |
-| HOOMD | N/A | `--mode=gpu --gpu=0,1` |
+| HOOMD | `mpirun -np 4 python run.py` | `hoomd.device.GPU()` (picks the GPU from the local MPI rank) |
 
 ## Troubleshooting
 
@@ -150,6 +150,9 @@ Analyze trajectory after the simulation?
 
 Bridge atomistic → mesoscale / coarse-grained model?
   → science-suite:multiscale-modeling (../multiscale-modeling/SKILL.md)
+
+Choose or verify the exchange model of a bond-swap network?
+  → science-suite:vitrimer-bond-swap-simulation (../vitrimer-bond-swap-simulation/SKILL.md)
 
 Bond-exchange rate or barrier from an atomistic model?
   → science-suite:rare-events-sampling (../rare-events-sampling/SKILL.md)

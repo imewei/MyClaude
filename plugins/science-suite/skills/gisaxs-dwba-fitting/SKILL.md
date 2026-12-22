@@ -130,4 +130,4 @@ The full run, with every limit asserted (q_c, total reflection, |t|² = 4, flux 
 
 ## Delegation
 
-Hub: `science-suite:science-hub`. Reduction and generic I(q) models: [correlation-experimental-data](../correlation-experimental-data/SKILL.md). Aging and memory read-outs from series: [physical-learning-systems](../physical-learning-systems/SKILL.md).
+Hub: `science-suite:science-hub`. Transmission-geometry reduction and static I(q) fits: [saxs-waxs-reduction](../saxs-waxs-reduction/SKILL.md). In situ series and XPCS: [correlation-experimental-data](../correlation-experimental-data/SKILL.md). Aging and memory read-outs from series: [physical-learning-systems](../physical-learning-systems/SKILL.md).

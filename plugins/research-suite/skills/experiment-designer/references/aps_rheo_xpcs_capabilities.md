@@ -1,6 +1,6 @@
 # APS Rheo-XPCS capability baseline (8-ID-I)
 
-Baseline capability values for quick margin checks during instrument-capability-map construction. **This file is an illustrative template; Wei should replace the values with current measured baselines from recent beamtime runs.**
+Baseline capability values for quick margin checks during instrument-capability-map construction. **This file is an illustrative template; replace each marker with a measured baseline from a recent beamtime run.** 8-ID-I is the small-angle XPCS station and hosts Rheo-XPCS; 8-ID-E is the wide-angle station. Published figures below are from the [APS beamline directory](https://www.aps.anl.gov/Beamlines/Beamline-Directory/243) (read December 2026); they are specifications, not a measured baseline.
 
 The point of having this file in the skill stack is to avoid looking up the same numbers every time a capability map is built, and to create an institutional record of how capabilities evolve as the beamline is upgraded.
 
@@ -11,14 +11,14 @@ Fill in from most recent confirmed beamtime:
 ### Temporal
 
 - Frame rate (standard): [fill in, e.g., up to X Hz at Y detector]
-- Frame rate (fast mode): [fill in]
+- Frame rate (fast mode): [fill in; published time resolution 19.2 μs continuous, 1 μs burst, unit [verify]]
 - Minimum exposure time per frame: [fill in]
 - Maximum continuous acquisition: [fill in, limited by storage or beam stability]
 
 ### Spatial / coherence
 
 - Coherence length (typical): [fill in]
-- Beam focus (smallest spot achievable): [fill in]
+- Beam focus (smallest spot achievable): [fill in; published range 3-10 μm at 8-ID-I, 0.3-3 μm at 8-ID-E]
 - q-range (accessible): [fill in, low-q and high-q limits]
 
 ### Flux and detection
@@ -47,7 +47,7 @@ Fill in from most recent confirmed beamtime:
 Pointers to where recent performance data live:
 
 - [path or DOI to most recent beamline performance note]
-- [path to Wei's own recent XPCS data with measured noise floor for comparison]
+- [path to recent XPCS data with measured noise floor for comparison]
 
 ## How to use this file
 
@@ -60,4 +60,4 @@ When building an instrument capability map in the experiment-designer stage:
 
 ## Update cadence
 
-After every Wei beamtime run, update the "recent beamtime records" section with a pointer to the data. Update the baseline section when performance has demonstrably shifted from what is recorded here.
+After every beamtime run, update the "recent beamtime records" section with a pointer to the data. Update the baseline section when performance has demonstrably shifted from what is recorded here.

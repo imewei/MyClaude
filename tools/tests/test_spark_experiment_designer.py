@@ -178,6 +178,35 @@ def test_kept_scripts_exist(name):
     assert (SKILL / "scripts" / name).exists()
 
 
+def _load_script(name):
+    spec = importlib.util.spec_from_file_location(name, SKILL / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize(("levels", "k"), [(2, 3), (2, 5), (3, 3)])
+def test_fractional_factorial_is_balanced_in_every_pair(levels, k):
+    pytest.importorskip("yaml")
+    doe = _load_script("doe_generator")
+    factors = [{"name": f"x{i}", "type": "continuous", "levels": list(range(levels))} for i in range(k)]
+    runs = doe.fractional_factorial(factors, 1 / levels)
+    assert len(runs) == levels ** (k - 1)
+    for i in range(k):
+        for j in range(i):
+            pairs = [(r[f"x{i}"], r[f"x{j}"]) for r in runs]
+            assert {pairs.count(p) for p in set(pairs)} == {levels ** (k - 3)}
+            assert len(set(pairs)) == levels**2
+    with pytest.raises(ValueError):
+        doe.fractional_factorial(factors, 0.25)
+
+
+def test_two_sample_n_uses_the_t_distribution():
+    pytest.importorskip("scipy")
+    pa = _load_script("power_analysis")
+    assert [pa.required_n_two_sample(d) for d in (0.5, 1.0, 2.0, 4.0)] == [64, 17, 6, 3]
+
+
 def test_inline_code_content_is_preserved():
     ticked = GOOD.replace("| explains |", "| `explains` |").replace("| improves |", "| **`improves`** |")
     assert ec.check(ticked) == []

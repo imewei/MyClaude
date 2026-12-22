@@ -95,4 +95,4 @@ exchange time `τ_ex` (a bond end binds a different partner), and stress relaxat
 the same partner makes `τ_C < τ_ex`; strand topology and the number of stickers per strand set how `τ_s` relates to them
 (sticky-Rouse and Green-Tobolsky pictures: `transient-networks-and-can`).
 
-See also: [vitrimer-bond-swap-simulation](../../vitrimer-bond-swap-simulation/SKILL.md) (choosing and checking the exchange model for bond-swap networks).
+See also: [vitrimer-bond-swap-simulation](../../vitrimer-bond-swap-simulation/SKILL.md) (choosing and checking the exchange model for bond-swap networks); [polymer-network-synthesis](../../polymer-network-synthesis/SKILL.md) (real chemistry, stoichiometry and gel point behind the model).

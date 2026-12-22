@@ -23,7 +23,7 @@ Modeling materials whose network connectivity itself relaxes over time.
 | Class | Bond chemistry | Relaxation mechanism | Crosslink density |
 |-------|----------------|----------------------|-------------------|
 | Physical / associative networks | Reversible non-covalent stickers (H-bonding, ionic, metal-ligand, hydrophobic) | Sticker dissociation; may rebind at the same or another partner | Drops if bonds do not reform; can flow or dissolve |
-| Dissociative CANs | Covalent bond breaks, then reforms (e.g. Diels-Alder) | Thermally activated bond breaking | Falls with T; may pass through a gel-sol transition |
+| Dissociative CANs | Covalent bond breaks, then reforms (e.g. Diels-Alder) | Thermally activated bond breaking | Falls with T (little if `K_eq` stays large, then `τ(T)` can look vitrimer-like Arrhenius); may pass through a gel-sol transition |
 | Associative CANs (vitrimers) | Exchange through an associative step: new bond forms before the old one breaks, usually catalysed | Bond-exchange rate | Constant |
 
 "CAN" is the superset; only the associative subset are vitrimers. A well-designed vitrimer keeps constant crosslink density and behaves like a liquid whose viscosity follows the exchange rate, which is why it reprocesses like a thermoplastic yet keeps thermoset-like properties at use temperature.
@@ -74,7 +74,7 @@ The Rouse model with "sticker" groups that transiently associate has two timesca
 | SAOS / TTS | G', G'', `a_T` | `τ_long(T)`, `E_a` | effective time, not bare lifetime |
 | Stress relaxation | G(t) | spectrum, stretched-exponential `τ*, β` | choose the reported time |
 | Creep recovery | permanent set | exchange vs permanent network | needs unloading at fixed T |
-| Rheo-SAXS / SANS | anisotropy after step | orientation time | stress-optic assumption |
+| Rheo-SAXS / SANS | anisotropy after step | orientation time | stress-optic assumption; 2D reduction and anisotropy: [saxs-waxs-reduction](../saxs-waxs-reduction/SKILL.md) |
 | XPCS / DLS | `g₂(q,t)` | `τ(q)`, plateau (gel) | contrast: single-component networks scatter weakly; `τ(q)` at rest or after cessation, because under shear advection sets `τ ≈ 1/(q_x γ̇ σ_y)` (see [rheo-xpcs](../rheo-xpcs/SKILL.md)) |
 | FTIR / NMR / dielectric | bond population, local rates | `k(T)`, `K_eq(T)` | local, not network, time |
 
@@ -98,4 +98,4 @@ The Rouse model with "sticker" groups that transiently associate has two timesca
 
 For the stochastic bond-kinetics derivation, delegate to `statistical-physicist`. For fitting relaxation data to a broader constitutive framework, see `science-suite:constitutive-equations`; for DMA and TTS practice, `science-suite:dma-rheology`. For filled and self-healing composites, `science-suite:nanocomposites-and-adaptive-materials`. For memory write/read protocols, `science-suite:physical-learning-systems`.
 
-See also: [vitrimer-bond-swap-simulation](../vitrimer-bond-swap-simulation/SKILL.md) (choosing and checking the exchange model for bond-swap networks).
+See also: [vitrimer-bond-swap-simulation](../vitrimer-bond-swap-simulation/SKILL.md) (choosing and checking the exchange model for bond-swap networks); [polymer-network-synthesis](../polymer-network-synthesis/SKILL.md) (exchange chemistry, stoichiometry, gel point); [dielectric-spectroscopy](../dielectric-spectroscopy/SKILL.md) (when exchange is dielectrically visible).

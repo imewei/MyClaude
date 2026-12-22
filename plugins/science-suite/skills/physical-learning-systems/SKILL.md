@@ -62,13 +62,13 @@ Each element needs only its own local variables in the two states; no global err
 - *Energy nudge (equilibrium propagation).* s^C minimises E + (β/2)‖s_O − τ‖²; with η = β the rule equals −α∇_θL as β → 0, with O(β) error (O(β²) if ±β nudges are averaged). Requires a true energy with a unique minimum.
 - *Node clamp (coupled learning).* Outputs held at s_O^F + η(τ − s_O^F). To leading order Δθ = α Jᵀ K e with e = τ − s_O^F, J = ∂s_O^F/∂θ and K the Hessian of the output-constrained minimum energy (positive definite). One output: parallel to −∇L. Several outputs: the step is exactly −∇ of the K-weighted error ½eᵀKe (K frozen), which vanishes with L, but K rotates it relative to −∇L. One 12-node graph, 300 random conductance and target draws, two outputs: median cosine with −∇L 0.99, minimum −0.44, 5 steps raised L `[numerical test, not a theorem]`. Use the energy nudge when the exact gradient matters.
 
-**Directed aging** (Pashine, Hexner, Liu and Nagel, Sci. Adv. 2019; experimental scope `[verify]`): apply the desired input and output together (clamped state only) and let the network age under that load. This is the clamped half of the master rule: ℓ̇₀,e ∝ k_e(ℓ_e^C − ℓ₀,e), rest length creeping toward the strained length (picture `[verify]`), and k̇_e ∝ −ε_e^C/k_e with ε the bond strain energy (a rule k̇ ∝ −ε^C differs by a factor k_e). It needs no free-state memory but, without the free-state term, is not gradient descent on L. A stress-dependent softening or creep rule is the hypothesis to test.
+**Directed aging** (Pashine, Hexner, Liu and Nagel, Sci. Adv. 2019: EVA-foam packings, networks and holey sheets aged under compression, read out as a lower Poisson's ratio): apply the desired input and output together (clamped state only) and let the network age under that load. This resembles the clamped half of the master rule, which reads k̇_e ∝ −ε_e^C/k_e (ε the bond strain energy) and ℓ̇₀,e ∝ k_e(ℓ_e^C − ℓ₀,e). The paper's simulations use k̇_e ∝ −k_e(ℓ_e − ℓ₀,e)², that is ∝ −ε_e, a factor k_e different and stated as an early-time approximation; they defer rest-length evolution. Directed aging needs no free-state memory but, without the free-state term, is not gradient descent on L. Which rule a given material follows is the hypothesis to test.
 
 **Where the rules fail.**
 
 | Condition | Consequence |
 |---|---|
-| Needs free and clamped phases and a stored free-phase value per element | passive materials have no such per-bond memory (open) |
+| Needs free and clamped phases and a stored free-phase value per element | passive materials have no such per-bond memory (open); electronic networks avoid storage with twin free and clamped copies that share each learning element (Dillavou et al., arXiv:2311.00537) |
 | Hysteretic, multistable, glassy, active or non-reciprocal dynamics | no single energy minimum: F and C may sit in different basins, derivative invalid |
 | Small η needed for exactness; signal ∝ η | noise floor sets a minimum η; finite η biases by O(η) |
 | Bounded degrees of freedom (G, k > 0) | clip at a floor; capacity set by degrees of freedom vs constraints |
@@ -76,7 +76,7 @@ Each element needs only its own local variables in the two states; no global err
 
 ## Established vs Open
 
-- **Established:** Preisach/RPM mathematics; Kovacs and Mullins phenomena; transient amplitude memory (suspensions, simulation); coupled-learning and equilibrium-propagation derivations for quadratic energies; demonstration in analog resistor networks with adjustable conductances (Dillavou, Stern, Liu and Durian, Phys. Rev. Applied 18, 014040, 2022); directed aging in disordered elastic networks `[verify experimental scope]`.
+- **Established:** Preisach/RPM mathematics; Kovacs and Mullins phenomena; transient amplitude memory (suspensions, simulation); coupled-learning and equilibrium-propagation derivations for quadratic energies; demonstration in analog resistor networks with adjustable conductances (Dillavou, Stern, Liu and Durian, Phys. Rev. Applied 18, 014040, 2022) and in mechanical networks with adjustable rest lengths, where friction and buckling cause deviations from simulation (Altman et al., arXiv:2311.00170); directed aging in foam sheets under compression.
 - **Open:** a native mechanism that supplies the free/clamped contrast autonomously; capacity and long-time lifetime of multiple transient memories in experiments; when interacting hysterons break RPM in real materials; learning in bond-exchanging networks or with non-reciprocal or active elements; in situ scattering (SAXS irreversibility per cycle, XPCS two-time maps) as a memory readout.
 
 ## Protocol: test a sample for memory
@@ -86,7 +86,7 @@ Each element needs only its own local variables in the two states; no global err
 3. Rest for a logged delay; repeat for several delays.
 4. Read with a different protocol (rising-amplitude sweep just past the stored amplitude, Kovacs jump, reload curve). Reading beyond the stored amplitude is destructive: retrain or use a fresh sample per read.
 5. Check the effect exceeds the naive and untrained-rest controls; fit a kink location or decay time with honest uncertainty (`science-suite:nlsq-core-mastery`, `science-suite:numpyro-core-mastery`).
-6. Pair with in situ SAXS/XPCS during write and read (`science-suite:correlation-experimental-data`).
+6. Pair with in situ SAXS/XPCS during write and read ([saxs-waxs-reduction](../saxs-waxs-reduction/SKILL.md) for I(q) and anisotropy; [rheo-xpcs](../rheo-xpcs/SKILL.md) for dynamics under shear; `science-suite:correlation-experimental-data` for g₂ and two-time maps).
 
 ## Further reading in this skill
 
@@ -94,5 +94,7 @@ Each element needs only its own local variables in the two states; no global err
 - `references/learning-rules.md` — master-rule derivation, node-clamp result, run-tested resistor and spring checks, failure modes. Open before implementing or critiquing a rule.
 
 ## Delegation
+
+Materials that drive or sense themselves: [stimuli-responsive-autonomous-materials](../stimuli-responsive-autonomous-materials/SKILL.md).
 
 Aging kinetics, waiting-time scaling, jamming: `science-suite:glass-and-collective-dynamics`. Attractors and stability of learned states: `nonlinear-dynamics-expert`. Software learning: `science-suite:machine-learning`, `science-suite:deep-learning-hub`. Self-propelled matter: `science-suite:active-matter`.

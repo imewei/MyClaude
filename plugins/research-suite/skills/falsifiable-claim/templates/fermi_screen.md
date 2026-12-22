@@ -24,8 +24,9 @@ stress-response operator collapses measurably before flocculation onset.
 - Expected signal magnitude: gap collapse ~1 order of magnitude in eigenvalue,
   from linear-stability scaling of the bond-exchange rate against shear rate.
 - Signal-to-noise: current XPCS two-time correlation noise floor is ~5% at
-  1 ms resolution; a 1-order-of-magnitude gap collapse is >>5%, so the signal
-  clears the floor by roughly 20×.
+  1 ms resolution; a 1-order-of-magnitude gap collapse is a 90% drop, about
+  18× the floor only if the extracted gap inherits that noise one-to-one;
+  propagate it through the extraction before relying on the margin.
 - Time-to-solution (if a prototype is needed later): a 10^4-particle Brownian
   dynamics run at 10^6 steps is ~10^10 particle-steps, a few hours on one GPU.
 

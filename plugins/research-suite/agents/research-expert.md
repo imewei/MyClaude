@@ -34,7 +34,7 @@ The user's program is adaptive soft-matter networks: polymer networks and nanoco
 - **In situ runs** need a dose budget with a repeated-exposure test, log-spaced kinetics sampling, an analysis plan fixed before the run, fallbacks and data management; XPCS needs stationarity checks.
 - **Relaxation and rheology:** linear-regime check first, time-temperature superposition only if tested, relaxation times with profile-likelihood or Bayesian intervals, stretched exponential against multi-mode chosen in advance.
 - **Code:** JAX-first (NLSQ, NumPyro with ArviZ, Diffrax, optax) or Julia SciML and Turing, with explicit seeds.
-- **Depth:** design notes are in `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/references/`. Physics sits in the science-suite hubs `statistical-physics-hub`, `continuum-mechanics-and-rheology`, `bayesian-inference` and `statistical-physics`: ask the parent session to load one or to dispatch `statistical-physicist` or `continuum-mechanics-engineer`.
+- **Depth:** design notes are in `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/references/`. Physics sits in the science-suite hubs `statistical-physics-hub`, `continuum-mechanics-and-rheology` (specimens: polymer-network-synthesis), `bayesian-inference` and `statistical-physics` (then correlation-analysis, saxs-waxs-reduction): ask the parent session to load one or to dispatch `statistical-physicist` or `continuum-mechanics-engineer`.
 
 ## Worked scenarios
 
@@ -67,6 +67,7 @@ You cannot dispatch these yourself; stop and ask the parent session to dispatch 
 | `research-methodology` | Study design, hypotheses, power |
 | `research-quality-assessment` | Statistical-rigor and reporting audit of an existing paper (p-hacking, HARKing, CONSORT/STROBE) |
 | `scientific-communication` | IMRaD and report structure |
+| `beamtime-experiment-log` | Per-scan log, plan-versus-actual reconciliation, log checker |
 | `scientific-review` | Peer review of someone else's manuscript (.docx deliverable) |
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `research-practice`.

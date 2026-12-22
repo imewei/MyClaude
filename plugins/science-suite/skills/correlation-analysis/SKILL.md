@@ -34,6 +34,9 @@ Numerical computation: FFT-based correlators, Monte Carlo estimators, and GPU-ac
 ### [Correlation Experimental Data](../correlation-experimental-data/SKILL.md)
 Experimental analysis: noise correction, resolution deconvolution, and fitting correlation models to scattering data.
 
+### [SAXS/WAXS Reduction](../saxs-waxs-reduction/SKILL.md)
+Detector image to I(q): calibration, corrections, background, anisotropy, and static form- and structure-factor fits.
+
 ### [GISAXS DWBA Fitting](../gisaxs-dwba-fitting/SKILL.md)
 Modelling and fitting grazing-incidence patterns: the Yoneda band, the four distorted-wave terms, BornAgain set-up, and when the Born approximation is not enough.
 
@@ -56,15 +59,21 @@ What is the correlation analysis task?
 +-- Implement numerical correlation computation?
 |   --> science-suite:correlation-computational-methods
 |
-+-- Analyze experimental scattering / spectroscopy data?
++-- Plan or reduce a SAXS/WAXS run, quantify anisotropy, or fit a static form/structure factor?
+|   --> science-suite:saxs-waxs-reduction
+|
++-- Analyze time-resolved scattering series, XPCS, DLS or FCS data?
 |   --> science-suite:correlation-experimental-data
-|       (in situ SAXS/WAXS/GISAXS reduction and models, time-resolved series, XPCS g2 and two-time fits)
+|       (network and filled-gel models, in situ kinetics, XPCS g2 and two-time fits)
 |
 +-- Model or fit a grazing-incidence (GISAXS) pattern: Born versus DWBA, Yoneda band, BornAgain?
-|   --> science-suite:gisaxs-dwba-fitting (reduction first: correlation-experimental-data)
+|   --> science-suite:gisaxs-dwba-fitting (grazing-incidence pixel mapping: correlation-experimental-data)
 |
 +-- XPCS while the sample is sheared or flowing (advective decay, stroboscopic or start-up two-time maps)?
 |   --> science-suite:rheo-xpcs (g2 fits: correlation-experimental-data)
+|
++-- Dielectric spectra (permittivity, loss peaks)?
+|   --> science-suite:dielectric-spectroscopy
 |
 +-- Compute g2 or two-time maps from detector frames?
 |   --> science-suite:correlation-computational-methods (references/xpcs-correlators.md)
@@ -85,17 +94,21 @@ What is the correlation analysis task?
 | Structure factor, critical exponents | `science-suite:correlation-physical-systems` |
 | FFT correlators, MC estimators | `science-suite:correlation-computational-methods` |
 | Noise correction, model fitting | `science-suite:correlation-experimental-data` |
-| SAXS/WAXS/GISAXS reduction, in situ series, XPCS g₂ fits | `science-suite:correlation-experimental-data` |
+| SAXS/WAXS detector-to-I(q) reduction, anisotropy, static fits | `science-suite:saxs-waxs-reduction` |
+| In situ series, GISAXS geometry, XPCS g₂ fits | `science-suite:correlation-experimental-data` |
 | Multi-tau, two-time maps, pixel-group errors | `science-suite:correlation-computational-methods` |
 | Siegert relation, speckle statistics, aging definitions | `science-suite:correlation-math-foundations` |
 | Network, gel, nanocomposite signatures; Γ(q) scaling | `science-suite:correlation-physical-systems` |
 | GISAXS DWBA modelling and fitting (Yoneda band, four terms, BornAgain) | `science-suite:gisaxs-dwba-fitting` |
 | Shear- or flow-coupled XPCS (advective envelope, stroboscopic and start-up protocols) | `science-suite:rheo-xpcs` |
+| Broadband dielectric spectroscopy | `science-suite:dielectric-spectroscopy` |
 
 ## Companion Skills for Scattering Workflows
 
 Outside this hub (data and fitting side, reached through `ml-and-data-science`):
 
+- [dielectric-spectroscopy](../dielectric-spectroscopy/SKILL.md): dipole and conductivity relaxations to set beside XPCS times.
+- [xas-xes-spectroscopy](../xas-xes-spectroscopy/SKILL.md): element-specific local structure (XANES, EXAFS, XES).
 - [nlsq-core-mastery](../nlsq-core-mastery/SKILL.md): weighted fits of relaxation curves, covariance and correlation matrix of parameters, warm start for NUTS.
 - [data-analysis](../data-analysis/SKILL.md): Poisson error propagation through a reduction, Bayesian fits with NumPyro and ArviZ diagnostics.
 - [zarr-cloud-arrays](../zarr-cloud-arrays/SKILL.md): HDF5/NeXus layouts and chunked Zarr stores for detector-frame time series.
