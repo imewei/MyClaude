@@ -1,9 +1,9 @@
 Scientific Computing Suite
 ==========================
 
-High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 135 sub-skills.
+High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 140 sub-skills.
 
-**Version:** 4.1.0 | **13 Agents** | **2 Registered Commands** | **23 Registered Skills → 135 Sub-skills** | **5 Hook Events**
+**Version:** 4.1.0 | **13 Agents** | **2 Registered Commands** | **23 Registered Skills → 140 Sub-skills** | **5 Hook Events**
 
 .. note::
 
@@ -100,7 +100,7 @@ The legacy ``paper-review`` command moved to ``research-suite`` and was then rem
 Hub Skills
 ----------
 
-Skills use a hub architecture: 23 skills registered in ``plugin.json`` (21 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 135 specialized sub-skills. Hubs
+Skills use a hub architecture: 23 skills registered in ``plugin.json`` (21 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 140 specialized sub-skills. Hubs
 overlap by design — a sub-skill reachable from several hubs is listed under each; counts below are per-hub routing
 fan-out, not disjoint partitions. ``science-hub`` is the top-level router.
 
@@ -232,8 +232,8 @@ Meta-orchestrator for nonlinear dynamics analysis.
 - ``bayesian-ude-workflow`` — Turing + DiffEq + Lux staged pipeline for Bayesian Universal Differential Equations *(new in v3.1.4)*
 - ``memory-variable-dynamics`` — Prony, internal-variable, fractional and hysteron memory models written as first-order ODEs; Kovacs and stiffness checks, identifying protocols
 
-Hub: statistical-physics-hub (9 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: statistical-physics-hub (10 sub-skills)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for statistical physics and soft matter.
 
@@ -247,9 +247,10 @@ Routes to hubs: ``statistical-physics``, ``advanced-simulations``
 - ``extreme-value-statistics`` — GEV/GPD/Hill/Pickands/POT, return levels, non-stationary EVT *(new in v3.1.4)*
 - ``glass-and-collective-dynamics`` — Glassy relaxation, jamming, aging, cooperative dynamics, percolation in disordered media
 - ``physical-learning-systems`` — Coupled / contrastive Hebbian learning in physical networks, plasticity and memory in disordered materials
+- ``stimuli-responsive-autonomous-materials`` — Mechanophores, liquid crystal elastomers, self-oscillating gels, material feedback design
 - ``interacting-hysteron-simulation`` — Interacting two-state hysterons: avalanche update, return-point-memory tests, state-transition graph, multi-period cycles
 
-Hub: statistical-physics (10 sub-skills)
+Hub: statistical-physics (11 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Equilibrium and non-equilibrium statistical mechanics, active matter, stochastic dynamics, and correlation analysis.
@@ -264,6 +265,7 @@ Equilibrium and non-equilibrium statistical mechanics, active matter, stochastic
 - ``correlation-experimental-data`` — DLS, SAXS/SANS, XPCS, FCS, rheology data interpretation
 - ``gisaxs-dwba-fitting`` — GISAXS Born versus DWBA modelling, Yoneda band, BornAgain set-up and fits
 - ``rheo-xpcs`` — XPCS under shear or flow: advective decorrelation envelope, oscillatory, start-up and step protocols
+- ``saxs-waxs-reduction`` — In situ SAXS/WAXS planning, reduction, anisotropy and orientation
 
 Hub: advanced-simulations (5 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -301,7 +303,7 @@ Implement high-performance parallel computing across CPUs and GPUs using Python 
 - ``gpu-acceleration`` — CUDA, ROCm, JAX pmap, GPU-optimized algorithms
 - ``numerical-methods-implementation`` — Finite difference/element, spectral methods, iterative solvers
 
-Hub: continuum-mechanics-and-rheology (7 sub-skills)
+Hub: continuum-mechanics-and-rheology (9 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, and nanocomposites.
@@ -313,6 +315,8 @@ Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheol
 - ``harmonic-response-superposition`` — Complex modulus under sinusoidal loading, WLF equation, time-temperature superposition master curves
 - ``transient-networks-and-can`` — Physical gels and covalent adaptable networks (vitrimers): sticky Rouse, Green-Tobolsky, bond-exchange kinetics
 - ``nanocomposites-and-adaptive-materials`` — Effective-medium theory (Halpin-Tsai, Mori-Tanaka), percolation-aware property prediction, self-healing composites
+- ``polymer-network-synthesis`` — Exchange chemistry, gel point, synthesis routes, characterization
+- ``dielectric-spectroscopy`` — Broadband dielectric spectroscopy, Havriliak-Negami analysis
 
 Hub: bayesian-inference (13 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -428,7 +432,7 @@ Master modern Python systems engineering for scientific computing.
 - ``robust-testing`` — Property-based, metamorphic, and tolerance-aware testing for scientific code
 - ``python-packaging-advanced`` — uv workspaces, monorepos, reproducible builds
 
-Hub: research-and-domains (13 sub-skills)
+Hub: research-and-domains (14 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Specialized scientific domains, scientific Python systems, and AI-research methods not covered by the other hubs.
@@ -448,6 +452,7 @@ Routes to sub-hub: ``python-development``
 - ``computer-vision`` — Image processing, detection, Vision Transformers
 - ``reinforcement-learning`` — Gymnasium, Stable-Baselines3
 - ``symbolic-math`` — SymPy, CAS, algebraic solvers
+- ``xas-xes-spectroscopy`` — XANES, EXAFS, XES planning and analysis
 
 Hooks
 -----

@@ -1,6 +1,6 @@
 ---
 name: continuum-mechanics-and-rheology
-description: Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, and nanocomposites. Use when formulating finite element models, fitting viscoelastic, hyperelastic or history-dependent laws (relaxation spectrum, Kohlrausch, thixotropy, Mullins), reading LAOS or DMA data, judging whether time-temperature superposition holds, relating bond lifetime to relaxation time and modulus in vitrimers, associative networks or gels, or predicting nanocomposite properties. Aging, memory formation and physical learning go to statistical-physics-hub; XPCS and scattering correlation analysis to science-hub.
+description: Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, nanocomposites, polymer network synthesis and dielectric spectroscopy. Use when designing a dynamic network, reading dielectric spectra, formulating finite element models, fitting viscoelastic, hyperelastic or history-dependent laws (relaxation spectrum, Kohlrausch, thixotropy, Mullins), reading LAOS or DMA data, judging whether time-temperature superposition holds, relating bond lifetime to relaxation time and modulus in vitrimers, associative networks or gels, or predicting nanocomposite properties. Aging, memory formation and physical learning go to statistical-physics-hub; XPCS and scattering correlation analysis to science-hub.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -38,6 +38,12 @@ Physical gels, covalent adaptable networks (vitrimers), bond-exchange kinetics, 
 
 ### [Nanocomposites & Adaptive Materials](../nanocomposites-and-adaptive-materials/SKILL.md)
 Effective-medium theory (Halpin-Tsai, Mori-Tanaka), percolation-aware property prediction, self-healing composites.
+
+### [Polymer Network Synthesis](../polymer-network-synthesis/SKILL.md)
+Exchange-chemistry choice, stoichiometry and gel point, synthesis routes, grafted particles, characterization.
+
+### [Dielectric Spectroscopy](../dielectric-spectroscopy/SKILL.md)
+Segmental, secondary, interfacial and conductivity processes; Havriliak-Negami analysis; comparison with mechanical spectra.
 
 ### Neighbouring skills outside this hub
 [Glass & Collective Dynamics](../glass-and-collective-dynamics/SKILL.md) (aging, rejuvenation, jamming) and [Physical Learning Systems](../physical-learning-systems/SKILL.md) (memory formation, coupled learning), both entered through `statistical-physics-hub`; [Correlation: Experimental Data](../correlation-experimental-data/SKILL.md) (XPCS, DLS, SAXS), entered through `science-hub`. This hub supplies the stress law and rheology for them; it does not re-derive their physics.
@@ -82,6 +88,12 @@ What is the continuum-mechanics task?
 +-- Physical gel / vitrimer / covalent adaptable network / bond-exchange kinetics?
 |   --> science-suite:transient-networks-and-can
 |
++-- Designing or synthesizing a network: which dynamic bond, gel point, graft density, characterization?
+|   --> science-suite:polymer-network-synthesis
+|
++-- Dielectric spectroscopy, permittivity, loss peak, Maxwell-Wagner-Sillars, conductivity?
+|   --> science-suite:dielectric-spectroscopy
+|
 +-- Filler-matrix composite / effective modulus / percolation threshold for properties?
 |   --> science-suite:nanocomposites-and-adaptive-materials
 |
@@ -113,6 +125,8 @@ Typical chain for an associative network or vitrimer: amplitude sweep and LAOS (
 | WLF equation, master curves, shift-factor uncertainty | `science-suite:harmonic-response-superposition` |
 | TTS breakdown, thermorheological complexity, Boltzmann superposition limits | `science-suite:harmonic-response-superposition` |
 | Vitrimer, bond exchange, sticky Rouse | `science-suite:transient-networks-and-can` |
+| Network design, exchange chemistry, gel point, graft density | `science-suite:polymer-network-synthesis` |
+| Broadband dielectric spectroscopy | `science-suite:dielectric-spectroscopy` |
 | Halpin-Tsai, Mori-Tanaka, percolation | `science-suite:nanocomposites-and-adaptive-materials` |
 | Mesh-connectivity graph representations, spectral graph theory | `science-suite:graph-theory` |
 | Aging, rejuvenation, jamming, Kovacs | `science-suite:statistical-physics-hub` -> `glass-and-collective-dynamics` |

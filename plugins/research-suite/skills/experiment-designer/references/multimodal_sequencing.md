@@ -10,7 +10,7 @@ A typical order for Rheo-SAXS-XPCS work:
 
 1. **Simulation with pre-measurement parameters** (hours to days, computed locally). Confirms the predicted observable has the expected magnitude given the nominal system parameters. If not, revisit the prototype track (`T3_prototype.md`) or the MVE effect-size estimate before any physical measurement.
 
-2. **Sample characterization** (hours, bench chemistry). Volume fraction, particle size distribution, zeta potential, viscosity at low shear. Confirms the sample is what you think it is. Samples that fail this gate do not proceed.
+2. **Sample characterization** (hours, bench chemistry). Colloids: volume fraction, particle size distribution, zeta potential, viscosity at low shear. Networks and nanocomposites: conversion, gel fraction and swelling, T_g, exchange time from stress relaxation, filler dispersion (`science-suite:continuum-mechanics-and-rheology`, then polymer-network-synthesis). Confirms the sample is what you think it is. Samples that fail this gate do not proceed.
 
 3. **Benchtop rheology** (hours per sample). Oscillatory sweep, strain sweep, flow curve. Cheaper than beamtime by orders of magnitude. Confirms the rheological signature the predicted observable depends on is present.
 

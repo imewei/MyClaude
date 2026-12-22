@@ -57,10 +57,19 @@ def required_n_two_sample(
     """
     if effect_size <= 0:
         raise ValueError("effect_size must be positive")
-    z_alpha = stats.norm.ppf(1 - alpha / 2) if two_sided else stats.norm.ppf(1 - alpha)
-    z_beta = stats.norm.ppf(power)
-    n = 2 * ((z_alpha + z_beta) / effect_size) ** 2
-    return math.ceil(n)
+    tail = alpha / 2 if two_sided else alpha
+    # The normal-quantile n is a lower bound; step up until the noncentral-t power is met.
+    n = max(2, math.ceil(2 * ((stats.norm.ppf(1 - tail) + stats.norm.ppf(power)) / effect_size) ** 2))
+    while True:
+        df = 2 * n - 2
+        ncp = effect_size * math.sqrt(n / 2)
+        t_crit = stats.t.ppf(1 - tail, df)
+        achieved_power = stats.nct.sf(t_crit, df, ncp)
+        if two_sided:
+            achieved_power += stats.nct.cdf(-t_crit, df, ncp)
+        if achieved_power >= power:
+            return n
+        n += 1
 
 
 def required_n_anova(

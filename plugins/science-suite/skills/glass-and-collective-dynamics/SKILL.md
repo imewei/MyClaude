@@ -62,9 +62,9 @@ Dynamics in dense/disordered systems are often dominated by cooperative rearrang
 ## Percolation Theory
 
 - **Percolation threshold `pc`**: the critical occupation/connection probability at which a system-spanning cluster first appears.
-- **Universality**: near `pc`, cluster-size distributions and connectivity properties follow power laws with universal critical exponents depending only on dimensionality and percolation type (site vs. bond), not microscopic details.
+- **Universality**: near `pc`, cluster-size distributions and connectivity properties follow power laws with universal critical exponents that depend on dimensionality only. Site and bond percolation on ordinary short-range lattices share the same exponents; lattice type and site versus bond change `pc`, not the exponents.
 - **Estimating `pc`**: simple-cubic lattice site ≈ 0.312, bond ≈ 0.249; overlapping spheres in 3D continuum, volume fraction ≈ 0.29; high-aspect-ratio rods, `φc` scales roughly as 1/aspect ratio (excluded-volume argument). Real filler systems deviate with dispersion, polydispersity, and tunneling/contact criteria.
-- **Application to filler networks**: a nanocomposite's filler particles form a percolating network above their own geometric percolation threshold — this is the statistical-mechanics basis for the property jump referenced (but not derived) in `science-suite:nanocomposites-and-adaptive-materials`. Bond percolation of strands is the gel-point picture used in `science-suite:transient-networks-and-can`.
+- **Application to filler networks**: a nanocomposite's filler particles form a percolating network above their own geometric percolation threshold — this is the statistical-mechanics basis for the property jump referenced (but not derived) in `science-suite:nanocomposites-and-adaptive-materials`. Bond percolation of strands is the gel-point picture used in `science-suite:transient-networks-and-can`. Gel point from stoichiometry and functionality: [polymer-network-synthesis](../polymer-network-synthesis/SKILL.md).
 
 ## Routing Within This Skill
 

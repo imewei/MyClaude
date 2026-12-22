@@ -3,12 +3,12 @@
 doe_generator.py
 
 Generate a concrete design-of-experiments run table from a factor spec.
-Supports full factorial, fractional factorial (2-level), Latin hypercube,
+Supports full factorial, 1/L fraction of L-level factors, Latin hypercube,
 and central composite (response surface) designs.
 
 Usage:
     python doe_generator.py --spec factors.yaml --design full --output runs.csv
-    python doe_generator.py --spec factors.yaml --design fractional --fraction 0.5
+    python doe_generator.py --spec factors.yaml --design fractional --fraction 0.333  # 1/3: 3-level factors
     python doe_generator.py --spec factors.yaml --design lhs --n 50
     python doe_generator.py --spec factors.yaml --design ccd
 
@@ -57,22 +57,20 @@ def full_factorial(factors: list[dict]) -> list[dict]:
 
 
 def fractional_factorial(factors: list[dict], fraction: float = 0.5) -> list[dict]:
-    """Simple fractional factorial for 2-level designs.
+    """Regular 1/L fraction of an L-level design (half fraction for 2 levels).
 
-    Selects every (1/fraction)-th run from a full factorial. For serious
-    fractional factorial work (specific resolution guarantees), use pyDOE2
-    or similar; this is a lightweight approximation useful for quick planning.
+    Keeps the runs whose level indices sum to 0 modulo L, so every k-1 of the k
+    factors still form a full factorial (resolution k). Smaller fractions need
+    chosen generators: use a DoE library.
     """
-    all_2level = all(len(f["levels"]) == 2 for f in factors)
-    if not all_2level:
-        print(
-            "warning: fractional factorial works best with 2-level factors; "
-            "using every-nth subsampling of full factorial",
-            file=sys.stderr,
+    step = round(1 / fraction)
+    if len(factors) < 3 or any(len(f["levels"]) != step for f in factors):
+        raise ValueError(
+            "a 1/L fraction needs at least 3 factors, all with L levels "
+            "(--fraction 0.5 for 2 levels); use a DoE library for other fractions"
         )
-    full = full_factorial(factors)
-    step = max(1, int(1 / fraction))
-    return full[::step]
+    indices = itertools.product(range(step), repeat=len(factors))
+    return [run for run, idx in zip(full_factorial(factors), indices) if sum(idx) % step == 0]
 
 
 def latin_hypercube(factors: list[dict], n: int, seed: int = 42) -> list[dict]:
@@ -102,9 +100,8 @@ def latin_hypercube(factors: list[dict], n: int, seed: int = 42) -> list[dict]:
 def central_composite(factors: list[dict], alpha: float | None = None) -> list[dict]:
     """Central composite design: factorial cube + axial stars + center.
 
-    Only supports continuous factors. alpha defaults to sqrt(k) (rotatability
-    for 2^k design) but is approximate; for exact rotatability use a proper DoE
-    library.
+    Only supports continuous factors. alpha defaults to (2^k)^(1/4), the
+    rotatable value for a full 2^k cube.
     """
     cont = [f for f in factors if f["type"] == "continuous"]
     if len(cont) != len(factors):
@@ -112,7 +109,7 @@ def central_composite(factors: list[dict], alpha: float | None = None) -> list[d
 
     k = len(cont)
     if alpha is None:
-        alpha = k ** 0.5  # approximate rotatability
+        alpha = 2 ** (k / 4)
 
     # Normalize: center each factor, use low/high from its levels
     centers = {f["name"]: (min(f["levels"]) + max(f["levels"])) / 2 for f in cont}

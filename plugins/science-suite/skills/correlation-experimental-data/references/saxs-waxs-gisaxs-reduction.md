@@ -1,6 +1,6 @@
 # SAXS / WAXS / GISAXS: from detector frames to a model-ready curve
 
-Reduction chain for in situ synchrotron scattering. Models and diagnostics: [scattering-models-diagnostics.md](scattering-models-diagnostics.md). Series and kinetics: [insitu-series.md](insitu-series.md). Containers and chunking of frame stacks: [zarr-cloud-arrays](../../zarr-cloud-arrays/references/detector-frames.md).
+Reduction chain for in situ synchrotron scattering. Main entry point for detector-to-I(q) reduction, anisotropy and static fits: [saxs-waxs-reduction](../../saxs-waxs-reduction/SKILL.md). Models and diagnostics: [scattering-models-diagnostics.md](scattering-models-diagnostics.md). Series and kinetics: [insitu-series.md](insitu-series.md). Containers and chunking of frame stacks: [zarr-cloud-arrays](../../zarr-cloud-arrays/references/detector-frames.md).
 
 Labels: **established**, **heuristic**, **[verify]** (not certain; check against the instrument documentation or a primary source). Code marked "checked" ran with numpy 2.x; code marked "illustrative, not run" needs packages that were not installed when this file was written.
 

@@ -81,6 +81,7 @@ D = slope / (2 * msd_calc.dim_fac)  # Einstein relation; A^2/ps (1 A^2/ps = 1e-8
 | g₂ | ⟨I(t)I(t+τ)⟩/⟨I⟩²; g₂ − 1 = β\|F/S\|² only for a fully dynamic, Gaussian-field sample | frozen structure adds a static term, g₂ − 1 = β\|X + (1−X)f_d\|² (plateau βX²); aging needs a two-time function averaged over q, not time origins |
 | G(t) | liquid: (V/kT)⟨σ_xy(t)σ_xy(0)⟩; solid or permanent network: G = G_eq + C(t), connected C = (V/kT)⟨δσ(t)δσ(0)⟩ → 0; G*(ω) = iω∫(G − G_eq)e^(−iωt)dt + G_eq | raw autocorrelation plateaus at the quenched-stress variance, not at G_eq; ∫G diverges; see `non-equilibrium-theory` `references/dissipation-and-fluctuation-relations.md` |
 | Bond lifetime | continuous C_C(t) (first passage) vs intermittent C_I(t) (rebinding counts) | censoring; τ_C ≠ τ_ex ≠ τ_s |
+| Cooperative rearrangement | χ₄(t) = N Var[Q(t)], Q the particle overlap; D²_min(i) = min_J Σ_j \|r_ij(t) − J r_ij(0)\|² over neighbours j | χ₄ depends on ensemble and overlap window; under shear remove the affine part before Q; see [glass-and-collective-dynamics](../glass-and-collective-dynamics/SKILL.md) |
 | LAOS | σ = γ₀Σ_odd[G'ₙ sin nωt + G''ₙ cos nωt]; ∮σ dγ = πγ₀²G''₁ | integer cycles, transients |
 
 Aging: fix the origin at the waiting time t_w and average over replicas, never over time origins. Spectra and KWW fits:

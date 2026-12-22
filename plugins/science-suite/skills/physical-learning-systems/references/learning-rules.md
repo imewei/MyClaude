@@ -177,12 +177,12 @@ assert np.allclose(rule, -grad(LG, G), rtol=1e-3, atol=1e-5)
 print("spring and current-source rules match finite-difference gradients")
 ```
 
-## 5. Directed aging (Pashine, Hexner, Liu and Nagel, Sci. Adv. 2019; experimental scope `[verify]`)
+## 5. Directed aging (Pashine, Hexner, Liu and Nagel, Sci. Adv. 2019; arXiv:1903.05776)
 
 Apply the desired input and output together (clamped state only) and let the network age under that load. The clamped half of the master rule, with E = ½Σk(ℓ − ℓ₀)²:
 
-- Stiffness: −∂E/∂k at the clamped state is −½(ℓ^C − ℓ₀)² = −ε^C/k, with ε = ½k(ℓ^C − ℓ₀)² the bond strain energy. A rule k̇ ∝ −ε^C therefore differs from the clamped half of the master rule by a factor k_e.
-- Rest length: −∂E/∂ℓ₀ at the clamped state is +k(ℓ^C − ℓ₀), the bond tension, so ℓ₀ creeps toward the strained length ℓ^C. This rest-length picture is arguably the more physical reading of aging under load (whether the original work uses it in this form `[verify]`).
+- Stiffness: −∂E/∂k at the clamped state is −½(ℓ^C − ℓ₀)² = −ε^C/k, with ε = ½k(ℓ^C − ℓ₀)² the bond strain energy. The paper's simulations use k̇ ∝ −k(ℓ − ℓ₀)² = −2ε, valid at early times only, which differs from the clamped half of the master rule by a factor k_e. In its foam experiments aging changed both bond stiffness and geometry.
+- Rest length: −∂E/∂ℓ₀ at the clamped state is +k(ℓ^C − ℓ₀), the bond tension, so ℓ₀ creeps toward the strained length ℓ^C. The paper names this second limiting case but defers it; it does not simulate it.
 
 Directed aging keeps the clamped-state term and drops the free-state term (+∂E/∂θ at F). It needs no stored free-phase value, but without that term it is not gradient descent on L: it has no restoring term and can overshoot. The physical rule (stress-dependent bond softening, creep, or damage) is the hypothesis to test in a material. For stress-dependent bond kinetics in transient networks, the Bell form k_off(f) = k_off⁰ exp(f x_b / k_BT) describes slip bonds (lifetime falls with force); catch bonds show the opposite sign over some force range. Either could implement a local strengthening or weakening rule; whether a given material does is open.
 

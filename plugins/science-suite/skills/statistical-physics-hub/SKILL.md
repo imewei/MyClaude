@@ -1,6 +1,6 @@
 ---
 name: statistical-physics-hub
-description: Meta-orchestrator for statistical physics and soft matter. Routes to equilibrium and non-equilibrium theory, stochastic dynamics (Langevin, generalized Langevin and memory kernels), active matter, glass and aging dynamics, physical learning, multiscale modeling, advanced simulation, rare-event sampling, and extreme-value statistics. Use for driven or aging soft networks (entropy production, fluctuation theorems, non-Markovian memory, memory formation and history dependence, bond-exchange rates, S(q) and F(q,t) from simulation), active matter, MD protocols, or GEV/GPD tail fits. For partition functions, phase transitions or FDT derivations use statistical-physics.
+description: Meta-orchestrator for statistical physics and soft matter. Routes to equilibrium and non-equilibrium theory, stochastic dynamics (Langevin, generalized Langevin and memory kernels), active matter, glass and aging dynamics, physical learning, multiscale modeling, advanced simulation, rare-event sampling, and extreme-value statistics. Use for driven or aging soft networks (entropy production, fluctuation theorems, non-Markovian memory, memory formation and history dependence, bond-exchange rates, S(q) and F(q,t) from simulation), active matter, MD protocols, or GEV/GPD tail fits. Also responsive and autonomous soft materials (mechanophores, liquid crystal elastomers, self-oscillating gels). For partition functions, phase transitions or FDT derivations use statistical-physics.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -54,6 +54,9 @@ Memory formation and physical learning: return-point and Kovacs memory, training
 ### [Interacting Hysteron Simulation](../interacting-hysteron-simulation/SKILL.md)
 Interacting two-state hysteron ensembles: quasi-static avalanche update, return-point-memory tests, state-transition graph, limit cycles and multi-period response.
 
+### [Stimuli-Responsive & Autonomous Materials](../stimuli-responsive-autonomous-materials/SKILL.md)
+Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel-driven autonomy, and material feedback design.
+
 ## Routing Decision Tree
 
 ```
@@ -99,6 +102,9 @@ What is the statistical physics task?
 +-- Simulate interacting hysterons (return-point violation, state-transition graph, multi-period cycles)?
 |   --> science-suite:interacting-hysteron-simulation (protocols that write memory: physical-learning-systems)
 |
++-- Mechanophore / liquid crystal elastomer / self-oscillating gel / autonomous or fuel-driven soft material?
+|   --> science-suite:stimuli-responsive-autonomous-materials
+|
 +-- MD workflow design / shear, LAOS, quench or aging protocols / bond-swap networks / ML force fields /
 |   trajectory observables (S(q), F(q,t), bond lifetime, relaxation spectrum)?
 |   --> science-suite:advanced-simulations
@@ -129,6 +135,7 @@ What is the statistical physics task?
 | GEV / GPD / Hill / POT / tail-index / return level | `science-suite:extreme-value-statistics` |
 | Glass transition, jamming, aging and rejuvenation, waiting-time dependence, percolation | `science-suite:glass-and-collective-dynamics` |
 | Memory formation, return-point / Kovacs memory, coupled learning, physical/energy-based learning, plasticity in disordered materials | `science-suite:physical-learning-systems` |
+| Mechanophores, LCEs, self-oscillating or autonomous soft materials | `science-suite:stimuli-responsive-autonomous-materials` |
 | Interacting-hysteron simulation, return-point violation, state-transition graph, multi-period cycles | `science-suite:interacting-hysteron-simulation` |
 | MD workflow design, nonequilibrium network protocols, ML force fields, trajectory observables | `science-suite:advanced-simulations` |
 | XPCS / DLS / SAXS correlation analysis | `science-suite:correlation-analysis` |

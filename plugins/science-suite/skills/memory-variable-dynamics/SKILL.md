@@ -29,7 +29,7 @@ Four tests on one sample, cheapest first. (1) Rate series over 2+ decades: loop 
 
 | Outcome | Class | State carried |
 |---|---|---|
-| Linear, invariant | Prony modes (the hereditary integral is the same object); fractional or stretched forms are log-spaced Prony | `σ_i` or `q_i`, N modes |
+| Linear, invariant | Prony modes (the hereditary integral is the same object); fractional or stretched (β ≤ 1) forms are log-spaced Prony; a compressed form (β > 1, common in XPCS of arrested gels) has no Prony series with g_i ≥ 0 | `σ_i` or `q_i`, N modes |
 | Small probe, not invariant | Aging: slow state set by the protocol, fast modes probe it | slow `z` with rates `1/τ_i(z)` |
 | Nonlinear, invariant | Structure `λ`, damage `D`, nonlinear closure `σ(z, γ̇)` | `λ`, `D` |
 | Nonlinear, not invariant | Fictive temperature (TNM-type), rate-and-state | modes `δ_i` with shift `Θ(T, T_f)`; `θ` |
@@ -86,7 +86,7 @@ An explicit solver is limited by `τ_min` for stability, not accuracy: τ from 1
 | Kovacs two-step | number and spread of modes | not individual amplitudes |
 | Reversal sequences | hysterons | threshold density |
 
-Fit on one protocol, validate on another (rate, amplitude or age), not on a held-out segment. Prepare the initial state by a logged rest or fit it. Merge modes with equal `τ`; sort `τ` to remove permutation. For SINDy, memory features and library design see [history-dependent-sindy](../equation-discovery/references/history-dependent-sindy.md); the internal variable must be measured or reconstructed.
+Fit on one protocol, validate on another (rate, amplitude or age), not on a held-out segment. Prepare the initial state by a logged rest or fit it. Merge modes with equal `τ`; sort `τ` to remove permutation. Mode count and regularised spectra: [relaxation-spectrum-inference](../relaxation-spectrum-inference/SKILL.md). For SINDy, memory features and library design see [history-dependent-sindy](../equation-discovery/references/history-dependent-sindy.md); the internal variable must be measured or reconstructed.
 
 ## Pitfalls
 

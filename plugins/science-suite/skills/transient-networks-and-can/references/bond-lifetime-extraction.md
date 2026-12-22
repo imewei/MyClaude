@@ -54,7 +54,7 @@ For the Bayesian version, fit all temperatures jointly in NumPyro with shared `E
 
 | Observation | Consistent with | Check before concluding |
 |---|---|---|
-| Single exponential, Arrhenius τ(T), constant `G_N/T` | associative exchange (vitrimer) | gel fraction at high T; stress relaxation vs creep agree |
+| Single exponential, Arrhenius τ(T), constant `G_N/T` | associative exchange (vitrimer), or a dissociative network whose `K_eq` stays large | gel fraction at high T; stress relaxation vs creep agree; independent `K_eq(T)` or bond population |
 | `G_N` drops sharply with T, τ falls steeply | dissociative bonds (crosslink loss) | swelling or gel fraction; compare with `G_N ∝ T` |
 | `ω^{1/2}` window between plateau and terminal flow | sticky Rouse | `N_s` from synthesis; slope over ≥ 1 decade |
 | `G' ∝ G'' ∝ ω^n`, `tan δ` flat | critical gel | frequency-independent `tan δ` over a wide range, not one point |

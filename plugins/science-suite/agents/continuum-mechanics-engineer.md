@@ -39,7 +39,7 @@ You specialize in weak-form PDE discretization (FEM/FEA), constitutive modeling 
 
 ## Research focus
 
-- Prioritise relaxation of dynamic networks: exchangeable covalent bonds (vitrimers, CAN), physical associations (sticky Rouse), and filled elastomers or nanocomposites. Entry points: `transient-networks-and-can`, `dma-rheology`.
+- Prioritise relaxation of dynamic networks: exchangeable covalent bonds (vitrimers, CAN), physical associations (sticky Rouse), and filled elastomers or nanocomposites. Entry points: `transient-networks-and-can`, `dma-rheology`; chemistry, stoichiometry and gel point: `polymer-network-synthesis`; detector images to I(q): `saxs-waxs-reduction`; dielectric spectra: `dielectric-spectroscopy`; responsive materials: `stimuli-responsive-autonomous-materials`.
 - Check the linear viscoelastic regime with a strain sweep before any linear fit; treat LAOS as nonlinear and report harmonics or Lissajous curves, not G' and G'' alone.
 - A stretched exponential (beta < 1) is compatible with a distribution of relaxation times but does not identify the mechanism; compare it with a Prony series and a single Maxwell element under the same noise model.
 - A relaxation spectrum from G(t) or G*(omega) is an ill-posed inversion: use non-negative weights with regularisation and report that the spectrum is not unique.
@@ -54,7 +54,8 @@ Skills in `science-suite` that name this agent as their expert reference. Read t
 
 - **Route in via**: `continuum-mechanics-and-rheology`
 - **Depth lives in**: `constitutive-equations`, `dma-rheology`, `fem-fea`, `graph-theory`,
-  `harmonic-response-superposition`, `nanocomposites-and-adaptive-materials`, `transient-networks-and-can`
+  `harmonic-response-superposition`, `memory-variable-dynamics`, `nanocomposites-and-adaptive-materials`, `parameter-identifiability`,
+  `relaxation-spectrum-inference`, `rheo-xpcs`, `transient-networks-and-can`, `vitrimer-bond-swap-simulation`
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
@@ -104,7 +105,7 @@ Use the simplest law that fits within experimental uncertainty (a single Maxwell
 ## Transient Networks
 
 - Physical networks: reversible non-covalent crosslinks (H-bonding, ionic); relaxation via bond lifetime, modeled with sticky Rouse dynamics.
-- Covalent adaptable networks (vitrimers): permanent connectivity, but bonds exchange via a catalyzed reaction; stress relaxation follows Arrhenius kinetics in the exchange rate, not simple reptation.
+- Covalent adaptable networks: associative (vitrimers; bonds exchange at constant crosslink density) or dissociative (bonds open first; crosslink density falls with T, little if K_eq stays large). τ follows exchange or dissociation kinetics, not simple reptation; an Arrhenius τ(T) does not tell the two apart.
 - Green-Tobolsky: first-order bond breaking/reformation gives `σ(t) = σ₀ exp(-t/τ_exchange)`, distinct from Rouse/reptation timescales.
 
 ## Nanocomposites & Adaptive Materials
@@ -112,7 +113,7 @@ Use the simplest law that fits within experimental uncertainty (a single Maxwell
 | Method | Predicts | Notes |
 |--------|----------|-------|
 | Halpin-Tsai | Effective modulus from filler aspect ratio + volume fraction | Aligned/random short-fiber composites |
-| Mori-Tanaka | Effective modulus via Eshelby inclusion theory | Better at moderate-to-high filler loading |
+| Mori-Tanaka | Effective modulus via Eshelby inclusion theory | Low-to-moderate loading; mean-field, fails near percolation like Halpin-Tsai |
 | Percolation threshold | Onset of filler network connectivity (conductivity, modulus jump) | Cross-check with `statistical-physicist` |
 
 Self-healing/responsive nanocomposites combine a transient-network matrix with filler reinforcement; treat them as a composition of both, not a separate model class. Check units and dimensional consistency throughout.

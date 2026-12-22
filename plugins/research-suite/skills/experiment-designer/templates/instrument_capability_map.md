@@ -1,6 +1,6 @@
 # Instrument capability map
 
-For each observable dimension the measurement depends on, compare the predicted signal (from `T3_prototype.md` when the prototype track ran, or the effect size in the MVE design table's metric rows in `08_evidence.md` and the Stage 7 feasibility screen in `07_architecture.md` when it did not) against the instrument's capability. The 3× margin rule is a heuristic default; override with an explicit, logged reason if Wei's experience with the specific instrument indicates a different threshold.
+For each observable dimension the measurement depends on, compare the predicted signal (from `T3_prototype.md` when the prototype track ran, or the effect size in the MVE design table's metric rows in `08_evidence.md` and the Stage 7 feasibility screen in `07_architecture.md` when it did not) against the instrument's capability. The 3× margin rule is a heuristic default; override with an explicit, logged reason if experience with the specific instrument indicates a different threshold.
 
 ## Format
 
@@ -10,16 +10,16 @@ One row per observable dimension. Every row has a margin, a risk level, and a mi
 |-----------|------------------|-----------------------|--------|------|------------|
 | Temporal resolution | 2.0 s characteristic timescale | 0.1 s minimum frame | 20× | LOW | none needed |
 | Total duration | 120 s window | up to 3600 s continuous | 30× | LOW | none needed |
-| Signal amplitude | Δ gap ≈ 1.5 (dimensionless) | typical variance < 0.05 | 30× | LOW | none needed |
-| SNR at typical conditions | expected 15 | detectability threshold 3 | 5× | MEDIUM | increase photon flux, or ensemble 5 runs |
-| Spatial resolution | 2 μm feature | beamline focus 500 nm | 4× | MEDIUM | acceptable; flag for monitoring |
-| Shear-rate control | 0.1 /s setpoint | rheometer stable at 0.05 /s | 2× | HIGH | use fixture-matched Rheo-XPCS cell; alternative: drop setpoint to 1.0 /s and rescope |
+| Signal amplitude | Δ gap ≈ 1.5 (dimensionless) | typical noise (SD) < 0.05 | 30× | LOW | none needed |
+| SNR at typical conditions | expected 15 | detectability threshold 3 | 5× | LOW | none needed |
+| Spatial resolution | 2 μm feature | beamline focus 500 nm | 4× | LOW | none needed |
+| Shear-rate control | 0.1 /s setpoint | rheometer stable at 0.05 /s | 2× | MEDIUM | use fixture-matched Rheo-XPCS cell; alternative: drop setpoint to 1.0 /s and rescope |
 
 ## Risk levels
 
 - **LOW** (margin ≥ 3×): no action required
 - **MEDIUM** (1.5× ≤ margin < 3×): mitigation required; measurement is feasible but sensitive
-- **HIGH** (margin < 1.5×): measurement is borderline; rescoping may be needed
+- **HIGH** (1× ≤ margin < 1.5×): measurement is borderline; rescoping may be needed
 - **UNFEASIBLE** (margin < 1×): measurement cannot resolve the predicted signal; plan must change
 
 ## Required capability dimensions
@@ -51,7 +51,7 @@ Aspirational mitigations ("we will be careful", "we will calibrate") are not mit
 
 The 3× default is a rule of thumb. Override with an explicit reason when:
 
-- Wei's experience with this specific instrument and observable indicates a tighter ratio is routinely achievable (e.g., "at 8-ID-I I have repeatedly resolved Δ gap of 0.02 against variance 0.05, so 1.5× is achievable for this specific observable")
+- Logged experience with this specific instrument and observable shows a tighter ratio is achievable (e.g., "Δ gap of 0.075 was resolved against a noise SD of 0.05 in repeated runs, so 1.5× is enough for this observable")
 - The measurement is a pilot, with a follow-on campaign that will refine margins (lower bar acceptable for pilots)
 - The observable has structure beyond simple amplitude that the capability map does not capture (e.g., a low-amplitude signal whose temporal pattern is diagnostic)
 
@@ -75,6 +75,6 @@ Do not let a capability map full of MEDIUM rows pass without comment. Flag in th
 | Q-range | 0.001-0.1 Å⁻¹ | supported | OK | LOW |
 | Count rate | moderate signal | high flux available | OK | LOW |
 | Rheometer shear rate | 0.1-10 /s | stable in range | OK | LOW |
-| Rheo-XPCS cell matching | required | in-house cell exists | 1× | MEDIUM (availability risk) |
+| Rheo-XPCS cell matching | required | in-house cell exists | n/a | MEDIUM (availability risk) |
 
 Here the technical dimensions are fine, but the logistical dimension (access to the Rheo-XPCS cell) is the binding constraint. That is typical for beamline work and deserves to be in the capability map explicitly.

@@ -80,7 +80,7 @@ The specimen is the unit of replication. Structure: batch, specimen, spot or sca
 
 ## 6. History record
 
-Per specimen: synthesis batch and date; cure and anneal temperatures and times; storage conditions and time since the last erase; every mechanical or thermal step with its timestamp and parameters; every read. The run log template is `beamtime-log-template.md` in this folder.
+Per specimen: synthesis batch and date; composition (stoichiometry, catalyst or exchangeable-bond content, filler loading) and gel fraction; cure and anneal temperatures and times; storage conditions and time since the last erase; every mechanical or thermal step with its timestamp and parameters; every read. The run log template is `beamtime-log-template.md` in this folder.
 
 ## 7. Where these go in `08_evidence.md`
 

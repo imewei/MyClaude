@@ -128,6 +128,8 @@ import numpyro
 import numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS
 
+numpyro.enable_x64()                              # float64; call before any array is created
+
 def spectrum_model(K, tau, y_obs=None):          # K: (2*len(w), len(tau)) kernel as above; y_obs: [G', G'']
     n = tau.size
     log0 = numpyro.sample("log0", dist.Normal(6.0, 3.0))

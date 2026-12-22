@@ -38,7 +38,7 @@ A fictional, generic log in the layout of `../../experiment-designer/references/
 | 4 | 2031-03-14T09:50:00+00:00 controller | S1 | P1 read-out | q 0.01-0.3 1/nm; 0.1 s x 100; att 3 | as planned | IS1 | 10 (spot 1) | mon 1.20e6; T 0.61 | none | scan0004 |
 | 5 | 2031-03-14T10:10:00+00:00 controller | S2 | P1 read-out | q 0.01-0.3 1/nm; 0.1 s x 100; att 3 | as planned | IS1 | 10 (spot 1) | mon 1.19e6; T 0.61 | none | scan0005 |
 | 6 | 2031-03-14T10:30:00+00:00 controller | S3 | P2 training | amplitude A, 50 cycles; 0.1 s x 100; att 3 | as planned | IS1 | 20 (spot 1) | mon 1.20e6; T 0.62 | none | scan0006 |
-| 7 | 2031-03-14T10:48:00+00:00 controller | S1 | P2 training | amplitude A, 50 cycles; 0.1 s x 100; att 3 | 38 of 50 cycles | IS1 | 18 (spot 1) | mon 1.21e6; T 0.61 | training stopped after 38 of 50 cycles; reason: stage interlock trip, see event 10:52 | scan0007 |
+| 7 | 2031-03-14T10:48:00+00:00 controller | S1 | P2 training | amplitude A, 50 cycles; 0.1 s x 100; att 3 | 38 of 50 cycles; 0.1 s x 80 | IS1 | 18 (spot 1) | mon 0.97e6; T 0.61 | training stopped after 38 of 50 cycles; reason: stage interlock trip, see event 10:52 | scan0007 |
 | 8 | 2031-03-14T11:20:00+00:00 controller | S3 | P3 read-out | q 0.01-0.3 1/nm; 0.1 s x 100; att 3 | as planned | IS2 | 30 (spot 1) | mon 1.20e6; T 0.62 | none | scan0008 |
 | 9 | 2031-03-14T11:40:00+00:00 controller | S1 | P3 read-out | q 0.01-0.3 1/nm; 0.1 s x 100; att 3 | as planned | IS2 | 28 (spot 1) | mon 1.20e6; T 0.60 | none | scan0009 |
 | 10 | 2031-03-14T12:31:00+00:00 controller | S2 | P3 read-out | q 0.01-0.3 1/nm; 0.1 s x 100; att 3 | aborted after 3 s | IS2 | 13 (spot 1) | mon 0.36e6 (partial); T 0.61 | scan aborted; reason: beam dump at 12:31, see event 12:32 | scan0010 (partial) |

@@ -33,9 +33,9 @@ import numpy as np
 rng = np.random.default_rng(0)
 
 def abp_step(r, theta, v0, Dr, Dt, dt):
-    r += v0 * np.array([np.cos(theta), np.sin(theta)]) * dt
-    r += np.sqrt(2*Dt*dt) * rng.standard_normal(2)
-    theta += np.sqrt(2*Dr*dt) * rng.standard_normal()
+    r = r + v0 * np.array([np.cos(theta), np.sin(theta)]) * dt     # new array: `r +=` would overwrite stored frames
+    r = r + np.sqrt(2*Dt*dt) * rng.standard_normal(2)
+    theta = theta + np.sqrt(2*Dr*dt) * rng.standard_normal()
     return r, theta
 ```
 
@@ -50,6 +50,7 @@ For production active-matter simulation (thousands of particles, many replicas),
 ```python
 # illustrative, not run
 import jax, jax.numpy as jnp, jax.random as jr
+jax.config.update("jax_enable_x64", True)              # default is float32
 
 def abp_step(state, key, v0, Dt, Dr, dt):
     r, theta = state                                   # (N, 2), (N,)
@@ -134,7 +135,7 @@ This skill covers units that convert internal energy into motion (ABPs, Vicsek, 
 - **Driving as a protocol.** Activity acts as athermal agitation. `D_eff` above gives a scale to compare with thermal annealing, but an effective temperature is a heuristic that fails when statistics are non-Boltzmann. Active forces can anneal or rejuvenate dense glassy or jammed systems (established in simulation); using activity to write a retrievable memory in a soft network is an open question.
 - **Cyclic shear is driven, not active.** Oscillatory-shear training, return-point memory, and Kovacs protocols are in `science-suite:physical-learning-systems`; aging kinetics in `science-suite:glass-and-collective-dynamics`.
 - **Learning rules assume an energy.** Coupled learning and equilibrium propagation need one energy minimised by the state and reciprocal couplings. Self-propulsion and non-reciprocal interactions break this, so those rules do not apply as written; learning in active or non-reciprocal networks is open.
-- **Adaptation in active systems** (chemotactic sensitivity that adapts to the ambient signal, as in Barkai-Leibler-type models of bacterial chemotaxis; the Keller-Segel model above has no adaptation) is feedback control of a driven system. It is physical learning only if the material's own structure stores the change. Machine-learning "active learning" (query selection) is a different subject: `science-suite:machine-learning`.
+- **Adaptation in active systems** (chemotactic sensitivity that adapts to the ambient signal, as in Barkai-Leibler-type models of bacterial chemotaxis; the Keller-Segel model above has no adaptation) is feedback control of a driven system. It is physical learning only if the material's own structure stores the change. The same test separates homeostatic materials, whose chemo-mechanical feedback loop regulates a set point without external control (He et al., Nature 487, 214, 2012), from materials that learn. Machine-learning "active learning" (query selection) is a different subject: `science-suite:machine-learning`.
 
 ## Best Practices
 
@@ -151,7 +152,7 @@ This skill covers units that convert internal energy into motion (ABPs, Vicsek, 
 
 | Role | Python / JAX | Julia |
 |---|---|---|
-| Active-particle MD (production GPU) | **`HOOMD-blue`** with `hoomd.md.force.Active`; **`ESPResSo`**; **`LAMMPS`** `fix active` | `Molly.jl` (pure Julia, GPU via CUDA.jl); `LAMMPS.jl` wrapper |
+| Active-particle MD (production GPU) | **`HOOMD-blue`** with `hoomd.md.force.Active`; **`ESPResSo`**; **`LAMMPS`** `fix propel/self` (sets a force, so v₀ = f/γ) with `fix brownian` | `Molly.jl` (pure Julia, GPU via CUDA.jl); `LAMMPS.jl` wrapper |
 | Lattice Vicsek / run-and-tumble models | hand-rolled with **`numba`** or **`jax`** (`jax.lax.scan` over spins) | hand-rolled with `StaticArrays` + `KernelAbstractions.jl` |
 | Order parameters & defect tracking | **`freud.order.Nematic`**, **`freud.order.Hexatic`**, **`scikit-image`** topological-defect tracking | via `freud` through `PythonCall`; or hand-rolled nearest-neighbor Q_l |
 | MIPS detection / cluster analysis | **`freud.cluster.Cluster`**, **`scipy.spatial.cKDTree`** | `NearestNeighbors.jl` + hand-rolled connected-components |
@@ -168,3 +169,5 @@ This skill covers units that convert internal energy into motion (ABPs, Vicsek, 
 - [ ] Collective order measured
 - [ ] Boundary conditions appropriate
 - [ ] Time scales resolved
+
+See also: [stimuli-responsive-autonomous-materials](../stimuli-responsive-autonomous-materials/SKILL.md) (self-oscillating gels and fuel- or light-driven materials).

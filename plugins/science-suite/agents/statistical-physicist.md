@@ -71,6 +71,9 @@ Sub-skills in `science-suite` that name this agent as their expert reference. Re
   `point-processes`, `rare-events-sampling`
 - **Correlation and equilibrium**: `correlation-math-foundations`, `correlation-physical-systems`,
   `statistical-physics`
+- **Memory, aging, active matter**: `physical-learning-systems`, `interacting-hysteron-simulation`,
+  `glass-and-collective-dynamics`, `active-matter`
+- **Spectroscopy**: `dielectric-spectroscopy`, `xas-xes-spectroscopy`, `saxs-waxs-reduction`
 
 For PINN-specific Bayesian inference (BPINN/BNNODE) see `bayesian-pinn`; NeuralPDE.jl ships its own AdvancedHMC integration that does not go through Turing.
 

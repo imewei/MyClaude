@@ -60,7 +60,13 @@ What is the primary task?
 |   |   --> science-suite:statistical-physics-hub (physical-learning-systems; glass-and-collective-dynamics for aging)
 |   |       a hysteron, return-point-memory or Kovacs model to simulate or fit as dynamics, or a bistability read as a bifurcation --> nonlinear-dynamics
 |   +-- Measured scattering: XPCS g2 / two-time map / waiting time, in situ SAXS-WAXS-GISAXS series?
-|   |   --> science-suite:correlation-analysis (correlation-experimental-data); physics of the aging --> statistical-physics-hub
+|   |   --> science-suite:correlation-analysis (saxs-waxs-reduction to plan and reduce; correlation-experimental-data to model); physics of the aging --> statistical-physics-hub
+|   +-- X-ray absorption or emission (XANES, EXAFS, XES)?
+|   |   --> science-suite:research-and-domains (xas-xes-spectroscopy)
+|   +-- Network synthesis or design (which dynamic bond, gel point, graft density) or dielectric spectra?
+|   |   --> science-suite:continuum-mechanics-and-rheology (polymer-network-synthesis; dielectric-spectroscopy)
+|   +-- Mechanophore, liquid crystal elastomer, self-oscillating or autonomous soft material?
+|   |   --> science-suite:statistical-physics-hub (stimuli-responsive-autonomous-materials)
 |   +-- Vitrimer / associative network / gel stress relaxation, LAOS, relaxation spectrum?
 |   |   --> science-suite:continuum-mechanics-and-rheology (transient-networks-and-can; dma-rheology for LAOS and spectra); then ml-and-data-science (nlsq-core-mastery), bayesian-inference for the fit
 |   +-- S(q), g(r), MSD from a simulation trajectory (bead-spring)?
@@ -126,14 +132,14 @@ What is the primary task?
 | Lux, Flux.jl, MLJ, CUDA.jl, GNNLux, Julia neural network, Enzyme, Zygote, KernelAbstractions, Julia RL, Julia model export, ONNX Julia | science-suite:julia-ml-and-dl |
 | DiffEq.jl, MTK, ModelingToolkit, UDE, SciML, NeuralPDE, PINN, Catalyst.jl, JuMP, DataDrivenDiffEq, SINDy Julia, bifurcation Julia | science-suite:sciml-and-diffeq |
 | correlation function, MSD, VACF, g(r), DLS, DDM, SAXS, XPCS, two-time correlation, in situ SAXS/WAXS/GISAXS, scattering, structure factor, spectroscopy, microrheology, Green's function, FDT | science-suite:correlation-analysis |
-| phase transition, Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau), Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche, memory formation, return-point memory, hysteron, Kovacs, aging and rejuvenation, physical learning, coupled learning | science-suite:statistical-physics-hub |
+| phase transition, Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau), Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche, memory formation, return-point memory, hysteron, Kovacs, aging and rejuvenation, physical learning, coupled learning, mechanophore, liquid crystal elastomer, self-oscillating gel, autonomous soft material | science-suite:statistical-physics-hub |
 | Transformer, CNN, GNN, neural architecture, training diagnostics, backpropagation, loss divergence, gradient explosion, gradient vanishing, ablation, hyperparameter search, distributed training, multi-GPU (software networks only) | science-suite:deep-learning-hub |
 | scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, NLSQ, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B (fitting step only; a relaxation fit starts at its domain hub) | science-suite:ml-and-data-science |
 | LLM, RAG, Claude API, AI workflow, codegen, embeddings, LangChain, LangGraph, NLP, tokenization, NER, LLM evaluation, LLM-as-judge | science-suite:llm-and-ai |
 | ONNX, TensorRT, model serving, deployment, inference server, FastAPI serving, TorchServe, Triton, BentoML, quantization, pruning, Airflow ML, Prefect, K8s GPU, federated learning, differential privacy | science-suite:ml-deployment |
 | GROMACS, OpenMM, LAMMPS, molecular dynamics, running or scaling Monte Carlo simulations, HPC, MPI (non-Julia), trajectory analysis, MDAnalysis, bead-spring MD, S(q) from a trajectory, ML force fields, NequIP, MACE, signal processing, FFT, filtering, time series, ARIMA, changepoint detection, control theory, PID, LQR, MPC, numerical methods | science-suite:simulation-and-hpc |
-| FEM, FEA, finite element, weak form, constitutive equation, hyperelastic, viscoelastic, DMA, storage modulus, loss modulus, rheology, shear rheology, extensional rheology, LAOS, stress relaxation, relaxation spectrum, WLF, time-temperature superposition, master curve, vitrimer, sticky Rouse, associative network, covalent adaptable network, transient network, nanocomposite, Halpin-Tsai, Mori-Tanaka, percolation composite | science-suite:continuum-mechanics-and-rheology |
-| bioinformatics, genomics, quantum computing, VQE, QAOA, computer vision, reinforcement learning, symbolic math, SymPy, DSPy, RLAIF, self-improving AI, Rust extensions, type-driven design, scientific Python packaging | science-suite:research-and-domains |
+| FEM, FEA, finite element, weak form, constitutive equation, hyperelastic, viscoelastic, DMA, storage modulus, loss modulus, rheology, shear rheology, extensional rheology, LAOS, stress relaxation, relaxation spectrum, WLF, time-temperature superposition, master curve, vitrimer, sticky Rouse, associative network, covalent adaptable network, transient network, nanocomposite, Halpin-Tsai, Mori-Tanaka, percolation composite, polymer network synthesis, gel point, Flory-Stockmayer, exchange chemistry, dielectric spectroscopy | science-suite:continuum-mechanics-and-rheology |
+| bioinformatics, genomics, quantum computing, VQE, QAOA, computer vision, reinforcement learning, symbolic math, SymPy, DSPy, RLAIF, self-improving AI, Rust extensions, type-driven design, scientific Python packaging, XANES, EXAFS, XES, X-ray absorption | science-suite:research-and-domains |
 | NUTS, MCMC, NumPyro, Turing, ArviZ, variational inference, Pigeons, parallel tempering, multimodal posterior, Hawkes process, point processes, Bayesian SINDy, credible intervals, BlackJAX, R-hat, ESS | science-suite:bayesian-inference |
 
 ## Checklist

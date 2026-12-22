@@ -47,6 +47,9 @@ O(N log N) algorithms and multi-tau implementation.
 ### [Correlation Experimental Data](../correlation-experimental-data/SKILL.md)
 Extracting physical parameters from DLS, SAXS, and microscopy.
 
+### [SAXS/WAXS Reduction](../saxs-waxs-reduction/SKILL.md)
+Detector images to I(q), anisotropy under strain or shear, in situ run planning.
+
 ## Routing Decision Tree
 
 ```
@@ -72,6 +75,9 @@ What is the primary statistical physics concern?
 |
 +-- O(N log N) algorithms or multi-tau correlator implementation?
 |   --> science-suite:correlation-computational-methods
+|
++-- In situ SAXS/WAXS run: detector images to I(q), anisotropy?
+|   --> science-suite:saxs-waxs-reduction
 |
 +-- Extracting parameters from DLS, SAXS, or microscopy data?
 |   --> science-suite:correlation-experimental-data

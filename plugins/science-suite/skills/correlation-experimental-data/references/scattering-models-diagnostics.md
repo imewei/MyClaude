@@ -1,6 +1,6 @@
 # Standard scattering models and diagnostics
 
-What each q-regime tells you, which model to try, and what the measured q-range can and cannot resolve. Reduction first: [saxs-waxs-gisaxs-reduction.md](saxs-waxs-gisaxs-reduction.md). Time series: [insitu-series.md](insitu-series.md). Dynamics: [xpcs-analysis.md](xpcs-analysis.md).
+What each q-regime tells you, which model to try, and what the measured q-range can and cannot resolve. Reduction and static form/structure-factor fits: [saxs-waxs-reduction](../../saxs-waxs-reduction/SKILL.md). Time series: [insitu-series.md](insitu-series.md). Dynamics: [xpcs-analysis.md](xpcs-analysis.md).
 
 Labels: **established**, **heuristic**, **[verify]**.
 

@@ -1,6 +1,6 @@
 # In situ synchrotron run plan (SAXS, WAXS, GISAXS, XPCS)
 
-Beamtime is limited and a failed shift cannot be repeated, so the run plan fixes dose, sampling, analysis and fallbacks before the beam is on. This file extends `detailed_plan.md` and `multimodal_sequencing.md`; it does not replace them. Instrument numbers (flux, frame rate, damage thresholds) are not given here: they depend on beamline, sample and photon energy, and come from the capability baseline file and from the tests below. Mark a value `[fill in from the test]` until it is measured.
+Beamtime is limited and a failed shift cannot be repeated, so the run plan fixes dose, sampling, analysis and fallbacks before the beam is on. This file extends `detailed_plan.md` and `multimodal_sequencing.md`; it does not replace them. Detector frames to I(q), q-window and anisotropy: `science-suite:statistical-physics` (then correlation-analysis, saxs-waxs-reduction). Instrument numbers (flux, frame rate, damage thresholds) are not given here: they depend on beamline, sample and photon energy, and come from the capability baseline file and from the tests below. Mark a value `[fill in from the test]` until it is measured.
 
 Contents: 1 Parts and where they go; 2 Dose budget and damage tests; 3 Kinetics sampling; 4 Analysis plan frozen before the run; 5 Fallbacks; 6 Data management and run log; 7 XPCS checks; 8 Capability-map dimensions to add.
 
