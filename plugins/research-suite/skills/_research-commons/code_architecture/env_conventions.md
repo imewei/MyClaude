@@ -71,4 +71,4 @@ JAX installs are platform-specific. In `pyproject.toml`, list `jax>=x.y.z` but l
 
 ## Why these rules
 
-Consistency with `homodyne` and `heterodyne`, which already use this pattern. Consistency across the stack means one install recipe works for everything Wei emits from research-spark.
+Consistency with `homodyne` and `heterodyne`, which already use this pattern. Consistency across the stack means one install recipe works for everything research-spark emits.
