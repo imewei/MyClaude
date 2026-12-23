@@ -85,14 +85,14 @@ What is the continuum-mechanics task?
 |   segmental WLF, vertical shifts, Boltzmann superposition under aging?
 |   --> science-suite:harmonic-response-superposition
 |
-+-- Physical gel / vitrimer / covalent adaptable network / bond-exchange kinetics?
-|   --> science-suite:transient-networks-and-can
-|
 +-- Designing or synthesizing a network: which dynamic bond, gel point, graft density, characterization?
 |   --> science-suite:polymer-network-synthesis
 |
 +-- Dielectric spectroscopy, permittivity, loss peak, Maxwell-Wagner-Sillars, conductivity?
 |   --> science-suite:dielectric-spectroscopy
+|
++-- Physical gel / vitrimer / covalent adaptable network / bond-exchange kinetics?
+|   --> science-suite:transient-networks-and-can
 |
 +-- Filler-matrix composite / effective modulus / percolation threshold for properties?
 |   --> science-suite:nanocomposites-and-adaptive-materials

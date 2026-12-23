@@ -27,6 +27,7 @@ Python systems engineer who treats Python with the rigor of a compiled language:
 Skills in `science-suite` that name this agent as their expert reference. Read the skill for worked detail (Protocol design in `type-driven-design`, TaskGroup patterns in `modern-concurrency`); load with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
 - **Route in via**: `research-and-domains` → `python-development`; for Zarr/HDF5 conversion read `zarr-cloud-arrays` (hub: `ml-and-data-science`)
+- **Batch reduction of beamline series**: `saxs-waxs-reduction`, `xas-xes-spectroscopy`
 - **Depth lives in**: `modern-concurrency`, `python-packaging-advanced`, `robust-testing`, `rust-extensions`, `symbolic-math`, `type-driven-design`
 
 Routing hubs for this domain: `ml-and-data-science`, `research-and-domains`.

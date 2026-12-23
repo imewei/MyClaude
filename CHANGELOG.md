@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## v4.1.1 (2026-12-22)
 ### science-suite, research-suite: soft-matter and synchrotron focus
 - Five new sub-skills (135 → 140): `polymer-network-synthesis`, `saxs-waxs-reduction`, `xas-xes-spectroscopy`, `dielectric-spectroscopy`, `stimuli-responsive-autonomous-materials`, each routed from its hub and `science-hub`.
 - Targeted review of the research-facing skills and agents: corrections, cross-links and routing fixes.
 - Behaviour change in `experiment-designer` scripts: `doe_generator.py` fractional design is now a balanced 1/L fraction and raises on other inputs; the central-composite default axial distance is `(2^k)^(1/4)`; `power_analysis.py` two-sample n uses the noncentral t. Regression tests added.
+- Routing: the prompt hint covers the new topics, `correlation-analysis` routes XAS, the synthesis and dielectric branches come before the general vitrimer branch, and four agents name the new topics or skills.
 
 ## v4.1.0 (2026-12-22)
 ### agent-standards: float64, complex128 and int64 mandatory

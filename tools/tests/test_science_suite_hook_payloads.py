@@ -78,6 +78,21 @@ class TestUserPromptSubmit:
         assert "science-suite:deep-learning-hub" in hook_context(run_hook("user_prompt_submit.py", payload))
         assert hook_context(run_hook("user_prompt_submit.py", payload)) == ""
 
+    @pytest.mark.parametrize(
+        ("prompt", "hub"),
+        [
+            ("what is the gel point of my triol plus diacid formulation", "continuum-mechanics-and-rheology"),
+            ("fit broadband dielectric spectroscopy loss peaks", "continuum-mechanics-and-rheology"),
+            ("reduce my 2D SAXS images to I(q)", "science-hub"),
+            ("fit EXAFS data for a Zn crosslinked sample", "research-and-domains"),
+            ("design a liquid crystal elastomer actuator", "statistical-physics-hub"),
+            ("model a self-oscillating BZ gel", "statistical-physics-hub"),
+        ],
+    )
+    def test_soft_matter_topics_hint_their_hub(self, prompt, hub):
+        out = run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt})
+        assert f"this touches science-suite:{hub}." in hook_context(out)
+
     def test_hint_names_only_registered_hubs(self):
         import json as _json
 

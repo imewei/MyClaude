@@ -1,14 +1,15 @@
 Changelog
 =========
 
-Unreleased
-----------
+v4.1.1 (2026-12-22)
+-------------------
 
 **science-suite: soft-matter and synchrotron focus**
 
 - Five new sub-skills (135 → 140): ``polymer-network-synthesis``, ``saxs-waxs-reduction``, ``xas-xes-spectroscopy``, ``dielectric-spectroscopy``, ``stimuli-responsive-autonomous-materials``.
 - Corrections, cross-links and routing fixes in the research-facing skills and agents.
 - ``experiment-designer`` scripts: the fractional design is balanced and rejects unsupported inputs, the central-composite default axial distance is ``(2^k)^(1/4)``, and two-sample sizes use the noncentral t.
+- Routing: prompt hints, the XAS branch, branch order and agent descriptions cover the new topics.
 
 v4.1.0 (2026-12-22)
 -------------------
