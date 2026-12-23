@@ -1,13 +1,13 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **13 Registered Commands** | **49 Registered Skills** (routing to 184 sub-skills; 233 SKILL.md on disk)
-**Version:** 4.1.0
+**3 Suites** | **27 Agents** | **13 Registered Commands** | **49 Registered Skills** (routing to 189 sub-skills; 238 SKILL.md on disk)
+**Version:** 4.1.1
 
 ---
 
 ## The Hub Architecture
 
-MyClaude v4.1.0 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills. Only hubs are declared in `plugin.json`; sub-skills are discovered through hub routing trees.
+MyClaude v4.1.1 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills. Only hubs are declared in `plugin.json`; sub-skills are discovered through hub routing trees.
 
 ```
 plugin.json → hub skill → routing decision tree → sub-skill
@@ -111,4 +111,4 @@ plugin.json → hub skill → routing decision tree → sub-skill
 - [Glossary](../glossary.rst) — Hub Skill, Sub-Skill, Routing Decision Tree
 - [GitHub Repository](https://github.com/imewei/MyClaude)
 
-*Generated from v4.1.0 validated marketplace data.*
+*Generated from v4.1.1 validated marketplace data.*

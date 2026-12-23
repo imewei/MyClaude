@@ -1,6 +1,6 @@
 # Command Reference
 
-**13 Registered Commands** | **6 Workflow Skills** | **0 Skill-Invoked Commands** | **Version:** 4.1.0
+**13 Registered Commands** | **6 Workflow Skills** | **0 Skill-Invoked Commands** | **Version:** 4.1.1
 
 Commands fall into two categories:
 - **Registered commands** are declared in `plugin.json` and available as user-facing `/slash-commands`.
@@ -99,4 +99,4 @@ Commands often invoke hub skills, which route to specialized sub-skills automati
 - [Integration Map](../integration-map.rst) — Suite dependencies and MCP server roles
 - [Glossary](../glossary.rst) — Key terms (Hub Skill, Sub-Skill, Routing Decision Tree)
 
-*Generated from v4.1.0 validated marketplace data.*
+*Generated from v4.1.1 validated marketplace data.*
