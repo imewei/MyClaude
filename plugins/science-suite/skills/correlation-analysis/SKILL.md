@@ -75,6 +75,9 @@ What is the correlation analysis task?
 +-- Dielectric spectra (permittivity, loss peaks)?
 |   --> science-suite:dielectric-spectroscopy
 |
++-- X-ray absorption or emission spectra (XANES, EXAFS, XES)?
+|   --> science-suite:xas-xes-spectroscopy
+|
 +-- Compute g2 or two-time maps from detector frames?
 |   --> science-suite:correlation-computational-methods (references/xpcs-correlators.md)
 |
@@ -102,6 +105,7 @@ What is the correlation analysis task?
 | GISAXS DWBA modelling and fitting (Yoneda band, four terms, BornAgain) | `science-suite:gisaxs-dwba-fitting` |
 | Shear- or flow-coupled XPCS (advective envelope, stroboscopic and start-up protocols) | `science-suite:rheo-xpcs` |
 | Broadband dielectric spectroscopy | `science-suite:dielectric-spectroscopy` |
+| X-ray absorption and emission spectroscopy | `science-suite:xas-xes-spectroscopy` |
 
 ## Companion Skills for Scattering Workflows
 
