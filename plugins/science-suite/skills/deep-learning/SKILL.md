@@ -59,13 +59,15 @@ What is the deep-learning need?
 +-- Build a baseline model, layer, loss, or training loop?
 |   --> stay in science-suite:deep-learning
 |
-+-- Choose CNN/Transformer/GNN/diffusion architecture?
++-- Design or choose an architecture (CNN, RNN/LSTM, Transformer, GNN, diffusion, flows)?
 |   --> science-suite:neural-architecture-patterns
 |
-+-- Derive backpropagation, Jacobians, Hessians, or convergence math?
++-- Understand the math behind a method (universal approximation, backpropagation,
+|   Jacobians, Hessians, generalization, convergence)?
 |   --> science-suite:neural-network-mathematics
 |
-+-- Diagnose NaN loss, gradient explosion/vanishing, dead ReLUs, or plateaus?
++-- Diagnose training instability or poor convergence (NaN loss, exploding or
+|   vanishing gradients, dead ReLUs, plateaus)?
 |   --> science-suite:training-diagnostics
 |
 +-- Plan ablations, hyperparameter search, or reproducible runs?
@@ -75,7 +77,7 @@ What is the deep-learning need?
 |   --> science-suite:advanced-ml-systems
 |
 +-- Optimize inference with quantization/pruning/ONNX/TensorRT?
-|   --> science-suite:model-optimization-deployment (ml-deployment hub)
+|   --> science-suite:ml-deployment
 |
 +-- Julia (Lux.jl/Flux.jl)?
 |   --> science-suite:julia-ml-and-dl
@@ -125,7 +127,7 @@ What is the deep-learning need?
 - [ ] Confirm data pipeline produces correctly shaped, normalized, and shuffled batches
 - [ ] Check for numerical stability (NaN/Inf) in forward and backward passes
 - [ ] Verify the baseline implementation is correct before designing ablations
-- [ ] Use mixed precision (bf16/fp16) only after validating numerical stability
+- [ ] Use mixed precision (bf16/fp16) only as the Precision note above allows, after validating numerical stability
 - [ ] Ensure experiment seeds are fixed and logged for reproducibility
 - [ ] Validate architecture math matches implementation (dimensions, masking)
 - [ ] Profile memory usage before enabling gradient checkpointing
