@@ -26,26 +26,7 @@ For classical ML workflows, MLOps, and deployment, delegate to the expert agent:
 
 ## Core Skills
 
-### [Advanced ML Systems](../advanced-ml-systems/SKILL.md)
-Distributed deep learning (PyTorch/TensorFlow/JAX): DDP/FSDP/DeepSpeed, hyperparameter optimization, model compression. Classical boosting (XGBoost/LightGBM) is covered inline in this hub.
-
-### [Data Wrangling & Communication](../data-wrangling-communication/SKILL.md)
-Preprocessing, feature engineering, and reporting.
-
-### [Statistical Analysis Fundamentals](../statistical-analysis-fundamentals/SKILL.md)
-Hypothesis testing and uncertainty quantification in ML.
-
-### [ML Pipeline Workflow](../ml-pipeline-workflow/SKILL.md)
-Orchestration and reproducibility with Airflow/Dagster.
-
-### [ML Engineering & Production](../ml-engineering-production/SKILL.md)
-Serialization, scaling, and high-performance inference.
-
-### [Model Deployment & Serving](../model-deployment-serving/SKILL.md)
-FastAPI, Triton, and cloud-native deployment.
-
-### [DevOps & ML Infrastructure](../devops-ml-infrastructure/SKILL.md)
-Docker, Kubernetes, and cluster management.
+Classical machine learning is covered inline below.
 
 ## Routing Decision Tree
 
@@ -62,17 +43,9 @@ What is the primary ML task?
 +-- Hypothesis testing, uncertainty quantification, or statistical analysis?
 |   --> science-suite:statistical-analysis-fundamentals
 |
-+-- Pipeline orchestration or reproducibility (Airflow / Dagster)?
-|   --> science-suite:ml-pipeline-workflow
-|
-+-- Serialization, scaling, or high-performance inference engineering?
-|   --> science-suite:ml-engineering-production
-|
-+-- Model serving with FastAPI, Triton, or cloud-native deployment?
-|   --> science-suite:model-deployment-serving
-|
-+-- Docker, Kubernetes, or cluster infrastructure for ML?
-|   --> science-suite:devops-ml-infrastructure
++-- Pipeline orchestration (Airflow / Dagster), serialization and high-performance inference, model serving
+|   (FastAPI, Triton, cloud-native), or Docker / Kubernetes ML infrastructure?
+|   --> science-suite:ml-deployment
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to ml-expert for open-ended triage, or clarify the

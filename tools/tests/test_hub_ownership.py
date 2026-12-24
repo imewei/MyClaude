@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -18,3 +19,58 @@ def shipped_files():
 @pytest.mark.parametrize("name", REMOVED)
 def test_nothing_shipped_names_a_removed_hub(name):
     assert [rel for rel, text in shipped_files() if name in text] == []
+
+
+OWNERS = {
+    "advanced-simulations": "md-simulation-setup ml-force-fields trajectory-analysis multiscale-modeling",
+    "bayesian-inference": "parameter-identifiability bayesian-ude-workflow bayesian-pinn point-processes",
+    "sciml-and-diffeq": "neural-pde",
+    "nonlinear-dynamics": "bifurcation-analysis equation-discovery",
+    "statistical-physics": "glass-and-collective-dynamics physical-learning-systems extreme-value-statistics",
+    "science-hub": "correlation-analysis",
+    "deep-learning": "advanced-ml-systems",
+    "ml-deployment": "model-optimization-deployment model-deployment-serving ml-engineering-production "
+    "ml-pipeline-workflow devops-ml-infrastructure",
+    "jax-computing": "jax-optimization-pro",
+    "julia-language": "ecosystem-selection",
+    "ml-and-data-science": "data-wrangling-communication statistical-analysis-fundamentals",
+    "parallel-computing": "gpu-acceleration",
+    "simulation-and-hpc": "numerical-methods-implementation",
+}
+CORRELATION_CLUSTER = (
+    "correlation-experimental-data correlation-math-foundations correlation-physical-systems "
+    "correlation-computational-methods saxs-waxs-reduction rheo-xpcs gisaxs-dwba-fitting"
+).split()
+SKILLS = ROOT / "plugins/science-suite/skills"
+
+
+def linking_hubs(sub):
+    manifest = json.loads((ROOT / "plugins/science-suite/.claude-plugin/plugin.json").read_text())
+    hubs = {Path(ref).name for ref in manifest["skills"]}
+    return {h for h in hubs if f"](../{sub}/SKILL.md)" in (SKILLS / h / "SKILL.md").read_text()}
+
+
+@pytest.mark.parametrize(
+    ("sub", "owner"), [(s, o) for o, subs in OWNERS.items() for s in subs.split()]
+)
+def test_only_the_owner_links_a_shared_sub_skill(sub, owner):
+    assert linking_hubs(sub) == {owner}
+
+
+@pytest.mark.parametrize("sub", CORRELATION_CLUSTER)
+def test_correlation_cluster_has_one_router(sub):
+    assert linking_hubs(sub) == set()
+    assert f"](../{sub}/SKILL.md)" in (SKILLS / "correlation-analysis/SKILL.md").read_text()
+
+
+@pytest.mark.parametrize("suite", ["science-suite", "research-suite"])
+def test_every_sub_skill_is_still_named_somewhere(suite):
+    base = ROOT / "plugins" / suite
+    docs = {p: p.read_text() for p in base.rglob("*.md") if p.name != "README.md"}
+    orphans = [
+        skill.name
+        for skill in sorted((base / "skills").iterdir())
+        if not skill.name.startswith("_")
+        and not any(skill.name in text for p, text in docs.items() if skill not in p.parents)
+    ]
+    assert orphans == []

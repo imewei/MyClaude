@@ -38,11 +38,6 @@ Inferential statistics: distributions, hypothesis tests, confidence intervals, a
 ### [Scientific Visualization](../scientific-visualization/SKILL.md)
 Publication-quality plots: matplotlib, seaborn, plotly, and domain-specific visualization patterns.
 
-### [JAX Optimization Pro](../jax-optimization-pro/SKILL.md)
-Non-linear least squares with Optimistix: curve fitting, residual analysis, parameter uncertainty.
-
-### [Parameter Identifiability](../parameter-identifiability/SKILL.md)
-Whether fitted relaxation, creep, aging or g2 parameters are determined by the data: Fisher information, profile likelihood, reparameterisation, prior-dominated posteriors.
 ### [Experiment Tracking](../experiment-tracking/SKILL.md)
 MLflow, Weights & Biases, DVC: logging metrics, artifacts, and reproducible experiment management.
 

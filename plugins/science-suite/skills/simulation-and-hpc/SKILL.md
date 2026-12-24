@@ -21,20 +21,11 @@ Orchestrator for simulation and high-performance computing. Routes problems to t
 
 ## Core Skills
 
-### [MD Simulation Setup](../md-simulation-setup/SKILL.md)
-Molecular dynamics setup: GROMACS/LAMMPS force fields, system preparation, equilibration protocols, and Kremer-Grest network set-up.
-
-### [Trajectory Analysis](../trajectory-analysis/SKILL.md)
-Post-processing MD trajectories: MDAnalysis, RMSD, RDF, free energy, and clustering.
-
-### [ML Force Fields](../ml-force-fields/SKILL.md)
-Machine-learned interatomic potentials: NequIP, MACE, DeePMD, and active learning workflows.
+### Molecular Dynamics
+MD setup, trajectory analysis and ML force fields belong to the `advanced-simulations` hub; the tree below names the sub-skill to read.
 
 ### [Parallel Computing](../parallel-computing/SKILL.md)
 MPI, OpenMP, Dask, and Ray: parallel algorithm design and scalability analysis.
-
-### [GPU Acceleration](../gpu-acceleration/SKILL.md)
-CUDA, ROCm, JAX pmap, and GPU-optimized algorithms for scientific computing.
 
 ### [Numerical Methods Implementation](../numerical-methods-implementation/SKILL.md)
 Numerical algorithms: finite difference/element, spectral methods, iterative solvers, and quadrature.

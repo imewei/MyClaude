@@ -42,23 +42,11 @@ NeuralPDE.jl: physics-informed neural networks (PINNs) for PDEs (deterministic).
 ### [Nonlinear and Linear Solvers](../julia-nonlinear-linear-solvers/SKILL.md)
 NonlinearSolve.jl, LinearSolve.jl, Krylov methods and boundary-value problems.
 
-### [Bayesian PINN](../bayesian-pinn/SKILL.md)
-NeuralPDE.jl's BNNODE / BayesianPINN discretizers — credible intervals on PINN solutions via internal AdvancedHMC.
-
 ### [Catalyst Reactions](../catalyst-reactions/SKILL.md)
 Catalyst.jl: reaction network modeling, mass action kinetics, and stochastic simulations.
 
 ### [JuMP Optimization](../jump-optimization/SKILL.md)
 JuMP.jl: mathematical programming, LP/QP/MIP, and solver interfaces.
-
-### [Equation Discovery (SINDy)](../equation-discovery/SKILL.md)
-DataDrivenDiffEq.jl: sparse identification of nonlinear dynamics from time-series data.
-
-### [Bifurcation Analysis](../bifurcation-analysis/SKILL.md)
-Numerical continuation, branch tracking, and bifurcation diagrams for ODE/PDE systems.
-
-### [Bayesian UDE Workflow](../bayesian-ude-workflow/SKILL.md)
-End-to-end Bayesian Universal Differential Equations: hybrid physics + neural correction with posterior uncertainty.
 
 ## Routing Decision Tree
 

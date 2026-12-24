@@ -31,14 +31,8 @@ For high-performance computing, GPU optimization, and distributed systems, deleg
 
 ## Core Skills
 
-### [Ecosystem Selection](../ecosystem-selection/SKILL.md)
-Selection criteria for parallel computing frameworks (Python vs Julia).
-
 ### [GPU Acceleration](../gpu-acceleration/SKILL.md)
 Native GPU computing using CUDA, CuPy, and CUDA.jl.
-
-### [Numerical Methods Implementation](../numerical-methods-implementation/SKILL.md)
-High-performance solvers for ODEs, PDEs, and linear systems.
 
 ## Routing Decision Tree
 

@@ -45,9 +45,6 @@ Neighbours for stress closures, relaxation fits and training protocols: `science
 ### [JAX-Julia Interop](../jax-julia-interop/SKILL.md)
 Cross-language workflows for hybrid analysis pipelines. Use when a problem benefits from both Julia's symbolic tools and JAX's GPU acceleration.
 
-### [Bayesian UDE Workflow](../bayesian-ude-workflow/SKILL.md)
-Hybrid physics + neural-network ODEs with posterior uncertainty. A UDE is a dynamical-systems technique as much as a SciML technique — reach for this when the goal is to *identify* the unknown part of a dynamical system from data while retaining known physics.
-
 ## History-Dependent Dynamics (models with memory)
 
 Memory is state: exponential-sum kernels, Erlang delays and structure parameters are internal-variable ODEs; a hysteron stores an extremum sequence; a fractional derivative is a broad relaxation-time distribution. Equations, tests and runnable examples: `references/history-dependent-models.md`. Writing a memory model as first-order ODEs, the Kovacs and stiffness checks, and the protocols that identify it: [Memory-Variable Dynamics](../memory-variable-dynamics/SKILL.md).

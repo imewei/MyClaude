@@ -46,7 +46,7 @@ Exchange-chemistry choice, stoichiometry and gel point, synthesis routes, grafte
 Segmental, secondary, interfacial and conductivity processes; Havriliak-Negami analysis; comparison with mechanical spectra.
 
 ### Neighbouring skills outside this hub
-[Glass & Collective Dynamics](../glass-and-collective-dynamics/SKILL.md) (aging, rejuvenation, jamming) and [Physical Learning Systems](../physical-learning-systems/SKILL.md) (memory formation, coupled learning), both entered through `statistical-physics`; [Correlation: Experimental Data](../correlation-experimental-data/SKILL.md) (XPCS, DLS, SAXS), entered through `science-hub`. This hub supplies the stress law and rheology for them; it does not re-derive their physics.
+Aging, rejuvenation and jamming (read `../glass-and-collective-dynamics/SKILL.md`) and memory formation and coupled learning (read `../physical-learning-systems/SKILL.md`) are both entered through `statistical-physics`; XPCS, DLS and SAXS data (read `../correlation-experimental-data/SKILL.md`) is entered through `science-hub`. This hub supplies the stress law and rheology for them; it does not re-derive their physics.
 
 ## Routing Decision Tree
 

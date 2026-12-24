@@ -230,7 +230,7 @@ df = CCM(dataFrame=data, E=3, Tp=0, columns="X", target="Y",
 
 ## Point processes & self-exciting event data
 
-When the data is irregular event *timestamps* rather than a regular grid (earthquake aftershocks, trade arrivals, neuron spikes, social-media cascades), ARMA/GARCH don't apply. Reach for Hawkes / multivariate Hawkes / Bayesian HSGP-background Hawkes / Julia `PointProcesses.jl`. See the dedicated **[point-processes](../point-processes/SKILL.md)** skill for the `tick` reference stack, NumPyro + HSGP Bayesian pattern, Julia ecosystem, and rescaled-residuals diagnostics.
+When the data is irregular event *timestamps* rather than a regular grid (earthquake aftershocks, trade arrivals, neuron spikes, social-media cascades), ARMA/GARCH don't apply. Reach for Hawkes / multivariate Hawkes / Bayesian HSGP-background Hawkes / Julia `PointProcesses.jl`. See the dedicated `point-processes` skill (read `../point-processes/SKILL.md`) for the `tick` reference stack, NumPyro + HSGP Bayesian pattern, Julia ecosystem, and rescaled-residuals diagnostics.
 
 ## Evaluation Metrics
 
