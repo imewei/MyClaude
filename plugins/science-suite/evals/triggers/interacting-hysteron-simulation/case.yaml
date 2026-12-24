@@ -6,8 +6,8 @@ execution:
   max_turns: 6
   timeout_seconds: 240
 graders:
-  - name: skill-fired
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|statistical-physics-hub|nonlinear-dynamics)"'
-    min: 1
+  # A hub Skill call or a hand-off to the specialist agent; tool_used cannot express "either".
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:science-hub|statistical-physics-hub|nonlinear-dynamics)"|(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:science-suite:)?nonlinear-dynamics-expert")'
