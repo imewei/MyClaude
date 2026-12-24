@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.1.2 (2026-12-23)
+### science-suite: JAX and Julia skill refresh
+- Five new sub-skills, one removed (140 → 144): new are `consensus-monte-carlo`, `julia-neural-operators`, `julia-nonlinear-linear-solvers`, `julia-scientific-data` and `pyside6-scientific-gui`.
+- Removed `nlsq-core-mastery`, because NLSQ is deprecated. Use Optimistix and Optax.
+- Broken snippets fixed, and Julia code rewritten for SciMLBase 3, ModelingToolkit 11, NeuralPDE 7 and NetworkDynamics 1.x.
+- Examples use float64 with JAX x64 enabled, and Julia GPU code no longer drops to `Float32`.
+- New input-validation and Julia environment references, and six Julia routing cases. The trigger evals were not run.
+- Incidental library version numbers removed from skill text. dev-suite and research-suite follow the same precision and solver rules.
+
 ## v4.1.1 (2026-12-22)
 ### science-suite, research-suite: soft-matter and synchrotron focus
 - Five new sub-skills (135 → 140): `polymer-network-synthesis`, `saxs-waxs-reduction`, `xas-xes-spectroscopy`, `dielectric-spectroscopy`, `stimuli-responsive-autonomous-materials`, each routed from its hub and `science-hub`.
