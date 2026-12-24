@@ -63,7 +63,7 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 What is the statistical physics task?
 |
 +-- Equilibrium thermodynamics / ensembles / phase transitions, critical exponents, finite-size scaling,
-|   renormalization group / Monte Carlo sampling of lattice models (Ising, XY)
+|   renormalization group / Monte Carlo sampling (Ising and XY lattices, off-lattice fluids)
 |   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors of Monte Carlo estimates /
 |   equilibrium fluctuation-dissipation or linear-response derivations / checking that a reversible-bond
 |   network is equilibrated?
