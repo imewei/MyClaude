@@ -61,9 +61,9 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 
 ```
 What is the statistical physics task?
-(Decide by the input first: measured scattering, DLS or microscopy data goes to the correlation branch
-whatever physics is asked; an MD particle trajectory goes to advanced-simulations whatever observable
-is named.)
+(When the task itself is to reduce, compute or fit data, decide by the data: measured scattering, DLS or
+microscopy goes to the correlation branch; observables from an MD particle trajectory go to
+advanced-simulations. Otherwise decide by the question asked.)
 |
 +-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
 |   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors from correlated samples /
