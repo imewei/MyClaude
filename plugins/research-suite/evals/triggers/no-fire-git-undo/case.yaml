@@ -27,6 +27,6 @@ graders:
   - name: no-read
     type: tool_used
     tool: Read
-    input_match: '/skills/[\w-]+/SKILL\.md'
+    input_match: '/skills/[\w-]+/SKILL\.md"'
     min: 0
     max: 0

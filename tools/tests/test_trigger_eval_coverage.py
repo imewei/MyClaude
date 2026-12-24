@@ -129,3 +129,41 @@ def test_agent_cases_fail_when_another_specialist_is_also_dispatched(suite):
 def test_leaf_only_cases_accept_their_leaf(name, leaf):
     case = next(c for c in cases("science-suite") if c["name"] == name)
     assert accepts(case, "Read", {"file_path": f"/p/skills/{leaf}/SKILL.md"})
+
+
+def skill_event(skill):
+    return f'"name":"Skill","input":{{"skill":"{skill}"}}'
+
+
+def passes(case, trace):
+    return any(re.search(g["pattern"], trace) for g in case["graders"] if g["type"] == "regex")
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_a_wrong_hub_picked_first_fails_the_case(suite):
+    hubs = sorted(registered(suite) - {"science-hub"})
+    for case in cases(suite):
+        allowed = [h for h in hubs if accepts(case, "Skill", {"skill": f"{suite}:{h}"})]
+        if not allowed:
+            continue
+        right = skill_event(f"{suite}:{allowed[0]}")
+        wrong = skill_event(f"{suite}:{next(h for h in hubs if h not in allowed)}")
+        assert passes(case, f"first line\n{right}\n{wrong}"), case["name"]
+        assert not passes(case, f"first line\n{wrong}\n{right}"), case["name"]
+        if suite == "science-suite":
+            assert passes(case, f"{skill_event('science-suite:science-hub')}\n{right}"), case["name"]
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_each_agent_case_accepts_its_own_agent(suite):
+    for case in (c for c in cases(suite) if c["name"].startswith("agent-")):
+        call = {"subagent_type": f"{suite}:{case['name'].removeprefix('agent-')}"}
+        assert accepts(case, "Agent", call) and accepts(case, "Task", call), case["name"]
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_negative_cases_reject_a_skill_file_read_only(suite):
+    for case in (c for c in cases(suite) if c["name"].startswith("no-fire-")):
+        path = f"/p/{suite}/skills/x/SKILL.md"
+        assert forbids(case, "Read", {"file_path": path}), case["name"]
+        assert not forbids(case, "Read", {"file_path": path + ".bak"}), case["name"]
