@@ -1,6 +1,6 @@
 # Zarr in Python
 
-Verified with zarr-python 3.4.1, Xarray, and Dask on 2026-10-13. Install `zarr`; add `s3fs` or `gcsfs` for cloud (`zarr[remote]`), and `xarray` and `dask` for labeled data.
+Install `zarr`; add `s3fs` or `gcsfs` for cloud (`zarr[remote]`), and `xarray` and `dask` for labeled data.
 
 ## Contents
 - zarr-python 3: create, shard, compress

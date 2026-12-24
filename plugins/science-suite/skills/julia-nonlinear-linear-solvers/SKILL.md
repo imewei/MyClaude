@@ -236,4 +236,4 @@ The guess `u0` may be a function of `(p, t)`. Nonlinear BVPs can have several so
 - [ ] Factorization or solver cache reused in sweeps
 - [ ] BVP result checked on a refined mesh or a tighter tolerance
 
-Tested with NonlinearSolve 4.19.1, LinearSolve 3.87.0, Krylov 0.10.13 and BoundaryValueDiffEq 5.21.0 on Julia 1.13.5 (environment resolved for 1.12). Add the packages you use, including `SparseArrays`, to your project before `using` them.
+Add the packages you use, including `SparseArrays`, to your project before `using` them.

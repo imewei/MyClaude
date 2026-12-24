@@ -174,5 +174,3 @@ Check `eltype` of the parameters and of one output on the device before training
 - [ ] Reference data is converged (or exact) at every test resolution
 - [ ] Errors compared across a few seeds and against a simple baseline
 - [ ] Sharp fronts and long time rollouts tested separately; a smooth-data error does not cover them
-
-Tested on CPU with NeuralOperators 0.6.5, Lux 1.31.4, Optimisers 0.4.7, Zygote 0.7.12 and FFTW 1.10.0 on Julia 1.13.5 (environment resolved for 1.12).

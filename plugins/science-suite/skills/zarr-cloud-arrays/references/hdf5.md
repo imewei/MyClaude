@@ -1,6 +1,6 @@
 # HDF5 to Zarr
 
-Tested 2026-10-13 with h5py and zarr-python 3.4 on synthetic files (chunked gzip, dimension scales, fill values, contiguous data, scalars, compound and string datasets, XPCS-shaped sets). Implementation: `scripts/h5_to_zarr.py`. Julia sources: see [julia.md](julia.md#hdf5-sources).
+Tested on synthetic files (chunked gzip, dimension scales, fill values, contiguous data, scalars, compound and string datasets, XPCS-shaped sets). Implementation: `scripts/h5_to_zarr.py`. Julia sources: see [julia.md](julia.md#hdf5-sources).
 
 ## Contents
 - Route

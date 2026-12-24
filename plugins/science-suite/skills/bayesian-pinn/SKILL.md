@@ -130,7 +130,7 @@ log-density, so write it yourself with Lux. That needs no NeuralPDE. Runnable ex
   trips; added as a second leg (`n_chains_variational`) it gave the most.
 - Count the run only if `Pigeons.n_round_trips(pt) > 0` (record `round_trip`).
 - Sampling NeuralPDE's own target instead relies on its internal `LogTargetDensity` types and needs both packages in
-  one project. NeuralPDE 5.24.0 and Pigeons resolved in a fresh project (not loaded or run); adding Pigeons to an
+  one project. That combination has not been loaded or run here, and adding Pigeons to an
   existing NeuralPDE project can change the NeuralPDE version.
 
 See `consensus-mcmc-pigeons` for the full NRPT pattern and Pigeons tuning.

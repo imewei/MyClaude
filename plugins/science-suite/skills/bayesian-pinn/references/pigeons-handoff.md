@@ -67,7 +67,6 @@ println("k = ", mean(k_draws), " ± ", std(k_draws), " | round trips ", Pigeons.
 
 Tested result: 16 round trips, barrier Λ ≈ 9, k = 1.478 ± 0.037. A grid posterior built from the exact solution
 `exp(-k t)` gives 1.480 ± 0.028 for the same data. Seeds 2 and 3 gave 7 and 17 round trips and the same k.
-Tested on Julia 1.13.5 with a development checkout of Pigeons 0.4.10.
 
 **Relation to `BNNODE`.** The terms play the roles of `priorsNNw = (0.0, 2.0)`, `param = [Normal(1.0, 2.0)]`,
 `phystd = [0.05]` and `l2std = [0.02]`. This is not NeuralPDE's density term for term.

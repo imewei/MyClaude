@@ -23,7 +23,7 @@ disable-model-invocation: true
 
 Zarr in Julia (cloud stores, NetCDF and HDF5 migration, dimension order) is covered in [Zarr in Julia](../zarr-cloud-arrays/references/julia.md). Converting HDF5 files to Zarr in bulk is covered in [HDF5 to Zarr](../zarr-cloud-arrays/references/hdf5.md).
 
-The linked Julia page was tested with Zarr.jl 0.11.1. In this environment Zarr 0.10.0 resolved: it has no `Zarr.ZarrS3` submodule, and `zarr_format = 3` warns that v3 support is experimental.
+The linked Julia page's `Zarr.ZarrS3` calls need Zarr.jl 0.11 or later. Zarr 0.10 has no such submodule, and `zarr_format = 3` there warns that v3 support is experimental.
 
 Add the packages you use to your project environment; `Zarr` is usually not in a default one.
 
@@ -197,5 +197,3 @@ Report the bandwidth and check that the estimate is stable across `power` values
 - [ ] HDF5 and Zarr datasets created as `Float64`, with units in attributes
 - [ ] Chunks match the read pattern; `fill_value` set
 - [ ] Random seed explicit for simulated series
-
-Tested with CSV 0.10.16, DataFrames 1.8.2, Arrow 2.8.1, HDF5 0.17.3, Zarr 0.10.0, DSP 0.8.4, FFTW 1.10.0 and ARFIMA 0.4.0 on Julia 1.13.5 (environment resolved for 1.12).

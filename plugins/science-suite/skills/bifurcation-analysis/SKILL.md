@@ -23,7 +23,7 @@ For complex bifurcation problems requiring deep domain expertise, delegate to:
 
 ## BifurcationKit.jl Quick Start
 
-The Julia blocks below run in order (checked with Julia 1.13.5 and BifurcationKit 0.9.1, 2026-12-23). Both test systems have closed-form answers, given in the comments: compare against them before trusting your own model.
+The Julia blocks below run in order. Both test systems have closed-form answers, given in the comments: compare against them before trusting your own model.
 
 ```julia
 using BifurcationKit, LinearAlgebra, Plots
