@@ -7,7 +7,7 @@ allowed-tools: ["Read", "Write", "Bash", "Edit", "Glob"]
 
 # /md-sim — Molecular Dynamics Simulation
 
-Routes to `simulation-expert` via `science-suite:simulation-and-hpc` → `md-simulation-setup`.
+Routes to `simulation-expert` via `science-suite:advanced-simulations` → `md-simulation-setup`.
 That sub-skill is slash-only, so the Skill tool will not load it: for `gromacs` and `openmm` read
 `${CLAUDE_PLUGIN_ROOT}/skills/md-simulation-setup/SKILL.md`; for `jax-md` see Reference below.
 

@@ -44,7 +44,7 @@ Orchestrator for scientific Python systems, AI-research methods, and specialized
 What is the task category?
 |
 +-- Material that remembers or learns / scattering or rheology data / polymer-network simulation ("train a polymer network to remember a strain", "XPCS g2 vs waiting time")?
-|   --> (out of hub) science-suite:science-hub, then its statistical-physics, correlation-analysis, continuum-mechanics-and-rheology, or simulation-and-hpc
+|   --> (out of hub) science-suite:science-hub, then its statistical-physics, correlation-analysis, continuum-mechanics-and-rheology, or advanced-simulations
 |
 +-- X-ray absorption or emission spectroscopy (XANES, EXAFS, XES)?
 |   --> science-suite:xas-xes-spectroscopy

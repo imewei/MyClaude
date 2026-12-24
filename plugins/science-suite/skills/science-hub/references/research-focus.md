@@ -21,15 +21,15 @@ Map from questions about memory, aging, and adaptive polymer networks to hubs, s
 | Which memory model (internal-variable ODE, Prony, fractional, hysteron), how to write it as an ODE and identify it? | `nonlinear-dynamics`: `memory-variable-dynamics`; then `equation-discovery`; `ml-and-data-science`: `parameter-identifiability` | `nonlinear-dynamics-expert` |
 | Simulate interacting hysterons (return-point violation, state-transition graph, multi-period cycles)? | `statistical-physics`: `interacting-hysteron-simulation`; fit a Preisach density: `nonlinear-dynamics` (`history-dependent-models.md`) | `statistical-physicist`, `nonlinear-dynamics-expert` |
 | Physical learning vs digital learning, benchmark against backpropagation? | `statistical-physics`: `physical-learning-systems`; `deep-learning`: `neural-architecture-patterns`, `training-diagnostics` | `neural-network-master` |
-| Coarse-grained polymer-network MD (reversible bonds, protocols)? | `simulation-and-hpc`: `md-simulation-setup`; `advanced-simulations`, `statistical-physics`: `multiscale-modeling` | `simulation-expert` |
+| Coarse-grained polymer-network MD (reversible bonds, protocols)? | `advanced-simulations`: `md-simulation-setup`, `multiscale-modeling`; `statistical-physics`: `multiscale-modeling` | `simulation-expert` |
 | Does my bond-swap or exchangeable-bond simulation mean what I think (swap versus Arrhenius exchange, tau_ex versus tau_stress, topology freezing, pre-production checks)? | `advanced-simulations`: `vitrimer-bond-swap-simulation`; then `md-simulation-setup`, `trajectory-analysis`; `continuum-mechanics-and-rheology`: `transient-networks-and-can` | `simulation-expert` |
-| S(q) or intermediate scattering function from a trajectory? | `simulation-and-hpc`: `trajectory-analysis`; `advanced-simulations`; `correlation-analysis`: `correlation-physical-systems`, `correlation-computational-methods` | `simulation-expert` |
+| S(q) or intermediate scattering function from a trajectory? | `advanced-simulations`: `trajectory-analysis`; `correlation-analysis`: `correlation-physical-systems`, `correlation-computational-methods` | `simulation-expert` |
 | Reproducible beamtime campaign, experiment template, data pipeline? | `ml-and-data-science`: `zarr-cloud-arrays`, `data-wrangling-communication`, `experiment-tracking` | `sci-workflow-engineer` |
 | Physics-informed fit of a relaxation or constitutive law? | `sciml-and-diffeq`: `neural-pde`, `sciml-modern-stack`; `jax-computing`: `jax-diffeq-pro`; `bayesian-inference`: `bayesian-ude-jax` | `pinn-engineer` |
 
 ## Tie-breaks
 
-- The input decides: measured scattering goes to `correlation-analysis`, a simulation trajectory to `simulation-and-hpc`, a named material or protocol to its domain hub before any fitting hub.
+- The input decides: measured scattering goes to `correlation-analysis`, a simulation trajectory to `advanced-simulations`, a named material or protocol to its domain hub before any fitting hub.
 - Relaxation time with no named data: ask whether the data are g2 or an intermediate scattering function, or G(t) or G*(omega); route to the hub that owns that data (`correlation-analysis` or `continuum-mechanics-and-rheology`), then `bayesian-inference` for the posterior.
 - Aging has two halves: measuring it (g2, two-time map) is `correlation-analysis`; explaining it (waiting-time scaling, FDT violation) is `statistical-physics`.
 - "Train" applied to a material is `physical-learning-systems`; applied to a software model it is `deep-learning`. Neither is `reinforcement-learning`.

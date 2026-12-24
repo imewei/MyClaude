@@ -23,12 +23,12 @@ HUBS = {
     "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillators?\b|pattern formation|dynamical system|\bsindy\b",
     "statistical-physics": r"statistical (mechanics|physics)|partition function|phase transition|monte carlo sampl|wang[-–]landau|langevin|fokker|fluctuation|correlation function|active matter|non-?equilibrium|brownian|soft matter|mechanophore|liquid crystal(line)? elastomer|self-oscillating|\bbz gel|autonomous (soft )?material",
     "advanced-simulations": r"molecular dynamics|\bmd\b|gromacs|openmm|lammps|hoomd|bead[- ]spring|force field|trajectory",
-    "simulation-and-hpc": r"monte carlo|\bhpc\b|finite[- ]difference|stencil|convergence order|signal processing",
+    "simulation-and-hpc": r"monte carlo|\bhpc\b|finite[- ]difference|stencil|convergence order|signal processing|\blqr\b|model predictive control|\bcontrol theory|\bpid control",
     "continuum-mechanics-and-rheology": r"finite element|\bfem\b|\bfea\b|constitutive|viscoelastic|rheolog|\bdma\b|hyperelastic|vitrimer|nanocomposite|polymer network|gel point|flory[- ]stockmayer|dynamic (covalent )?bond|covalent adaptable|raft polymer|graft density|dielectric|permittivity|havriliak",
     "llm-and-ai": r"\bllms?\b|\brag\b|langchain|embedding|retrieval|\bnlp\b",
     "time-series-analysis": r"time series|arima|garch|forecast|stationarity|prophet",
     "research-and-domains": r"pyo3|rust extension|type hints|\bmypy\b|\bruff\b|pyproject|taskgroup|xanes|exafs|x-ray (absorption|emission)|\bxes\b",
-    "science-hub": r"\b(gi)?saxs\b|\bwaxs\b|\bxpcs\b|\bdls\b|two[- ]time|anisotropic scattering",
+    "science-hub": r"\b(gi)?saxs\b|\bwaxs\b|\bxpcs\b|\bdls\b|two[- ]time (?:correlation )?maps?|anisotropic scattering",
     "parallel-computing": r"parallel|openmp|multithread|distributed|slurm|\bmpi\b|\bcuda\b",
 }
 

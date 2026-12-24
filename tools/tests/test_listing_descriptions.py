@@ -48,3 +48,11 @@ def test_agent_descriptions_say_when(suite):
 def test_science_hub_presents_itself_as_the_fallback():
     path = ROOT / "plugins/science-suite/skills/science-hub/SKILL.md"
     assert "fallback" in frontmatter(path)["description"].lower()
+
+
+def test_fallback_hub_sends_md_to_its_owner():
+    base = ROOT / "plugins/science-suite/skills/science-hub"
+    text = (base / "SKILL.md").read_text() + (base / "references/research-focus.md").read_text()
+    md = [line for line in text.splitlines() if re.search(r"(?i)trajectory|GROMACS", line)]
+    assert md and all("advanced-simulations" in line for line in md if "simulation-and-hpc" in line)
+    assert "](../advanced-simulations/SKILL.md)" in text

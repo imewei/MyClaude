@@ -51,9 +51,9 @@ Molecular Dynamics Campaign
 For MD simulation campaigns, combine ``@simulation-expert`` with ``@jax-pro``
 for differentiable physics.
 
-1. Set up force fields and initial configurations (hub: ``simulation-and-hpc`` → sub: ``md-simulation-setup``).
+1. Set up force fields and initial configurations (hub: ``advanced-simulations`` → sub: ``md-simulation-setup``).
 2. Run production simulations (hub: ``simulation-and-hpc`` → sub: ``advanced-simulations``).
-3. Analyze trajectories: RDF, MSD, viscosity (hub: ``simulation-and-hpc`` → sub: ``trajectory-analysis``).
+3. Analyze trajectories: RDF, MSD, viscosity (hub: ``advanced-simulations`` → sub: ``trajectory-analysis``).
 4. Compute correlation functions (hub: ``correlation-analysis`` → sub: ``correlation-computational-methods``).
 
 Research Paper Implementation

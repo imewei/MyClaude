@@ -73,6 +73,10 @@ class TestUserPromptSubmit:
     def test_silent_on_unrelated_or_command_prompts(self, prompt):
         assert run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}) == {}
 
+    def test_two_time_theory_is_not_measured_data(self):
+        payload = {**self.PAYLOAD, "prompt": "derive the two-time covariance of an Ornstein-Uhlenbeck process"}
+        assert "science-hub" not in hook_context(run_hook("user_prompt_submit.py", payload)).split("before")[0]
+
     def test_finite_volume_gets_no_simulation_hint(self):
         payload = {**self.PAYLOAD, "prompt": "explain a finite-volume discretization"}
         assert "simulation-and-hpc" not in hook_context(run_hook("user_prompt_submit.py", payload))
@@ -102,6 +106,8 @@ class TestUserPromptSubmit:
             ("finite-difference solver for the 2D heat equation", "simulation-and-hpc"),
             ("are these fit parameters identifiable from the profile likelihood", "bayesian-inference"),
             ("discover the governing equations with SINDy", "nonlinear-dynamics"),
+            ("design an LQR controller", "simulation-and-hpc"),
+            ("show the two-time correlation map from the beamline", "science-hub"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):

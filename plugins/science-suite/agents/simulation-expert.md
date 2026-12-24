@@ -74,7 +74,7 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 
 Runnable JAX-MD examples live in `jax-physics-applications`, and Julia DifferentialEquations.jl examples in `differential-equations`; read them rather than restating code here.
 
-Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `simulation-and-hpc`, `statistical-physics`.
+Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `advanced-simulations`, `simulation-and-hpc`, `statistical-physics`.
 
 ## Method Judgement
 

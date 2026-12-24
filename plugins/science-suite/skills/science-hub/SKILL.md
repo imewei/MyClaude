@@ -46,7 +46,8 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 - [ML & Data Science](../ml-and-data-science/SKILL.md) — scikit-learn, XGBoost, feature engineering, MLflow
 - [LLM & AI](../llm-and-ai/SKILL.md) — LLM integration into scientific workflows, RAG, codegen
 - [ML Deployment](../ml-deployment/SKILL.md) — Model serving, optimization, deployment pipelines
-- [Simulation & HPC](../simulation-and-hpc/SKILL.md) — MD (GROMACS/OpenMM/JAX-MD), GPU physics, numerical methods
+- [Advanced Simulations](../advanced-simulations/SKILL.md) — MD setup (GROMACS/OpenMM/LAMMPS), force fields, trajectory analysis, multiscale, rare events
+- [Simulation & HPC](../simulation-and-hpc/SKILL.md) — GPU physics, numerical methods, signal processing, control
 - [Continuum Mechanics & Rheology](../continuum-mechanics-and-rheology/SKILL.md) — FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites
 - [Research & Domains](../research-and-domains/SKILL.md) — Bioinformatics, quantum, control theory, signal processing
 - [Bayesian Inference](../bayesian-inference/SKILL.md) — NumPyro NUTS, Turing, MCMC diagnostics, variational inference
@@ -73,7 +74,7 @@ What is the primary task?
 |   +-- Vitrimer / associative network / gel stress relaxation, LAOS, relaxation spectrum?
 |   |   --> science-suite:continuum-mechanics-and-rheology (transient-networks-and-can; dma-rheology for LAOS and spectra); then ml-and-data-science (jax-optimization-pro), bayesian-inference for the fit
 |   +-- S(q), g(r), MSD from a simulation trajectory (bead-spring)?
-|       --> science-suite:simulation-and-hpc (trajectory-analysis; advanced-simulations for protocol plus S(q) and F(q,t) studies); then correlation-analysis (correlation-physical-systems) to compare with measured I(q)
+|       --> science-suite:advanced-simulations (trajectory-analysis); then correlation-analysis (correlation-physical-systems) to compare with measured I(q)
 |
 +-- Dynamical systems / chaos / SINDy / bifurcation / coupled oscillators / pattern formation / synchronization?
 |   --> science-suite:nonlinear-dynamics
@@ -108,7 +109,10 @@ What is the primary task?
 +-- Serving, ONNX, TensorRT, deployment pipeline?
 |   --> science-suite:ml-deployment
 |
-+-- MD / running or scaling Monte Carlo simulations / GROMACS/OpenMM / GPU physics / HPC (non-Julia; Julia distributed -> julia-language, Julia GPU kernels -> julia-ml-and-dl) / signal processing / FFT / time series / control theory / numerical methods?
++-- MD / GROMACS/OpenMM / trajectory analysis / ML force fields?
+|   --> science-suite:advanced-simulations
+|
++-- Running or scaling Monte Carlo simulations / GPU physics / HPC (non-Julia; Julia distributed -> julia-language, Julia GPU kernels -> julia-ml-and-dl) / signal processing / FFT / time series / control theory / numerical methods?
 |   --> science-suite:simulation-and-hpc
 |
 +-- FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites?
@@ -140,7 +144,8 @@ What is the primary task?
 | scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, least squares, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B (fitting step only; a relaxation fit starts at its domain hub) | science-suite:ml-and-data-science |
 | LLM, RAG, Claude API, AI workflow, codegen, embeddings, LangChain, LangGraph, NLP, tokenization, NER, LLM evaluation, LLM-as-judge | science-suite:llm-and-ai |
 | ONNX, TensorRT, model serving, deployment, inference server, FastAPI serving, TorchServe, Triton, BentoML, quantization, pruning, Airflow ML, Prefect, K8s GPU, federated learning, differential privacy | science-suite:ml-deployment |
-| GROMACS, OpenMM, LAMMPS, molecular dynamics, running or scaling Monte Carlo simulations, HPC, MPI (non-Julia), trajectory analysis, MDAnalysis, bead-spring MD, S(q) from a trajectory, ML force fields, NequIP, MACE, signal processing, FFT, filtering, time series, ARIMA, changepoint detection, control theory, PID, LQR, MPC, numerical methods | science-suite:simulation-and-hpc |
+| GROMACS, OpenMM, LAMMPS, molecular dynamics, trajectory analysis, MDAnalysis, bead-spring MD, S(q) from a trajectory, ML force fields, NequIP, MACE | science-suite:advanced-simulations |
+| running or scaling Monte Carlo simulations, HPC, MPI (non-Julia), signal processing, FFT, filtering, time series, ARIMA, changepoint detection, control theory, PID, LQR, MPC, numerical methods | science-suite:simulation-and-hpc |
 | FEM, FEA, finite element, weak form, constitutive equation, hyperelastic, viscoelastic, DMA, storage modulus, loss modulus, rheology, shear rheology, extensional rheology, LAOS, stress relaxation, relaxation spectrum, WLF, time-temperature superposition, master curve, vitrimer, sticky Rouse, associative network, covalent adaptable network, transient network, nanocomposite, Halpin-Tsai, Mori-Tanaka, percolation composite, polymer network synthesis, gel point, Flory-Stockmayer, exchange chemistry, dielectric spectroscopy | science-suite:continuum-mechanics-and-rheology |
 | bioinformatics, genomics, quantum computing, VQE, QAOA, computer vision, reinforcement learning, symbolic math, SymPy, DSPy, RLAIF, self-improving AI, Rust extensions, type-driven design, scientific Python packaging, XANES, EXAFS, XES, X-ray absorption | science-suite:research-and-domains |
 | NUTS, MCMC, NumPyro, Turing, ArviZ, variational inference, Pigeons, parallel tempering, multimodal posterior, Hawkes process, point processes, Bayesian SINDy, credible intervals, BlackJAX, R-hat, ESS | science-suite:bayesian-inference |
@@ -155,7 +160,7 @@ What is the primary task?
 - [ ] For cross-language workflows, check the jax-julia-interop skill, which `nonlinear-dynamics` routes to
 - [ ] After routing, read the hub skill's own routing tree before touching any code
 - [ ] Do not invoke multiple hub skills simultaneously — resolve one hub's output before chaining to the next
-- [ ] Break ties by input: measured scattering to correlation-analysis, a simulation trajectory to simulation-and-hpc, a material or protocol (vitrimer, memory, aging) to its domain hub before any generic fitting hub
+- [ ] Break ties by input: measured scattering to correlation-analysis, a simulation trajectory to advanced-simulations, a material or protocol (vitrimer, memory, aging) to its domain hub before any generic fitting hub
 - [ ] Relaxation time with no named data: ask whether the data are g2 or intermediate scattering function, or G(t) or G*(omega); route to the hub that owns that data (correlation-analysis or continuum-mechanics-and-rheology), then bayesian-inference for the posterior
 
 ## Further reading in this skill
