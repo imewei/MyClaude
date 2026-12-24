@@ -77,10 +77,9 @@ class TestUserPromptSubmit:
         payload = {**self.PAYLOAD, "prompt": "derive the two-time covariance of an Ornstein-Uhlenbeck process"}
         assert "science-hub" not in hook_context(run_hook("user_prompt_submit.py", payload)).split("before")[0]
 
-    def test_measured_scattering_is_hinted_first(self):
-        prompt = "fit the correlation function from my measured XPCS data on a soft matter gel"
-        payload = {**self.PAYLOAD, "prompt": prompt}
-        assert "this touches science-suite:science-hub, " in hook_context(run_hook("user_prompt_submit.py", payload))
+    def test_a_craft_stencil_gets_no_simulation_hint(self):
+        payload = {**self.PAYLOAD, "prompt": "use a stencil to decorate a cake"}
+        assert "simulation-and-hpc" not in hook_context(run_hook("user_prompt_submit.py", payload))
 
     def test_personally_identifiable_information_is_not_bayesian(self):
         payload = {**self.PAYLOAD, "prompt": "remove personally identifiable information from these records"}

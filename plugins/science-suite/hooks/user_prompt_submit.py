@@ -23,7 +23,7 @@ HUBS = {
     "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillators?\b|pattern formation|dynamical system|\bsindy\b",
     "statistical-physics": r"statistical (mechanics|physics)|partition function|phase transition|monte carlo sampl|wang[-–]landau|langevin|fokker|fluctuation|correlation function|active matter|non-?equilibrium|brownian|soft matter|mechanophore|liquid crystal(line)? elastomer|self-oscillating|\bbz gel|autonomous (soft )?material",
     "advanced-simulations": r"molecular dynamics|\bmd\b|gromacs|openmm|lammps|hoomd|bead[- ]spring|force field|trajectory",
-    "simulation-and-hpc": r"monte carlo|\bhpc\b|finite[- ]difference|stencil|convergence order|signal processing|\blqr\b|model predictive control|\bcontrol theory|\bpid control",
+    "simulation-and-hpc": r"monte carlo|\bhpc\b|finite[- ]difference|convergence order|signal processing|\blqr\b|model predictive control|\bcontrol theory|\bpid control",
     "continuum-mechanics-and-rheology": r"finite element|\bfem\b|\bfea\b|constitutive|viscoelastic|rheolog|\bdma\b|hyperelastic|vitrimer|nanocomposite|polymer network|gel point|flory[- ]stockmayer|dynamic (covalent )?bond|covalent adaptable|raft polymer|graft density|dielectric|permittivity|havriliak",
     "llm-and-ai": r"\bllms?\b|\brag\b|langchain|embedding|retrieval|\bnlp\b",
     "time-series-analysis": r"time series|arima|garch|forecast|stationarity|prophet",
@@ -48,9 +48,9 @@ PATTERNS = {hub: re.compile(rx, re.IGNORECASE) for hub, rx in HUBS.items()}
 
 
 def classify(prompt: str) -> list[str]:
-    """Hubs whose domain the prompt touches: measured scattering (the fallback's pattern) first, then best match."""
+    """Hubs whose domain the prompt touches, best match first."""
     scores = {hub: len(rx.findall(prompt)) for hub, rx in PATTERNS.items()}
-    return [h for h, n in sorted(scores.items(), key=lambda kv: (kv[0] != FALLBACK, -kv[1])) if n][:MAX_HUBS]
+    return [h for h, n in sorted(scores.items(), key=lambda kv: -kv[1]) if n][:MAX_HUBS]
 
 
 def due_hubs(matched: list[str], session_id: str) -> list[str]:
