@@ -59,6 +59,10 @@ What is the continuum-mechanics task?
 +-- Weak-form discretization / mesh / convergence?
 |   --> science-suite:fem-fea
 |
++-- Are the fitted parameters determined by the data (huge covariance, correlated tau and beta,
+|   profile likelihood, Fisher information)?
+|   --> science-suite:parameter-identifiability
+|
 +-- Stress-strain law selection / fitting (elastic, hyperelastic, viscoelastic)?
 |   --> science-suite:constitutive-equations
 |
@@ -120,6 +124,7 @@ Typical chain for an associative network or vitrimer: amplitude sweep and LAOS (
 | Neo-Hookean, Mooney-Rivlin, Prony series | `science-suite:constitutive-equations` |
 | Relaxation spectrum, Kohlrausch, Havriliak-Negami, fractional, uncertainty on relaxation times | `science-suite:constitutive-equations` |
 | Thixotropy, structure kinetics, Mullins softening, bond lifetime to modulus | `science-suite:constitutive-equations` |
+| Parameter identifiability, profile likelihood, Fisher information, huge covariance | `science-suite:parameter-identifiability` |
 | Storage/loss modulus, oscillatory rheology | `science-suite:dma-rheology` |
 | SAOS/MAOS/LAOS, Lissajous, FT rheology, higher harmonics | `science-suite:dma-rheology` |
 | WLF equation, master curves, shift-factor uncertainty | `science-suite:harmonic-response-superposition` |
