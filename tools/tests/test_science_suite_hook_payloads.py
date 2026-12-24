@@ -92,6 +92,8 @@ class TestUserPromptSubmit:
             ("denoise this GPS trajectory with a low-pass filter", "advanced-simulations"),
             ("remove identifiable information from these records", "bayesian-inference"),
             ("redact identifiable model numbers from these invoices", "bayesian-inference"),
+            ("update the model to redact personally identifiable information", "bayesian-inference"),
+            ("make the parameters of the API easily identifiable", "bayesian-inference"),
             ("summarize this GPS trajectory analysis", "advanced-simulations"),
             ("make this outfit easily identifiable from a distance", "bayesian-inference"),
         ],
