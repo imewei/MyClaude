@@ -62,8 +62,9 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 ```
 What is the statistical physics task?
 |
-+-- Equilibrium thermodynamics / ensembles / phase transitions, critical exponents, finite-size scaling,
-|   renormalization group / Monte Carlo sampling (Ising and XY lattices, off-lattice fluids)
++-- Equilibrium thermodynamics / ensembles / equilibrium phase transitions with their critical exponents,
+|   finite-size scaling and renormalization group / equilibrium Monte Carlo sampling (Ising and XY
+|   lattices, off-lattice fluids)
 |   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors of equilibrium Monte Carlo observables /
 |   equilibrium fluctuation-dissipation or linear-response derivations / checking that a reversible-bond
 |   network is equilibrated?
@@ -112,9 +113,11 @@ What is the statistical physics task?
 |   trajectory observables (S(q), F(q,t), bond lifetime, relaxation spectrum)?
 |   --> science-suite:advanced-simulations
 |
-+-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau, Wiener-Khinchin, Green's functions), or
-|   reduction, parameter extraction, correlation analysis or static scattering fits (Guinier, form or structure factor) of measured XPCS / DLS / SAXS / WAXS / microscopy (particle-tracking) data (g2, two-time function, detector images to I(q),
-|   anisotropy, in situ run planning) or reduced SANS curves?
++-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau,
+|   Wiener-Khinchin, Green's functions), or analysis of measured data:
+|     SAXS / WAXS: detector images to I(q), anisotropy, static form or structure factor fits, run planning
+|     XPCS / DLS / microscopy (particle tracking): g2, two-time functions, parameter extraction
+|     SANS: reduced curves only
 |   (That analysis belongs here even if the question names aging or equilibrium.
 |   S(q) or F(q,t) from an MD trajectory belongs to advanced-simulations; writing the correlator stays here.)
 |   --> read `../correlation-analysis/SKILL.md`
