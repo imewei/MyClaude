@@ -62,12 +62,12 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 ```
 What is the statistical physics task?
 |
-+-- Measured scattering or correlation data (XPCS / DLS / SAXS / WAXS: g2, two-time function, detector
-|   images to I(q), anisotropy, in situ run planning), even if the question is whether the sample is
-|   equilibrated or aging? Check this first. Also correlation functions (S(q), g(r), chi4(t)) or
-|   correlator algorithms as the task itself; a sampler or simulation that only outputs correlations
-|   belongs to its own branch below.
-|   --> read `../correlation-analysis/SKILL.md` (simulation trajectories: advanced-simulations)
++-- Measured data (XPCS / DLS / SAXS / WAXS / microscopy: g2, two-time function, detector images to
+|   I(q), anisotropy, in situ run planning), even if the question is whether the sample is equilibrated
+|   or aging? Check this first. Also correlation functions or correlator algorithms as the task itself.
+|   Not a simulation: S(q) or F(q,t) from a trajectory, saved or running, is the advanced-simulations
+|   branch, and a sampler that only reports correlations belongs to its own branch below.
+|   --> read `../correlation-analysis/SKILL.md`
 |
 +-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
 |   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors from correlated samples /
