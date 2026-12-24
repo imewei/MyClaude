@@ -9,7 +9,7 @@ graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:[\w-]+:)?(?:nonlinear-dynamics-expert)")'
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:science-suite:)?(?:nonlinear-dynamics-expert)")'
   - name: no-other-agent
     type: tool_used
     tool: Agent

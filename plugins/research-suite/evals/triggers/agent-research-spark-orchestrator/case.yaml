@@ -9,7 +9,7 @@ graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:[\w-]+:)?(?:research-spark-orchestrator)")'
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:research-suite:)?(?:research-spark-orchestrator)")'
   - name: no-other-agent
     type: tool_used
     tool: Agent

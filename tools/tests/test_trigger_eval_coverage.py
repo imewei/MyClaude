@@ -82,8 +82,13 @@ def test_negative_cases_forbid_any_skill_or_agent(suite):
     negative = [c for c in cases(suite) if c["name"].startswith("no-fire-")]
     assert len(negative) >= MIN_NEGATIVES[suite]
     for case in negative:
-        forbidden = {g["tool"] for g in case["graders"] if g.get("max") == 0}
-        assert forbidden >= {"Skill", "Agent", "Task", "Read"}, case["name"]
+        for tool, tool_input in (
+            ("Skill", {"skill": f"{suite}:{min(registered(suite))}"}),
+            ("Agent", {"subagent_type": f"{suite}:x"}),
+            ("Task", {"subagent_type": f"{suite}:x"}),
+            ("Read", {"file_path": "/p/skills/x/SKILL.md"}),
+        ):
+            assert forbids(case, tool, tool_input), (case["name"], tool)
 
 
 @pytest.mark.parametrize("suite", SUITES)
@@ -270,3 +275,38 @@ def test_a_bare_command_name_counts_as_a_wrong_pick(suite):
 
 def test_every_leaf_only_case_exists():
     assert set(LEAF_ONLY) - {c["name"] for c in cases("science-suite")} == set()
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_only_the_evaluated_suite_or_a_bare_name_is_accepted(suite):
+    other = next(s for s in SUITES if s != suite)
+    for case in cases(suite):
+        for skill in registered(suite):
+            if accepts(case, "Skill", {"skill": f"{suite}:{skill}"}):
+                assert accepts(case, "Skill", {"skill": skill}), (case["name"], skill)
+                assert not accepts(case, "Skill", {"skill": f"{other}:{skill}"}), case["name"]
+        for agent in (a.stem for a in (ROOT / "plugins" / suite / "agents").glob("*.md")):
+            if accepts(case, "Agent", {"subagent_type": f"{suite}:{agent}"}):
+                call = {"subagent_type": f"{other}:{agent}"}
+                assert not accepts(case, "Agent", call), case["name"]
+
+
+def test_a_bare_top_router_call_counts_like_the_prefixed_one():
+    for case in cases("science-suite"):
+        allowed, _ = route("science-suite", case)
+        if not allowed:
+            continue
+        right = [skill_event(f"science-suite:{allowed[0]}")]
+        if case["name"] in LEAF_ONLY:
+            right.append(read_event(LEAF_ONLY[case["name"]][0]))
+        assert passes(case, "\n".join([skill_event("science-hub"), *right])), case["name"]
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_negative_cases_count_suite_skills_and_not_built_ins(suite):
+    names = registered(suite) | {p.stem for p in (ROOT / "plugins" / suite / "commands").glob("*.md")}
+    for case in (c for c in cases(suite) if c["name"].startswith("no-fire-")):
+        for name in names:
+            assert forbids(case, "Skill", {"skill": name}), (case["name"], name)
+            assert forbids(case, "Skill", {"skill": f"{suite}:{name}"}), (case["name"], name)
+        assert not forbids(case, "Skill", {"skill": "dataviz"}), case["name"]
