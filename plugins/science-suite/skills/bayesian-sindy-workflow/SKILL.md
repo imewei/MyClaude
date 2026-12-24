@@ -85,6 +85,8 @@ Theta = build_library(X_mid)                         # (4998, 10)
 import jax, jax.numpy as jnp, numpyro, numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS
 
+jax.config.update("jax_enable_x64", True)
+
 def bayesian_sindy(Theta, dXdt):
     n_feat, n_states = Theta.shape[1], dXdt.shape[1]
     tau = numpyro.sample("tau", dist.HalfCauchy(0.1))
@@ -120,7 +122,7 @@ Pointwise PSIS-LOO treats adjacent derivative estimates as independent although 
 
 ```python
 Xi_samples = samples["Xi"]                            # (8000, 10, 3)
-exceed_prob = (jnp.abs(Xi_samples) > 0.1).mean(axis=0)   # (10, 3): P(|Xi| > 0.1), a threshold-exceedance probability (the horseshoe puts no mass at exact zero)
+exceed_prob = (jnp.abs(Xi_samples) > 0.1).mean(axis=0, dtype=jnp.float64)  # bool mean is float32   # (10, 3): P(|Xi| > 0.1), a threshold-exceedance probability (the horseshoe puts no mass at exact zero)
 q05, q95 = jnp.quantile(Xi_samples, jnp.array([0.05, 0.95]), axis=0)
 # Report terms with exceed_prob > 0.9 and their (q05, q95) credible intervals.
 ```

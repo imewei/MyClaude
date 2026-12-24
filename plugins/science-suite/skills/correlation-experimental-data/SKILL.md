@@ -1,7 +1,7 @@
 ---
 name: correlation-experimental-data
 disable-model-invocation: true
-description: Interpret experimental correlation and scattering data - DLS g₂(τ) and Siegert relation, SAXS/WAXS/GISAXS reduction (calibration, azimuthal integration, background, absolute scale) to models (Guinier, Porod, form vs structure factor, gels, filled networks), in situ time-resolved series (SVD, kinetics, peak and invariant tracking), XPCS (g₂ contrast β, stretched or compressed exponents, two-time maps, aging, non-ergodic samples, counting statistics), FCS, Green-Kubo. Use for in situ SAXS or XPCS analysis; estimator code goes to correlation-computational-methods, theory to correlation-math-foundations, generic fitting to nlsq-core-mastery.
+description: Interpret experimental correlation and scattering data - DLS g₂(τ) and Siegert relation, SAXS/WAXS/GISAXS reduction (calibration, azimuthal integration, background, absolute scale) to models (Guinier, Porod, form vs structure factor, gels, filled networks), in situ time-resolved series (SVD, kinetics, peak and invariant tracking), XPCS (g₂ contrast β, stretched or compressed exponents, two-time maps, aging, non-ergodic samples, counting statistics), FCS, Green-Kubo. Use for in situ SAXS or XPCS analysis; estimator code goes to correlation-computational-methods, theory to correlation-math-foundations, generic fitting to jax-optimization-pro.
 ---
 
 # Experimental Data Interpretation

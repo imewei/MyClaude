@@ -11,6 +11,8 @@ import jax
 import jax.numpy as jnp
 from jax.scipy import stats
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 # =============================================================================
 # Pattern 1: Simple ODE Parameter Estimation
 # =============================================================================
@@ -65,7 +67,8 @@ def exponential_decay_model():
 
         # Priors
         log_prior = (
-            stats.lognorm.logpdf(k, s=1.0, scale=1.0)  # k > 0
+            stats.norm.logpdf(jnp.log(k))
+            - jnp.log(k)  # k ~ LogNormal(0, 1)
             + stats.norm.logpdf(y0, 10, 5)
             + stats.norm.logpdf(log_sigma, 0, 1)
         )
@@ -244,7 +247,6 @@ def stiff_chemical_kinetics():
             y0=y0,
             args={"k1": k1, "k2": k2, "k3": k3},
             saveat=diffrax.SaveAt(ts=ts),
-            adjoint=diffrax.ImplicitAdjoint(),  # Implicit adjoint for stiff
             stepsize_controller=diffrax.PIDController(rtol=1e-6, atol=1e-8),
         )
 

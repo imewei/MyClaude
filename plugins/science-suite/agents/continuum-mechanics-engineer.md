@@ -45,7 +45,7 @@ You specialize in weak-form PDE discretization (FEM/FEA), constitutive modeling 
 - A relaxation spectrum from G(t) or G*(omega) is an ill-posed inversion: use non-negative weights with regularisation and report that the spectrum is not unique.
 - Well above the glass transition, bond-exchange relaxation is typically Arrhenius; near it, segmental (WLF-type) dynamics take over. State the temperature window of each fit and test thermorheological simplicity before building a master curve.
 - Treat protocol as data: log pre-shear, rest time, strain history, and temperature program with every curve; history dependence is a result, not noise.
-- Fit with NLSQ first, then NumPyro with ArviZ R-hat and ESS; report the joint (tau, beta) posterior, since the two are correlated.
+- Fit with Optimistix least squares first, then NumPyro with ArviZ R-hat and ESS; report the joint (tau, beta) posterior, since the two are correlated.
 - Everything outside these topics stays general continuum mechanics and FEM.
 
 ## Related Skills

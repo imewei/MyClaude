@@ -42,9 +42,9 @@ function monitor_gradients(grads, step)
     @info "Step $step" grad_norm grad_max grad_min
 
     # Warnings
-    if grad_norm > 100.0f0
+    if grad_norm > 100.0
         @warn "Exploding gradients!" grad_norm
-    elseif grad_norm < 1e-7f0
+    elseif grad_norm < 1e-7
         @warn "Vanishing gradients!" grad_norm
     end
 
@@ -64,13 +64,13 @@ using Optimisers
 # Clip each parameter array's gradient norm separately (Optimisers.ClipNorm is per-leaf,
 # not global; for a true global norm, compute one norm over the whole gradient tree and rescale)
 opt = OptimiserChain(
-    ClipNorm(1.0f0),
+    ClipNorm(1.0),
     Adam(1e-3)
 )
 
 # Clip by value
 opt = OptimiserChain(
-    ClipGrad(1.0f0),
+    ClipGrad(1.0),
     Adam(1e-3)
 )
 ```
@@ -121,11 +121,11 @@ function lr_range_test(model, ps, st, train_loader, gdev;
     ps_test = deepcopy(ps)
     lr_mult = (lr_max / lr_min)^(1 / num_steps)
     lr = lr_min
-    losses = Float32[]
-    lrs = Float32[]
-    best_loss = Inf32
+    losses = Float64[]
+    lrs = Float64[]
+    best_loss = Inf
 
-    opt_state = Optimisers.setup(SGD(lr), ps_test)
+    opt_state = Optimisers.setup(Descent(lr), ps_test)
 
     for (i, (x, y)) in enumerate(train_loader)
         i > num_steps && break
@@ -206,8 +206,8 @@ end
 # 4. Untyped struct fields
 
 # Fix: Ensure consistent types
-x = Float32.(x)         # Not: x (which might be Float64)
-ps = Lux.f32(ps)        # Convert all params to Float32
+x = Float64.(x)         # widen the narrow side, never the reverse
+ps, st = f64((ps, st))  # Lux initializes in Float32
 ```
 
 ## Diagnostic Checklist
@@ -218,5 +218,5 @@ ps = Lux.f32(ps)        # Convert all params to Float32
 - [ ] Use LR range test before training to find optimal learning rate
 - [ ] Check for Zygote mutation errors and rewrite as functional code
 - [ ] Verify type stability with `@code_warntype` on model forward pass
-- [ ] Ensure all tensors use consistent `Float32` dtype
+- [ ] Ensure data, parameters and state are all `Float64`
 - [ ] Log training and validation loss curves for convergence analysis

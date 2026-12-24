@@ -1,6 +1,6 @@
 # Honest uncertainty for scattering and relaxation data
 
-Counting statistics through a reduction, fitting counts, covariance of fitted parameters, and Bayesian fits with NumPyro and ArviZ. Reduction itself: [correlation-experimental-data](../../correlation-experimental-data/references/saxs-waxs-gisaxs-reduction.md). Relaxation (g₂) fits: [nlsq-core-mastery](../../nlsq-core-mastery/references/relaxation-fits.md).
+Counting statistics through a reduction, fitting counts, covariance of fitted parameters, and Bayesian fits with NumPyro and ArviZ. Reduction itself: [correlation-experimental-data](../../correlation-experimental-data/references/saxs-waxs-gisaxs-reduction.md). Relaxation (g₂) fits: [relaxation-fits](../../jax-optimization-pro/references/relaxation-fits.md).
 
 The Poisson block below ran (numpy, scipy, seeded). The NumPyro block is illustrative: JAX, NumPyro and ArviZ were not installed when this was written.
 
@@ -83,13 +83,14 @@ Transmission, thickness, flux and the absolute-scale constant multiply the whole
 
 ## Bayesian fit (NumPyro, ArviZ)
 
-Workflow: NLSQ or maximum likelihood estimate as a warm start, NUTS for the posterior, ArviZ diagnostics before any result is used.
+Workflow: least-squares or maximum likelihood estimate as a warm start, NUTS for the posterior, ArviZ diagnostics before any result is used.
 
 ```python
 # illustrative, not run
 import jax, jax.numpy as jnp, numpyro, numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS
 import arviz as az
+numpyro.enable_x64()                                   # float64; before any array is created
 
 def lorentz(q, A, xi, bg):
     return A / (1 + (q * xi) ** 2) + bg
@@ -101,7 +102,7 @@ def model(q, N=None):
     numpyro.sample("N", dist.Poisson(lorentz(q, A, xi, bg)), obs=N)   # raw counts per bin, per-pixel corrections c_i folded into the rate if needed
 
 mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=2000, num_chains=4)
-mcmc.run(jax.random.PRNGKey(0), q, N=N)
+mcmc.run(jax.random.PRNGKey(0), q, N=N, extra_fields=("energy",))
 idata = az.from_numpyro(mcmc)
 print(az.summary(idata))                     # r_hat, ess_bulk, ess_tail (summary exists in ArviZ 0.x and 1.3; these column names are the 0.x ones, check them on 1.x)
 print(az.bfmi(idata))                        # energy diagnostic

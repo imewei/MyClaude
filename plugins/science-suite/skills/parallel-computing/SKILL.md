@@ -109,14 +109,14 @@ def add_kernel(x, y, out):
 
 #### Julia (CUDA.jl)
 ```julia
-using CUDA, DiffEqGPU
+using CUDA, DiffEqGPU, OrdinaryDiffEq
 
-# Native GPU arrays
-x_gpu = CUDA.rand(10000, 10000)
+# Native GPU arrays (without the type, CUDA.rand gives Float32)
+x_gpu = CUDA.rand(Float64, 10000, 10000)
 y_gpu = x_gpu * x_gpu'
 
-# Parallel ODE Solving
-sol_gpu = solve(prob_gpu, Tsit5(), EnsembleGPUArray(), trajectories=10000)
+# Parallel ODE Solving. prob_gpu is your EnsembleProblem, with Float64 u0, p and tspan
+sol_gpu = solve(prob_gpu, Tsit5(), EnsembleGPUArray(CUDA.CUDABackend()), trajectories=10000)
 ```
 
 ## 3. MPI (Distributed Memory)

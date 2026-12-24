@@ -108,9 +108,9 @@ Reading it:
 - η₀ is reproduced to 0.1-0.4 % across grids at this penalty. J_e⁰ is the fragile functional: with the weaker penalty λ = 10⁻⁴ the 6/decade grid gave J_e⁰ = 0.0050 (η₀ = 5892) against 0.0021 here, because J_e⁰ is set by the slow tail that the data barely constrain.
 - The bootstrap interval (η₀ 5743-5827, J_e⁰ 0.0021-0.0023) covers noise only and is narrower than the penalty-to-penalty change in J_e⁰. Grid and penalty belong in the reported uncertainty: repeat the fit over several and report the spread.
 
-## 5. NLSQ route and its limit
+## 5. Free-τ least-squares route and its limit
 
-NLSQ fits `f(x, *params)` written with `jax.numpy` and returns `(popt, pcov)` (signature in `science-suite:nlsq-core-mastery`, `references/api_reference.md`). For a free-τ Prony fit stack G' and G'' into one real vector, parametrise `log gᵢ`, `log τᵢ`, and fit log-moduli so residuals are relative. Then:
+Write the residual vector in `jax.numpy` and solve with `optimistix.least_squares`; get `pcov = (JᵀJ)⁻¹` from `jax.jacfwd` at the solution (recipe in `science-suite:jax-optimization-pro`, `references/relaxation-fits.md`). For a free-τ Prony fit stack G' and G'' into one real vector, parametrise `log gᵢ`, `log τᵢ`, and fit log-moduli so residuals are relative. Then:
 
 - Singular values of the Jacobian at the optimum: if they decay over many decades the fit is sloppy; `pcov` then reports small errors along stiff directions and huge or meaningless ones along the rest. Do not quote `±` on individual τ.
 - A mode whose `log τᵢ` leaves the data window, or two modes that merge, shows the mode count is too high; drop a mode and refit.
@@ -141,7 +141,7 @@ def spectrum_model(K, tau, y_obs=None):          # K: (2*len(w), len(tau)) kerne
     numpyro.sample("y", dist.LogNormal(jnp.log(K @ jnp.exp(log_g)), sigma), obs=y_obs)
 
 mcmc = MCMC(NUTS(spectrum_model), num_warmup=1000, num_samples=1000, num_chains=4)
-mcmc.run(jax.random.PRNGKey(0), K, tau, y_obs=d)
+mcmc.run(jax.random.PRNGKey(0), K, tau, y_obs=d, extra_fields=("energy",))
 # ArviZ: az.from_numpyro(mcmc); report R-hat, ESS (bulk and tail), BFMI, divergences; plot band of exp(log_g) vs tau.
 ```
 

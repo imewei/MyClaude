@@ -45,6 +45,8 @@ from numpyro.infer import MCMC, NUTS, Predictive
 from numpyro.infer.reparam import LocScaleReparam
 from numpyro.ops.indexing import Vindex
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def get_data():
     """
@@ -323,7 +325,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="Bayesian Models of Annotation")
     parser.add_argument("-n", "--num-samples", nargs="?", default=1000, type=int)
     parser.add_argument("--num-warmup", nargs="?", default=1000, type=int)
@@ -336,7 +337,7 @@ if __name__ == "__main__":
         ' "hds" (hierarchical_dawid_skene),'
         ' "id" (item_difficulty), "lre" (logistic_random_effects)',
     )
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     args = parser.parse_args()
 
     numpyro.set_platform(args.device)

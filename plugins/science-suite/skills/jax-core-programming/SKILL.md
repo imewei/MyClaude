@@ -6,6 +6,8 @@ description: Master JAX functional transformations (jit, vmap, pmap, grad), Flax
 
 # JAX Core Programming
 
+> **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error. In JAX, call `jax.config.update("jax_enable_x64", True)` (NumPyro: `numpyro.enable_x64()`) before any array is created: the default is float32. Flax NNX layers default to `param_dtype=jnp.float32` even with x64 on: pass `param_dtype=jnp.float64` to each layer. `nnx.BatchNorm` creates its running mean and variance in float32 regardless: overwrite them after construction (`m.mean = nnx.BatchStat(jnp.zeros(n, jnp.float64))`, `m.var = nnx.BatchStat(jnp.ones(n, jnp.float64))`).
+
 ## Expert Agent
 
 For complex JAX transformations, distributed training, and performance engineering, delegate to the expert agent:
@@ -39,25 +41,29 @@ def shaped_fn(x, shape):
 ## Flax NNX
 
 ```python
+import jax
+import jax.numpy as jnp
 from flax import nnx
+
+jax.config.update("jax_enable_x64", True)
 
 class Transformer(nnx.Module):
     def __init__(self, config, rngs):
-        self.embed = nnx.Embed(config.vocab, config.dim, rngs=rngs)
-        self.layers = [TransformerBlock(config, rngs) for _ in range(config.n_layers)]
-        self.norm = nnx.RMSNorm(config.dim, rngs=rngs)
+        self.embed = nnx.Embed(config.vocab, config.dim, param_dtype=jnp.float64, rngs=rngs)
+        self.layers = nnx.List([TransformerBlock(config, rngs) for _ in range(config.n_layers)])
+        self.norm = nnx.RMSNorm(config.dim, param_dtype=jnp.float64, rngs=rngs)
     def __call__(self, x):
         x = self.embed(x)
         for layer in self.layers: x = layer(x)
         return self.norm(x)
 
 model = Transformer(config, rngs=nnx.Rngs(0))
-optimizer = nnx.Optimizer(model, optax.adamw(1e-3))
+optimizer = nnx.Optimizer(model, optax.adamw(1e-3), wrt=nnx.Param)
 
 @nnx.jit
-def train_step(optimizer, batch):
-    loss, grads = nnx.value_and_grad(lambda m: compute_loss(m, batch))(optimizer.model)
-    optimizer.update(grads)
+def train_step(model, optimizer, batch):
+    loss, grads = nnx.value_and_grad(lambda m: compute_loss(m, batch))(model)
+    optimizer.update(model, grads)
     return loss
 ```
 
@@ -92,6 +98,8 @@ restored = ckpt.restore('/ckpt/step_1000')  # returns plain containers: to rebui
 import numpyro, numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS
 
+numpyro.enable_x64()
+
 def bayesian_regression(x, y=None):
     alpha = numpyro.sample('alpha', dist.Normal(0, 10))
     beta = numpyro.sample('beta', dist.Normal(0, 10))
@@ -113,8 +121,11 @@ mcmc.run(jax.random.PRNGKey(0), x_train, y_train)
 | **Pipeline** | `jax.lax.scan` | Gradient accumulation / Time-pipelining |
 
 ```python
+import jax
 from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
 from jax.experimental import mesh_utils
+
+jax.config.update("jax_enable_x64", True)
 
 devices = mesh_utils.create_device_mesh((4, 2))
 mesh = Mesh(devices, axis_names=('data', 'model'))
@@ -147,6 +158,8 @@ Equinox models ARE PyTrees — every layer, parameter, and buffer is a leaf in t
 import equinox as eqx
 import jax
 
+jax.config.update("jax_enable_x64", True)
+
 class MLP(eqx.Module):
     layers: list
 
@@ -175,7 +188,10 @@ def train_step(model, x, y):
 
 ```python
 import lineax as lx
+import jax
 import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
 
 A = jnp.array([[4.0, 1.0], [1.0, 3.0]])
 b = jnp.array([1.0, 2.0])
@@ -228,6 +244,8 @@ params = sol.value
 ```
 
 All solvers are JIT-compatible and differentiable via implicit differentiation.
+
+For I/O-boundary validation (dtype, NaN/Inf, monotonic axes, `checkify` / `error_if`, out-of-range interpolation) see [input-validation](references/input-validation.md).
 
 ## Checklist
 

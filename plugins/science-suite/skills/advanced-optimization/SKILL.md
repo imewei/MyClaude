@@ -98,6 +98,8 @@ from botorch.acquisition import ExpectedImprovement
 from botorch.optim import optimize_acqf
 from gpytorch.mlls import ExactMarginalLogLikelihood
 
+torch.set_default_dtype(torch.float64)
+
 train_X = torch.rand(5, 2)
 train_Y = -((train_X - 0.5) ** 2).sum(dim=-1, keepdim=True)
 

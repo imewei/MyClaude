@@ -28,6 +28,8 @@ from jax import random
 from numpyro.contrib.nested_sampling import NestedSampler
 from numpyro.infer import MCMC, NUTS, DiscreteHMCGibbs
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 class GaussianShell(dist.Distribution):
     support = dist.constraints.real_vector
@@ -118,7 +120,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
 
     parser = argparse.ArgumentParser(description="Nested sampler for Gaussian shells")
     parser.add_argument("-n", "--num-samples", nargs="?", default=10000, type=int)
@@ -129,10 +130,9 @@ if __name__ == "__main__":
         default=False,
         help="whether to enumerate over the discrete latent variable",
     )
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     args = parser.parse_args()
 
-    numpyro.enable_x64()
     numpyro.set_platform(args.device)
 
     main(args)

@@ -73,7 +73,7 @@ mktempdir() do dir
 end
 
 # Parameterized tests
-@testset "solver=$solver" for solver in [Tsit5(), Vern7(), Rodas5()]
+@testset "solver=$solver" for solver in [Tsit5(), Vern7(), Rodas5P()]
     sol = solve(prob, solver)
     @test sol.retcode == ReturnCode.Success
 end

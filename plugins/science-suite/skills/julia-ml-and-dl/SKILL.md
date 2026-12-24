@@ -1,6 +1,6 @@
 ---
 name: julia-ml-and-dl
-description: Meta-orchestrator for Julia ML and deep learning. Routes to neural networks, architectures, training diagnostics, AD backends, GPU kernels, GNNs, RL, pipelines, and deployment skills. Use when training neural networks in Julia with Lux.jl, designing architectures, debugging training, writing GPU kernels, or deploying Julia ML models.
+description: Meta-orchestrator for Julia ML and deep learning. Routes to neural networks, architectures, training diagnostics, AD backends, GPU kernels, GNNs, neural operators, RL, pipelines, and deployment skills. Use when training neural networks in Julia with Lux.jl, designing architectures, debugging training, writing GPU kernels, or deploying Julia ML models.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -39,6 +39,9 @@ CUDA.jl and KernelAbstractions.jl: writing and profiling custom GPU kernels.
 ### [Julia Graph Neural Networks](../julia-graph-neural-networks/SKILL.md)
 GraphNeuralNetworks.jl ecosystem: `GNNGraphs` data structure, `GNNlib` low-level kernels, `GNNLux` Lux-native layers (GCN/GAT/SAGE/GIN), MLDatasets benchmarks, and Bayesian / Graph Neural ODE extension paths.
 
+### [Julia Neural Operators](../julia-neural-operators/SKILL.md)
+Fourier neural operators and DeepONets with NeuralOperators.jl and Lux.
+
 ### [Julia Reinforcement Learning](../julia-reinforcement-learning/SKILL.md)
 ReinforcementLearning.jl: environments, policies, value functions, and training loops.
 
@@ -70,6 +73,9 @@ What is the Julia ML task?
 |
 +-- Graph-structured data / GNNs?
 |   --> science-suite:julia-graph-neural-networks (GNNGraphs / GNNlib / GNNLux layers)
+|
++-- Learn an operator between functions (FNO / DeepONet, NeuralOperators.jl)?
+|   --> science-suite:julia-neural-operators
 |
 +-- Reinforcement learning?
 |   --> science-suite:julia-reinforcement-learning

@@ -500,6 +500,8 @@ Backward pass (compute gradients):
 ```python
 import torch
 
+torch.set_default_dtype(torch.float64)
+
 # Enable gradient tracking
 x = torch.randn(3, requires_grad=True)
 W = torch.randn(5, 3, requires_grad=True)

@@ -17,6 +17,8 @@ Just-In-Time compilation with XLA for 10-100x speedup by compiling pure function
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)
+
 # Simple function
 def slow_fn(x):
     return jnp.sum(x ** 2) + jnp.sin(x).mean()
@@ -213,7 +215,10 @@ result = parallel_fn(x)  # Each device processes one shard
 ### Collective Operations
 
 ```python
-@jax.pmap
+from functools import partial
+
+# psum and all_gather need the axis named on the pmap itself
+@partial(jax.pmap, axis_name='batch')
 def distributed_mean(local_data):
     # Each device has local_data
     # Sum across all devices
@@ -221,7 +226,7 @@ def distributed_mean(local_data):
     return global_sum / jax.device_count()
 
 # All-gather: collect data from all devices
-@jax.pmap
+@partial(jax.pmap, axis_name='batch')
 def gather_fn(local_data):
     return jax.lax.all_gather(local_data, axis_name='batch')
 ```
@@ -375,8 +380,11 @@ def training_step_composition():
 Replace `pmap` with more flexible device placement using `Mesh` and `NamedSharding`.
 
 ```python
+import jax
 from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
 from jax.experimental import mesh_utils
+
+jax.config.update("jax_enable_x64", True)
 
 # Create device mesh
 devices = mesh_utils.create_device_mesh((4, 2))  # 4 data, 2 model parallel
@@ -430,7 +438,10 @@ def good_fn(x):
 
 ```python
 # Use rematerialization for large models
-from jax.ad_checkpoint import checkpoint as remat
+import jax
+from jax import checkpoint as remat
+
+jax.config.update("jax_enable_x64", True)
 
 @remat
 def memory_heavy_fn(x):

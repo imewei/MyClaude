@@ -1,13 +1,13 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **13 Registered Commands** | **49 Registered Skills** (routing to 189 sub-skills; 238 SKILL.md on disk)
-**Version:** 4.1.1
+**3 Suites** | **27 Agents** | **13 Registered Commands** | **49 Registered Skills** (routing to 193 sub-skills; 242 SKILL.md on disk)
+**Version:** 4.1.2
 
 ---
 
 ## The Hub Architecture
 
-MyClaude v4.1.1 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills. Only hubs are declared in `plugin.json`; sub-skills are discovered through hub routing trees.
+MyClaude v4.1.2 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills. Only hubs are declared in `plugin.json`; sub-skills are discovered through hub routing trees.
 
 ```
 plugin.json → hub skill → routing decision tree → sub-skill
@@ -47,7 +47,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 |-----------|-------|---------|
 | Agents | 13 | 4 opus, 9 sonnet |
 | Commands | 2 registered | `/analyze-data`, `/run-experiment` |
-| Skills | 23 registered → 140 sub | md-sim (`/md-sim`), benchmark (`/benchmark`), science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, deep-learning-hub, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, statistical-physics-hub, time-series-analysis |
+| Skills | 23 registered → 144 sub | md-sim (`/md-sim`), benchmark (`/benchmark`), science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, deep-learning-hub, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, statistical-physics-hub, time-series-analysis |
 | Hooks | 5 events | SessionStart, UserPromptSubmit, PostToolUse, SessionEnd, SubagentStop |
 
 **Total hook events across all suites:** 16
@@ -111,4 +111,4 @@ plugin.json → hub skill → routing decision tree → sub-skill
 - [Glossary](../glossary.rst) — Hub Skill, Sub-Skill, Routing Decision Tree
 - [GitHub Repository](https://github.com/imewei/MyClaude)
 
-*Generated from v4.1.1 validated marketplace data.*
+*Generated from v4.1.2 validated marketplace data.*

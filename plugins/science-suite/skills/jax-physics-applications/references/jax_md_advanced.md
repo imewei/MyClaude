@@ -13,7 +13,10 @@ For systems with many particles (N > 1000), computing all pairwise interactions 
 ### Verlet Neighbor List
 
 ```python
+import jax
 from jax_md import space, partition
+
+jax.config.update("jax_enable_x64", True)
 
 # Define displacement and neighbor list
 displacement_fn, shift_fn = space.periodic(box_size=10.0)
@@ -56,7 +59,10 @@ for step in range(10000):
 For extremely large systems (N > 100,000), cell lists provide additional speedup:
 
 ```python
+import jax
 from jax_md import partition
+
+jax.config.update("jax_enable_x64", True)
 
 # Create cell list (divides space into cells)
 cell_size = 3.0  # Size of each cell
@@ -202,7 +208,10 @@ def stillinger_weber_energy(R, displacement_fn):
 Maintains constant temperature through a dynamic friction term:
 
 ```python
+import jax
 from jax_md import simulate
+
+jax.config.update("jax_enable_x64", True)
 
 # Create NVT integrator with Nosé-Hoover thermostat
 init_fn, apply_fn = simulate.nvt_nose_hoover(
@@ -252,7 +261,10 @@ for step in range(10000):
 Allows box size to fluctuate to maintain constant pressure:
 
 ```python
+import jax
 from jax_md import simulate
+
+jax.config.update("jax_enable_x64", True)
 
 # NPT integrator with Parrinello-Rahman barostat
 init_fn, apply_fn = simulate.npt_nose_hoover(

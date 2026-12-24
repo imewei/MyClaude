@@ -1,5 +1,7 @@
 # Flax NNX - Comprehensive Guide
 
+> **Precision.** Call `jax.config.update("jax_enable_x64", True)` before any array is created. Flax NNX layers default to `param_dtype=jnp.float32` even with x64 on: pass `param_dtype=jnp.float64` to each layer. `nnx.BatchNorm` creates its running mean and variance in float32 regardless: overwrite them after construction (`m.mean = nnx.BatchStat(jnp.zeros(n, jnp.float64))`, `m.var = nnx.BatchStat(jnp.ones(n, jnp.float64))`).
+
 ## Overview
 
 Flax NNX is the modern stateful API for neural networks in JAX (2024-2025 standard). It replaces Linen with a Pythonic, object-oriented interface while maintaining JAX compatibility.
@@ -15,7 +17,7 @@ Flax NNX is the modern stateful API for neural networks in JAX (2024-2025 standa
 class OldModel(nn.Module):
     @nn.compact
     def __call__(self, x):
-        x = nn.Dense(128)(x)
+        x = nn.Dense(128, param_dtype=jnp.float64)(x)
         return x
 
 # Requires explicit initialization
@@ -24,11 +26,15 @@ variables = model.init(rng, x)
 
 **NNX (modern)**:
 ```python
+import jax
+import jax.numpy as jnp
 from flax import nnx
+
+jax.config.update("jax_enable_x64", True)
 
 class NewModel(nnx.Module):
     def __init__(self, rngs):
-        self.dense = nnx.Linear(784, 128, rngs=rngs)
+        self.dense = nnx.Linear(784, 128, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x):
         return self.dense(x)
@@ -58,11 +64,14 @@ from flax import nnx
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)
+
 class LinearModel(nnx.Module):
     def __init__(self, features: int, rngs: nnx.Rngs):
         self.linear = nnx.Linear(
             in_features=784,
             out_features=features,
+            param_dtype=jnp.float64,
             rngs=rngs
         )
 
@@ -82,8 +91,8 @@ y = model(x)  # Shape: (32, 10)
 ```python
 class MLP(nnx.Module):
     def __init__(self, hidden_dim: int, out_dim: int, rngs: nnx.Rngs):
-        self.linear1 = nnx.Linear(784, hidden_dim, rngs=rngs)
-        self.linear2 = nnx.Linear(hidden_dim, out_dim, rngs=rngs)
+        self.linear1 = nnx.Linear(784, hidden_dim, param_dtype=jnp.float64, rngs=rngs)
+        self.linear2 = nnx.Linear(hidden_dim, out_dim, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x):
         x = self.linear1(x)
@@ -106,17 +115,19 @@ linear = nnx.Linear(
     in_features=128,
     out_features=256,
     use_bias=True,
+    param_dtype=jnp.float64,
     rngs=rngs
 )
 
 # No bias
-linear_no_bias = nnx.Linear(128, 256, use_bias=False, rngs=rngs)
+linear_no_bias = nnx.Linear(128, 256, use_bias=False, param_dtype=jnp.float64, rngs=rngs)
 
 # Custom initialization
 linear_custom = nnx.Linear(
     128, 256,
     kernel_init=nnx.initializers.xavier_uniform(),
     bias_init=nnx.initializers.zeros,
+    param_dtype=jnp.float64,
     rngs=rngs
 )
 ```
@@ -133,10 +144,11 @@ class CNN(nnx.Module):
             kernel_size=(3, 3),
             strides=(1, 1),
             padding='SAME',
+            param_dtype=jnp.float64,
             rngs=rngs
         )
-        self.conv2 = nnx.Conv(32, 64, kernel_size=(3, 3), rngs=rngs)
-        self.linear = nnx.Linear(64 * 7 * 7, 10, rngs=rngs)
+        self.conv2 = nnx.Conv(32, 64, kernel_size=(3, 3), param_dtype=jnp.float64, rngs=rngs)
+        self.linear = nnx.Linear(64 * 7 * 7, 10, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x):
         # Input: (batch, 28, 28, 3)
@@ -158,20 +170,23 @@ class CNN(nnx.Module):
 ```python
 class NormalizedModel(nnx.Module):
     def __init__(self, rngs: nnx.Rngs):
-        self.linear = nnx.Linear(128, 256, rngs=rngs)
+        self.linear = nnx.Linear(128, 256, param_dtype=jnp.float64, rngs=rngs)
 
         # Batch normalization
         self.bn = nnx.BatchNorm(
             num_features=256,
             use_running_average=False,  # Training mode
+            param_dtype=jnp.float64,
             rngs=rngs
         )
+        self.bn.mean = nnx.BatchStat(jnp.zeros(256, jnp.float64))
+        self.bn.var = nnx.BatchStat(jnp.ones(256, jnp.float64))
 
         # Layer normalization
-        self.ln = nnx.LayerNorm(num_features=256, rngs=rngs)
+        self.ln = nnx.LayerNorm(num_features=256, param_dtype=jnp.float64, rngs=rngs)
 
         # RMS normalization (modern alternative)
-        self.rms = nnx.RMSNorm(num_features=256, rngs=rngs)
+        self.rms = nnx.RMSNorm(num_features=256, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x, train: bool = True):
         x = self.linear(x)
@@ -189,9 +204,9 @@ class NormalizedModel(nnx.Module):
 ```python
 class DropoutModel(nnx.Module):
     def __init__(self, rngs: nnx.Rngs):
-        self.linear1 = nnx.Linear(128, 256, rngs=rngs)
+        self.linear1 = nnx.Linear(128, 256, param_dtype=jnp.float64, rngs=rngs)
         self.dropout = nnx.Dropout(rate=0.5, rngs=rngs)
-        self.linear2 = nnx.Linear(256, 10, rngs=rngs)
+        self.linear2 = nnx.Linear(256, 10, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x, train: bool = True):
         x = self.linear1(x)
@@ -220,16 +235,17 @@ class TransformerBlock(nnx.Module):
             qkv_features=d_model,
             out_features=d_model,
             decode=False,
+            param_dtype=jnp.float64,
             rngs=rngs
         )
-        self.ln1 = nnx.LayerNorm(d_model, rngs=rngs)
-        self.ln2 = nnx.LayerNorm(d_model, rngs=rngs)
+        self.ln1 = nnx.LayerNorm(d_model, param_dtype=jnp.float64, rngs=rngs)
+        self.ln2 = nnx.LayerNorm(d_model, param_dtype=jnp.float64, rngs=rngs)
 
-        self.mlp = nnx.Sequential([
-            nnx.Linear(d_model, 4 * d_model, rngs=rngs),
+        self.mlp = nnx.Sequential(
+            nnx.Linear(d_model, 4 * d_model, param_dtype=jnp.float64, rngs=rngs),
             lambda x: nnx.gelu(x),
-            nnx.Linear(4 * d_model, d_model, rngs=rngs),
-        ])
+            nnx.Linear(4 * d_model, d_model, param_dtype=jnp.float64, rngs=rngs),
+        )
 
     def __call__(self, x):
         # Self-attention with residual
@@ -250,10 +266,14 @@ class TransformerBlock(nnx.Module):
 ```python
 class ResidualBlock(nnx.Module):
     def __init__(self, features: int, rngs: nnx.Rngs):
-        self.conv1 = nnx.Conv(features, features, (3, 3), padding='SAME', rngs=rngs)
-        self.conv2 = nnx.Conv(features, features, (3, 3), padding='SAME', rngs=rngs)
-        self.bn1 = nnx.BatchNorm(features, rngs=rngs)
-        self.bn2 = nnx.BatchNorm(features, rngs=rngs)
+        self.conv1 = nnx.Conv(features, features, (3, 3), padding='SAME', param_dtype=jnp.float64, rngs=rngs)
+        self.conv2 = nnx.Conv(features, features, (3, 3), padding='SAME', param_dtype=jnp.float64, rngs=rngs)
+        self.bn1 = nnx.BatchNorm(features, param_dtype=jnp.float64, rngs=rngs)
+        self.bn1.mean = nnx.BatchStat(jnp.zeros(features, jnp.float64))
+        self.bn1.var = nnx.BatchStat(jnp.ones(features, jnp.float64))
+        self.bn2 = nnx.BatchNorm(features, param_dtype=jnp.float64, rngs=rngs)
+        self.bn2.mean = nnx.BatchStat(jnp.zeros(features, jnp.float64))
+        self.bn2.var = nnx.BatchStat(jnp.ones(features, jnp.float64))
 
     def __call__(self, x, train: bool = True):
         residual = x
@@ -276,21 +296,21 @@ class ResidualBlock(nnx.Module):
 
 ```python
 # Method 1: Explicit sequential
-model = nnx.Sequential([
-    nnx.Linear(784, 128, rngs=rngs),
+model = nnx.Sequential(
+    nnx.Linear(784, 128, param_dtype=jnp.float64, rngs=rngs),
     nnx.relu,
     nnx.Dropout(0.2, rngs=rngs),
-    nnx.Linear(128, 10, rngs=rngs),
-])
+    nnx.Linear(128, 10, param_dtype=jnp.float64, rngs=rngs),
+)
 
 # Method 2: Custom sequential
 class CustomSequential(nnx.Module):
     def __init__(self, rngs: nnx.Rngs):
-        self.layers = [
-            nnx.Linear(784, 256, rngs=rngs),
-            nnx.Linear(256, 128, rngs=rngs),
-            nnx.Linear(128, 10, rngs=rngs),
-        ]
+        self.layers = nnx.List([
+            nnx.Linear(784, 256, param_dtype=jnp.float64, rngs=rngs),
+            nnx.Linear(256, 128, param_dtype=jnp.float64, rngs=rngs),
+            nnx.Linear(128, 10, param_dtype=jnp.float64, rngs=rngs),
+        ])
 
     def __call__(self, x):
         for i, layer in enumerate(self.layers):
@@ -311,15 +331,15 @@ model = MLP(128, 10, rngs=nnx.Rngs(0))
 
 # Get all parameters
 params = nnx.state(model)
-print(f"Total params: {sum(p.size for p in jax.tree_leaves(params))}")
+print(f"Total params: {sum(p.size for p in jax.tree.leaves(params))}")
 
 # Access specific layer
 print(model.linear1.kernel.shape)  # Direct Python access
 print(model.linear1.bias.shape)
 
 # Iterate over parameters
-for name, param in nnx.iter_graph(model):
-    print(f"{name}: {param.shape}")
+for path, leaf in jax.tree_util.tree_leaves_with_path(params):
+    print(f"{jax.tree_util.keystr(path)}: {leaf.shape}")
 ```
 
 ### Mutable State (BatchNorm)
@@ -327,7 +347,9 @@ for name, param in nnx.iter_graph(model):
 ```python
 class ModelWithBN(nnx.Module):
     def __init__(self, rngs: nnx.Rngs):
-        self.bn = nnx.BatchNorm(128, rngs=rngs)
+        self.bn = nnx.BatchNorm(128, param_dtype=jnp.float64, rngs=rngs)
+        self.bn.mean = nnx.BatchStat(jnp.zeros(128, jnp.float64))
+        self.bn.var = nnx.BatchStat(jnp.ones(128, jnp.float64))
 
     def __call__(self, x, train: bool):
         self.bn.use_running_average = not train
@@ -349,18 +371,21 @@ out = model(x, train=False)
 ### Basic Training Loop
 
 ```python
+import jax
 from flax import nnx
 import optax
+
+jax.config.update("jax_enable_x64", True)
 
 # Model
 model = MLP(128, 10, rngs=nnx.Rngs(0))
 
 # Optimizer (NNX style)
-optimizer = nnx.Optimizer(model, optax.adam(1e-3))
+optimizer = nnx.Optimizer(model, optax.adam(1e-3), wrt=nnx.Param)
 
 # Training step with JIT
 @nnx.jit
-def train_step(optimizer, batch):
+def train_step(model, optimizer, batch):
     def loss_fn(model):
         logits = model(batch['image'])
         loss = optax.softmax_cross_entropy_with_integer_labels(
@@ -368,14 +393,14 @@ def train_step(optimizer, batch):
         ).mean()
         return loss
 
-    loss, grads = nnx.value_and_grad(loss_fn)(optimizer.model)
-    optimizer.update(grads)
+    loss, grads = nnx.value_and_grad(loss_fn)(model)
+    optimizer.update(model, grads)
     return loss
 
 # Training loop
 for epoch in range(10):
     for batch in dataloader:
-        loss = train_step(optimizer, batch)
+        loss = train_step(model, optimizer, batch)
         print(f"Loss: {loss}")
 ```
 
@@ -397,11 +422,11 @@ tx = optax.adamw(
     weight_decay=0.01
 )
 
-optimizer = nnx.Optimizer(model, tx)
+optimizer = nnx.Optimizer(model, tx, wrt=nnx.Param)
 
 # Training step with metrics
 @nnx.jit
-def train_step(optimizer, batch):
+def train_step(model, optimizer, batch):
     def loss_fn(model):
         logits = model(batch['image'], train=True)
         loss = optax.softmax_cross_entropy_with_integer_labels(
@@ -410,12 +435,12 @@ def train_step(optimizer, batch):
 
         # L2 regularization
         l2_loss = 0.01 * sum(
-            jnp.sum(p ** 2) for p in jax.tree_leaves(nnx.state(model))
+            jnp.sum(p ** 2) for p in jax.tree.leaves(nnx.state(model))
         )
         return loss + l2_loss, {'ce_loss': loss, 'l2_loss': l2_loss}
 
-    (loss, metrics), grads = nnx.value_and_grad(loss_fn, has_aux=True)(optimizer.model)
-    optimizer.update(grads)
+    (loss, metrics), grads = nnx.value_and_grad(loss_fn, has_aux=True)(model)
+    optimizer.update(model, grads)
     return loss, metrics
 ```
 
@@ -428,7 +453,7 @@ def train_step(optimizer, batch):
 ```python
 # Method 1: Decorator on training step
 @nnx.jit
-def train_step(optimizer, batch):
+def train_step(model, optimizer, batch):
     # ... training logic
     pass
 
@@ -454,25 +479,42 @@ def per_example_grad(model, x, y):
 
 ### Multi-Device (pmap/sharding)
 
+One sharding spec cannot fit every parameter: a 2-D kernel can be split along its output axis, while 1-D arrays
+(biases, scales) are replicated. This example needs 8 devices
+(`XLA_FLAGS=--xla_force_host_platform_device_count=8` fakes them on a CPU).
+
 ```python
-from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
-from jax.experimental import mesh_utils
+import jax
+import jax.numpy as jnp
+import optax
+from flax import nnx
+from jax.sharding import NamedSharding, PartitionSpec as P
 
-# Create device mesh
-devices = mesh_utils.create_device_mesh((4, 2))
-mesh = Mesh(devices, axis_names=('data', 'model'))
+jax.config.update("jax_enable_x64", True)
 
-# Shard model parameters
-sharding = NamedSharding(mesh, P('model', None))
-model_sharded = jax.device_put(model, sharding)
+mesh = jax.make_mesh((4, 2), ('data', 'model'))
 
-# Sharded training step
+model = nnx.Linear(16, 32, param_dtype=jnp.float64, rngs=nnx.Rngs(0))
+
+def place(x):
+    split = x.ndim == 2 and x.shape[1] % mesh.shape['model'] == 0
+    return jax.device_put(x, NamedSharding(mesh, P(None, 'model') if split else P()))
+
+nnx.update(model, jax.tree.map(place, nnx.state(model)))
+optimizer = nnx.Optimizer(model, optax.adam(1e-3), wrt=nnx.Param)   # create after sharding
+
+def loss_fn(model, batch):
+    return jnp.mean((model(batch['x']) - batch['y']) ** 2)
+
 @nnx.jit
-def sharded_train_step(optimizer, batch):
-    # JAX handles communication automatically
-    loss, grads = nnx.value_and_grad(loss_fn)(optimizer.model)
-    optimizer.update(grads)
+def sharded_train_step(model, optimizer, batch):
+    # JAX inserts the communication from the input shardings
+    loss, grads = nnx.value_and_grad(loss_fn)(model, batch)
+    optimizer.update(model, grads)
     return loss
+
+batch = jax.device_put({'x': jnp.ones((64, 16)), 'y': jnp.zeros((64, 32))}, NamedSharding(mesh, P('data')))
+loss = sharded_train_step(model, optimizer, batch)
 ```
 
 ---
@@ -512,12 +554,12 @@ class ModelConfig:
 
 class ConfigurableModel(nnx.Module):
     def __init__(self, config: ModelConfig, rngs: nnx.Rngs):
-        self.layers = [
-            nnx.Linear(784 if i == 0 else config.hidden_dim, config.hidden_dim, rngs=rngs)
+        self.layers = nnx.List([
+            nnx.Linear(784 if i == 0 else config.hidden_dim, config.hidden_dim, param_dtype=jnp.float64, rngs=rngs)
             for i in range(config.num_layers)
-        ]
+        ])
         self.dropout = nnx.Dropout(config.dropout_rate, rngs=rngs)
-        self.output = nnx.Linear(config.hidden_dim, 10, rngs=rngs)
+        self.output = nnx.Linear(config.hidden_dim, 10, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x, train: bool = False):
         for layer in self.layers:
@@ -537,10 +579,10 @@ model = ConfigurableModel(config, rngs=nnx.Rngs(0))
 ```python
 class Ensemble(nnx.Module):
     def __init__(self, n_models: int, rngs: nnx.Rngs):
-        self.models = [
+        self.models = nnx.List([
             MLP(128, 10, rngs=nnx.Rngs(i))
             for i in range(n_models)
-        ]
+        ])
 
     def __call__(self, x):
         predictions = [model(x) for model in self.models]
@@ -556,17 +598,17 @@ class Ensemble(nnx.Module):
 class OldLinenModel(nn.Module):
     @nn.compact
     def __call__(self, x, train: bool):
-        x = nn.Dense(128)(x)
+        x = nn.Dense(128, param_dtype=jnp.float64)(x)
         x = nn.Dropout(0.1, deterministic=not train)(x)
-        x = nn.Dense(10)(x)
+        x = nn.Dense(10, param_dtype=jnp.float64)(x)
         return x
 
 # NNX equivalent
 class NewNNXModel(nnx.Module):
     def __init__(self, rngs: nnx.Rngs):
-        self.dense1 = nnx.Linear(784, 128, rngs=rngs)
+        self.dense1 = nnx.Linear(784, 128, param_dtype=jnp.float64, rngs=rngs)
         self.dropout = nnx.Dropout(0.1, rngs=rngs)
-        self.dense2 = nnx.Linear(128, 10, rngs=rngs)
+        self.dense2 = nnx.Linear(128, 10, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x, train: bool = False):
         x = self.dense1(x)

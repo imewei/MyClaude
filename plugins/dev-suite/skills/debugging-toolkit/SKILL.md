@@ -37,14 +37,19 @@ description: Scientific computing debugging patterns — JAX TracerBoolConversio
 
 ```python
 # Instrument forward pass for NaN detection
+import jax
+import jax.numpy as jnp
 from jax import debug
+
+jax.config.update("jax_enable_x64", True)
+
 def model(x):
     debug.print("x: min={a} max={b} has_nan={c}",
                 a=x.min(), b=x.max(), c=jnp.isnan(x).any())
     return ...
 
 # Disable JIT to get Python-level stack traces
-import os; os.environ["JAX_DISABLE_JIT"] = "1"
+jax.config.update("jax_disable_jit", True)   # or: with jax.disable_jit(): ...
 
 # Gradient check: analytical vs finite difference
 from jax.test_util import check_grads
@@ -134,7 +139,7 @@ git bisect reset
 - [ ] Reproduce with single-thread mode to isolate concurrency bugs
 - [ ] Check for race conditions with `pytest-repeat` + `pytest-xdist`
 - [ ] In JAX: call `jax.block_until_ready(result)` (works on tuples/dicts too) before stopping the timer (dispatch is asynchronous)
-- [ ] In Julia: avoid `SequentialMonteCarlo` (threading race on Julia 1.12)
+- [ ] In Julia: `SequentialMonteCarlo` below 0.7 uses `RNGPool`, which can abort under threads; use 0.7 or later
 
 ### Quick Checklist
 

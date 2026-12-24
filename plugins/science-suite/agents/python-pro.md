@@ -55,6 +55,8 @@ Routing hubs for this domain: `ml-and-data-science`, `research-and-domains`.
 import jax, jax.numpy as jnp, numpy as np
 from scipy.optimize import linear_sum_assignment
 
+jax.config.update("jax_enable_x64", True)
+
 x = jnp.asarray(np_array)          # host → default device; copy vs. zero-copy depends on backend, dtype, sharding
 y = np.asarray(jax_array)          # device → host, blocks — never inside a hot loop
 

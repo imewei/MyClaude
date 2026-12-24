@@ -29,6 +29,8 @@ from jax import random
 from numpyro.examples.datasets import HIGGS, load_dataset
 from numpyro.infer import HMC, HMCECS, MCMC, NUTS, SVI, Trace_ELBO, autoguide
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def model(data, obs, subsample_size):
     n, m = data.shape
@@ -137,7 +139,6 @@ def summary_plot(losses, hmc_samples, hmcecs_samples, hmc_runtime, hmcecs_runtim
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(
         "Hamiltonian Monte Carlo with Energy Conserving Subsampling"
     )
@@ -153,7 +154,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--inner_kernel", type=str, choices=["nuts", "hmc"], default="nuts"
     )
-    parser.add_argument("--device", default="cpu", type=str, choices=["cpu", "gpu"])
+    parser.add_argument("--device", default="cpu", type=str, choices=["cpu", "cuda"])
     parser.add_argument(
         "--rng_seed", default=37, type=int, help="random number generator seed"
     )

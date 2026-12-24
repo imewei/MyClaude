@@ -113,6 +113,8 @@ Euler-Maruyama on a differentiable potential, vectorized across replicas for ens
 ```python
 import jax, jax.numpy as jnp, jax.random as jr
 
+jax.config.update("jax_enable_x64", True)
+
 def langevin_step(x, key, grad_U, dt, kT):
     force = -grad_U(x)
     noise = jr.normal(key, x.shape)

@@ -6,6 +6,8 @@ description: Diagnose and resolve neural network training failures through syste
 
 # Training Diagnostics
 
+> **Precision.** Call `torch.set_default_dtype(torch.float64)` before building modules or tensors. The snippets below are fragments and assume it.
+
 ## Expert Agent
 
 For diagnosing neural network training failures, gradient pathologies, and convergence issues, delegate to:
@@ -101,7 +103,7 @@ def diagnose_gradients(model, data_loader, criterion):
     for name, param in model.named_parameters():
         if param.grad is not None:
             g = param.grad
-            stats[name] = {'norm': g.norm().item(), 'zero_pct': (g==0).float().mean().item()}
+            stats[name] = {'norm': g.norm().item(), 'zero_pct': (g==0).double().mean().item()}
 
     norms = [s['norm'] for s in stats.values()]
     if max(norms)/(min(norms)+1e-10) > 1000: print("⚠️ VANISHING")

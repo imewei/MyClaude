@@ -13,6 +13,8 @@ import jax
 import jax.numpy as jnp
 import optax
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 # =============================================================================
 # Pattern 1: Explicit State Passing (No Globals)
 # =============================================================================

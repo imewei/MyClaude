@@ -74,6 +74,8 @@ For non-convex (neural networks):
 import torch
 import torch.nn as nn
 
+torch.set_default_dtype(torch.float64)
+
 def gradient_descent(model: nn.Module,
                      loss_fn,
                      X: torch.Tensor,
@@ -145,7 +147,10 @@ Sample random example i:
 **Python Implementation:**
 
 ```python
+import torch
 import torch.optim as optim
+
+torch.set_default_dtype(torch.float64)
 
 # Standard SGD
 optimizer = optim.SGD(model.parameters(), lr=0.01)
@@ -546,7 +551,10 @@ Decay (t > t_warmup):
 **Python Implementation:**
 
 ```python
+import torch
 from torch.optim.lr_scheduler import LambdaLR
+
+torch.set_default_dtype(torch.float64)
 
 def warmup_cosine_schedule(optimizer, num_warmup_steps, num_training_steps):
     def lr_lambda(current_step):

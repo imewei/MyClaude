@@ -43,7 +43,7 @@ sol = solve(prob, Tsit5())
 |--------|----------|
 | Tsit5() | General-purpose (default) |
 | Vern7() | High accuracy |
-| TRBDF2() | Stiff problems |
+| TRBDF2() | Stiff problems (`using OrdinaryDiffEqSDIRK`) |
 | Rodas5() | Stiff + high accuracy |
 
 ---
@@ -55,6 +55,7 @@ condition(u, t, integrator) = u[1] - 0.1  # continuous: root at the threshold cr
 affect!(integrator) = terminate!(integrator)
 cb = ContinuousCallback(condition, nothing, affect!)  # third slot: downward crossing only
 
+using DiffEqCallbacks   # PeriodicCallback; DifferentialEquations does not re-export it
 cb_periodic = PeriodicCallback(t -> nothing, 1.0)
 
 sol = solve(prob, Tsit5(), callback=CallbackSet(cb, cb_periodic))
@@ -65,8 +66,8 @@ sol = solve(prob, Tsit5(), callback=CallbackSet(cb, cb_periodic))
 ## Ensemble Simulations
 
 ```julia
-function prob_func(prob, i, repeat)
-    remake(prob, u0 = rand(2))
+function prob_func(prob, ctx)          # SciMLBase 3+: ctx.sim_id, ctx.repeat, ctx.rng
+    remake(prob, u0 = rand(ctx.rng, 2))
 end
 
 ensemble_prob = EnsembleProblem(prob, prob_func=prob_func)
@@ -86,18 +87,18 @@ sol = solve(ensemble_prob, Tsit5(), EnsembleThreads(), trajectories=100)
 
 ## Continuation Methods
 
-**Blocked on Julia 1.12**: [BifurcationKit.jl](https://github.com/bifurcationkit/BifurcationKit.jl) cannot currently be installed -- its `MiniQhull >=0.4` dependency fails to build on Julia 1.12 across all OSes. Use **AUTO-07p** (Fortran) for working continuation today. The code below is retained for reference / older Julia installs. See the `bifurcation-analysis` skill for the full picture and advanced workflows.
+[BifurcationKit.jl](https://github.com/bifurcationkit/BifurcationKit.jl) follows steady-state branches and locates bifurcations. See the `bifurcation-analysis` skill for codim-2 curves, periodic orbits and the AUTO-07p alternative.
 
 ```julia
 using BifurcationKit
 
-F(u, p) = @. u^3 - p.mu * u  # steady-state equation
+F(u, p) = @. u^3 - p.mu * u  # steady-state equation; pitchfork at mu = 0
 
 u0 = zeros(1)
-params = (mu = 0.0,)
+params = (mu = -0.5,)
 
 prob = BifurcationProblem(F, u0, params, (@optic _.mu))
-opts = ContinuationPar(p_min = -1.0, p_max = 2.0, ds = 0.01)
+opts = ContinuationPar(p_min = -1.0, p_max = 2.0, ds = 0.01, n_inversion = 8)
 br = continuation(prob, PALC(), opts)
 ```
 
@@ -142,7 +143,7 @@ sol = solve(prob, AutoTsit5(Rosenbrock23()))
 **Jacobian sparsity** — exploit structure for large stiff systems:
 
 ```julia
-using SparseDiffTools, SparseArrays, Symbolics
+using SparseArrays, Symbolics
 
 jac_sparsity = Symbolics.jacobian_sparsity(my_ode!, similar(u0), u0, p, 0.0)
 f = ODEFunction(my_ode!; jac_prototype=float.(jac_sparsity))

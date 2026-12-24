@@ -11,10 +11,13 @@ Usage:
 
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
+import numpy as np
 import numpyro
 import numpyro.distributions as dist
 from jax import random
 from numpyro.infer import MCMC, NUTS
+
+numpyro.enable_x64()  # float64; the default is float32
 
 
 def hierarchical_model(group_idx, x, y=None):
@@ -33,7 +36,7 @@ def hierarchical_model(group_idx, x, y=None):
 
     TODO: Customize for your hierarchical structure
     """
-    n_groups = len(jnp.unique(group_idx))
+    n_groups = len(np.unique(group_idx))  # static shape under jit
 
     # Global hyperpriors (population-level)
     mu_alpha = numpyro.sample("mu_alpha", dist.Normal(0, 10))
@@ -230,7 +233,7 @@ def main():
 
     # Generate data
     group_idx, x, y, true_alpha, true_beta = generate_hierarchical_data()
-    n_groups = len(jnp.unique(group_idx))
+    n_groups = len(np.unique(group_idx))  # static shape under jit
 
     # Run inference
     mcmc = run_hierarchical_inference(group_idx, x, y)

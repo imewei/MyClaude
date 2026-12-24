@@ -13,7 +13,10 @@ Before trusting MCMC results, verify:
 5. **No warnings from NumPyro** (max tree depth, initialization failures)
 
 ```python
+import jax
 from numpyro.diagnostics import summary
+
+jax.config.update("jax_enable_x64", True)
 
 summary_dict = summary(posterior_samples, prob=0.95)
 
@@ -46,6 +49,10 @@ print(f"Divergences: {divergences} {'✓' if divergences == 0 else '✗ FAIL'}")
 
 **Solutions**:
 ```python
+import numpyro
+
+numpyro.enable_x64()
+
 # 1. Increase warmup
 mcmc = MCMC(kernel, num_warmup=2000, num_samples=2000)  # Was 1000
 
@@ -168,8 +175,11 @@ sigma = numpyro.sample('sigma', dist.HalfNormal(5))  # Constrains reasonable ran
 ### Solution 4: Use Reparameterization Effect Handler
 
 ```python
+import jax
 from numpyro.handlers import reparam
 from numpyro.infer.reparam import LocScaleReparam
+
+jax.config.update("jax_enable_x64", True)
 
 # Automatically reparameterize location-scale distributions
 with reparam(config={'theta': LocScaleReparam()}):

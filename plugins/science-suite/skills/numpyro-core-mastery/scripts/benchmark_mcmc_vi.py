@@ -3,10 +3,13 @@
 
 import time
 
+import numpyro
 from jax import random
 from numpyro import optim
 from numpyro.infer import MCMC, NUTS, SVI, Trace_ELBO
 from numpyro.infer.autoguide import AutoNormal
+
+numpyro.enable_x64()  # float64; the default is float32
 
 
 def benchmark_mcmc_vi(model, x, y, sizes=None):

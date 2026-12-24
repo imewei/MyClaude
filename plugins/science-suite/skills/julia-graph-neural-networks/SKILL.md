@@ -44,8 +44,8 @@ g = GNNGraph(lg)
 
 # Add node and edge features
 g = GNNGraph(src, dst;
-    ndata=(; x=randn(Float32, 16, 5)),    # 16-dim features, 5 nodes
-    edata=(; w=randn(Float32, 1, 6)))      # 1-dim edge weights, 6 edges
+    ndata=(; x=randn(Float64, 16, 5)),    # 16-dim features, 5 nodes
+    edata=(; w=randn(Float64, 1, 6)))      # 1-dim edge weights, 6 edges
 ```
 
 ## Built-in GNN Layers
@@ -58,6 +58,18 @@ g = GNNGraph(src, dst;
 | `GINConv` | Graph Isomorphism Network | `nn` (MLP) |
 | `EdgeConv` | Dynamic Edge Convolution | `nn` (MLP) |
 | `GatedGraphConv` | Gated Graph Neural Network | `out`, `num_layers` |
+
+## Threading state through a `GNNChain`
+
+`GNNChain` (GNNLux development version checked) reads `st.layers` but returns per-layer state without that wrapper, so feeding its returned state back fails on the second call. Call chains through this helper; it becomes a no-op if the wrapper is returned upstream. It is for a top-level `GNNChain` only, not single layers or chains nested in a chain.
+
+```julia
+# A GNNChain cannot have a layer named `layers`, so the check is unambiguous
+function apply_chain(model, g, x, ps, st)
+    y, s = model(g, x, ps, st)
+    return y, (haskey(s, :layers) ? s : (; layers = s))
+end
+```
 
 ## GCN Example
 
@@ -72,11 +84,11 @@ model = GNNChain(
 )
 
 rng = Random.default_rng()
-ps, st = Lux.setup(rng, model)
+ps, st = f64(Lux.setup(rng, model))    # Lux initializes in Float32; widen
 
 # Forward pass
-g = GNNGraph(src, dst; ndata=(; x=randn(Float32, 16, num_nodes)))
-y, st = model(g, g.x, ps, st)   # y: (7, num_nodes)
+g = GNNGraph(src, dst; ndata=(; x=randn(Float64, 16, num_nodes)))
+y, st = apply_chain(model, g, g.x, ps, st)   # y: (7, num_nodes)
 ```
 
 ## GAT with Multi-Head Attention
@@ -102,8 +114,8 @@ model = GNNChain(
     GCNConv(64 => 7)
 )
 
-ps, st = Lux.setup(rng, model)
-y, st = model(g, g.x, ps, st)
+ps, st = f64(Lux.setup(rng, model))
+y, st = apply_chain(model, g, g.x, ps, st)
 ```
 
 ## Task Types
@@ -111,13 +123,19 @@ y, st = model(g, g.x, ps, st)
 ### Node Classification
 
 ```julia
-function train_node_classification!(model, g, ps, st, opt_state, train_mask)
-    (loss, st), grads = Zygote.withgradient(ps) do p
-        y_hat, st_ = model(g, g.x, p, st)
-        logitcrossentropy(y_hat[:, train_mask], g.ndata.y[:, train_mask]), st_
+using Zygote, Optimisers
+
+const ce_loss = CrossEntropyLoss(; logits=Val(true))    # exported by Lux
+
+# g.ndata.y is a Float64 one-hot (classes, nodes) matrix
+function train_node_classification(model, g, ps, st, opt_state, train_mask)
+    (loss, st_new), back = Zygote.pullback(ps) do p
+        y_hat, s = apply_chain(model, g, g.x, p, st)
+        ce_loss(y_hat[:, train_mask], g.ndata.y[:, train_mask]), s
     end
-    opt_state, ps = Optimisers.update(opt_state, ps, grads[1])
-    return ps, st, opt_state, loss
+    grads = back((one(loss), nothing))[1]
+    opt_state, ps = Optimisers.update(opt_state, ps, grads)
+    return ps, st_new, opt_state, loss
 end
 ```
 
@@ -125,16 +143,18 @@ end
 
 ```julia
 function link_score(model, g, ps, st, src, dst)
-    h, st = model(g, g.x, ps, st)
+    h, _ = apply_chain(model, g, g.x, ps, Lux.testmode(st))
     # Dot product between node embeddings
     scores = sum(h[:, src] .* h[:, dst]; dims=1)
-    return sigmoid.(scores)
+    return sigmoid.(scores)      # NNlib.sigmoid, re-exported by Lux
 end
 ```
 
 ### Graph Classification with GlobalPool
 
 ```julia
+using GNNLux, Lux, Statistics   # Statistics: mean
+
 model = GNNChain(
     GCNConv(16 => 64, relu),
     GCNConv(64 => 32, relu),
@@ -150,11 +170,11 @@ Batch multiple graphs for efficient training. The canonical batching function is
 ```julia
 using MLUtils
 
-graphs = [rand_graph(n, 2n; ndata=(; x=randn(Float32, 16, n))) for n in [10, 20, 15]]
+graphs = [rand_graph(n, 2n; ndata=(; x=randn(Float64, 16, n))) for n in [10, 20, 15]]
 batched_g = MLUtils.batch(graphs)
 
 # Forward pass on batch (nodes are concatenated, edges re-indexed)
-y, st = model(batched_g, batched_g.x, ps, st)
+y, st = apply_chain(model, batched_g, batched_g.x, ps, st)
 
 # Unbatch results
 individual_graphs = unbatch(batched_g)
@@ -164,7 +184,7 @@ individual_graphs = unbatch(batched_g)
 
 ## Training and Custom Message Passing
 
-Train with `Lux.Training.TrainState` + `single_train_step!` (threads `(ps, st)` through optimiser updates automatically; remember to flip `Lux.testmode`/`Lux.trainmode` around validation when the chain has `Dropout` or normalisation layers). Implement custom aggregation with `GraphNeuralNetworks.propagate(message_fn, g, aggr; xj=x, e=edge_features)`. A full molecular-property-prediction example (atom embedding → message passing → `GlobalPool` readout) is in the reference file.
+Train with `Lux.Training.TrainState` + `single_train_step!` (threads `(ps, st)` through optimiser updates automatically; remember to flip `Lux.testmode`/`Lux.trainmode` around validation when the chain has `Dropout` or normalisation layers). Implement custom aggregation with `GNNlib.propagate(message_fn, g, aggr; xj=x, e=edge_features)`. A full molecular-property-prediction example (atom embedding → message passing → `GlobalPool` readout) is in the reference file.
 
 ## Package layering: GNNGraphs, GNNlib, GNNLux
 
@@ -178,14 +198,14 @@ The Julia GNN ecosystem splits cleanly into three layers — pick the layer that
 
 Most application code lives in `GNNLux` + `GNNGraphs`. Drop into `GNNlib` only when an existing layer doesn't fit and you need custom message semantics.
 
-> **DEV-override note**: in the `@gnn` env, `GNNLux`/`GNNGraphs`/`GNNlib` are **DEV overrides tracking the GraphNeuralNetworks.jl monorepo `master`** (commit `493a3f8`), not released versions. API details in this skill may drift from the last tagged release -- verify against the installed `@gnn` environment rather than published package docs if something doesn't match.
+> **DEV-override note**: this skill targets `GNNLux`/`GNNGraphs`/`GNNlib` **development checkouts of the GraphNeuralNetworks.jl monorepo `master`** (commit `493a3f8`), not released versions. API details in this skill may drift from the last tagged release -- verify against the installed checkout rather than published package docs if something doesn't match. See [Julia environments](../julia-language/references/julia-environments.md).
 
 ## Benchmark datasets
 
 Use `MLDatasets` for canonical graph benchmarks (Cora, CiteSeer, PubMed, OGB-arXiv, ZINC, QM9). Combine with `OneHotArrays` for label encoding:
 
 ```julia
-using MLDatasets, OneHotArrays
+using MLDatasets, OneHotArrays, Statistics
 
 data = Cora()
 g = mldataset2gnngraph(data)               # MLDatasets.Graph -> GNNGraph; features/targets/masks land in g.ndata
@@ -205,10 +225,12 @@ accuracy = mean(preds[mask] .== g.ndata.targets[mask])
 GNN training is GPU-portable through `CUDA.jl` (NVIDIA) and `KernelAbstractions.jl` (vendor-neutral). Move both the graph and parameters to the device:
 
 ```julia
-using CUDA
+using CUDA, cuDNN, Lux   # without cuDNN, gpu_device() warns and returns the CPU
 
-g_gpu  = g |> gpu
-ps_gpu = ps |> gpu
+dev = gpu_device(Float64; force = true)   # error instead of CPU; the default precision is Float32 on CUDA
+g_gpu  = g |> dev
+ps_gpu = ps |> dev
+st_gpu = st |> dev
 ```
 
 `GNNLux` layers dispatch through `KernelAbstractions.jl` for the message-passing kernels, so the same code runs on CUDA, ROCm, or oneAPI backends. CPU is the fallback when no GPU is available — useful for development and CI without changing the model code.

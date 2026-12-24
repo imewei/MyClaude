@@ -5,6 +5,12 @@
 Solve combinatorial optimization problems:
 
 ```python
+import cirq
+import jax
+import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
+
 def qaoa_circuit(params, graph, p_layers):
     """QAOA for MaxCut problem"""
     n_qubits = len(graph.nodes)
@@ -101,11 +107,11 @@ def loss_fn(model, x, y):
     pred = jax.vmap(model)(x)
     return jnp.mean((pred - y)**2)
 
-optimizer = nnx.Optimizer(model, optax.adam(0.01))
+optimizer = nnx.Optimizer(model, optax.adam(0.01), wrt=nnx.Param)
 
 for epoch in range(1000):
     loss, grads = nnx.value_and_grad(loss_fn)(model, x_train, y_train)
-    optimizer.update(grads)
+    optimizer.update(model, grads)
 ```
 
 ## Error Mitigation

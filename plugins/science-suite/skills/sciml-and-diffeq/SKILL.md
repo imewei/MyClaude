@@ -1,6 +1,6 @@
 ---
 name: sciml-and-diffeq
-description: Meta-orchestrator for Scientific Machine Learning and differential equations in Julia. Routes to SciML ecosystem, DiffEq solvers, ModelingToolkit, optimization, neural PDE, reaction networks, JuMP, SINDy equation discovery, bifurcation analysis, and Bayesian UDE skills. Use when solving ODEs or PDEs in Julia, choosing an SDE/DAE/DDE package, using ModelingToolkit, training universal or neural ODEs with adjoint sensitivities, fitting models with Optimization.jl, building neural PDEs, modeling chemical reactions, discovering equations from data, computing bifurcation diagrams, or fitting Bayesian neural ODEs.
+description: Meta-orchestrator for Scientific Machine Learning and differential equations in Julia. Routes to SciML ecosystem, DiffEq solvers, ModelingToolkit, optimization, neural PDE, nonlinear and linear solvers, reaction networks, JuMP, SINDy equation discovery, bifurcation analysis, and Bayesian UDE skills. Use when solving ODEs or PDEs in Julia, choosing an SDE/DAE/DDE package, using ModelingToolkit, training universal or neural ODEs with adjoint sensitivities, fitting models with Optimization.jl, building neural PDEs, modeling chemical reactions, discovering equations from data, computing bifurcation diagrams, or fitting Bayesian neural ODEs.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -25,7 +25,7 @@ Orchestrator for Scientific Machine Learning (SciML) and differential equations 
 Overview of the SciML organization: packages, interoperability, and when to use each.
 
 ### [SciML Modern Stack](../sciml-modern-stack/SKILL.md)
-Lux.jl explicit-parameter neural networks, SciMLSensitivity.jl adjoint/forward sensitivity, Universal Differential Equations (UDEs), UncertaintyQuantification.jl, DeepEquilibriumNetworks.jl. Use for neural-physics hybrids and AD-through-solvers. (Frozen at 78% budget — do not add new content; create a sibling skill instead.)
+Lux.jl explicit-parameter neural networks, SciMLSensitivity.jl adjoint/forward sensitivity, Universal Differential Equations (UDEs), UncertaintyQuantification.jl, DeepEquilibriumNetworks.jl. Use for neural-physics hybrids and AD-through-solvers. (Frozen at 83% budget — do not add new content; create a sibling skill instead.)
 
 ### [Differential Equations](../differential-equations/SKILL.md)
 ODE solvers: solver selection, stiffness detection, and error control (SDE/DAE/DDE: package map in SciML Ecosystem).
@@ -37,7 +37,10 @@ ModelingToolkit.jl: symbolic-numeric modeling, structural simplification, and co
 Optimization.jl: unified interface for local/global optimizers and parameter estimation.
 
 ### [Neural PDE](../neural-pde/SKILL.md)
-NeuralPDE.jl: physics-informed neural networks (PINNs) and neural operators for PDEs (deterministic).
+NeuralPDE.jl: physics-informed neural networks (PINNs) for PDEs (deterministic). Neural operators: julia-neural-operators, via julia-ml-and-dl.
+
+### [Nonlinear and Linear Solvers](../julia-nonlinear-linear-solvers/SKILL.md)
+NonlinearSolve.jl, LinearSolve.jl, Krylov methods and boundary-value problems.
 
 ### [Bayesian PINN](../bayesian-pinn/SKILL.md)
 NeuralPDE.jl's BNNODE / BayesianPINN discretizers — credible intervals on PINN solutions via internal AdvancedHMC.
@@ -71,6 +74,9 @@ What is the SciML / DiffEq task?
 +-- UDE / neural ODE / Lux.jl / SciMLSensitivity adjoint / AD-through-solver / UQ on trained models?
 |   --> science-suite:sciml-modern-stack (Lux + SciMLSensitivity + UncertaintyQuantification specifics)
 |   (for the end-to-end Bayesian UDE workflow with posterior sampling, use science-suite:bayesian-ude-workflow instead)
+|
++-- Solve F(u)=0 or Ax=b, use Krylov methods, or solve a boundary-value problem?
+|   --> science-suite:julia-nonlinear-linear-solvers
 |
 +-- Symbolic modeling / structural analysis?
 |   --> science-suite:modeling-toolkit

@@ -8,7 +8,10 @@ detecting stiffness, and configuring step size control.
 from collections.abc import Callable
 
 import diffrax
+import jax
 import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
 
 # =============================================================================
 # Pattern 1: Basic Explicit Solver
@@ -78,8 +81,7 @@ def implicit_solver_example():
     stepsize_controller = diffrax.PIDController(
         rtol=1e-6,
         atol=1e-8,
-        dtmin=1e-12,  # Allow very small steps
-        dtmax=1.0,
+        dtmin=1e-12,  # Allow very small steps (no dtmax: t runs to 1e5)
     )
 
     y0 = jnp.array([1.0, 0.0, 0.0])

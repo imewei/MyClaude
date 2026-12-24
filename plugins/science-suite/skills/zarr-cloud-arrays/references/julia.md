@@ -1,6 +1,6 @@
 # Zarr in Julia
 
-Verified with Julia 1.13.1, Zarr.jl 0.11.1, NCDatasets 0.14.15, and DiskArrays 0.4.25 on 2026-10-13. Run Julia work through [julia-language](../../julia-language/SKILL.md) conventions: a project environment, no global installs.
+Run Julia work through [julia-language](../../julia-language/SKILL.md) conventions: a project environment, no global installs.
 
 ## Contents
 - Package map

@@ -22,6 +22,8 @@ except ImportError:
     print("Error: PyTorch is required. Install with: pip install torch")
     sys.exit(1)
 
+torch.set_default_dtype(torch.float64)  # build models after this import
+
 
 def compute_gradient_stats(
     model: nn.Module,

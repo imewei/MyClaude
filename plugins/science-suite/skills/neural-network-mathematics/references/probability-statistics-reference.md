@@ -35,7 +35,10 @@ Independence: P(X, Y) = P(X)P(Y)
 
 ```python
 # Classification as probability distribution
+import torch
 import torch.nn.functional as F
+
+torch.set_default_dtype(torch.float64)
 
 logits = model(x)
 probs = F.softmax(logits, dim=-1)  # P(y|x)
@@ -170,7 +173,7 @@ W = np.random.randn(fan_out, fan_in) * std
 # During training: E[dropout(x)] = x * (1-p) + 0 * p = x * (1-p)
 # During inference: scale to match expectation
 if training:
-    mask = (torch.rand_like(x) > dropout_rate).float()
+    mask = (torch.rand_like(x) > dropout_rate).to(x.dtype)
     return x * mask / (1 - dropout_rate)  # Scale up
 else:
     return x  # No scaling needed (expectation already correct)

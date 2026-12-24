@@ -12,6 +12,8 @@ import numpyro
 import numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def linear_model(x, y=None):
     """

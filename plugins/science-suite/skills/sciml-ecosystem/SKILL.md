@@ -50,7 +50,7 @@ For complex SciML workflows, differential equation solving, and scientific machi
 
 All packages integrate with DifferentialEquations.jl:
 - ModelingToolkit → ODEProblem
-- Catalyst → ODESystem/JumpSystem
+- Catalyst → ODEProblem/SDEProblem/JumpProblem
 - NeuralPDE → discretized problems
 
 ---

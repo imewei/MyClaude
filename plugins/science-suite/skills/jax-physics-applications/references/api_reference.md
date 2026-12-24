@@ -6,7 +6,10 @@ Quick reference for key functions and modules in JAX-MD, JAX-CFD, and quantum co
 
 ### Core Modules
 ```python
+import jax
 from jax_md import space, energy, simulate, quantity, partition
+
+jax.config.update("jax_enable_x64", True)
 ```
 
 ### space - Spatial Functions
@@ -49,7 +52,10 @@ energy_fn = energy.soft_sphere_pair(
 
 **Neighbor Lists:**
 ```python
+import jax
 from jax_md import partition
+
+jax.config.update("jax_enable_x64", True)
 
 neighbor_fn = partition.neighbor_list(
     displacement_fn,
@@ -144,7 +150,10 @@ stress = quantity.stress(state, energy_fn)
 
 ### Core Modules
 ```python
+import jax
 from jax_cfd import grids, equations, spectral, finite_differences
+
+jax.config.update("jax_enable_x64", True)
 ```
 
 ### grids - Computational Grid
@@ -224,12 +233,16 @@ kx, ky = spectral.wavenumbers(grid)
 ### Module Definition
 
 ```python
+import jax
+import jax.numpy as jnp
 import flax.nnx as nnx
+
+jax.config.update("jax_enable_x64", True)
 
 class MyModel(nnx.Module):
     def __init__(self, *, rngs: nnx.Rngs):
-        self.dense1 = nnx.Linear(input_dim, hidden_dim, rngs=rngs)
-        self.dense2 = nnx.Linear(hidden_dim, output_dim, rngs=rngs)
+        self.dense1 = nnx.Linear(input_dim, hidden_dim, param_dtype=jnp.float64, rngs=rngs)
+        self.dense2 = nnx.Linear(hidden_dim, output_dim, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x):
         x = nnx.relu(self.dense1(x))
@@ -244,16 +257,18 @@ model = MyModel(rngs=nnx.Rngs(0))
 
 ```python
 # Linear layer
-layer = nnx.Linear(in_features, out_features, rngs=rngs)
+layer = nnx.Linear(in_features, out_features, param_dtype=jnp.float64, rngs=rngs)
 
 # Convolution
-layer = nnx.Conv(in_features, out_features, kernel_size=(3, 3), rngs=rngs)
+layer = nnx.Conv(in_features, out_features, kernel_size=(3, 3), param_dtype=jnp.float64, rngs=rngs)
 
 # Dropout
 layer = nnx.Dropout(rate=0.1, rngs=rngs)
 
 # Batch normalization
-layer = nnx.BatchNorm(num_features, rngs=rngs)
+layer = nnx.BatchNorm(num_features, param_dtype=jnp.float64, rngs=rngs)
+layer.mean = nnx.BatchStat(jnp.zeros(num_features, jnp.float64))
+layer.var = nnx.BatchStat(jnp.ones(num_features, jnp.float64))
 ```
 
 ### Activations
@@ -273,11 +288,11 @@ x = nnx.gelu(x)
 import optax
 
 # Create optimizer
-optimizer = nnx.Optimizer(model, optax.adam(learning_rate=1e-3))
+optimizer = nnx.Optimizer(model, optax.adam(learning_rate=1e-3), wrt=nnx.Param)
 
 # Training step
 loss, grads = nnx.value_and_grad(loss_fn)(model, inputs, targets)
-optimizer.update(grads)
+optimizer.update(model, grads)
 ```
 
 ---
@@ -450,6 +465,8 @@ gradient = jax.grad(circuit)(params)
 ```python
 import jax
 
+jax.config.update("jax_enable_x64", True)
+
 # JIT compilation
 @jax.jit
 def md_step(state):
@@ -471,8 +488,11 @@ def parallel_md_step(state_per_device):
 ### Device Sharding
 
 ```python
+import jax
 from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
 from jax.experimental import mesh_utils
+
+jax.config.update("jax_enable_x64", True)
 
 # Create device mesh
 devices = mesh_utils.create_device_mesh((8,))

@@ -57,6 +57,8 @@ import jax.numpy as jnp
 import numpyro
 import numpyro.distributions as dist
 
+numpyro.enable_x64()
+
 def gen_maxwell(t, g, tau, G_eq):
     return G_eq + jnp.sum(g[:, None] * jnp.exp(-t[None, :] / tau[:, None]), axis=0)
 

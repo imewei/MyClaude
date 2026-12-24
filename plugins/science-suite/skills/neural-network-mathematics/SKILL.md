@@ -91,6 +91,10 @@ df/dx = (df/dg) · (dg/dx)
 
 ### Hessian-Vector Product
 ```python
+import jax
+
+jax.config.update("jax_enable_x64", True)
+
 def hessian_vector_product(loss_fn, params, vector):
     grad_fn = jax.grad(loss_fn)  # keep it callable
     # Forward-over-reverse: JVP of the gradient gives H @ vector

@@ -113,7 +113,9 @@ and the reason first, or print the reason as the last line if that tool is missi
 - Per check: norm, dtype, `atol`/`rtol`, seed. Solver controls are written separately from comparison
   tolerances. A numerical reference is trusted only if refining its tolerance, mesh or step changes the compared
   quantity by less than a predeclared fraction (default one tenth) of the comparison tolerance. Runtime dtype is
-  asserted (float64 where the tolerance needs it), not assumed
+  asserted, not assumed: float64, complex128 and int64 for execution, tests, references and stored results (JAX: enable
+  x64 before any array is created). A narrower type needs the user's explicit authorization for a named component, a
+  float64 reference comparison and a disclosed error
 - Non-finite values, failed solves and non-convergence are failures that are surfaced, never masked
 
 ---
@@ -153,7 +155,7 @@ first listed if tied) and the framework row reviews JIT-safety or type stability
 **Agent:** the Step 4 agent
 
 - The gates below go into the Step 3 check table, so Step 8 reruns them
-- Sampling: warm start (NLSQ or optimizer) before sampling, and independently seeded chains (default four)
+- Sampling: warm start (Optimistix least squares or an Optax optimizer) before sampling, and independently seeded chains (default four)
 - Multi-chain MCMC gate, computed with ArviZ or MCMCDiagnosticTools.jl after warmup: rank-normalized split R-hat ≤ 1.01
   and bulk and tail ESS ≥ 400 in total for each reported quantity. HMC/NUTS adds BFMI ≥ 0.3 per chain and zero
   divergences: retain the post-warmup Hamiltonian energy and divergence flags per chain and draw (NumPyro `energy`

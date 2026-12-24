@@ -76,9 +76,10 @@ autocorplot(chain[:parameter])
 import arviz as az
 import numpyro
 from numpyro.infer import MCMC, NUTS
+numpyro.enable_x64()                                   # float64; before any array is created
 
 mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=2000, num_chains=4)
-mcmc.run(rng_key, x, obs=y)  # model(x, obs=None): the same signature is used for fitting and prediction
+mcmc.run(rng_key, x, obs=y, extra_fields=("energy",))  # model(x, obs=None): the same signature is used for fitting and prediction
 
 # Posterior predictive draws (needed for az.loo_pit below)
 from numpyro.infer import Predictive
@@ -111,6 +112,7 @@ az.loo_pit(idata, y="obs")        # arviz 0.x keyword (arviz 1.x: var_names="obs
 - [ ] Bulk and tail ESS > 400 in total (about 100 per chain with 4 chains)
 - [ ] Trace plots show good mixing
 - [ ] No divergent transitions
+- [ ] BFMI > 0.3 per chain (`az.bfmi(idata)`; needs `extra_fields=("energy",)` in `mcmc.run`)
 
 ---
 

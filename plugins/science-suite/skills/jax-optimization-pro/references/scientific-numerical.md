@@ -9,7 +9,10 @@ JAX is heavily used in "AI for Science" (Physics, Biology, Chemistry). This refe
 Scientific computation runs in float64 (`jax.config.update("jax_enable_x64", True)`). The lower types below need the user's explicit authorization for a named component, a float64 reference comparison and a disclosed error.
 
 ```python
+import jax
 import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
 
 # Know your precision requirements
 x_f32 = jnp.array([1.0], dtype=jnp.float32)   # 7 decimal digits
@@ -83,7 +86,10 @@ Register custom primitives when specific operations are not efficiently supporte
 ### Custom VJP (Vector-Jacobian Product)
 
 ```python
+import jax
 from jax import custom_vjp
+
+jax.config.update("jax_enable_x64", True)
 
 @custom_vjp
 def my_special_fn(x):
@@ -108,7 +114,10 @@ my_special_fn.defvjp(my_special_fn_fwd, my_special_fn_bwd)
 ### Custom JVP (Jacobian-Vector Product)
 
 ```python
+import jax
 from jax import custom_jvp
+
+jax.config.update("jax_enable_x64", True)
 
 @custom_jvp
 def my_fn(x):
@@ -274,7 +283,10 @@ d_trajectory_d_theta0 = jax.jacobian(simulate_pendulum)(0.5, 0.0, 0.01, 100)
 ### Implicit Differentiation
 
 ```python
+import jax
 from jax import custom_vjp
+
+jax.config.update("jax_enable_x64", True)
 
 @custom_vjp
 def fixed_point_solve(f, x0, num_iters=100):

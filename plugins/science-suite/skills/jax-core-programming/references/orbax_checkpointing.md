@@ -12,7 +12,10 @@ Orbax provides robust checkpointing for JAX models with async saves, multi-host 
 
 ```python
 import orbax.checkpoint as ocp
+import jax
 import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
 
 # Create checkpointer
 checkpointer = ocp.PyTreeCheckpointer()
@@ -152,8 +155,11 @@ manager.save(step, args=ocp.args.StandardSave(params), metrics={'accuracy': 0.95
 ### Distributed Save/Load
 
 ```python
+import jax
 from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
 from jax.experimental import mesh_utils
+
+jax.config.update("jax_enable_x64", True)
 
 # Setup distributed environment
 devices = mesh_utils.create_device_mesh((4, 2))
@@ -186,12 +192,16 @@ restored_params = checkpointer.restore(
 ### Save/Restore NNX Models
 
 ```python
+import jax
+import jax.numpy as jnp
 from flax import nnx
 import orbax.checkpoint as ocp
 
+jax.config.update("jax_enable_x64", True)
+
 # Create model
-model = nnx.Linear(784, 10, rngs=nnx.Rngs(0))
-optimizer = nnx.Optimizer(model, optax.adam(1e-3))
+model = nnx.Linear(784, 10, param_dtype=jnp.float64, rngs=nnx.Rngs(0))
+optimizer = nnx.Optimizer(model, optax.adam(1e-3), wrt=nnx.Param)
 
 # Save model and optimizer
 checkpointer = ocp.PyTreeCheckpointer()
@@ -254,8 +264,11 @@ checkpointer.save('/new_checkpoint', new_ckpt)
 
 ```python
 import orbax.checkpoint as ocp
+import jax
 from flax import nnx
 import optax
+
+jax.config.update("jax_enable_x64", True)
 
 def setup_checkpointing(checkpoint_dir, model, optimizer):
     """Setup production checkpointing"""

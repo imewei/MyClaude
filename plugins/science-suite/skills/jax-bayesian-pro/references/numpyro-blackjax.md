@@ -13,8 +13,11 @@ Effect handlers allow intervention in model execution without modifying source c
 #### handlers.trace: Inspect Execution
 
 ```python
+import jax
 from numpyro import handlers
 import numpyro.distributions as dist
+
+jax.config.update("jax_enable_x64", True)
 
 def model(data):
     mu = numpyro.sample('mu', dist.Normal(0, 10))
@@ -141,6 +144,8 @@ Blackjax provides composable inference algorithms as pure functions.
 import blackjax
 import jax
 
+jax.config.update("jax_enable_x64", True)
+
 def run_nuts(log_prob_fn, initial_position, num_warmup, num_samples, rng_key):
     """Full NUTS inference with adaptation."""
     rng_key, warmup_key, sample_key = jax.random.split(rng_key, 3)
@@ -262,8 +267,11 @@ def diagnose_samples(samples, infos):
 ### Extract Log-Prob from NumPyro Model
 
 ```python
+import jax
 from numpyro.infer.util import log_density
 from numpyro import handlers
+
+jax.config.update("jax_enable_x64", True)
 
 def numpyro_to_blackjax(model, data):
     """Convert NumPyro model to Blackjax-compatible log_prob."""
@@ -286,7 +294,10 @@ samples, _ = run_nuts(log_prob, initial_params, 500, 1000, rng_key)
 ### Use Blackjax Samples in NumPyro
 
 ```python
+import jax
 from numpyro.infer import Predictive
+
+jax.config.update("jax_enable_x64", True)
 
 def posterior_predictive_from_blackjax(model, blackjax_samples, data, rng_key):
     """Generate predictive samples using Blackjax posterior."""

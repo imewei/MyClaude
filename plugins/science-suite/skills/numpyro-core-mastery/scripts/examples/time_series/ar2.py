@@ -42,6 +42,8 @@ import numpyro.distributions as dist
 from jax import random
 from numpyro.contrib.control_flow import scan
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def ar2_scan(y):
     alpha_1 = numpyro.sample("alpha_1", dist.Normal(0, 1))
@@ -136,13 +138,12 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="AR2 example")
     parser.add_argument("--num-data", nargs="?", default=142, type=int)
     parser.add_argument("-n", "--num-samples", nargs="?", default=1000, type=int)
     parser.add_argument("--num-warmup", nargs="?", default=1000, type=int)
     parser.add_argument("--num-chains", nargs="?", default=1, type=int)
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     parser.add_argument(
         "--unroll-loop",
         action="store_true",

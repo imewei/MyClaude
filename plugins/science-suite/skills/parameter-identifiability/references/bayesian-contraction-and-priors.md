@@ -29,7 +29,7 @@ The posterior marginalises over the nuisance parameters and includes the prior; 
 
 ## 4. What the sampler diagnostics do not tell
 
-R-hat, ESS and BFMI check that the chains explored the posterior, not that the data constrained it: a prior-dominated parameter samples perfectly. Symptoms of weak identifiability that diagnostics do show: divergences and funnels where modes merge or a weight goes to zero, posterior correlations near plus or minus 1 (banana-shaped pair plots), chains that drift along a ridge until the prior edge, and label switching. Use the NLSQ covariance as a pre-screen (a singular or huge `pcov` before sampling), then the checks in sections 2 and 3 after it.
+R-hat, ESS and BFMI check that the chains explored the posterior, not that the data constrained it: a prior-dominated parameter samples perfectly. Symptoms of weak identifiability that diagnostics do show: divergences and funnels where modes merge or a weight goes to zero, posterior correlations near plus or minus 1 (banana-shaped pair plots), chains that drift along a ridge until the prior edge, and label switching. Use the least-squares covariance as a pre-screen (a singular or huge `pcov` before sampling), then the checks in sections 2 and 3 after it.
 
 ## 5. Worked check (script) and a NumPyro sketch
 
@@ -46,6 +46,7 @@ Wide window: the prior is irrelevant (the shift is 0.05 posterior sd). Short win
 # illustrative, not run: JAX, NumPyro and ArviZ were not installed when this was written
 import jax, jax.numpy as jnp, numpyro, numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS
+numpyro.enable_x64()                                   # float64; before any array is created
 
 def model(t, y, sigma, m0=0.0, s0=1.0):
     A = numpyro.sample("A", dist.LogNormal(0.0, 1.0))
@@ -57,7 +58,7 @@ def model(t, y, sigma, m0=0.0, s0=1.0):
 draws = {}
 for m0 in (-1.0, 1.0):                                    # prior-sensitivity loop
     mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=2000, num_chains=4)
-    mcmc.run(jax.random.PRNGKey(0), t, y, sigma, m0=m0)
+    mcmc.run(jax.random.PRNGKey(0), t, y, sigma, m0=m0, extra_fields=("energy",))
     draws[m0] = mcmc.get_samples()["ln_tau"]
 shift_in_sd = abs(draws[-1.0].mean() - draws[1.0].mean()) / draws[-1.0].std()
 ```

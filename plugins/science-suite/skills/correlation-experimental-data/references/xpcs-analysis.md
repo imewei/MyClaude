@@ -1,6 +1,6 @@
 # XPCS analysis: g2, estimators, stationarity, fits, non-ergodic data
 
-Canonical notation and working formulas for the correlation skills. Other skills link here instead of restating them. Derivations and speckle statistics: [correlation-math-foundations](../../correlation-math-foundations/references/intensity-correlations.md). Estimator code: [correlation-computational-methods](../../correlation-computational-methods/references/xpcs-correlators.md). Fitting code and covariance: [nlsq-core-mastery](../../nlsq-core-mastery/references/relaxation-fits.md).
+Canonical notation and working formulas for the correlation skills. Other skills link here instead of restating them. Derivations and speckle statistics: [correlation-math-foundations](../../correlation-math-foundations/references/intensity-correlations.md). Estimator code: [correlation-computational-methods](../../correlation-computational-methods/references/xpcs-correlators.md). Fitting code and covariance: [relaxation-fits](../../jax-optimization-pro/references/relaxation-fits.md).
 
 Status labels: **established** = textbook or widely reproduced; **heuristic** = rule of thumb; **open** = interpretation still debated. Checked numerically (numpy, seeded) means a simulation reproduced the formula.
 

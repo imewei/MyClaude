@@ -113,7 +113,7 @@ Outside this hub (data and fitting side, reached through `ml-and-data-science`):
 
 - [dielectric-spectroscopy](../dielectric-spectroscopy/SKILL.md): dipole and conductivity relaxations to set beside XPCS times.
 - [xas-xes-spectroscopy](../xas-xes-spectroscopy/SKILL.md): element-specific local structure (XANES, EXAFS, XES).
-- [nlsq-core-mastery](../nlsq-core-mastery/SKILL.md): weighted fits of relaxation curves, covariance and correlation matrix of parameters, warm start for NUTS.
+- [jax-optimization-pro](../jax-optimization-pro/SKILL.md): weighted fits of relaxation curves with Optimistix, covariance and correlation matrix of parameters, warm start for NUTS.
 - [data-analysis](../data-analysis/SKILL.md): Poisson error propagation through a reduction, Bayesian fits with NumPyro and ArviZ diagnostics.
 - [zarr-cloud-arrays](../zarr-cloud-arrays/SKILL.md): HDF5/NeXus layouts and chunked Zarr stores for detector-frame time series.
 - [signal-processing](../signal-processing/SKILL.md): lock-in demodulation of stimulus-modulated series, baselines, peak finding, irregular time stamps.

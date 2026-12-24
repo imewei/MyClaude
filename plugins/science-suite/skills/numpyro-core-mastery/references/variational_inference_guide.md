@@ -19,9 +19,14 @@ Complete guide to Stochastic Variational Inference (SVI) in NumPyro.
 ## Basic SVI Workflow
 
 ```python
+import jax
+import numpyro
+import numpyro.distributions as dist
 from numpyro.infer import SVI, Trace_ELBO
 from numpyro.infer.autoguide import AutoNormal
 import numpyro.optim as optim
+
+jax.config.update("jax_enable_x64", True)
 
 # 1. Define model (same as for MCMC)
 def model(x, y=None):
@@ -42,7 +47,7 @@ optimizer = optim.Adam(step_size=0.001)
 svi = SVI(model, guide, optimizer, loss=Trace_ELBO())
 
 # 5. Run optimization
-svi_result = svi.run(jax.random.PRNGKey(0), num_steps=10000, x, y)
+svi_result = svi.run(jax.random.PRNGKey(0), 10000, x, y)
 
 # 6. Extract parameters and sample
 params = svi_result.params
@@ -290,7 +295,10 @@ axes[1].set_title('Beta')
 ### 2. Posterior Predictive Checks
 
 ```python
+import jax
 from numpyro.infer import Predictive
+
+jax.config.update("jax_enable_x64", True)
 
 predictive = Predictive(model, posterior_samples=svi_samples)
 ppc = predictive(rng_key, x, y=None)

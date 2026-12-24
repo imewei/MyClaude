@@ -48,6 +48,8 @@ from sklearn.datasets import fetch_20newsgroups
 from sklearn.feature_extraction.text import CountVectorizer
 from wordcloud import WordCloud
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 class HaikuEncoder:
     def __init__(self, vocab_size, num_topics, hidden, dropout_rate):
@@ -94,16 +96,19 @@ class FlaxEncoder(nn.Module):
 
     @nn.compact
     def __call__(self, inputs, is_training):
-        h = nn.softplus(nn.Dense(self.hidden)(inputs))
-        h = nn.softplus(nn.Dense(self.hidden)(h))
+        h = nn.softplus(nn.Dense(self.hidden, param_dtype=jnp.float64)(inputs))
+        h = nn.softplus(nn.Dense(self.hidden, param_dtype=jnp.float64)(h))
         h = nn.Dropout(self.dropout_rate, deterministic=not is_training)(h)
-        h = nn.Dense(self.num_topics)(h)
+        h = nn.Dense(self.num_topics, param_dtype=jnp.float64)(h)
 
         log_concentration = nn.BatchNorm(
             use_bias=False,
             use_scale=False,
             momentum=0.9,
             use_running_average=not is_training,
+            param_dtype=jnp.float64,
+            dtype=jnp.float64,
+            force_float32_reductions=False,  # else batch_stats are float32
         )(h)
         return jnp.exp(log_concentration)
 
@@ -115,12 +120,15 @@ class FlaxDecoder(nn.Module):
     @nn.compact
     def __call__(self, inputs, is_training):
         h = nn.Dropout(self.dropout_rate, deterministic=not is_training)(inputs)
-        h = nn.Dense(self.vocab_size, use_bias=False)(h)
+        h = nn.Dense(self.vocab_size, use_bias=False, param_dtype=jnp.float64)(h)
         return nn.BatchNorm(
             use_bias=False,
             use_scale=False,
             momentum=0.9,
             use_running_average=not is_training,
+            param_dtype=jnp.float64,
+            dtype=jnp.float64,
+            force_float32_reductions=False,  # else batch_stats are float32
         )(h)
 
 
@@ -313,7 +321,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(
         description="Probabilistic topic modelling with Flax and Haiku"
     )
@@ -331,7 +338,7 @@ if __name__ == "__main__":
         help="Whether to disable progress bar",
     )
     parser.add_argument(
-        "--device", default="cpu", type=str, help='use "cpu", "gpu" or "tpu".'
+        "--device", default="cpu", type=str, help='use "cpu", "cuda" or "tpu".'
     )
     parser.add_argument(
         "--nn-framework",

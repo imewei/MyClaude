@@ -72,6 +72,7 @@ using Optimisers, Zygote
 opt_state = Optimisers.setup(Adam(1e-3), ps)
 
 for epoch in 1:1000
+    global ps, st, opt_state          # needed when run as a script, not in the REPL
     (loss, st), pb = Zygote.pullback(ps) do p
         y_pred, st_ = model(x_train, p, st)
         return sum(abs2, y_pred .- y_target), st_
@@ -121,7 +122,7 @@ function ude!(du, u, p, t)
 end
 
 u0 = [1.0, 1.0]
-tspan = (0.0, 10.0)
+tspan = (0.0, 5.0)    # keep it short: before training, x grows like exp(1.5t)
 prob = ODEProblem(ude!, u0, tspan, p_nn)
 ```
 
@@ -132,30 +133,30 @@ Use ADAM for rough convergence, then switch to BFGS/L-BFGS for fine convergence:
 ```julia
 using Optimization, OptimizationOptimisers, OptimizationOptimJL
 
-# Generate or load training data
-t_data = 0.0:0.5:10.0
-# Input (user-supplied, define before `loss`): u_data, a 2 x length(t_data) matrix of observed states
+# Training data (replace with your observations): the true interactions are -x*y and +x*y
+truth!(du, u, p, t) = (du[1] = 1.5u[1] - u[1]*u[2]; du[2] = -3.0u[2] + u[1]*u[2])
+t_data = 0.0:0.1:5.0
+u_data = Array(solve(ODEProblem(truth!, u0, tspan), Tsit5(); saveat=t_data, reltol=1e-10, abstol=1e-10))
 
 function loss(p, _)
     sol = solve(
         remake(prob, p=p), Tsit5(),
-        saveat=t_data,
+        saveat=t_data, reltol=1e-7, abstol=1e-7,
         sensealg=InterpolatingAdjoint(autojacvec=ZygoteVJP())
     )
-    if sol.retcode !== ReturnCode.Success
-        return Inf32
-    end
+    # Failed trial step: infinite loss with a zero gradient. A bare `return Inf` gives Zygote no gradient at all
+    SciMLBase.successful_retcode(sol) || return Inf + zero(eltype(p)) * sum(p)
     return sum(abs2, Array(sol) .- u_data)
 end
 
-# Phase 1: ADAM (rough convergence)
+# Phase 1: ADAM (rough convergence). The two phases take several minutes on a CPU
 opt_func = OptimizationFunction(loss, AutoZygote())
 opt_prob = OptimizationProblem(opt_func, p_nn)
-result1 = solve(opt_prob, OptimizationOptimisers.Adam(1e-3); maxiters=5000)
+result1 = solve(opt_prob, OptimizationOptimisers.Adam(1e-2); maxiters=2000)
 
-# Phase 2: BFGS (fine convergence)
+# Phase 2: BFGS (fine convergence). A small first step keeps the line search inside the solvable region
 opt_prob2 = OptimizationProblem(opt_func, result1.u)
-result2 = solve(opt_prob2, OptimizationOptimJL.BFGS(); maxiters=2000)
+result2 = solve(opt_prob2, OptimizationOptimJL.BFGS(initial_stepnorm=0.01); maxiters=1000)
 
 p_trained = result2.u
 ```
@@ -167,8 +168,8 @@ After training a UDE, extract symbolic equations from the trained neural network
 ```julia
 using DataDrivenDiffEq, DataDrivenSparse
 
-# Step 1: Generate NN predictions on a grid
-# Input (user-supplied): u_grid, a 2 x N matrix of state-space points covering the trained region
+# Step 1: NN predictions at state-space points covering the trained region
+u_grid = Array(solve(remake(prob, p=p_trained), Tsit5(); saveat=0.02, reltol=1e-8, abstol=1e-8))
 nn_predictions = [nn([u...], p_trained, st_nn)[1] for u in eachcol(u_grid)]
 
 # Step 2: Build SINDy problem
@@ -180,7 +181,9 @@ problem = DirectDataDrivenProblem(u_grid, hcat(nn_predictions...))
 result = solve(problem, basis, STLSQ(1e-2))  # Sequentially Thresholded Least Squares
 
 # Step 4: Extract discovered equations
-println(result.basis)  # e.g., discovers -1.0*x*y and +1.0*x*y
+b = get_basis(result)
+println(equations(b))              # p₁*x*y and p₂*x*y on the data above
+println(get_parameter_values(b))   # ≈ [-1.0, 1.0]
 ```
 
 This pipeline: (1) train UDE on data, (2) evaluate trained NN on state-space grid, (3) apply SINDy to find symbolic expression that the NN learned.
@@ -203,9 +206,9 @@ This pipeline: (1) train UDE on data, (2) evaluate trained NN on state-space gri
 | Overfits noise | `1e-4 * sum(abs2, p)` weight decay |
 | Single trajectory memorization | Train on 5-10 ICs |
 | Conservation law violation | Encode in architecture (skew-symmetric J) |
-| Solver failures (`Inf` loss) | `retcode` check; implicit solver for stiff |
+| Solver failures (`Inf` loss) | `retcode` check, with `Inf` written as a function of `p` (a constant gives no gradient); shorter `tspan`; implicit solver for stiff |
 
-**Tips**: Start 2-3 layers/32-64 neurons. Use `Float64` for training and validation (`f64(ps)`; Lux initializes in `Float32`). Stiff UDEs: `TRBDF2`/`Rodas5P` + `InterpolatingAdjoint`.
+**Tips**: Start 2-3 layers/32-64 neurons. Use `Float64` for training and validation (`f64(ps)`; Lux initializes in `Float32`). Stiff UDEs: `Rodas5P`, or `TRBDF2` (`OrdinaryDiffEqSDIRK`) + `InterpolatingAdjoint`.
 
 ---
 
@@ -274,14 +277,14 @@ std_val = std(pce)
 ### Sobol Sensitivity Indices
 
 ```julia
-# Global sensitivity via Sobol indices
-sobol = SobolIndices([p1, p2], model_response, 10_000)
+using GlobalSensitivity
 
-# First-order indices (main effects)
-println("S1: ", sobol.first_order)
+# gsa passes a parameter vector, so wrap the model above; one uniform [low, high] range per parameter
+response_vec(p) = model_response(Dict(:k1 => p[1], :k2 => p[2]))
+sobol = gsa(response_vec, Sobol(), [[0.8, 1.2], [0.8, 1.2]]; samples = 10_000)
 
-# Total-order indices (includes interactions)
-println("ST: ", sobol.total_order)
+println("S1: ", sobol.S1)   # first-order indices (main effects)
+println("ST: ", sobol.ST)   # total-order indices (includes interactions)
 ```
 
 ---
@@ -333,7 +336,7 @@ Need gradients through a solver?
   → SciMLSensitivity.jl (algorithm selection table above)
 
 Need parameter uncertainty quantification?
-  → UncertaintyQuantification.jl (PCE + Sobol)
+  → UncertaintyQuantification.jl (PCE), GlobalSensitivity.jl (Sobol)
 
 Need implicit/fixed-point layer?
   → DeepEquilibriumNetworks.jl (DEQ)

@@ -197,8 +197,11 @@ For nonlinear dynamics, causality, and information flow — complementing the li
 
 ```python
 # dynamax: LGSSM with Kalman smoother + EM
+import jax
 import jax.random as jr
 from dynamax.linear_gaussian_ssm import LinearGaussianSSM
+
+jax.config.update("jax_enable_x64", True)
 
 state_dim, obs_dim = 2, 2
 ssm = LinearGaussianSSM(state_dim=state_dim, emission_dim=obs_dim)

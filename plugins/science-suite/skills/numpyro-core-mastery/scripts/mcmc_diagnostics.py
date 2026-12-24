@@ -13,6 +13,10 @@ Or import:
 import argparse
 import pickle
 
+import numpyro
+
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def diagnose_mcmc(mcmc, verbose=True):
     """

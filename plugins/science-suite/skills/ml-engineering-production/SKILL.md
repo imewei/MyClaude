@@ -39,6 +39,8 @@ from dataclasses import dataclass
 from typing import Optional
 import torch
 
+torch.set_default_dtype(torch.float64)
+
 @dataclass
 class ModelConfig:
     hidden_dims: list[int]
@@ -66,6 +68,8 @@ class MLModel:
 ```python
 import pytest
 import torch
+
+torch.set_default_dtype(torch.float64)
 
 class TestModel:
     @pytest.fixture
@@ -191,6 +195,8 @@ class SQLDataLoader:
 ```python
 import torch
 import wandb
+
+torch.set_default_dtype(torch.float64)
 
 class ExperimentTracker:
     def __init__(self, project: str, config: dict):

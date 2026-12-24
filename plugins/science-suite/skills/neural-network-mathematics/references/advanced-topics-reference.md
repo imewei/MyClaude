@@ -66,6 +66,8 @@ Fᵢⱼ = E[∂log p(y|x,θ)/∂θᵢ · ∂log p(y|x,θ)/∂θⱼ]
 ```python
 import torch
 
+torch.set_default_dtype(torch.float64)
+
 def fisher_information_matrix(model, dataloader, num_samples=1000):
     """
     Compute empirical Fisher Information Matrix.
@@ -375,6 +377,8 @@ where:
 ```python
 import torch
 import torch.nn as nn
+
+torch.set_default_dtype(torch.float64)
 
 class GraphConvLayer(nn.Module):
     def __init__(self, in_features: int, out_features: int):

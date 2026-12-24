@@ -4,12 +4,7 @@ Load this file instead of the JAX quartet (`jax_first_rules.md`, `env_convention
 
 ## Which environment
 
-- `@sciml` (default): DifferentialEquations.jl, Lux-based UDEs, SINDy equation discovery, DynamicalSystems.jl (bifurcation, chaos, pattern formation), Catalyst, NetworkDynamics.
-- `@bayes`: Turing + Pigeons DEV override, for NUTS / Consensus MC / NRPT uncertainty quantification, Bayesian UDEs, GP work.
-- `@pinn`: NeuralPDE, for physics-informed neural nets on PDE-posed theories.
-- `@gnn`: only if the theory itself is graph-structured (rare for a prototype-track run).
-
-Activate with `julia --project=@sciml` (or `@bayes` / `@pinn` / `@gnn`) before writing any code. Document the chosen environment in `T3_prototype.md`.
+If the machine has named environments, use `@sciml` (default), `@bayes` (Turing, Pigeons), `@pinn` (NeuralPDE) or `@gnn` (only if the theory is graph-structured); the science-suite `julia-language` hub records what each holds. Otherwise create a project environment. Activate it before writing any code and record the choice in `T3_prototype.md`.
 
 ## Core rules
 
@@ -18,7 +13,7 @@ Activate with `julia --project=@sciml` (or `@bayes` / `@pinn` / `@gnn`) before w
 3. **Multiple dispatch over conditionals.** Prefer separate methods on concrete types over `if`/`elseif` branching on a type flag.
 4. **Explicit RNG discipline.** Every stochastic function takes an `AbstractRNG` as an explicit argument, never a hidden global. Mirrors JAX's PRNGKey discipline.
 5. **DifferentialEquations.jl for anything stiff.** If the governing equation is a stiff ODE, DAE, or PDE (likely the reason Julia was chosen), use `OrdinaryDiffEq.jl`'s implicit solvers (`Rodas5`, `TRBDF2`, and similar) rather than hand-rolling an explicit integrator.
-6. **Never `Pkg.add` a dev-overridden package** (`Pigeons`, `GNNLux`/`GNNGraphs`/`GNNlib`) without confirming the user wants to leave dev-override mode. Never use `SequentialMonteCarlo` in a multi-package environment; it SIGABRTs on Julia 1.12 via a `RNGPool.__init__` threading race.
+6. **Never `Pkg.add` a dev-overridden package** (`Pigeons`, `GNNLux`/`GNNGraphs`/`GNNlib`) without confirming the user wants to leave dev-override mode. Require `SequentialMonteCarlo` 0.7 or later: earlier releases depend on `RNGPool`, whose `__init__` can race under threads and abort Julia.
 
 ## Package layout
 

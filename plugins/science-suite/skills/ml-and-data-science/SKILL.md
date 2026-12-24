@@ -38,8 +38,8 @@ Inferential statistics: distributions, hypothesis tests, confidence intervals, a
 ### [Scientific Visualization](../scientific-visualization/SKILL.md)
 Publication-quality plots: matplotlib, seaborn, plotly, and domain-specific visualization patterns.
 
-### [NLSQ Core Mastery](../nlsq-core-mastery/SKILL.md)
-Non-linear least squares: curve fitting, residual analysis, parameter uncertainty, and JAX-accelerated NLSQ.
+### [JAX Optimization Pro](../jax-optimization-pro/SKILL.md)
+Non-linear least squares with Optimistix: curve fitting, residual analysis, parameter uncertainty.
 
 ### [Parameter Identifiability](../parameter-identifiability/SKILL.md)
 Whether fitted relaxation, creep, aging or g2 parameters are determined by the data: Fisher information, profile likelihood, reparameterisation, prior-dominated posteriors.
@@ -76,7 +76,7 @@ What is the ML / data science task?
 |   --> science-suite:scientific-visualization
 |
 +-- Fit curves / non-linear models to data?
-|   --> science-suite:nlsq-core-mastery
+|   --> science-suite:jax-optimization-pro
 |
 +-- Are the fitted parameters determined by the data (flat profile, huge covariance)?
 |   --> science-suite:parameter-identifiability

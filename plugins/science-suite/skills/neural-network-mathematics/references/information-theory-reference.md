@@ -46,6 +46,8 @@ h(X) = -∫ p(x) log p(x) dx
 import torch
 import numpy as np
 
+torch.set_default_dtype(torch.float64)
+
 def entropy(probs: torch.Tensor, base: str = 'e') -> torch.Tensor:
     """
     Compute entropy of discrete distribution.
@@ -228,7 +230,7 @@ def binary_cross_entropy(predictions: torch.Tensor,
     if from_logits:
         # Numerically stable version using log-sum-exp trick
         loss = torch.nn.functional.binary_cross_entropy_with_logits(
-            predictions, targets.float()
+            predictions, targets.double()
         )
     else:
         # Standard BCE
@@ -242,7 +244,7 @@ def binary_cross_entropy(predictions: torch.Tensor,
 
 # PyTorch built-in
 criterion = torch.nn.BCEWithLogitsLoss()  # More stable
-loss = criterion(logits, targets.float())
+loss = criterion(logits, targets.double())
 ```
 
 ### Label Smoothing

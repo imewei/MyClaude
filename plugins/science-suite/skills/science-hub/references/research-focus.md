@@ -7,9 +7,9 @@ Map from questions about memory, aging, and adaptive polymer networks to hubs, s
 | How does a dynamic network relax (bond exchange, sticky Rouse, vitrimer, gel)? | `continuum-mechanics-and-rheology`: `transient-networks-and-can`, `constitutive-equations` | `continuum-mechanics-engineer` |
 | Linear vs nonlinear rheology, relaxation spectrum, master curve (LAOS, G', G'', TTS)? | `continuum-mechanics-and-rheology`: `dma-rheology`, `harmonic-response-superposition` | `continuum-mechanics-engineer` |
 | Filler network, percolation, effective modulus, self-healing composite? | `continuum-mechanics-and-rheology`: `nanocomposites-and-adaptive-materials`; percolation statistics: `statistical-physics-hub`: `glass-and-collective-dynamics` | `continuum-mechanics-engineer`, `statistical-physicist` |
-| Fit a relaxation curve and report honest uncertainty? | domain hub first; then `ml-and-data-science`: `nlsq-core-mastery`; `bayesian-inference`: `numpyro-core-mastery`, `mcmc-diagnostics` | agent of the domain hub |
-| Are the tau, beta or mode parameters of my relaxation fit determined by the data (flat profile, huge covariance, prior-dominated)? | `ml-and-data-science`: `parameter-identifiability`; then `nlsq-core-mastery`; `bayesian-inference`: `mcmc-diagnostics` | agent of the domain hub |
-| Infer a relaxation spectrum or kinetic rates (discrete modes or continuous H(tau), regularised or Bayesian, how many modes, what to report)? | `bayesian-inference`: `relaxation-spectrum-inference`; then `constitutive-equations`, `nlsq-core-mastery`; `ml-and-data-science`: `parameter-identifiability` | agent of the domain hub |
+| Fit a relaxation curve and report honest uncertainty? | domain hub first; then `ml-and-data-science`: `jax-optimization-pro`; `bayesian-inference`: `numpyro-core-mastery`, `mcmc-diagnostics` | agent of the domain hub |
+| Are the tau, beta or mode parameters of my relaxation fit determined by the data (flat profile, huge covariance, prior-dominated)? | `ml-and-data-science`: `parameter-identifiability`; then `jax-optimization-pro`; `bayesian-inference`: `mcmc-diagnostics` | agent of the domain hub |
+| Infer a relaxation spectrum or kinetic rates (discrete modes or continuous H(tau), regularised or Bayesian, how many modes, what to report)? | `bayesian-inference`: `relaxation-spectrum-inference`; then `constitutive-equations`, `jax-optimization-pro`; `ml-and-data-science`: `parameter-identifiability` | agent of the domain hub |
 | Aging, rejuvenation, Kovacs, waiting-time dependence? | `statistical-physics-hub`: `glass-and-collective-dynamics`, `non-equilibrium-theory` | `statistical-physicist` |
 | Memory kernels, fluctuation relations, FDT violation, entropy production? | `statistical-physics-hub`: `stochastic-dynamics`, `non-equilibrium-theory`; `correlation-analysis`: `correlation-math-foundations` | `statistical-physicist` |
 | XPCS g2 or two-time map from measured data? | `correlation-analysis`: `correlation-experimental-data`, `correlation-computational-methods` | `statistical-physicist` |
@@ -34,7 +34,7 @@ Map from questions about memory, aging, and adaptive polymer networks to hubs, s
 - Aging has two halves: measuring it (g2, two-time map) is `correlation-analysis`; explaining it (waiting-time scaling, FDT violation) is `statistical-physics-hub`.
 - "Train" applied to a material is `physical-learning-systems`; applied to a software model it is `deep-learning-hub`. Neither is `reinforcement-learning`.
 - Fitting a Preisach density or a single hysteresis or Kovacs law as dynamics is `nonlinear-dynamics`; simulating interacting hysterons (return-point violations, transition graphs, multi-period cycles) is `interacting-hysteron-simulation`; how a protocol writes and reads the memory, and the learning rule, is `physical-learning-systems`.
-- Stack: JAX (Diffrax, optax, NLSQ, NumPyro with ArviZ) is `jax-computing`; Julia (SciML, Turing) is `sciml-and-diffeq` and `bayesian-inference`.
+- Stack: JAX (Diffrax, optax, Optimistix, NumPyro with ArviZ) is `jax-computing`; Julia (SciML, Turing) is `sciml-and-diffeq` and `bayesian-inference`.
 
 ## Reference files to open first (skill, then file under its references folder)
 

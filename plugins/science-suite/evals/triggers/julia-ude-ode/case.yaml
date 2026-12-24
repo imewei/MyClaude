@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: julia-ude-ode
+runs: 3
+execution:
+  prompt: "Fit a universal differential equation in Julia: a stiff relaxation ODE with a Lux neural closure and adjoint sensitivities."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:sciml-and-diffeq|julia-ml-and-dl|science-hub)"'
+    min: 1

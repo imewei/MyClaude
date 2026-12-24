@@ -1,7 +1,7 @@
 ---
 name: jax-mastery
 disable-model-invocation: true
-description: Master JAX for high-performance scientific computing. Covers functional transformations (JIT, vmap, pmap, grad), neural networks (Flax NNX), and specialized optimization (NLSQ, NumPyro). Use when writing JAX code, debugging JIT compilation, vectorizing computations with vmap, or building Flax models.
+description: Master JAX for high-performance scientific computing. Covers functional transformations (JIT, vmap, pmap, grad), neural networks (Flax NNX), and specialized optimization (Optimistix, NumPyro). Use when writing JAX code, debugging JIT compilation, vectorizing computations with vmap, or building Flax models.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -12,13 +12,15 @@ description: Master JAX for high-performance scientific computing. Covers functi
 
 # JAX Mastery
 
+> **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error. In JAX, call `jax.config.update("jax_enable_x64", True)` (NumPyro: `numpyro.enable_x64()`) before any array is created: the default is float32.
+
 Expert guide for leveraging JAX's functional paradigm for scientific research and high-performance computing.
 
 ## Expert Agent
 
 For complex implementation tasks, JAX optimization, and scientific computing workflows, delegate to the expert agent:
 
-- **`jax-pro`**: Unified specialist for Core JAX, Bayesian inference (NumPyro), Nonlinear optimization (NLSQ), and Computational Physics (JAX-MD/CFD).
+- **`jax-pro`**: Unified specialist for Core JAX, Bayesian inference (NumPyro), nonlinear optimization (Optimistix, Optax), and Computational Physics (JAX-MD/CFD).
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/jax-pro.md`
   - *Capabilities*: Production-ready JIT/vmap patterns, distributed computing (pmap/sharding), differentiable physics, and probabilistic programming.
 
@@ -32,6 +34,10 @@ For complex implementation tasks, JAX optimization, and scientific computing wor
 
 ### Efficient JIT usage
 ```python
+import jax
+
+jax.config.update("jax_enable_x64", True)
+
 @jax.jit
 def fast_step(state, x):
     # Pure function: no side effects, explicit RNG
@@ -50,7 +56,7 @@ def fast_step(state, x):
 
 ## 3. Specialized Scientific Libraries
 
-- **NLSQ**: High-performance curve fitting and non-linear least squares, optimized for GPUs.
+- **Optimistix**: root finding, minimisation and non-linear least squares in JAX (runs under JIT, vmap and on GPU).
 - **NumPyro**: Probabilistic programming and Bayesian inference built on JAX.
 - **JAX-MD / JAX-CFD**: End-to-end differentiable physics simulations.
 - **Diffrax**: Numerical differential equation solvers (ODE/SDE) with JAX.

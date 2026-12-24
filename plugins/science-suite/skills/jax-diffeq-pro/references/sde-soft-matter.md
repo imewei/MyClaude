@@ -24,6 +24,9 @@ Where:
 import diffrax
 import jax
 import jax.numpy as jnp
+import lineax as lx
+
+jax.config.update("jax_enable_x64", True)
 
 def drift(t, y, args):
     """Deterministic part: dy/dt when no noise."""
@@ -31,7 +34,8 @@ def drift(t, y, args):
 
 def diffusion(t, y, args):
     """Noise coefficient: scales Brownian motion."""
-    return args['sigma'] * jnp.ones_like(y)
+    # diagonal noise: a bare array would be read as a full (state x noise) matrix
+    return lx.DiagonalLinearOperator(args['sigma'] * jnp.ones_like(y))
 
 # Create terms
 drift_term = diffrax.ODETerm(drift)
@@ -156,7 +160,8 @@ def langevin_drift(t, position, args):
 
 def langevin_diffusion(t, position, args):
     """Thermal noise: sqrt(2 * k_B * T / γ)"""
-    return jnp.sqrt(2 * args['kT'] / args['gamma']) * jnp.ones_like(position)
+    amplitude = jnp.sqrt(2 * args['kT'] / args['gamma'])
+    return lx.DiagonalLinearOperator(amplitude * jnp.ones_like(position))
 
 # Solve Langevin equation
 terms = diffrax.MultiTerm(

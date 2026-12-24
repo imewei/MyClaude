@@ -1,6 +1,6 @@
 ---
 name: bayesian-inference
-description: Meta-orchestrator for Bayesian inference and probabilistic programming. Routes to NumPyro, Turing.jl, Pigeons parallel tempering, Bayesian UDE, Bayesian SINDy, Bayesian PINN, point-process / Hawkes, variational inference, and MCMC diagnostics skills. Holds the recipe for relaxation and kinetics parameters (positive time constants, stretched vs multi-mode fits, label switching, NLSQ warm start). Use when building probabilistic models, choosing priors, sampling multimodal posteriors, fitting Bayesian neural ODEs or PINNs, credible intervals on discovered equations, relaxation-time fits, or diagnosing convergence (R-hat, ESS, BFMI, divergences). For JIT or transformation problems inside a model use jax-computing.
+description: Meta-orchestrator for Bayesian inference and probabilistic programming. Routes to NumPyro, Turing.jl, Pigeons parallel tempering, consensus Monte Carlo (data sharding), Bayesian UDE, Bayesian SINDy, Bayesian PINN, point-process / Hawkes, variational inference, and MCMC diagnostics skills. Holds the recipe for relaxation and kinetics parameters (positive time constants, stretched vs multi-mode fits, label switching, least-squares warm start). Use when building probabilistic models, choosing priors, sampling multimodal posteriors, fitting Bayesian neural ODEs or PINNs, credible intervals on discovered equations, relaxation-time fits, or diagnosing convergence (R-hat, ESS, BFMI, divergences). For JIT or transformation problems inside a model use jax-computing.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -31,6 +31,9 @@ Turing.jl: probabilistic model design, sampler selection, embedded DiffEq + Lux 
 ### [Consensus MCMC with Pigeons](../consensus-mcmc-pigeons/SKILL.md)
 Non-reversible parallel tempering for multimodal posteriors where NUTS fails to mix.
 
+### [Consensus Monte Carlo](../consensus-monte-carlo/SKILL.md)
+Data-parallel NumPyro inference for unimodal posteriors: shard, sample under prior^(1/K), precision-weighted recombination, validity limits.
+
 ### [Bayesian UDE Workflow](../bayesian-ude-workflow/SKILL.md)
 End-to-end Bayesian Universal Differential Equations in Julia: Turing + DiffEq + Lux + warm-start + NUTS/Pigeons.
 
@@ -55,7 +58,7 @@ Posterior validation: R-hat, ESS, BFMI, trace plots, and convergence diagnostics
 > **Bayesian PINN note**: Bayesian PINNs (BPINN / BNNODE) live in `../bayesian-pinn/SKILL.md` — separated from the deterministic `../neural-pde/SKILL.md` to keep both skills under context budget. NeuralPDE uses its own internal AdvancedHMC integration that does not go through Turing.
 
 ## Relaxation and Kinetics Parameters (this skill)
-Priors for positive time constants, stretched-exponential versus multi-mode comparison, label switching, posterior predictive checks and NLSQ warm start then NUTS, for stress relaxation, DMA, XPCS/DLS `g2` and structure kinetics: `references/relaxation-kinetics-inference.md`. Model forms: `nonlinear-dynamics`, `continuum-mechanics-and-rheology`. Spectrum inversion, mode count, kinetic rates and what to report: [Relaxation Spectrum Inference](../relaxation-spectrum-inference/SKILL.md). Whether the data determine the parameters at all (profile likelihood, Fisher information): [Parameter Identifiability](../parameter-identifiability/SKILL.md).
+Priors for positive time constants, stretched-exponential versus multi-mode comparison, label switching, posterior predictive checks and a least-squares warm start then NUTS, for stress relaxation, DMA, XPCS/DLS `g2` and structure kinetics: `references/relaxation-kinetics-inference.md`. Model forms: `nonlinear-dynamics`, `continuum-mechanics-and-rheology`. Spectrum inversion, mode count, kinetic rates and what to report: [Relaxation Spectrum Inference](../relaxation-spectrum-inference/SKILL.md). Whether the data determine the parameters at all (profile likelihood, Fisher information): [Parameter Identifiability](../parameter-identifiability/SKILL.md).
 
 ## JAX Bayesian Ecosystem Map
 
@@ -81,6 +84,9 @@ What is the Bayesian inference task?
 +-- Multimodal posterior (separated modes found via mcmc-diagnostics; high R-hat is a symptom to diagnose, and agreeing chains can still miss a mode)?
 |   --> science-suite:consensus-mcmc-pigeons
 |
++-- Data too large for one sampler, posterior unimodal (divide and conquer)?
+|   --> science-suite:consensus-monte-carlo
+|
 +-- Neural ODE / UDE with posterior uncertainty (Julia Turing+DiffEq+Lux)?
 |   --> science-suite:bayesian-ude-workflow
 |
@@ -95,7 +101,7 @@ What is the Bayesian inference task?
 |
 +-- Relaxation / kinetics parameters (positive time constants, stretched-exponential
 |   vs multi-mode, label switching, XPCS g2 or DMA fits)?
-|   --> references/relaxation-kinetics-inference.md in this skill, then science-suite:nlsq-core-mastery
+|   --> references/relaxation-kinetics-inference.md in this skill, then science-suite:jax-optimization-pro
 |       (point fit), numpyro-core-mastery (or turing-model-design) and mcmc-diagnostics;
 |       spectrum or mode count --> science-suite:relaxation-spectrum-inference;
 |       are the parameters determined at all --> science-suite:parameter-identifiability
@@ -127,6 +133,7 @@ What is the Bayesian inference task?
 | NumPyro models, NUTS, basic SVI setup | `science-suite:numpyro-core-mastery` |
 | Turing.jl, Julia samplers | `science-suite:turing-model-design` |
 | Multimodal posterior, parallel tempering | `science-suite:consensus-mcmc-pigeons` |
+| Data-parallel posterior (consensus Monte Carlo) | `science-suite:consensus-monte-carlo` |
 | Bayesian neural ODE / UDE (Julia) | `science-suite:bayesian-ude-workflow` |
 | Bayesian neural ODE / UDE (Python / JAX) | `science-suite:bayesian-ude-jax` |
 | Bayesian SINDy with credible intervals | `science-suite:bayesian-sindy-workflow` |
@@ -139,7 +146,7 @@ What is the Bayesian inference task?
 
 - [ ] Run MCMC diagnostics (`science-suite:mcmc-diagnostics`) on every posterior before interpreting results
 - [ ] Verify R-hat < 1.01, bulk and tail ESS > 400 per parameter, BFMI > 0.3 and no unexplained divergences before reporting
-- [ ] Where the model has a least-squares objective, an NLSQ warm start can seed chains; otherwise use model-appropriate, dispersed initializations (a single shared start can hide separated modes)
+- [ ] Where the model has a least-squares objective, a least-squares warm start can seed chains; otherwise use model-appropriate, dispersed initializations (a single shared start can hide separated modes)
 - [ ] Check prior predictive distribution before running inference
 - [ ] Validate posterior predictive against held-out data
 - [ ] Prefer NumPyro for GPU-accelerated large-scale inference; Turing.jl for Julia workflows
@@ -151,4 +158,4 @@ What is the Bayesian inference task?
 
 ## Further reading in this skill
 
-- `references/relaxation-kinetics-inference.md`: observation models, priors, label switching, model comparison, posterior predictive checks, diagnostics, NLSQ warm start then NUTS (NumPyro sketch). Open it for any relaxation, aging or kinetics fit.
+- `references/relaxation-kinetics-inference.md`: observation models, priors, label switching, model comparison, posterior predictive checks, diagnostics, least-squares warm start then NUTS (NumPyro sketch). Open it for any relaxation, aging or kinetics fit.

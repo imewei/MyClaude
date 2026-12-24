@@ -57,6 +57,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+torch.set_default_dtype(torch.float64)
+
 def conv2d_manual(input: torch.Tensor,
                  weight: torch.Tensor,
                  bias: torch.Tensor = None,
@@ -113,7 +115,8 @@ def conv2d_manual(input: torch.Tensor,
 # Use PyTorch built-in (much faster)
 conv = nn.Conv2d(in_channels=3, out_channels=64,
                 kernel_size=3, stride=1, padding=1)
-output = conv(input)
+x = torch.randn(8, 3, 32, 32)
+output = conv(x)
 ```
 
 ### Output Dimension Calculation
@@ -454,7 +457,7 @@ def scaled_dot_product_attention(Q: torch.Tensor,
     d_k = Q.size(-1)
 
     # Compute attention scores
-    scores = torch.matmul(Q, K.transpose(-2, -1)) / torch.sqrt(torch.tensor(d_k, dtype=torch.float32))
+    scores = torch.matmul(Q, K.transpose(-2, -1)) / torch.sqrt(torch.tensor(d_k, dtype=torch.float64))
 
     # Apply mask (set masked positions to -inf)
     if mask is not None:
@@ -533,7 +536,7 @@ class MultiHeadAttention(nn.Module):
         # Now: (batch, num_heads, seq_len, d_k)
 
         # Scaled dot-product attention
-        scores = torch.matmul(Q, K.transpose(-2, -1)) / torch.sqrt(torch.tensor(self.d_k, dtype=torch.float32))
+        scores = torch.matmul(Q, K.transpose(-2, -1)) / torch.sqrt(torch.tensor(self.d_k, dtype=torch.float64))
 
         if mask is not None:
             scores = scores.masked_fill(mask.unsqueeze(1) == 0, float('-inf'))

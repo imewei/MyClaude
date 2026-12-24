@@ -1,5 +1,7 @@
 # Advanced Inference Skills
 
+> **Precision.** Call `jax.config.update("jax_enable_x64", True)` (NumPyro: `numpyro.enable_x64()`) before any array is created. Fragments without imports assume it.
+
 This reference covers HMC/NUTS internals, mass matrix tuning, divergence diagnosis, reparameterization, and simulation-based inference with Diffrax.
 
 ## HMC & NUTS Internals
@@ -97,7 +99,10 @@ def estimate_mass_matrix(samples, method='diagonal'):
 ### Blackjax Window Adaptation
 
 ```python
+import jax
 import blackjax
+
+jax.config.update("jax_enable_x64", True)
 
 # Window adaptation tunes both step_size and mass_matrix
 warmup = blackjax.window_adaptation(
@@ -216,7 +221,10 @@ sigma = numpyro.deterministic('sigma', jnp.exp(log_sigma))
 ### Cholesky for Covariance Matrices
 
 ```python
+import jax
 from numpyro.distributions import LKJCholesky
+
+jax.config.update("jax_enable_x64", True)
 
 def multivariate_model(data):
     n_dims = data.shape[1]

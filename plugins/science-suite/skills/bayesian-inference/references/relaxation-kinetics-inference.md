@@ -1,6 +1,6 @@
 # Bayesian Inference for Relaxation and Kinetics Parameters
 
-Reference for **bayesian-inference**. Parameters with uncertainty for relaxation curves and kinetic laws: stretched-exponential and multi-mode fits of stress relaxation, DMA/oscillatory moduli, DLS/XPCS `g2`, and structure-kinetics rates. Sampler mechanics are in `numpyro-core-mastery` (NumPyro) and `turing-model-design` (Turing); the diagnostics in `mcmc-diagnostics`; the model classes in `nonlinear-dynamics/references/history-dependent-models.md`; discovering the functional form in `equation-discovery`. Point fits come first (NLSQ, section 7); this file is about what to do after.
+Reference for **bayesian-inference**. Parameters with uncertainty for relaxation curves and kinetic laws: stretched-exponential and multi-mode fits of stress relaxation, DMA/oscillatory moduli, DLS/XPCS `g2`, and structure-kinetics rates. Sampler mechanics are in `numpyro-core-mastery` (NumPyro) and `turing-model-design` (Turing); the diagnostics in `mcmc-diagnostics`; the model classes in `nonlinear-dynamics/references/history-dependent-models.md`; discovering the functional form in `equation-discovery`. Point fits come first (least squares, section 7); this file is about what to do after.
 
 ## 1. Observation models
 
@@ -107,18 +107,19 @@ Use at least 4 chains, dispersed initial values, and report all of the following
 
 With label switching or merging modes, compute R-hat and ESS on permutation-invariant quantities (`G(t)` at selected times, the weighted mean `log tau`), not on `tau_i`.
 
-## 7. NLSQ warm start, then NUTS
+## 7. Least-squares warm start, then NUTS
 
-1. **NLSQ point fit** in a bounded, log-parameterised model on a log-time grid (`from nlsq import fit`; `popt, pcov = fit(f, xdata, ydata, p0=p0, bounds=(lo, hi))`, `f` written with `jax.numpy`; `workflow="auto_global"` runs a multi-start and requires `bounds`; see `nlsq-core-mastery`). Multi-modal landscapes are normal for sums of exponentials: start from several log-spaced `tau` guesses and keep the lowest cost.
+1. **Least-squares point fit** of a log-parameterised model on a log-time grid with `optimistix.least_squares` and `LevenbergMarquardt` (bounds by reparameterisation, covariance from the Jacobian; code in `jax-optimization-pro/references/relaxation-fits.md`). Multi-modal landscapes are normal for sums of exponentials: start from several log-spaced `tau` guesses and keep the lowest cost.
 2. **Read `pcov`** as an identifiability screen: a singular or huge covariance, or two `tau` that merge, means too many modes. Reduce `M` or fix parameters before sampling.
-3. **Initialise NUTS** from the NLSQ solution (`NUTS(model, init_strategy=init_to_value(values=...), dense_mass=True, target_accept_prob=0.9)`) to skip long warm-up. All chains then share one start, which can hide separated modes: also run a check with the default dispersed initialisation, or give each chain a different NLSQ local optimum. `MCMC.run(init_params=...)` takes UNCONSTRAINED values for a model kernel, whereas `init_to_value` takes constrained site values: map each NLSQ optimum with `numpyro.infer.util.unconstrain_fn` and stack along a leading chain axis (`unconstrain_fn(model, model_args, model_kwargs, params)`, an experimental NumPyro interface; read in the source, not run).
-4. **Do not treat NLSQ error bars as the answer.** They are local, symmetric and positive-parameter-blind; use them only to size priors and initial values.
+3. **Initialise NUTS** from the least-squares solution (`NUTS(model, init_strategy=init_to_value(values=...), dense_mass=True, target_accept_prob=0.9)`) to skip long warm-up. All chains then share one start, which can hide separated modes: also run a check with the default dispersed initialisation, or give each chain a different least-squares local optimum. `MCMC.run(init_params=...)` takes UNCONSTRAINED values for a model kernel, whereas `init_to_value` takes constrained site values: map each least-squares optimum with `numpyro.infer.util.unconstrain_fn` and stack along a leading chain axis (`unconstrain_fn(model, model_args, model_kwargs, params)`, an experimental NumPyro interface; read in the source, not run).
+4. **Do not treat least-squares error bars as the answer.** They are local, symmetric and positive-parameter-blind; use them only to size priors and initial values.
 5. **Report** the diagnostics table, posterior predictive checks and permutation-invariant summaries.
 
 ```python
 # illustrative, not run
 import jax, jax.numpy as jnp, numpyro, numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS, init_to_value
+numpyro.enable_x64()                                   # float64; before any array is created
 
 def model(t, log_y=None, M=2):                      # y = G(t)/G(0); fractions sum to 1, last one is G_inf
     lo, hi = jnp.log(t.min()), jnp.log(t.max())
@@ -131,10 +132,10 @@ def model(t, log_y=None, M=2):                      # y = G(t)/G(0); fractions s
     numpyro.deterministic("mean_log_tau", (w[:M] * log_tau).sum() / w[:M].sum()) # permutation-invariant summary
     numpyro.sample("obs", dist.Normal(jnp.log(y), sigma), obs=log_y)
 
-kernel = NUTS(model, init_strategy=init_to_value(values=nlsq_values),   # nlsq_values: dict keyed by site names (log_tau1, gap, w, sigma)
+kernel = NUTS(model, init_strategy=init_to_value(values=fit_values),   # fit_values: dict keyed by site names (log_tau1, gap, w, sigma)
               dense_mass=True, target_accept_prob=0.9)
 mcmc = MCMC(kernel, num_warmup=1000, num_samples=2000, num_chains=4)
-mcmc.run(jax.random.PRNGKey(0), t, log_y=jnp.log(y_obs), M=2)
+mcmc.run(jax.random.PRNGKey(0), t, log_y=jnp.log(y_obs), M=2, extra_fields=("energy",))
 ```
 
 ## 8. Pitfalls
@@ -147,7 +148,7 @@ mcmc.run(jax.random.PRNGKey(0), t, log_y=jnp.log(y_obs), M=2)
 | LOO on one curve | Flexible model preferred | Compare on held-out curves or protocols |
 | Reporting `<tau>` as the timescale | Depends on the tail model | Report the 1/e time; state tail assumptions |
 | Stationary kernel on aging data | `tau` drifts between windows | Model `t_w` dependence |
-| Single shared start | Misses separated modes | Dispersed starts or several NLSQ optima |
-| NLSQ `pcov` as uncertainty | Symmetric, local error bars | Posterior from NUTS |
+| Single shared start | Misses separated modes | Dispersed starts or several least-squares optima |
+| Least-squares `pcov` as uncertainty | Symmetric, local error bars | Posterior from NUTS |
 
 See also: [relaxation-spectrum-inference](../../relaxation-spectrum-inference/SKILL.md) (relaxation spectra, mode count and kinetic rates, and what to report); [parameter-identifiability](../../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters).

@@ -38,6 +38,8 @@ sampler.run(5000)                              # 5000 Metropolis steps in path s
 # illustrative, not run
 import jax, jax.numpy as jnp, jax.random as jr
 
+jax.config.update("jax_enable_x64", True)
+
 def simulate_one(step_fn, x0, n_steps, key):
     keys = jr.split(key, n_steps)
     return jax.lax.scan(step_fn, x0, keys)

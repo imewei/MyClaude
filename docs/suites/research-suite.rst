@@ -3,7 +3,7 @@ Research Suite
 
 Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), and ``research-practice`` (general methodology hub).
 
-**Version:** 4.1.1 | **2 Agents** | **2 Registered Commands** | **5 Registered Skills → 15 Sub-skills** | **4 Hook Events**
+**Version:** 4.1.2 | **2 Agents** | **2 Registered Commands** | **5 Registered Skills → 15 Sub-skills** | **4 Hook Events**
 
 Created in v3.4.0 by extracting ``research-expert`` plus 5 methodology skills from ``science-suite`` and adding the research-spark pipeline (new orchestrator + 7 stage-specialist skills + ``_research-commons`` resource hub).
 
@@ -13,12 +13,12 @@ Agents
 .. agent:: research-expert
    :description: Unified specialist for research methodology, evidence synthesis (PRISMA/GRADE), statistical-rigor assessment, IMRaD structuring, paper-to-code reproduction, and publication-quality visualization. For one-off methodology tasks, not pipeline-driven work.
    :model: opus
-   :version: 4.1.1
+   :version: 4.1.2
 
 .. agent:: research-spark-orchestrator
    :description: Autonomous driver for the research-spark refinement pipeline (9-stage pipeline to a research concept note + optional theory and prototype tracks). Owns ``_state.yaml``, enforces the artifact contract, asks the parent session to dispatch fresh artifact-only reviewers for Stage 4 Pass B, Stage 5 and Stage 9 (a sub-agent cannot spawn sub-agents).
    :model: opus
-   :version: 4.1.1
+   :version: 4.1.2
 
 Commands
 --------

@@ -18,6 +18,8 @@ from jax import random
 from numpyro.diagnostics import summary
 from numpyro.infer import MCMC, NUTS, Predictive
 
+numpyro.enable_x64()  # float64; the default is float32
+
 # ============================================================================
 # STEP 1: DEFINE YOUR MODEL
 # ============================================================================
@@ -187,7 +189,7 @@ def check_diagnostics(mcmc):
     print("CONVERGENCE DIAGNOSTICS")
     print("=" * 70)
 
-    posterior_samples = mcmc.get_samples()
+    posterior_samples = mcmc.get_samples(group_by_chain=True)  # summary needs chains
     summary_dict = summary(posterior_samples, prob=0.95)
 
     all_good = True

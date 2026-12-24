@@ -151,7 +151,10 @@ def he_init(fan_in, fan_out):
 
 #### 4. Batch Normalization
 ```python
+import torch
 import torch.nn as nn
+
+torch.set_default_dtype(torch.float64)
 
 class BatchNormBlock(nn.Module):
     def __init__(self, num_features):
@@ -253,6 +256,8 @@ But with factor 2.0 per layer:
 #### 1. Gradient Clipping (Essential!)
 ```python
 import torch
+
+torch.set_default_dtype(torch.float64)
 
 # Clip by global norm (most common)
 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
@@ -369,7 +374,10 @@ If x = Wx + b < 0 for all inputs:
 
 #### 1. Leaky ReLU
 ```python
+import torch
 import torch.nn as nn
+
+torch.set_default_dtype(torch.float64)
 
 # Standard ReLU (can die)
 relu = nn.ReLU()
@@ -413,7 +421,7 @@ def check_dead_neurons(model, data_loader):
     # Register hooks
     def hook(name):
         def fn(module, input, output):
-            activations[name].append((output == 0).float().mean().item())
+            activations[name].append((output == 0).double().mean().item())
         return fn
 
     hooks = []

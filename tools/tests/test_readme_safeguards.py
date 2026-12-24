@@ -109,7 +109,7 @@ BENIGN_FIXTURES: list[tuple[str, str]] = [
         (
             "A Bayesian parameter estimation framework for small-angle "
             "X-ray scattering (SAXS) data, built with NumPyro and JAX. "
-            "Uses NLSQ warm-start followed by NUTS sampling for efficient "
+            "Uses a least-squares warm-start followed by NUTS sampling for efficient "
             "inference."
         ),
     ),

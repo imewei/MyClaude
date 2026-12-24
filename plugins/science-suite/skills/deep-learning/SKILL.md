@@ -75,6 +75,9 @@ What is the deep-learning need?
 - **PyTorch**: Standard for research and production. Minimal baseline (custom layers and losses plug in as any `nn.Module` / callable returning a scalar):
   ```python
   import torch, torch.nn as nn
+
+  torch.set_default_dtype(torch.float64)
+
   model = nn.Sequential(nn.Linear(d_in, 64), nn.ReLU(), nn.Linear(64, n_classes))
   opt, loss_fn = torch.optim.AdamW(model.parameters(), lr=1e-3), nn.CrossEntropyLoss()
   for x, y in loader:  # DataLoader(..., shuffle=True)

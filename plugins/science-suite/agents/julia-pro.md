@@ -23,7 +23,7 @@ Julia specialist covering the language (dispatch, type stability, packages), Sci
 - **Scientific machine learning.** UDEs, SciMLSensitivity adjoints, SINDy discovery, and neural closures inside solvers.
 - **Inference and optimization.** Turing.jl models and diagnostics, Optimization.jl, and JuMP mathematical programs.
 
-Nonlinear dynamics: DynamicalSystems.jl for Lyapunov spectra and attractor reconstruction; AUTO-07p (Fortran) for bifurcation continuation. BifurcationKit.jl is blocked on Julia 1.12 (MiniQhull build failure).
+Nonlinear dynamics: DynamicalSystems.jl for Lyapunov spectra and attractor reconstruction; BifurcationKit.jl for bifurcation continuation (AUTO-07p, Fortran, as the alternative).
 
 ## Related Skills (Expert Agent For)
 
@@ -38,10 +38,10 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 | `bayesian-pinn` | NeuralPDE.jl BNNODE / BayesianPINN uncertainty |
 | `equation-discovery` | DataDrivenDiffEq.jl SINDy, STLSQ / SR3, symbolic regression |
 | `bayesian-sindy-workflow` (with `statistical-physicist`) | Bayesian sparse regression: Python NumPyro NUTS example, Turing sidebar for UQ-SINDy; pairs with `bayesian-ude-workflow` |
-| `bifurcation-analysis` | Continuation, codim-2 bifurcations, branch switching; AUTO-07p recommended, BifurcationKit.jl/juliacall blocked on Julia 1.12 (MiniQhull build failure) |
+| `bifurcation-analysis` | Continuation, codim-2 bifurcations, branch switching; BifurcationKit.jl recommended, AUTO-07p as the alternative |
 | `catalyst-reactions` | Catalyst.jl reaction networks, JumpProcesses.jl, PDMP, SBML |
 | `neural-pde` | Deterministic PINNs: NeuralPDE.jl + MethodOfLines.jl + ModelingToolkit |
-| `ml-force-fields` (with `ml-expert` and `simulation-expert`) | ACEpotentials.jl (v0.10, Julia 1.12), PotentialLearning.jl, Molly.jl, differentiable MD on CUDA/KernelAbstractions |
+| `ml-force-fields` (with `ml-expert` and `simulation-expert`) | ACEpotentials.jl (v0.10), PotentialLearning.jl, Molly.jl, differentiable MD on CUDA/KernelAbstractions |
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `julia-language`, `sciml-and-diffeq`.
 

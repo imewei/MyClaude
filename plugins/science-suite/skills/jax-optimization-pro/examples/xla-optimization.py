@@ -11,6 +11,8 @@ from functools import partial
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 # =============================================================================
 # Pattern 1: Avoiding Recompilation
 # =============================================================================

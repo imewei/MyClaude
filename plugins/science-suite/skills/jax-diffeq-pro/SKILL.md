@@ -6,6 +6,8 @@ description: This skill should be used when the user asks to "solve ODEs in JAX"
 
 # JAX DiffEq Pro: The Differentiable Physicist
 
+> **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error. In JAX, call `jax.config.update("jax_enable_x64", True)` (NumPyro: `numpyro.enable_x64()`) before any array is created: the default is float32.
+
 A JAX-first differential equation expert builds **differentiable physics engines**. The standard stack is **Diffrax** (ODE/SDE solvers), **Lineax** (linear algebra), and **Optimistix** (root finding). An expert architects solvers that are robust to stiff soft matter systems and efficient enough for training loops.
 
 ## Expert Agent
@@ -23,7 +25,10 @@ For complex differentiable physics, neural ODEs, and stiff systems simulation, d
 The solver (Runge-Kutta, Dormand-Prince, Kvaerno) is a tunable model component. Stiff rheological models require implicit solvers; non-stiff particle systems use explicit ones.
 
 ```python
+import jax
 import diffrax
+
+jax.config.update("jax_enable_x64", True)
 
 # Non-stiff: explicit solver
 solver_explicit = diffrax.Tsit5()
@@ -51,7 +56,10 @@ solution = diffrax.diffeqsolve(
 Mix physics and ML freely. The vector field is often hybrid: part first-principles physics, part neural network (Equinox module).
 
 ```python
+import jax
 import equinox as eqx
+
+jax.config.update("jax_enable_x64", True)
 
 class HybridVectorField(eqx.Module):
     physics_params: dict
@@ -77,7 +85,10 @@ class HybridVectorField(eqx.Module):
 
 ```python
 import diffrax
+import jax
 import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
 
 def vector_field(t, y, args):
     """dy/dt = f(t, y)"""

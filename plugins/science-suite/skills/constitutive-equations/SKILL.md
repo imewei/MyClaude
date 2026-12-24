@@ -1,7 +1,7 @@
 ---
 name: constitutive-equations
 disable-model-invocation: true
-description: Constitutive modeling — linear elasticity, hyperelasticity (Neo-Hookean, Mooney-Rivlin, Ogden), viscoelasticity (Maxwell, Kelvin-Voigt, Prony series), relaxation-spectrum inversion, Kohlrausch, Havriliak-Negami and fractional forms, and history-dependent models (thixotropy structure kinetics, Mullins-type softening, bond lifetime to modulus). Use when selecting or fitting a stress-strain or relaxation law, getting honest uncertainty on relaxation times (NLSQ, NumPyro), or modeling memory in associative networks. Master curves go to harmonic-response-superposition; LAOS data to dma-rheology.
+description: Constitutive modeling — linear elasticity, hyperelasticity (Neo-Hookean, Mooney-Rivlin, Ogden), viscoelasticity (Maxwell, Kelvin-Voigt, Prony series), relaxation-spectrum inversion, Kohlrausch, Havriliak-Negami and fractional forms, and history-dependent models (thixotropy structure kinetics, Mullins-type softening, bond lifetime to modulus). Use when selecting or fitting a stress-strain or relaxation law, getting honest uncertainty on relaxation times (Optimistix, NumPyro), or modeling memory in associative networks. Master curves go to harmonic-response-superposition; LAOS data to dma-rheology.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -38,7 +38,7 @@ The hyperelastic energies above (Neo-Hookean, Mooney-Rivlin, Ogden) assume incom
 
 1. Convert time-domain relaxation modulus or frequency-domain storage/loss modulus (from `science-suite:dma-rheology`) to the target quantity.
 2. Choose the number of Prony terms (start with 3-5; more terms fit better but risk overfitting — check residuals, not just R²). Prefer a fixed log-spaced τ grid (2-3 per decade, linear non-negative fit) over free τᵢ; see the next section.
-3. Fit `Gᵢ`, `τᵢ` (and `G_∞`, or fix it to the measured equilibrium modulus) via nonlinear least squares with `Gᵢ ≥ 0`, `G_∞ ≥ 0`, `τᵢ > 0` (delegate large-scale fits to `jax-pro`'s NLSQ domain; API in `science-suite:nlsq-core-mastery`). Fit G' and G'' together, in relative (log) residuals, because moduli span decades.
+3. Fit `Gᵢ`, `τᵢ` (and `G_∞`, or fix it to the measured equilibrium modulus) via nonlinear least squares with `Gᵢ ≥ 0`, `G_∞ ≥ 0`, `τᵢ > 0` (delegate large-scale fits to `jax-pro`; recipe in `science-suite:jax-optimization-pro`). Fit G' and G'' together, in relative (log) residuals, because moduli span decades.
 4. Validate: reconstructed G'(ω)/G''(ω) should match the measured data across the full frequency range, not just where fit weight was concentrated.
 5. Report functionals with intervals, not individual `τᵢ` (below).
 
@@ -70,7 +70,7 @@ Each row parametrises H and is not a mechanism; none is more true than a regular
 ## Honest Uncertainty on Relaxation Times
 
 1. Parametrise `log τ`, `log g`; weight residuals relatively.
-2. NLSQ covariance `s²(JᵀJ)⁻¹` holds only for an identifiable fit; singular values of J spread over many decades, τ leaving the data window, or merging modes mean it understates the uncertainty. Use a profile likelihood or bootstrap.
+2. A least-squares covariance `s²(JᵀJ)⁻¹` holds only for an identifiable fit; singular values of J spread over many decades, τ leaving the data window, or merging modes mean it understates the uncertainty. Use a profile likelihood or bootstrap.
 3. Bootstrap residuals or repeats on a fixed grid; report intervals on functionals (η₀, ⟨τ⟩, G(t), loss peak). It covers noise only: repeat with other grids, penalties and forms and report the spread.
 4. Bayesian (NumPyro, ArviZ): a random-walk prior on `log g` on a fixed grid gives a posterior band on H(τ) that widens outside the data window, the honest answer. Order free τ (cumulative positive increments) against label switching. Report R-hat, ESS, BFMI, divergences; choose the mode count by predictive score.
 5. Kohlrausch: τ_K and β are correlated; report ⟨τ⟩. Across temperature, propagate each interval into the Arrhenius or WLF fit.

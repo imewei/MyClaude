@@ -2,45 +2,39 @@
 
 Reference for **network-coupled-dynamics**: implementation code moved out of `SKILL.md` to keep the skill lean. Equations, the master stability function, definitions and pitfalls stay in `SKILL.md`.
 
-> **[verify]** The Julia blocks use the older `ODEVertex` / `StaticEdge` / `network_dynamics` interface, believed to match NetworkDynamics.jl 0.8.x; later releases changed the API (version boundary from memory, not confirmed here). Pin `NetworkDynamics = "0.8"` or check the current documentation before running. All blocks are illustrative and were not run here, except the numpy snippet in the bimodal-detection section (run on synthetic data).
+> **[verify]** The Julia graph blocks (Kuramoto, SIR) use the `VertexModel` / `EdgeModel` / `Network` interface; the older `ODEVertex` / `network_dynamics` one is gone. Their right-hand sides were checked against dense adjacency-matrix formulas. The other blocks are illustrative and were not run here, except the numpy snippet in the bimodal-detection section (run on synthetic data).
 
 ## Kuramoto on a graph: Julia (NetworkDynamics.jl)
 
 ```julia
 using NetworkDynamics, OrdinaryDiffEq, Graphs, Statistics, Random
-Random.seed!(0)   # explicit seed: graph rewiring and natural frequencies use the global RNG
+rng = Xoshiro(0)   # explicit seed: graph rewiring, natural frequencies, initial phases
 
-function kuramoto_vertex!(dv, v, edges, p, t)
-    omega = p[1]
-    dv[1] = omega
-    for e in edges
-        dv[1] += e[1]  # sum coupling from edges
-    end
+# The edge output is the flow into the destination; AntiSymmetric hands the source its negative
+function kuramoto_edge!(e_dst, θ_src, θ_dst, (K,), t)
+    e_dst[1] = K * sin(θ_src[1] - θ_dst[1])
 end
 
-function kuramoto_edge!(e, v_s, v_d, p, t)
-    K = p[1]
-    e[1] = K * sin(v_d[1] - v_s[1])
+function kuramoto_vertex!(dθ, θ, esum, (ω,), t)   # esum: sum of the incident edge outputs
+    dθ[1] = ω + esum[1]
 end
 
-vert = ODEVertex(; f=kuramoto_vertex!, dim=1)
-edge = StaticEdge(; f=kuramoto_edge!, dim=1, coupling=:antisymmetric)
+vertex = VertexModel(; f = kuramoto_vertex!, g = StateMask(1:1), sym = [:θ], psym = [:ω])
+edge = EdgeModel(; g = AntiSymmetric(kuramoto_edge!), outsym = [:flow], psym = [:K])
 
-g = watts_strogatz(100, 6, 0.3)
-nd = network_dynamics(vert, edge, g)
+g = watts_strogatz(100, 6, 0.3; rng)
+nw = Network(g, vertex, edge)
 
-# Natural frequencies from Lorentzian
-omega = tan.(pi .* (rand(nv(g)) .- 0.5))
-p_v = [(w,) for w in omega]
-p_e = [(0.5,) for _ in edges(g)]
+s0 = NWState(nw)
+s0.v[:, :θ] = 2π .* rand(rng, nv(g))
+s0.p.v[:, :ω] = tan.(π .* (rand(rng, nv(g)) .- 0.5))   # Lorentzian natural frequencies
+s0.p.e[:, :K] .= 0.5
 
-theta0 = 2pi .* rand(nv(g))
-prob = ODEProblem(nd, theta0, (0.0, 50.0), (p_v, p_e))
-sol = solve(prob, Tsit5(); saveat=0.1)
+prob = ODEProblem(nw, uflat(s0), (0.0, 50.0), pflat(s0.p))
+sol = solve(prob, Tsit5(); saveat = 0.1)
 
-# Order parameter
-R(theta) = abs(mean(exp.(im .* theta)))
-R_t = [R(sol[:, i]) for i in 1:size(sol, 2)]
+theta_history = Array(sol)                                  # N × T: one state per vertex
+R_t = [abs(mean(cis, θ)) for θ in eachcol(theta_history)]   # order parameter
 ```
 
 ## Kuramoto on a graph: JAX (large-scale GPU)
@@ -49,6 +43,8 @@ R_t = [R(sol[:, i]) for i in 1:size(sol, 2)]
 import jax
 import jax.numpy as jnp
 from functools import partial
+
+jax.config.update("jax_enable_x64", True)
 
 @jax.jit
 def kuramoto_rhs(theta, t, L_data, L_indices, K, omega):
@@ -135,21 +131,39 @@ def detect_chimera(R_local_snapshot, prominence=0.3, bins=30):
 # growth rate is beta*lambda_max(A) - gamma and the threshold is beta/gamma > 1/lambda_max(A).
 # Neither the configuration-model threshold T(<k^2> - <k>)/<k> > 1 nor the heterogeneous mean-field R_0
 # in SKILL.md describes what this code reproduces.
-function sir_vertex!(dv, v, edges, p, t)
-    beta, gamma = p
-    S, I, R = v[1], v[2], v[3]
-    infection_pressure = sum(e[1] for e in edges; init=0.0)
-    dv[1] = -beta * S * infection_pressure   # dS/dt
-    dv[2] =  beta * S * infection_pressure - gamma * I  # dI/dt
-    dv[3] =  gamma * I                       # dR/dt
+using NetworkDynamics, OrdinaryDiffEq, Graphs, Random
+
+function sir_vertex!(dv, v, esum, (β, γ), t)
+    S, I, R = v
+    pressure = esum[1]                  # Σ_j A_ij I_j
+    dv[1] = -β * S * pressure           # dS/dt
+    dv[2] =  β * S * pressure - γ * I   # dI/dt
+    dv[3] =  γ * I                      # dR/dt
 end
 
-function sir_edge!(e, v_s, v_d, p, t)
-    e[1] = v_s[2]  # pass infected fraction of source
+function sir_edge!(e_dst, v_src, v_dst, p, t)
+    e_dst[1] = v_src[1]                 # infected fraction of the source (the vertex output)
 end
 
-sir_v = ODEVertex(; f=sir_vertex!, dim=3)
-sir_e = StaticEdge(; f=sir_edge!, dim=1, coupling=:directed)
+sir_v = VertexModel(; f = sir_vertex!, g = StateMask(2:2), sym = [:S, :I, :R], psym = [:β, :γ])
+sir_e = EdgeModel(; g = Directed(sir_edge!), outsym = [:I_src])
+
+# Directed edges carry one way only: an undirected contact graph needs one edge in each direction
+contacts = SimpleDiGraph(watts_strogatz(100, 6, 0.3; rng = Xoshiro(0)))
+nw = Network(contacts, sir_v, sir_e)
+
+s0 = NWState(nw)
+s0.v[:, :S] .= 1.0
+s0.v[:, :I] .= 0.0
+s0.v[:, :R] .= 0.0
+s0.v[1, :S] = 0.99
+s0.v[1, :I] = 0.01
+s0.p.v[:, :β] .= 0.3
+s0.p.v[:, :γ] .= 0.5
+
+prob = ODEProblem(nw, uflat(s0), (0.0, 50.0), pflat(s0.p))
+sol = solve(prob, Tsit5())
+I_t = reduce(hcat, sol[vidxs(nw, :, :I)])   # N × T infected fractions
 ```
 
 ## Weighted Laplacian: JAX (sparse BCOO)
@@ -158,6 +172,8 @@ sir_e = StaticEdge(; f=sir_edge!, dim=1, coupling=:directed)
 import jax
 import jax.numpy as jnp
 from jax.experimental.sparse import BCOO
+
+jax.config.update("jax_enable_x64", True)
 
 def build_sparse_laplacian(edge_list, weights, n_nodes):
     """Construct graph Laplacian as BCOO sparse matrix from edge list."""

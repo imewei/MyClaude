@@ -18,7 +18,10 @@ Advanced solver engineering, step size control, implicit methods, Lineax integra
 
 ```python
 import diffrax
+import jax
 import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
 
 def detect_stiffness_heuristic(jacobian_fn, y0):
     """Estimate stiffness from eigenvalue spread."""
@@ -157,7 +160,10 @@ Find steady states without time integration.
 
 ```python
 import optimistix as optx
+import jax
 import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
 
 def residual(y, args):
     """Steady state: dy/dt = 0"""
@@ -344,6 +350,8 @@ def solve_with_yield(vector_field, y0, args):
 
 ```python
 import jax
+
+jax.config.update("jax_enable_x64", True)
 
 @jax.jit
 def simulate(y0, args):

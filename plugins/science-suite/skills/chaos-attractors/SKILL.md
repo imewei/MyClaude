@@ -71,8 +71,12 @@ lambdas = lyapunovspectrum(ds, 10000)  # all exponents
 ### Convergence Tracking
 
 ```julia
-lambdas = lyapunovspectrum(ds, 10000; show_convergence=true)
-# Monitor convergence: values should stabilize within 1% over last 20% of steps
+# lyapunovspectrum has no convergence flag: repeat with longer runs and compare
+for N in (2_500, 5_000, 10_000)
+    println(N, " => ", lyapunovspectrum(ds, N; Ttr = 100))
+end
+# Accept when the last two lengths agree within your tolerance. Use an absolute one:
+# a flow has a zero exponent, so a relative change means nothing there.
 ```
 
 ### Kaplan-Yorke Dimension
@@ -99,8 +103,9 @@ tau = estimate_delay(x, "mi_min")   # first minimum of mutual information
 ### Step 2: Estimate Embedding Dimension
 
 ```julia
-d = estimate_dimension(x, tau)   # Cao's method (false nearest neighbors)
-# Returns optimal embedding dimension d
+E1 = delay_afnn(x, tau, 1:8)   # Cao's method: E₁(d) levels off near 1 once d is large enough
+d = findfirst(i -> abs(E1[i+1] - E1[i]) <= 0.05 && E1[i] > 0.5, 1:length(E1)-1)
+# d === nothing: no convergence (noise, or too short a series); plot E1
 ```
 
 ### Step 3: Embed
@@ -117,10 +122,10 @@ Y = embed(x, d, tau)   # returns StateSpaceSet of delay vectors
 ### Correlation Dimension (Grassberger-Procaccia)
 
 ```julia
-radii = 10 .^ range(-3, 0, length=30)
-Dc = correlationdimension(data, radii)
-# C(r) ~ r^{D_c} in the scaling region
-# Plot log(C(r)) vs log(r) to identify linear scaling region
+radii = estimate_boxsizes(data)                       # log-spaced radii over the data's scales
+C = correlationsum(data, radii; w = 10)               # Theiler window w skips time-correlated neighbours
+Dc = grassberger_proccacia_dim(data, radii; w = 10)   # slope of the linear region of log C vs log r
+# C(r) ~ r^{D_c}: plot log C against log radii and check that the linear region is real
 ```
 
 ### Generalized Dimensions
@@ -155,8 +160,8 @@ R = RecurrenceMatrix(data, epsilon)   # epsilon = recurrence threshold
 | Laminarity | LAM | Low for chaos, high for intermittency |
 
 ```julia
-rqa = rqa(R)
-# Access: rqa.RR, rqa.DET, rqa.Lmax, rqa.ENTR, rqa.LAM
+res = rqa(R)   # not `rqa = rqa(R)`, which would shadow the function
+# Access: res.RR, res.DET, res.Lmax, res.ENTR, res.LAM
 ```
 
 **Threshold selection**: Choose epsilon so that RR is between 1-5%. Too large masks structure; too small yields sparse matrix.
@@ -165,6 +170,7 @@ rqa = rqa(R)
 
 ```julia
 plane = (3, 27.0)   # intersect z = 27.0 (variable index, value)
+# ds: a continuous system such as the Lorenz CoupledODEs above (not the Hénon map)
 psos = poincaresos(ds, plane, 10000)
 # Returns StateSpaceSet of intersection points
 # Reveals: fixed points (period-1), closed curves (quasiperiodic), fractal dust (chaos)
@@ -178,6 +184,8 @@ Compute maximum Lyapunov exponent across a parameter grid using JAX vmap.
 import jax
 import jax.numpy as jnp
 from functools import partial
+
+jax.config.update("jax_enable_x64", True)
 
 # Lorenz system
 def lorenz(state, t, sigma, rho, beta):
@@ -262,7 +270,7 @@ rp = RecurrencePlot(x, recurrence_rate=0.05)
 rqa = {"DET": rp.determinism(), "LAM": rp.laminarity(), "Lmax": rp.max_diaglength()}
 ```
 
-**Notes**: `pyRQA` abandoned (use `pyunicorn`). `PyDSTool` unmaintained (use **AUTO-07p**; `juliacall` + BifurcationKit is blocked on Julia 1.12 -- see `bifurcation-analysis`). `EntropyHub` install from source. None are JAX-native; use `vmap` pattern above for GPU sweeps.
+**Notes**: `pyRQA` abandoned (use `pyunicorn`). `PyDSTool` unmaintained (use **BifurcationKit.jl** or AUTO-07p; see `bifurcation-analysis`). `EntropyHub` install from source. None are JAX-native; use `vmap` pattern above for GPU sweeps.
 
 ## Julia → Python interop via PythonCall.jl
 

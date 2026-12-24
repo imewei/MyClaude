@@ -29,6 +29,8 @@ import matplotlib.pyplot as plt
 import optax
 from flax import nnx
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 
 def main():
     # Configuration
@@ -54,11 +56,15 @@ def main():
     # 1. Create neural network
     print("Initializing neural network...")
     model = HeatPINN(hidden_dim=hidden_dim, n_layers=n_layers, rngs=nnx.Rngs(0))
+    # x64 alone does not change Flax param_dtype (float32 by default)
+    assert all(
+        p.dtype == jnp.float64 for p in jax.tree.leaves(nnx.state(model, nnx.Param))
+    )
     print(f"  Model parameters: {count_parameters(model)}")
     print()
 
     # 2. Setup optimizer
-    optimizer = nnx.Optimizer(model, optax.adam(learning_rate))
+    optimizer = nnx.Optimizer(model, optax.adam(learning_rate), wrt=nnx.Param)
 
     # 3. Training loop
     print("Starting training...")
@@ -78,7 +84,7 @@ def main():
         )
 
         # Update parameters
-        optimizer.update(grads)
+        optimizer.update(model, grads)
 
         # Record losses
         losses_history["total"].append(total_loss)
@@ -263,17 +269,21 @@ class HeatPINN(nnx.Module):
     """Physics-Informed Neural Network for Heat Equation"""
 
     def __init__(self, hidden_dim=64, n_layers=3, *, rngs: nnx.Rngs):
-        self.layers = []
+        self.layers = nnx.List()
 
         # Input layer
-        self.layers.append(nnx.Linear(2, hidden_dim, rngs=rngs))
+        self.layers.append(
+            nnx.Linear(2, hidden_dim, param_dtype=jnp.float64, rngs=rngs)
+        )
 
         # Hidden layers
         for _ in range(n_layers - 1):
-            self.layers.append(nnx.Linear(hidden_dim, hidden_dim, rngs=rngs))
+            self.layers.append(
+                nnx.Linear(hidden_dim, hidden_dim, param_dtype=jnp.float64, rngs=rngs)
+            )
 
         # Output layer
-        self.output = nnx.Linear(hidden_dim, 1, rngs=rngs)
+        self.output = nnx.Linear(hidden_dim, 1, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x, t):
         """Forward pass: (x, t) -> u(x, t)"""
@@ -321,7 +331,7 @@ def compute_pde_residual(model, x, t, alpha):
 
     # Automatic differentiation for derivatives
     def u_fn(x_val, t_val):
-        return model(x_val, t_val)
+        return model(x_val, t_val).squeeze()  # jax.grad needs a scalar output
 
     # First derivatives
     u_t = jax.grad(u_fn, argnums=1)(x, t)

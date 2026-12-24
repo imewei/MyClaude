@@ -24,7 +24,7 @@ For complex nonlinear dynamics problems requiring deep domain expertise, delegat
 ## Core Skills
 
 ### [Bifurcation Analysis](../bifurcation-analysis/SKILL.md)
-Parameter continuation, codimension-1/2 bifurcations, and stability diagrams. Primary ecosystem: AUTO-07p (external Fortran solver, CLI-driven, usable from either workflow; BifurcationKit.jl is blocked on Julia 1.12) with JAX vmap for parameter sweeps.
+Parameter continuation, codimension-1/2 bifurcations, and stability diagrams. Primary ecosystem: BifurcationKit.jl (AUTO-07p, an external Fortran solver, as the alternative) with JAX vmap for parameter sweeps.
 
 ### [Chaos & Attractors](../chaos-attractors/SKILL.md)
 Lyapunov exponents, attractor reconstruction, fractal dimensions, and ergodic measures. Primary ecosystem: Julia (DynamicalSystems.jl) with JAX for parallel Lyapunov computation.
@@ -81,7 +81,7 @@ What is the analysis goal?
 |   --> science-suite:continuum-mechanics-and-rheology
 |
 +-- Parameter dependence / stability boundaries?
-|   --> science-suite:bifurcation-analysis (external Fortran AUTO-07p -- BifurcationKit blocked on Julia 1.12, JAX vmap sweeps)
+|   --> science-suite:bifurcation-analysis (BifurcationKit.jl or AUTO-07p, JAX vmap sweeps)
 |
 +-- Long-term chaotic behavior / attractor geometry?
 |   --> science-suite:chaos-attractors (Julia DynamicalSystems.jl, JAX parallel Lyapunov)
@@ -118,7 +118,7 @@ What is the analysis goal?
 | Task                        | Julia                       | JAX                         | Python (NumPy-based)                                   |
 |-----------------------------|-----------------------------|-----------------------------|--------------------------------------------------------|
 | Symbolic analysis           | ModelingToolkit.jl          | --                          | SymPy (no DAE/index reduction)                         |
-| Analytical continuation     | BifurcationKit.jl (blocked on Julia 1.12, MiniQhull build failure) | --  | **AUTO-07p** (Fortran) — **recommended practical path**; `juliacall` → `BifurcationKit.jl` is blocked until upstream fixes Julia 1.12 support — see `bifurcation-analysis` |
+| Analytical continuation     | **BifurcationKit.jl** (recommended) | -- | AUTO-07p (Fortran), or BifurcationKit.jl through `juliacall`; see `bifurcation-analysis` |
 | GPU parameter sweeps        | --                          | vmap + JIT                  | --                                                     |
 | Large networks (>1K)        | --                          | sparse GPU graphs           | networkx (small-graph reference, not GPU)              |
 | Small networks (<1K)        | DynamicalSystems.jl         | --                          | nolds + pyunicorn + antropy (fragmented)               |

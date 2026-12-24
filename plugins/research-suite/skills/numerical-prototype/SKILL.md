@@ -110,7 +110,7 @@ Feed back without renumbering: add a short note under `## Pilot` in `08_evidence
 
 ## Worked domain notes: relaxation, memory and scattering
 
-Use JAX with float64, NLSQ warm starts and NumPyro with ArviZ diagnostics (or Julia SciML and Turing), one stored root seed and a known limit for every model. Report `tau` and `alpha` jointly with specimen-level uncertainty, and say whether a relaxation time belongs to `g1` or `g2 - 1`. `references/soft-matter-prototypes.md` has the limit table, a tested check script (numpy and scipy) and a NumPyro sketch (illustrative, not run). Technical depth: `science-suite:statistical-physics-hub`, `science-suite:continuum-mechanics-and-rheology`, `science-suite:bayesian-inference`.
+Use JAX with float64, Optimistix least-squares warm starts and NumPyro with ArviZ diagnostics (or Julia SciML and Turing), one stored root seed and a known limit for every model. Report `tau` and `alpha` jointly with specimen-level uncertainty, and say whether a relaxation time belongs to `g1` or `g2 - 1`. `references/soft-matter-prototypes.md` has the limit table, a tested check script (numpy and scipy) and a NumPyro sketch (illustrative, not run). Technical depth: `science-suite:statistical-physics-hub`, `science-suite:continuum-mechanics-and-rheology`, `science-suite:bayesian-inference`.
 
 ## Fan-out (Claude Code multi-agent)
 

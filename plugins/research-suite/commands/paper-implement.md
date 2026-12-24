@@ -30,6 +30,11 @@ neural networks, NeuralPDE), or agent `science-suite:simulation-expert` (MD/HPC 
 4. For `experiments` or `all`, wires up a minimal experiment reproducing the paper's key result
 5. For `experiments` or `all`, notes any discrepancies with reported numbers
 
+**Precision and environment:** give every agent this contract. Execution, tests, reference values and stored results
+use float64, complex128 and int64 (JAX: enable x64 before any array is created). A narrower type needs the user's
+explicit authorization for a named component, a float64 reference comparison and a disclosed error. Run inside the
+project's own environment (`uv run`, or `julia --project=<env>`).
+
 ## Section Routing
 
 | `--section` | Loads |

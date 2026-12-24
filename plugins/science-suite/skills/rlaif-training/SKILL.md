@@ -74,7 +74,7 @@ config = DPOConfig(
     num_train_epochs      = 1,
     per_device_train_batch_size = 4,
     gradient_accumulation_steps = 4,
-    bf16                  = True,
+    bf16                  = True,             # general ML only, not a scientific model without authorization
 )
 
 trainer = DPOTrainer(

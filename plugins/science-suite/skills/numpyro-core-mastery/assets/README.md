@@ -1,5 +1,7 @@
 # NumPyro Assets - Templates and Starter Files
 
+> **Precision.** Call `numpyro.enable_x64()` before any array is created. Fragments without imports assume it.
+
 Production-ready templates for NumPyro Bayesian modeling workflows.
 
 ---
@@ -194,8 +196,11 @@ mcmc = MCMC(kernel, num_samples=5000)  # Was 2000
 **For large datasets (N > 100K)**:
 ```python
 # Consider VI instead of MCMC
+import jax
 from numpyro.infer import SVI, Trace_ELBO
 from numpyro.infer.autoguide import AutoNormal
+
+jax.config.update("jax_enable_x64", True)
 
 guide = AutoNormal(model)
 optimizer = numpyro.optim.Adam(0.001)

@@ -2,6 +2,8 @@
 
 Quick reference for NumPyro distributions with use cases and parameterizations.
 
+> **Precision.** Call `numpyro.enable_x64()` before any array is created. The snippets below are fragments and assume it.
+
 ## Continuous Distributions
 
 ### Normal (Gaussian)

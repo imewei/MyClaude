@@ -9,7 +9,7 @@ This script demonstrates a full CFD workflow for 2D incompressible flow:
 4. Energy decay validation
 
 The Taylor-Green vortex is a benchmark test case with analytical solution
-for energy decay: E(t) = E₀ exp(-2νk²t)
+for energy decay: E(t) = E₀ exp(-4νk²t)
 
 Usage:
     python cfd_taylor_green.py
@@ -18,9 +18,12 @@ Requirements:
     uv pip install jax jax-cfd matplotlib numpy
 """
 
+import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
-from jax_cfd import grids
+from jax_cfd.base import grids
+
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
 
 
 def main():
@@ -96,7 +99,7 @@ def main():
     # Analytical solution for energy decay
     k = 1.0  # Wavenumber
     E0 = kinetic_energies[0]
-    analytical_energy = E0 * jnp.exp(-2 * viscosity * k**2 * times)
+    analytical_energy = E0 * jnp.exp(-4 * viscosity * k**2 * times)
 
     # Compute error
     energy_error = jnp.abs(kinetic_energies - analytical_energy) / E0
@@ -237,12 +240,8 @@ def advect_scalar(scalar, velocity, grid):
     dx, dy = grid.step
 
     # Central differences for gradients
-    dscalar_dx = (jnp.roll(scalar, -1, axis=0) - jnp.roll(scalar, 1, axis=0)) / (
-        2 * dx[0]
-    )
-    dscalar_dy = (jnp.roll(scalar, -1, axis=1) - jnp.roll(scalar, 1, axis=1)) / (
-        2 * dy[1]
-    )
+    dscalar_dx = (jnp.roll(scalar, -1, axis=0) - jnp.roll(scalar, 1, axis=0)) / (2 * dx)
+    dscalar_dy = (jnp.roll(scalar, -1, axis=1) - jnp.roll(scalar, 1, axis=1)) / (2 * dy)
 
     return u * dscalar_dx + v * dscalar_dy
 
@@ -253,10 +252,10 @@ def laplacian(scalar, grid):
 
     d2scalar_dx2 = (
         jnp.roll(scalar, -1, axis=0) - 2 * scalar + jnp.roll(scalar, 1, axis=0)
-    ) / dx[0] ** 2
+    ) / dx**2
     d2scalar_dy2 = (
         jnp.roll(scalar, -1, axis=1) - 2 * scalar + jnp.roll(scalar, 1, axis=1)
-    ) / dy[1] ** 2
+    ) / dy**2
 
     return d2scalar_dx2 + d2scalar_dy2
 
@@ -267,21 +266,17 @@ def pressure_projection(velocity, grid, dt):
     dx, dy = grid.step
 
     # Compute divergence
-    div = (jnp.roll(u, -1, axis=0) - jnp.roll(u, 1, axis=0)) / (2 * dx[0]) + (
+    div = (jnp.roll(u, -1, axis=0) - jnp.roll(u, 1, axis=0)) / (2 * dx) + (
         jnp.roll(v, -1, axis=1) - jnp.roll(v, 1, axis=1)
-    ) / (2 * dy[1])
+    ) / (2 * dy)
 
     # Solve Poisson equation for pressure: ∇²p = ∇·u / dt
     # Using Jacobi iterations (simple solver)
     pressure = solve_poisson(div / dt, grid, n_iterations=100)
 
     # Correct velocity: u = u - dt·∇p
-    dp_dx = (jnp.roll(pressure, -1, axis=0) - jnp.roll(pressure, 1, axis=0)) / (
-        2 * dx[0]
-    )
-    dp_dy = (jnp.roll(pressure, -1, axis=1) - jnp.roll(pressure, 1, axis=1)) / (
-        2 * dy[1]
-    )
+    dp_dx = (jnp.roll(pressure, -1, axis=0) - jnp.roll(pressure, 1, axis=0)) / (2 * dx)
+    dp_dy = (jnp.roll(pressure, -1, axis=1) - jnp.roll(pressure, 1, axis=1)) / (2 * dy)
 
     u_corrected = u - dt * dp_dx
     v_corrected = v - dt * dp_dy
@@ -300,7 +295,7 @@ def solve_poisson(rhs, grid, n_iterations=100):
             + jnp.roll(p, 1, axis=0)
             + jnp.roll(p, -1, axis=1)
             + jnp.roll(p, 1, axis=1)
-            - dx[0] ** 2 * rhs
+            - dx**2 * rhs
         )
         p = p_new
 
@@ -324,8 +319,8 @@ def compute_vorticity(velocity, grid):
     u, v = velocity
     dx, dy = grid.step
 
-    du_dy = (jnp.roll(u, -1, axis=1) - jnp.roll(u, 1, axis=1)) / (2 * dy[1])
-    dv_dx = (jnp.roll(v, -1, axis=0) - jnp.roll(v, 1, axis=0)) / (2 * dx[0])
+    du_dy = (jnp.roll(u, -1, axis=1) - jnp.roll(u, 1, axis=1)) / (2 * dy)
+    dv_dx = (jnp.roll(v, -1, axis=0) - jnp.roll(v, 1, axis=0)) / (2 * dx)
 
     return dv_dx - du_dy
 
@@ -335,9 +330,9 @@ def compute_divergence_max(velocity, grid):
     u, v = velocity
     dx, dy = grid.step
 
-    div = (jnp.roll(u, -1, axis=0) - jnp.roll(u, 1, axis=0)) / (2 * dx[0]) + (
+    div = (jnp.roll(u, -1, axis=0) - jnp.roll(u, 1, axis=0)) / (2 * dx) + (
         jnp.roll(v, -1, axis=1) - jnp.roll(v, 1, axis=1)
-    ) / (2 * dy[1])
+    ) / (2 * dy)
 
     return jnp.max(jnp.abs(div))
 

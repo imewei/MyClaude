@@ -23,8 +23,11 @@ For complex Bayesian modeling, hierarchical inference, and probabilistic program
 View the *Model* (log-density) and *Inference Kernel* (NUTS/HMC step) as separate, pure functions. Define log-probability in vanilla JAX, pass it into a Blackjax sampler.
 
 ```python
+import jax
 import jax.numpy as jnp
 from jax.scipy import stats
+
+jax.config.update("jax_enable_x64", True)
 
 def log_prob(params, data):
     """Pure log-probability function - no magic contexts."""
@@ -96,6 +99,8 @@ Master effect handlers to intervene in model execution without changing source c
 import numpyro
 import numpyro.distributions as dist
 from numpyro import handlers
+
+numpyro.enable_x64()
 
 def model(data):
     mu = numpyro.sample('mu', dist.Normal(0, 10))

@@ -91,6 +91,8 @@ mlflow.log_metric("accuracy", acc)
 ```python
 import torch, numpy as np, random
 
+torch.set_default_dtype(torch.float64)
+
 def set_seed(seed=42):
     random.seed(seed)
     np.random.seed(seed)
@@ -140,6 +142,8 @@ experiments/
 
 ```python
 from torch.cuda.amp import autocast, GradScaler
+
+# General ML only (see Precision above); autocast does not act on float64 tensors
 scaler = GradScaler()
 
 with autocast():

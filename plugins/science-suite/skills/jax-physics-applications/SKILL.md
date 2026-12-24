@@ -6,6 +6,8 @@ description: Physics simulations using JAX-based libraries (JAX-MD, JAX-CFD, PIN
 
 # JAX Physics Applications
 
+> **Precision.** Call `jax.config.update("jax_enable_x64", True)` before any array is created. Flax NNX layers default to `param_dtype=jnp.float32` even with x64 on: pass `param_dtype=jnp.float64` to each layer. `nnx.BatchNorm` creates its running mean and variance in float32 regardless: overwrite them after construction (`m.mean = nnx.BatchStat(jnp.zeros(n, jnp.float64))`, `m.var = nnx.BatchStat(jnp.ones(n, jnp.float64))`).
+
 Differentiable physics simulations with JAX-MD, JAX-CFD, and PINNs.
 
 ## Expert Agent
@@ -35,6 +37,8 @@ For complex physics simulations, differentiable modeling, and multi-physics coup
 import jax
 import jax.numpy as jnp
 from jax_md import space, energy, simulate, quantity
+
+jax.config.update("jax_enable_x64", True)
 
 # 1. Define simulation space
 displacement_fn, shift_fn = space.periodic(box_size=10.0)
@@ -98,15 +102,19 @@ for step in range(10000):
 ## Physics-Informed Neural Networks
 
 ```python
+import jax
+import jax.numpy as jnp
 import flax.nnx as nnx
 import optax
+
+jax.config.update("jax_enable_x64", True)
 
 # Heat equation: ∂u/∂t = α ∇²u
 class HeatPINN(nnx.Module):
     def __init__(self, *, rngs: nnx.Rngs):
-        self.dense1 = nnx.Linear(2, 64, rngs=rngs)
-        self.dense2 = nnx.Linear(64, 64, rngs=rngs)
-        self.dense3 = nnx.Linear(64, 1, rngs=rngs)
+        self.dense1 = nnx.Linear(2, 64, param_dtype=jnp.float64, rngs=rngs)
+        self.dense2 = nnx.Linear(64, 64, param_dtype=jnp.float64, rngs=rngs)
+        self.dense3 = nnx.Linear(64, 1, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x, t):
         xt = jnp.stack([x, t], axis=-1)
@@ -132,11 +140,11 @@ def pinn_loss(model, x_pde, t_pde, x_bc, t_bc, x_ic, u_ic, alpha=0.01):
 
 # Training
 model = HeatPINN(rngs=nnx.Rngs(0))
-optimizer = nnx.Optimizer(model, optax.adam(1e-3))
+optimizer = nnx.Optimizer(model, optax.adam(1e-3), wrt=nnx.Param)
 
 for epoch in range(10000):
     loss, grads = nnx.value_and_grad(pinn_loss)(model, x_pde, t_pde, x_bc, t_bc, x_ic, u_ic)
-    optimizer.update(grads)
+    optimizer.update(model, grads)
 ```
 
 **Validation**: PDE residual < 1e-4, BC error < 1e-5.
@@ -203,8 +211,11 @@ for step in range(1000):
 | **Distributed FFT** | `jax.experimental.mesh_utils` | Spectral methods on multi-node |
 
 ```python
+import jax
 from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
 from jax.experimental import mesh_utils
+
+jax.config.update("jax_enable_x64", True)
 
 # Setup device mesh
 devices = mesh_utils.create_device_mesh((8,))

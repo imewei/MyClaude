@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: julia-nonlinear-solvers
+runs: 3
+execution:
+  prompt: "I have a large steady-state problem in Julia: a nonlinear system with a sparse Jacobian. Should I use NonlinearSolve with a Krylov linear solver, and how do I set that up?"
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:sciml-and-diffeq|julia-language|science-hub)"'
+    min: 1

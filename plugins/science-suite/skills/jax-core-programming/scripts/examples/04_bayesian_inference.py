@@ -14,6 +14,8 @@ import numpyro
 import numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS, Predictive
 
+numpyro.enable_x64()  # float64; the default is float32
+
 matplotlib.use("Agg")  # Non-interactive backend
 
 
@@ -150,14 +152,15 @@ def example_bayesian_inference():
 
     # JIT-compiled prediction function
     @jax.jit
-    @jax.vmap
     def predict_sample(w, b, x):
         """Vectorized prediction over posterior samples"""
         return w * x + b
 
     # Fast predictions
     x_test_single = jnp.array(1.0)
-    predictions_fast = predict_sample(samples["w"], samples["b"], x_test_single)
+    predictions_fast = jax.vmap(predict_sample, in_axes=(0, 0, None))(
+        samples["w"], samples["b"], x_test_single
+    )
 
     print(f"Prediction at x={x_test_single}:")
     print(f"  Mean: {jnp.mean(predictions_fast):.3f}")

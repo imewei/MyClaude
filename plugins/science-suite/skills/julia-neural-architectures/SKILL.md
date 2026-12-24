@@ -67,7 +67,7 @@ resnet = Chain(
 ### Multi-Head Attention
 
 ```julia
-function MultiHeadAttention(embed_dim::Int, num_heads::Int; dropout=0.0f0)
+function MultiHeadAttention(embed_dim::Int, num_heads::Int; dropout=0.0)
     embed_dim % num_heads == 0 || throw(ArgumentError("embed_dim must be divisible by num_heads"))
     return Chain(
         Parallel(
@@ -91,7 +91,7 @@ function scaled_dot_product_attention(Q, K, V, num_heads)
     split(X) = reshape(permutedims(reshape(X, head_dim, num_heads, seq_len, batch), (1, 3, 2, 4)),
                        head_dim, seq_len, num_heads * batch)
     Qh, Kh, Vh = split(Q), split(K), split(V)
-    scores = batched_mul(batched_transpose(Kh), Qh) ./ Float32(sqrt(head_dim))  # (key, query, heads*batch)
+    scores = batched_mul(batched_transpose(Kh), Qh) ./ sqrt(eltype(Qh)(head_dim))  # (key, query, heads*batch)
     weights = softmax(scores; dims=1)
     out = batched_mul(Vh, weights)                                               # (head_dim, query, heads*batch)
     return reshape(permutedims(reshape(out, head_dim, seq_len, num_heads, batch), (1, 3, 2, 4)),
@@ -102,18 +102,18 @@ end
 ### Transformer Block
 
 ```julia
-function TransformerBlock(embed_dim::Int, num_heads::Int, ff_dim::Int; dropout=0.0f0)
+function TransformerBlock(embed_dim::Int, num_heads::Int, ff_dim::Int; dropout=0.0)
     return Chain(
         SkipConnection(
             Chain(
-                LayerNorm((embed_dim,)),
+                LayerNorm((embed_dim, 1); dims=1),    # normalize the features of each token
                 MultiHeadAttention(embed_dim, num_heads; dropout)
             ),
             +
         ),
         SkipConnection(
             Chain(
-                LayerNorm((embed_dim,)),
+                LayerNorm((embed_dim, 1); dims=1),    # normalize the features of each token
                 Dense(embed_dim, ff_dim, gelu),
                 Dropout(dropout),
                 Dense(ff_dim, embed_dim),
@@ -130,10 +130,10 @@ end
 ```julia
 function positional_encoding(embed_dim::Int, max_len::Int)
     iseven(embed_dim) || throw(ArgumentError("embed_dim must be even"))  # sin/cos channels come in pairs
-    pe = zeros(Float32, embed_dim, max_len)
+    pe = zeros(Float64, embed_dim, max_len)
     for pos in 1:max_len, i in 1:2:embed_dim
-        pe[i, pos]   = sin(pos / 10000.0f0^((i-1) / embed_dim))
-        pe[i+1, pos] = cos(pos / 10000.0f0^((i-1) / embed_dim))
+        pe[i, pos]   = sin(pos / 10000.0^((i-1) / embed_dim))
+        pe[i+1, pos] = cos(pos / 10000.0^((i-1) / embed_dim))
     end
     return pe
 end
@@ -185,15 +185,15 @@ function vae_loss(encoder, decoder, ps_enc, ps_dec, st_enc, st_dec, x)
     (mu, log_var), st_enc = encoder(x, ps_enc, st_enc)
 
     # Reparameterization trick
-    std = exp.(0.5f0 .* log_var)
-    eps = randn(Float32, size(std))
+    std = exp.(0.5 .* log_var)
+    eps = randn(eltype(std), size(std))
     z = mu .+ std .* eps
 
     x_recon, st_dec = decoder(z, ps_dec, st_dec)
 
     # Reconstruction + KL divergence
     recon_loss = sum(abs2, x_recon .- x) / size(x, ndims(x))   # event dims summed, batch averaged
-    kl_loss = -0.5f0 * sum(1 .+ log_var .- mu .^ 2 .- exp.(log_var)) / size(x, ndims(x))
+    kl_loss = -0.5 * sum(1 .+ log_var .- mu .^ 2 .- exp.(log_var)) / size(x, ndims(x))
 
     return recon_loss + kl_loss, st_enc, st_dec
 end
@@ -212,9 +212,9 @@ end
 
 function Lux.initialparameters(rng::AbstractRNG, l::ScaledDense)
     return (
-        weight = randn(rng, Float32, l.out_dims, l.in_dims) .* sqrt(2.0f0 / l.in_dims),
-        bias = zeros(Float32, l.out_dims),
-        scale = ones(Float32, 1)
+        weight = randn(rng, Float64, l.out_dims, l.in_dims) .* sqrt(2.0 / l.in_dims),
+        bias = zeros(Float64, l.out_dims),
+        scale = ones(Float64, 1)
     )
 end
 

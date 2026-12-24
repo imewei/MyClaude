@@ -21,7 +21,7 @@ Workflow for modelling and fitting grazing-incidence scattering from thin films:
 
 ## Scope Boundary
 
-Covered: GISAXS from supported or embedded nanoparticles, ordered films and rough films, in the DWBA. Not covered: calibration, masks, azimuthal integration, absolute scale, WAXS ([saxs-waxs-gisaxs-reduction](../correlation-experimental-data/references/saxs-waxs-gisaxs-reduction.md)); Guinier, Porod and generic form and structure factors ([scattering-models-diagnostics](../correlation-experimental-data/references/scattering-models-diagnostics.md)); frame series ([insitu-series](../correlation-experimental-data/references/insitu-series.md)); weighted-fit mechanics ([relaxation-fits](../nlsq-core-mastery/references/relaxation-fits.md)); XPCS dynamics. Whether the parameters are determined: [parameter-identifiability](../parameter-identifiability/SKILL.md).
+Covered: GISAXS from supported or embedded nanoparticles, ordered films and rough films, in the DWBA. Not covered: calibration, masks, azimuthal integration, absolute scale, WAXS ([saxs-waxs-gisaxs-reduction](../correlation-experimental-data/references/saxs-waxs-gisaxs-reduction.md)); Guinier, Porod and generic form and structure factors ([scattering-models-diagnostics](../correlation-experimental-data/references/scattering-models-diagnostics.md)); frame series ([insitu-series](../correlation-experimental-data/references/insitu-series.md)); weighted-fit mechanics ([relaxation-fits](../jax-optimization-pro/references/relaxation-fits.md)); XPCS dynamics. Whether the parameters are determined: [parameter-identifiability](../parameter-identifiability/SKILL.md).
 
 ## Born or DWBA
 

@@ -58,7 +58,7 @@ At each |q| band, fit I(χ) = a₀ + a₂cos 2χ + b₂sin 2χ + a₄cos 4χ + b
 
 ## Model fitting
 
-Start model-free (slopes, invariant, peak position), then fit the simplest form factor × structure factor the q-range can constrain. SasView and its `sasmodels` library cover standard shapes; custom models fit with [nlsq-core-mastery](../nlsq-core-mastery/SKILL.md), and priors or degeneracies go to [bayesian-inference](../bayesian-inference/SKILL.md). Check identifiability with [parameter-identifiability](../parameter-identifiability/SKILL.md) before quoting radius, polydispersity and volume fraction together.
+Start model-free (slopes, invariant, peak position), then fit the simplest form factor × structure factor the q-range can constrain. SasView and its `sasmodels` library cover standard shapes; custom models fit with [jax-optimization-pro](../jax-optimization-pro/SKILL.md), and priors or degeneracies go to [bayesian-inference](../bayesian-inference/SKILL.md). Check identifiability with [parameter-identifiability](../parameter-identifiability/SKILL.md) before quoting radius, polydispersity and volume fraction together.
 
 ## Not yet checked against primary text [verify]
 

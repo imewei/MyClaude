@@ -13,14 +13,16 @@ import optax
 import orbax.checkpoint as ocp
 from flax import nnx
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 
 class MLP(nnx.Module):
     """Multi-layer perceptron for classification"""
 
     def __init__(self, hidden_dim: int, num_classes: int, rngs: nnx.Rngs):
-        self.linear1 = nnx.Linear(784, hidden_dim, rngs=rngs)
-        self.linear2 = nnx.Linear(hidden_dim, hidden_dim // 2, rngs=rngs)
-        self.linear3 = nnx.Linear(hidden_dim // 2, num_classes, rngs=rngs)
+        self.linear1 = nnx.Linear(784, hidden_dim, param_dtype=jnp.float64, rngs=rngs)
+        self.linear2 = nnx.Linear(hidden_dim, hidden_dim // 2, param_dtype=jnp.float64, rngs=rngs)
+        self.linear3 = nnx.Linear(hidden_dim // 2, num_classes, param_dtype=jnp.float64, rngs=rngs)
         self.dropout = nnx.Dropout(rate=0.2, rngs=rngs)
 
     def __call__(self, x, train: bool = False):
@@ -76,8 +78,10 @@ def example_production_training():
         num_classes=config["num_classes"],
         rngs=nnx.Rngs(0),
     )
+    # x64 alone does not change Flax param_dtype (float32 by default)
+    assert all(p.dtype == jnp.float64 for p in jax.tree.leaves(nnx.state(model, nnx.Param)))
     print(
-        f"Model created with {sum(p.size for p in jax.tree_leaves(nnx.state(model)))} parameters"
+        f"Model created with {sum(p.size for p in jax.tree.leaves(nnx.state(model)))} parameters"
     )
 
     # Step 2: Optimizer with learning rate schedule
@@ -91,7 +95,9 @@ def example_production_training():
     )
 
     optimizer = nnx.Optimizer(
-        model, optax.adamw(learning_rate=schedule, weight_decay=config["weight_decay"])
+        model,
+        optax.adamw(learning_rate=schedule, weight_decay=config["weight_decay"]),
+        wrt=nnx.Param,
     )
     print("Optimizer initialized with AdamW")
 
@@ -100,10 +106,8 @@ def example_production_training():
     checkpoint_dir = tempfile.mkdtemp()
     print(f"Checkpoint dir: {checkpoint_dir}")
 
-    checkpointer = ocp.AsyncCheckpointer(ocp.PyTreeCheckpointHandler())
-    manager = ocp.CheckpointManager(
+    manager = ocp.CheckpointManager(  # saves asynchronously by default
         checkpoint_dir,
-        checkpointer,
         options=ocp.CheckpointManagerOptions(max_to_keep=3, create=True),
     )
 
@@ -111,7 +115,7 @@ def example_production_training():
     print("\nStep 4: Define JIT-compiled training step")
 
     @nnx.jit
-    def train_step(optimizer, batch):
+    def train_step(model, optimizer, batch):
         """Single training step with JIT compilation"""
 
         def loss_fn(model):
@@ -121,8 +125,8 @@ def example_production_training():
             loss = optax.softmax_cross_entropy(logits, one_hot).mean()
             return loss
 
-        loss, grads = nnx.value_and_grad(loss_fn)(optimizer.model)
-        optimizer.update(grads)
+        loss, grads = nnx.value_and_grad(loss_fn)(model)
+        optimizer.update(model, grads)
         return loss
 
     # Step 5: Define evaluation step
@@ -131,7 +135,7 @@ def example_production_training():
         """Evaluation step"""
         logits = model(batch["x"], train=False)
         predictions = jnp.argmax(logits, axis=-1)
-        accuracy = jnp.mean(predictions == batch["y"])
+        accuracy = jnp.mean(predictions == batch["y"], dtype=jnp.float64)  # bool mean is float32
         return accuracy
 
     # Step 6: Training loop
@@ -145,7 +149,7 @@ def example_production_training():
         # Training
         epoch_losses = []
         for batch in create_dataset(config["batch_size"], num_batches=10):
-            loss = train_step(optimizer, batch)
+            loss = train_step(model, optimizer, batch)
             epoch_losses.append(float(loss))
             step += 1
 
@@ -161,8 +165,8 @@ def example_production_training():
                     step,
                     args=ocp.args.StandardSave(
                         {
-                            "model": nnx.state(optimizer.model),
-                            "optimizer": optimizer.opt_state,
+                            "model": nnx.state(model, nnx.Param),  # weights only: dropout keys are not arrays
+                            "optimizer": nnx.state(optimizer),
                             "step": step,
                         }
                     ),
@@ -176,7 +180,7 @@ def example_production_training():
         # Evaluation
         accuracies = []
         for batch in create_dataset(config["batch_size"], num_batches=5):
-            acc = eval_step(optimizer.model, batch)
+            acc = eval_step(model, batch)
             accuracies.append(float(acc))
 
         avg_accuracy = jnp.mean(jnp.array(accuracies))
@@ -188,8 +192,8 @@ def example_production_training():
         step,
         args=ocp.args.StandardSave(
             {
-                "model": nnx.state(optimizer.model),
-                "optimizer": optimizer.opt_state,
+                "model": nnx.state(model, nnx.Param),
+                "optimizer": nnx.state(optimizer),
                 "step": step,
             }
         ),
@@ -212,9 +216,15 @@ def example_production_training():
 
     # Restore from checkpoint
     latest_step = manager.latest_step()
-    ckpt = manager.restore(latest_step)
+    target = {
+        "model": nnx.state(new_model, nnx.Param),
+        "optimizer": nnx.state(optimizer),
+        "step": 0,
+    }
+    ckpt = manager.restore(latest_step, args=ocp.args.StandardRestore(target))
 
-    new_model = nnx.merge(new_model, ckpt["model"])
+    nnx.update(new_model, ckpt["model"])
+    assert jnp.array_equal(new_model.linear1.kernel[...], model.linear1.kernel[...])
     print(f"✓ Restored model from step {ckpt['step']}")
 
     # Verify restored model works
