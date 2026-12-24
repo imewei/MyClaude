@@ -37,10 +37,15 @@ OWNERS = {
     "parallel-computing": "gpu-acceleration",
     "simulation-and-hpc": "numerical-methods-implementation",
 }
-CORRELATION_CLUSTER = (
-    "correlation-experimental-data correlation-math-foundations correlation-physical-systems "
-    "correlation-computational-methods saxs-waxs-reduction rheo-xpcs gisaxs-dwba-fitting"
-).split()
+CORRELATION_CLUSTER = [
+    "correlation-experimental-data",
+    "correlation-math-foundations",
+    "correlation-physical-systems",
+    "correlation-computational-methods",
+    "saxs-waxs-reduction",
+    "rheo-xpcs",
+    "gisaxs-dwba-fitting",
+]
 SKILLS = ROOT / "plugins/science-suite/skills"
 
 
