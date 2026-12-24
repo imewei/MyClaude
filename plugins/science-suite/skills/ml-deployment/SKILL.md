@@ -1,6 +1,6 @@
 ---
 name: ml-deployment
-description: "Use when a trained model has to run somewhere: serving with FastAPI, TorchServe or Triton, quantization to INT8, pruning, ONNX or TensorRT export, drift monitoring, MLOps pipelines (Airflow, Dagster) with automated training and retraining, Docker or Kubernetes for ML, or federated learning across data owners. To design or tune a model use deep-learning or machine-learning."
+description: "Use when deploying or operating ML models: serving with FastAPI, TorchServe or Triton, quantization to INT8, pruning, ONNX or TensorRT export, production ML engineering (serialization, inference scaling, drift monitoring), MLOps pipelines (Airflow, Dagster) with automated training and retraining, Docker, Kubernetes or cloud infrastructure, or federated learning across data owners. To design or tune a model use deep-learning or machine-learning."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -52,7 +52,7 @@ What is the ML deployment task?
 +-- Reduce model size / latency for inference?
 |   --> science-suite:model-optimization-deployment
 |
-+-- Model serialization, inference scaling, production ML code quality / monitoring / drift?
++-- Model serialization, inference scaling / high-performance inference, production ML code quality / monitoring / drift?
 |   --> science-suite:ml-engineering-production
 |
 +-- Automate training / retraining pipelines, or make one reproducible?

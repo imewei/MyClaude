@@ -89,6 +89,7 @@ def test_delegated_serialization_has_a_branch_in_the_owning_hub():
     [
         ("serializ", "ml-engineering-production"),
         ("scaling", "ml-engineering-production"),
+        ("high-performance", "ml-engineering-production"),
         ("reproduc", "ml-pipeline-workflow"),
     ],
 )
@@ -111,3 +112,20 @@ def test_deployment_redirect_keeps_its_own_federated_training():
     assert "automated training and retraining" in description
     redirect = description.split("federated learning across data owners.")[1]
     assert redirect.strip() == "To design or tune a model use deep-learning or machine-learning."
+
+
+def test_deployment_description_claims_every_branch_of_its_tree():
+    """Each leaf the hub routes to is visible in the listing, so no branch reads as out of scope."""
+    text = (ROOT / "plugins/science-suite/skills/ml-deployment/SKILL.md").read_text()
+    description = re.search(r'^description: "(.*)"$', text, re.MULTILINE)[1]
+    claims = {
+        "model-deployment-serving": "serving",
+        "model-optimization-deployment": "quantization",
+        "ml-engineering-production": "production ML engineering (serialization",
+        "ml-pipeline-workflow": "automated training and retraining",
+        "devops-ml-infrastructure": "cloud infrastructure",
+        "federated-learning": "federated learning",
+    }
+    tree = text.split("## Routing Decision Tree")[1].split("```")[1]
+    assert set(re.findall(r"--> science-suite:([a-z-]+)", tree)) == set(claims)
+    assert [c for c in claims.values() if c not in description] == []
