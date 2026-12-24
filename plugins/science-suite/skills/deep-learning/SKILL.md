@@ -70,7 +70,8 @@ What is the deep-learning need?
 |   vanishing gradients, dead ReLUs, plateaus)?
 |   --> science-suite:training-diagnostics
 |
-+-- Plan ablations, hyperparameter search, or reproducible runs?
++-- Design a deep-learning experiment (metrics, validation protocol, ablations,
+|   hyperparameter search, reproducible runs, benchmarks)?
 |   --> science-suite:deep-learning-experimentation
 |
 +-- Scale to multi-GPU / distributed training?
