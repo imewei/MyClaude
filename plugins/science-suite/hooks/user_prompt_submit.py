@@ -13,7 +13,9 @@ FALLBACK = "science-hub"
 HUBS = {
     "jax-computing": r"\bjax\b|\bjit\b|vmap|pmap|flax|optax|diffrax|equinox",
     "julia-language": r"\bjulia\b|\.jl\b|multiple dispatch|\bpkg\.|project\.toml|documenter|pkgtemplates|precompil",
-    "sciml-and-diffeq": r"differentialequations|diffeq|modelingtoolkit|sciml|universal differential|\bode\b|\bpde\b|neuralpde|\bsindy\b",
+    # Capital "Lux" only: lowercase lux is a unit of illuminance.
+    "julia-ml-and-dl": r"(?-i:\bLux\b)|\blux\.jl\b|flux\.jl|gnnlux|neuraloperators|kernelabstractions|cuda\.jl",
+    "sciml-and-diffeq":r"differentialequations|diffeq|modelingtoolkit|sciml|universal differential|\bode\b|\bpde\b|neuralpde|\bsindy\b",
     "bayesian-inference": r"bayes|\bmcmc\b|\bnuts\b|posterior|turing\.jl|numpyro|variational inference|pigeons|hierarchical model",
     "deep-learning-hub": r"neural net|transformer|\bcnn\b|\bgnn\b|backprop|attention|training loop|diffusion model|pytorch|\blstm\b|autoencoder",
     "ml-and-data-science": r"scikit|sklearn|xgboost|lightgbm|random forest|cross-valid|feature engineering|hyperparameter|mlflow|pandas|dataframe|curve fit|\bzarr\b|hdf5|netcdf|\.h5\b|\.hdf\b|\.nc\b|chunking",

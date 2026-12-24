@@ -59,6 +59,8 @@ What is the primary task?
 |   +-- Memory formation / training or annealing protocol / aging and rejuvenation / physical learning ("train a polymer network to remember a strain")?
 |   |   --> science-suite:statistical-physics-hub (physical-learning-systems; glass-and-collective-dynamics for aging)
 |   |       a hysteron, return-point-memory or Kovacs model to simulate or fit as dynamics, or a bistability read as a bifurcation --> nonlinear-dynamics
+|   +-- GISAXS Yoneda or DWBA fitting? --> science-suite:gisaxs-dwba-fitting
+|   +-- XPCS under shear or flow? --> science-suite:rheo-xpcs
 |   +-- Measured scattering: XPCS g2 / two-time map / waiting time, in situ SAXS-WAXS-GISAXS series?
 |   |   --> science-suite:correlation-analysis (saxs-waxs-reduction to plan and reduce; correlation-experimental-data to model); physics of the aging --> statistical-physics-hub
 |   +-- X-ray absorption or emission (XANES, EXAFS, XES)?

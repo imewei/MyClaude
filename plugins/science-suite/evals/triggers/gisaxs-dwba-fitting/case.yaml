@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: gisaxs-dwba-fitting
 runs: 3
 execution:
-  prompt: "I have a GISAXS pattern of a nanoparticle film on silicon measured at 0.25 degrees incidence. The Yoneda peak is not where I expect and a Born-approximation model fits badly. How do I set up a DWBA fit, for example with BornAgain?"
+  prompt: "Write a BornAgain DWBA fitting script for my GISAXS pattern of a nanoparticle film on silicon measured at 0.25 degrees incidence; the Yoneda peak is not where I expect and a Born-approximation model fits badly."
   max_turns: 6
   timeout_seconds: 240
 graders:
