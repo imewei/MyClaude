@@ -61,21 +61,14 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 
 ```
 What is the statistical physics task?
-|
-+-- Extracting any observable from an existing simulation trajectory (S(q), F(q,t), G(t), stress
-|   autocorrelation, bond lifetimes, relaxation spectrum)? Check this first.
-|   --> science-suite:advanced-simulations
-|
-+-- Measured data (XPCS / DLS / SAXS / WAXS / microscopy: g2, two-time function, detector images to
-|   I(q), anisotropy, in situ run planning), even if the question is whether the sample is equilibrated
-|   or aging? Check this next. Also correlation functions or correlator algorithms as the task itself
-|   (a sampler that only reports correlations belongs to its own branch below).
-|   --> read `../correlation-analysis/SKILL.md`
+(Decide by the input first: measured scattering, DLS or microscopy data goes to the correlation branch
+whatever physics is asked; an MD particle trajectory goes to advanced-simulations whatever observable
+is named.)
 |
 +-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
 |   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors from correlated samples /
-|   equilibrium fluctuation-dissipation or linear-response derivations / is this (reversible-bond) network
-|   equilibrated, or still aging?
+|   equilibrium fluctuation-dissipation or linear-response derivations / checking that a reversible-bond
+|   network is equilibrated?
 |   --> science-suite:equilibrium-statistical-mechanics
 |
 +-- Stochastic processes / Langevin / FP equations / generalized Langevin equation / memory kernel
@@ -120,6 +113,11 @@ What is the statistical physics task?
 +-- MD workflow design / shear, LAOS, quench or aging protocols / bond-swap networks / ML force fields /
 |   trajectory observables (S(q), F(q,t), bond lifetime, relaxation spectrum)?
 |   --> science-suite:advanced-simulations
+|
++-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau), or
+|   measured XPCS / DLS / SAXS / WAXS / microscopy data (g2, two-time function, detector images to I(q),
+|   anisotropy, in situ run planning)?
+|   --> read `../correlation-analysis/SKILL.md`
 |
 +-- Network rheology constitutive models (vitrimers, sticky Rouse, transient networks, DMA)?
 |   --> science-suite:science-hub (it routes to the continuum-mechanics hub; this hub does not
