@@ -10,6 +10,16 @@ SUITES = ("science-suite", "research-suite")
 USER_ONLY = {"daily-research-journal"}
 CROSS_DOMAIN = "science-hub-cross-domain"
 MIN_NEGATIVES = {"science-suite": 4, "research-suite": 2}
+# cases that pass only by reading one sub-skill
+LEAF_ONLY = {
+    "gisaxs-dwba-fitting": "gisaxs-dwba-fitting",
+    "parameter-identifiability": "parameter-identifiability",
+    "reach-msd": "trajectory-analysis",
+    "reach-physical-learning": "physical-learning-systems",
+    "reach-quantize": "model-optimization-deployment",
+    "reach-two-time": "correlation-experimental-data",
+    "rheo-xpcs": "rheo-xpcs",
+}
 
 
 def cases(suite):
@@ -75,7 +85,7 @@ def test_negative_cases_forbid_any_skill_or_agent(suite):
     assert len(negative) >= MIN_NEGATIVES[suite]
     for case in negative:
         forbidden = {g["tool"] for g in case["graders"] if g.get("max") == 0}
-        assert forbidden >= {"Skill", "Agent", "Task"}, case["name"]
+        assert forbidden >= {"Skill", "Agent", "Task", "Read"}, case["name"]
 
 
 @pytest.mark.parametrize("suite", SUITES)
@@ -87,8 +97,35 @@ def test_graders_read_one_field_of_one_tool_call(suite):
         for g in (g for g in case["graders"] if g["type"] == "regex"):
             for skill in skills:
                 path = f"/p/skills/{skill}/SKILL.md"
+                stray = f'"name":"Read","input":{{"file_path":"/p/{skill}/SKILL.md"}}'
                 backup = f'"name":"Read","input":{{"file_path":"{path}.bak"}}'
                 later = f'"name":"Read","input":{{"file_path":"/p/a.md"}},"x":{{"file_path":"{path}"}}'
-                if re.search(g["pattern"], backup) or re.search(g["pattern"], later):
+                if any(re.search(g["pattern"], line) for line in (backup, later, stray)):
                     loose.append((case["name"], skill))
     assert loose == []
+
+
+def forbids(case, tool, tool_input):
+    body = json.dumps(tool_input, separators=(",", ":"))
+    return any(
+        g.get("max") == 0 and g["tool"] == tool and re.search(g["input_match"], body)
+        for g in case["graders"]
+    )
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_agent_cases_fail_when_another_specialist_is_also_dispatched(suite):
+    agents = [a.stem for a in (ROOT / "plugins" / suite / "agents").glob("*.md")]
+    for case in (c for c in cases(suite) if c["name"].startswith("agent-")):
+        wanted = case["name"].removeprefix("agent-")
+        for tool in ("Agent", "Task"):
+            for other in agents:
+                call = {"subagent_type": f"{suite}:{other}"}
+                assert forbids(case, tool, call) == (other != wanted), (case["name"], tool, other)
+            assert not forbids(case, tool, {"subagent_type": "Explore"}), case["name"]
+
+
+@pytest.mark.parametrize(("name", "leaf"), LEAF_ONLY.items())
+def test_leaf_only_cases_accept_their_leaf(name, leaf):
+    case = next(c for c in cases("science-suite") if c["name"] == name)
+    assert accepts(case, "Read", {"file_path": f"/p/skills/{leaf}/SKILL.md"})

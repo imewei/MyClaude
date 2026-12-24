@@ -24,3 +24,9 @@ graders:
     input_match: '"subagent_type"'
     min: 0
     max: 0
+  - name: no-read
+    type: tool_used
+    tool: Read
+    input_match: '/skills/[\w-]+/SKILL\.md'
+    min: 0
+    max: 0

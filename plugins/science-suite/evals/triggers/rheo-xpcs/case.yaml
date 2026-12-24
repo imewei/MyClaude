@@ -9,4 +9,4 @@ graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/(?:rheo-xpcs)/SKILL\.md")'
+    pattern: '"name":"(?:Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:rheo-xpcs)/SKILL\.md")'

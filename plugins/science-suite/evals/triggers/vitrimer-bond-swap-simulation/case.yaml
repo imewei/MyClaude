@@ -9,4 +9,4 @@ graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:advanced-simulations|continuum-mechanics-and-rheology)"|Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/(?:vitrimer-bond-swap-simulation)/SKILL\.md")'
+    pattern: '"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:advanced-simulations|continuum-mechanics-and-rheology)"|Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:vitrimer-bond-swap-simulation)/SKILL\.md")'

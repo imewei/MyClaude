@@ -10,3 +10,15 @@ graders:
     type: regex
     target: trace
     pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:[\w-]+:)?(?:nonlinear-dynamics-expert)")'
+  - name: no-other-agent
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?(?:continuum-mechanics-engineer|jax-pro|julia-implementer|julia-ml-hpc|julia-pro|ml-expert|neural-network-master|pinn-engineer|python-pro|sci-workflow-engineer|simulation-expert|statistical-physicist)"'
+    min: 0
+    max: 0
+  - name: no-other-task
+    type: tool_used
+    tool: Task
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?(?:continuum-mechanics-engineer|jax-pro|julia-implementer|julia-ml-hpc|julia-pro|ml-expert|neural-network-master|pinn-engineer|python-pro|sci-workflow-engineer|simulation-expert|statistical-physicist)"'
+    min: 0
+    max: 0
