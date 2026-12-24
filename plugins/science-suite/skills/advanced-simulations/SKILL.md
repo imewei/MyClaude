@@ -9,7 +9,7 @@ description: "Use when designing or analysing a molecular simulation: MSD, self-
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
-**Read the sub-skill the tree selects before answering.** This hub routes; the method is in the sub-skill.
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
 
 # Advanced Simulations
 
