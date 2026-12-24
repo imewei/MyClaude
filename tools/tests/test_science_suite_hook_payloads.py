@@ -91,6 +91,8 @@ class TestUserPromptSubmit:
         [
             ("denoise this GPS trajectory with a low-pass filter", "advanced-simulations"),
             ("remove identifiable information from these records", "bayesian-inference"),
+            ("redact identifiable model numbers from these invoices", "bayesian-inference"),
+            ("summarize this GPS trajectory analysis", "advanced-simulations"),
         ],
     )
     def test_everyday_words_get_no_science_hint(self, prompt, hub):

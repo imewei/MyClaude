@@ -55,6 +55,7 @@ def test_fallback_hub_sends_md_to_its_owner():
     text = (base / "SKILL.md").read_text() + (base / "references/research-focus.md").read_text()
     md = r"(?i:trajectory|GROMACS)"
     branches = re.findall(rf"\+-- [^\n]*{md}[^\n]*\n[| ]*--> ([^\n]+)", text)
+    branches = [b for b in branches if not b.endswith(":md-sim")]  # running one is the workflow's job
     rows = [line for line in text.splitlines() if re.match(r"\| \S.*\|$", line) and re.search(md, line)]
     assert len(branches) == 2 and rows
     assert all("advanced-simulations" in target for target in branches + rows)
@@ -65,4 +66,12 @@ def test_fallback_hub_can_reach_the_md_run_workflow():
     text = (ROOT / "plugins/science-suite/skills/science-hub/SKILL.md").read_text()
     tree = text[text.index("## Routing Decision Tree") :]
     assert re.search(r"--> science-suite:md-sim(?![\w-])", tree)
+
+
+def test_fallback_hub_claims_only_what_each_target_does():
+    text = (ROOT / "plugins/science-suite/skills/science-hub/SKILL.md").read_text()
+    run = re.search(r"\+-- (Run one [^\n]*)", text)
+    assert run and all(word in run[1] for word in ("GROMACS", "OpenMM", "JAX-MD", "shear"))
+    entry = next(line for line in text.splitlines() if line.startswith("- [Research & Domains]"))
+    assert "control" not in entry and "signal" not in entry
 

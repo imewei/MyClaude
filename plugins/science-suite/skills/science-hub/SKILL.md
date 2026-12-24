@@ -49,7 +49,7 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 - [Advanced Simulations](../advanced-simulations/SKILL.md) — MD setup (GROMACS/OpenMM/LAMMPS), force fields, trajectory analysis, multiscale, rare events
 - [Simulation & HPC](../simulation-and-hpc/SKILL.md) — GPU physics, numerical methods, signal processing, control
 - [Continuum Mechanics & Rheology](../continuum-mechanics-and-rheology/SKILL.md) — FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites
-- [Research & Domains](../research-and-domains/SKILL.md) — Bioinformatics, quantum, control theory, signal processing
+- [Research & Domains](../research-and-domains/SKILL.md) — Bioinformatics, quantum
 - [Bayesian Inference](../bayesian-inference/SKILL.md) — NumPyro NUTS, Turing, MCMC diagnostics, variational inference
 
 ## Routing Decision Tree
@@ -109,10 +109,10 @@ What is the primary task?
 +-- Serving, ONNX, TensorRT, deployment pipeline?
 |   --> science-suite:ml-deployment
 |
-+-- Run one MD simulation now from a structure file ("run MD on this PDB", "equilibrate this protein")?
++-- Run one GROMACS, OpenMM or JAX-MD simulation now from a structure file, with no shear, quench or bond-swap protocol ("run MD on this PDB")?
 |   --> science-suite:md-sim
 |
-+-- MD / GROMACS/OpenMM / trajectory analysis / ML force fields?
++-- MD / GROMACS/OpenMM/LAMMPS / driven protocols / trajectory analysis / ML force fields?
 |   --> science-suite:advanced-simulations
 |
 +-- Running or scaling Monte Carlo simulations / GPU physics / HPC (non-Julia; Julia distributed -> julia-language, Julia GPU kernels -> julia-ml-and-dl) / signal processing / FFT / time series / control theory / numerical methods?
