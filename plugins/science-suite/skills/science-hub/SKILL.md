@@ -109,7 +109,7 @@ What is the primary task?
 +-- Serving, ONNX, TensorRT, deployment pipeline?
 |   --> science-suite:ml-deployment
 |
-+-- Run one GROMACS, OpenMM or JAX-MD simulation now from a structure file, with no shear, quench or bond-swap protocol ("run MD on this PDB")?
++-- Run one GROMACS, OpenMM or JAX-MD simulation now from a structure file, not a polymer-network build or a shear, quench, aging, training or bond-swap protocol ("run MD on this PDB")?
 |   --> science-suite:md-sim
 |
 +-- MD / GROMACS/OpenMM/LAMMPS / driven protocols / trajectory analysis / ML force fields?

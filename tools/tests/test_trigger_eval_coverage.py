@@ -148,6 +148,8 @@ def test_the_first_hub_pick_has_to_be_an_allowed_one(suite):
             wrong = skill_event(f"{suite}:{hub}")
             assert passes(case, f"{good}\n{wrong}"), (case["name"], hub)
             assert not passes(case, "\n".join(["first line", wrong, *right])), (case["name"], hub)
+            opened = "\n".join(["first line", read_event(hub), *right])  # opening its file is a pick too
+            assert not passes(case, opened), (case["name"], hub, "read")
         # behind the top router the leaf read is itself the domain pick
         top_router_leaf = case["name"] in LEAF_ONLY and allowed == ["science-hub"]
         for leaf in [] if top_router_leaf else reads:
