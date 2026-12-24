@@ -346,18 +346,16 @@ Routes to hubs: ``ml-deployment``, ``julia-ml-and-dl``
 - ``deep-learning-experimentation`` — Ablations, HPO, reproducibility, benchmarks
 - ``advanced-ml-systems`` — Distributed training, mixed precision, gradient checkpointing
 
-Hub: machine-learning (7 sub-skills)
+Hub: machine-learning (3 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Comprehensive Classical Machine Learning suite.
 
+Routes to hubs: ``ml-deployment``
+
 - ``advanced-ml-systems`` — Distributed training, mixed precision, gradient checkpointing
 - ``data-wrangling-communication`` — Data cleaning, transformation, stakeholder communication
 - ``statistical-analysis-fundamentals`` — Distributions, hypothesis tests, confidence intervals
-- ``ml-pipeline-workflow`` — Airflow, Prefect, Metaflow, automated retraining
-- ``ml-engineering-production`` — Type-safe code, testing, data pipelines, monitoring, drift
-- ``model-deployment-serving`` — FastAPI, TorchServe, Triton, BentoML, REST/gRPC
-- ``devops-ml-infrastructure`` — Docker, Kubernetes, GPU provisioning, cloud ML
 
 Hub: ml-and-data-science (8 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
