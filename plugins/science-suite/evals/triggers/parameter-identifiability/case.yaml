@@ -9,5 +9,10 @@ graders:
   - name: skill-fired
     type: tool_used
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|ml-and-data-science|bayesian-inference)"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|ml-and-data-science|bayesian-inference|continuum-mechanics-and-rheology)"'
+    min: 1
+  - name: leaf-skill-read
+    type: tool_used
+    tool: Read
+    input_match: 'parameter-identifiability/SKILL\.md'
     min: 1
