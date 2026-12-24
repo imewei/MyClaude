@@ -1,6 +1,6 @@
 ---
 name: simulation-and-hpc
-description: "Use when a numerical computation has no library-specific owner: finite-difference, finite-volume or spectral PDE solvers and checking their convergence order, time integrators and linear solvers, signal processing, optimization, control, or HPC numerics in general. For molecular dynamics and trajectory analysis use advanced-simulations; for MPI or SLURM use parallel-computing; for JAX use jax-computing; for Julia differential equations use sciml-and-diffeq."
+description: "Use when a numerical computation has no library-specific owner: finite-difference or spectral PDE solvers and checking their convergence order, time integrators and linear solvers, signal processing, optimization, control, or HPC numerics in general. For molecular dynamics and trajectory analysis use advanced-simulations; for MPI or SLURM use parallel-computing; for JAX use jax-computing; for Julia differential equations use sciml-and-diffeq."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

@@ -1,6 +1,6 @@
 ---
 name: pinn-engineer
-description: Use this agent when the task involves physics-informed machine learning. Typical triggers include physics-informed fits of relaxation and constitutive laws, building a PINN with NeuralPDE.jl or DeepXDE, enforcing boundary or conservation constraints in a loss, training neural operators such as FNO or DeepONet, and inverse PDE or parameter-identification problems.
+description: Use this agent when the task involves physics-informed machine learning. Typical triggers include physics-informed fits of relaxation and constitutive laws, building a PINN with NeuralPDE.jl or DeepXDE, enforcing boundary or conservation constraints in a loss, training neural operators such as FNO or DeepONet, and inverse PDE or parameter-identification problems. For constitutive fitting without a neural network use continuum-mechanics-engineer.
 model: sonnet
 color: cyan
 effort: high

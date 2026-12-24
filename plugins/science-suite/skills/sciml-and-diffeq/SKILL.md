@@ -1,6 +1,6 @@
 ---
 name: sciml-and-diffeq
-description: "Use when solving or fitting differential equations in Julia: ODE, SDE, DAE, DDE or PDE solves with DifferentialEquations.jl, ModelingToolkit, universal or neural ODEs with adjoint sensitivities, parameter estimation with Optimization.jl, NeuralPDE, large sparse nonlinear or linear solves, reaction networks, JuMP, bifurcation diagrams in Julia, or Bayesian UDEs. For type stability or packaging use julia-language."
+description: "Use when solving or fitting differential equations in Julia: ODE, SDE, DAE, DDE or PDE solves with DifferentialEquations.jl, ModelingToolkit, universal or neural ODEs with adjoint sensitivities, parameter estimation with Optimization.jl, NeuralPDE, large sparse nonlinear or linear solves, reaction networks or JuMP. For Bayesian UDEs use bayesian-inference, for bifurcation diagrams nonlinear-dynamics, for type stability or packaging julia-language."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

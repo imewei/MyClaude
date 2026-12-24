@@ -1,6 +1,6 @@
 ---
 name: scientific-review
-description: "Use when the user wants a formal peer review of someone else's manuscript (PDF, DOCX or pasted text): \"review this paper\", \"referee report\", \"reviewer comments\", \"evaluate this manuscript\", a journal recommendation, or a check of its novelty, experimental design and statistical claims. For a literature review of a topic use lit-review; for methodology questions use research-hub."
+description: "Use when the user wants a formal peer review of someone else's manuscript (PDF, DOCX or pasted text): \"review this paper\", \"referee report\", \"reviewer comments\", \"evaluate this manuscript\", or a journal recommendation, including its novelty, experimental design and statistical claims as part of that review. For a literature review of a topic use lit-review; for methodology questions use research-hub."
 ---
 
 # Scientific Manuscript Review

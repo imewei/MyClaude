@@ -1,6 +1,6 @@
 ---
 name: time-series-analysis
-description: "Use when analysing regularly sampled time series: stationarity tests (ADF, KPSS), ARIMA, SARIMA or GARCH forecasting, STL decomposition, change-point or anomaly detection, or N-BEATS and TFT models with statsmodels or Prophet. For irregular event times (Hawkes, Cox) use bayesian-inference."
+description: "Use when analysing regularly sampled time series: stationarity tests (ADF, KPSS), ARIMA, SARIMA or GARCH forecasting, STL decomposition, change-point or anomaly detection, or forecasting with statsmodels, Prophet, N-BEATS or TFT. For irregular event times (Hawkes, Cox) use bayesian-inference."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
