@@ -31,6 +31,7 @@ def run_hook(script: str, payload: dict, cwd: Path | None = None) -> dict:
         check=False,
     )
     assert result.stdout, f"{script} produced no stdout (stderr: {result.stderr})"
+    assert "hook error" not in result.stderr, result.stderr
     return json.loads(result.stdout)
 
 
@@ -116,6 +117,16 @@ class TestUserPromptSubmit:
             ("discover the governing equations with SINDy", "nonlinear-dynamics"),
             ("design an LQR controller", "simulation-and-hpc"),
             ("show the two-time correlation map from the beamline", "science-hub"),
+            ("run a GROMACS molecular dynamics equilibration", "advanced-simulations"),
+            ("analyze the MD trajectory", "advanced-simulations"),
+            ("parametrize a force field", "advanced-simulations"),
+            ("start a HOOMD run", "advanced-simulations"),
+            ("port this kernel to CUDA", "parallel-computing"),
+            ("fit my DLS autocorrelation", "science-hub"),
+            ("compute the Fisher information matrix", "bayesian-inference"),
+            ("couple two nonlinear oscillators", "nonlinear-dynamics"),
+            ("check the convergence order of my scheme", "simulation-and-hpc"),
+            ("tune a PID control loop", "simulation-and-hpc"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):
@@ -144,7 +155,9 @@ class TestUserPromptSubmit:
         plugin = _json.loads((HOOKS_DIR.parent / ".claude-plugin" / "plugin.json").read_text())
         registered = {s.rsplit("/", 1)[-1] for s in plugin["skills"]}
         source = (HOOKS_DIR / "user_prompt_submit.py").read_text()
-        hubs = set(re.findall(r'^    "([a-z0-9-]+)": r"', source, re.MULTILINE))
+        hubs = set(re.findall(r'^    "([a-z0-9-]+)":\s*r"', source, re.MULTILINE))
+        hubs |= set(re.findall(r'^FALLBACK = "([a-z0-9-]+)"', source, re.MULTILINE))
+        assert {"sciml-and-diffeq", "science-hub"} <= hubs
         assert hubs and hubs <= registered, f"unregistered hubs in hook: {hubs - registered}"
 class TestPostToolUse:
     """PostToolUse must read tool_response and only flag numeric NaN/Inf."""

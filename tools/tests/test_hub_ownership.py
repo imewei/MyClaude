@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -76,6 +77,10 @@ def test_every_sub_skill_is_still_named_somewhere(suite):
         skill.name
         for skill in sorted((base / "skills").iterdir())
         if not skill.name.startswith("_")
-        and not any(skill.name in text for p, text in docs.items() if skill not in p.parents)
+        and not any(
+            re.search(rf"(?<![\w-]){re.escape(skill.name)}(?![\w-])", text)
+            for p, text in docs.items()
+            if skill not in p.parents
+        )
     ]
     assert orphans == []

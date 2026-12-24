@@ -53,6 +53,9 @@ def test_science_hub_presents_itself_as_the_fallback():
 def test_fallback_hub_sends_md_to_its_owner():
     base = ROOT / "plugins/science-suite/skills/science-hub"
     text = (base / "SKILL.md").read_text() + (base / "references/research-focus.md").read_text()
-    md = [line for line in text.splitlines() if re.search(r"(?i)trajectory|GROMACS", line)]
-    assert md and all("advanced-simulations" in line for line in md if "simulation-and-hpc" in line)
+    md = r"(?i:trajectory|GROMACS)"
+    branches = re.findall(rf"\+-- [^\n]*{md}[^\n]*\n[| ]*--> ([^\n]+)", text)
+    rows = [line for line in text.splitlines() if re.match(r"\| \S.*\|$", line) and re.search(md, line)]
+    assert len(branches) == 2 and rows
+    assert all("advanced-simulations" in target for target in branches + rows)
     assert "](../advanced-simulations/SKILL.md)" in text
