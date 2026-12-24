@@ -72,7 +72,7 @@ What is the primary task?
 |   +-- Mechanophore, liquid crystal elastomer, self-oscillating or autonomous soft material?
 |   |   --> science-suite:statistical-physics (stimuli-responsive-autonomous-materials)
 |   +-- Vitrimer / associative network / gel stress relaxation, LAOS, relaxation spectrum?
-|   |   --> science-suite:continuum-mechanics-and-rheology (transient-networks-and-can; dma-rheology for LAOS and spectra); then ml-and-data-science (jax-optimization-pro), bayesian-inference for the fit
+|   |   --> science-suite:continuum-mechanics-and-rheology (transient-networks-and-can; dma-rheology for LAOS and spectra); then jax-computing (jax-optimization-pro), bayesian-inference for the fit
 |   +-- S(q), g(r), MSD from a simulation trajectory (bead-spring)?
 |       --> science-suite:advanced-simulations (trajectory-analysis); then correlation-analysis (correlation-physical-systems) to compare with measured I(q)
 |

@@ -84,3 +84,29 @@ def test_every_sub_skill_is_still_named_somewhere(suite):
         )
     ]
     assert orphans == []
+
+
+# `hub`: `sub`, `hub` → sub: `sub`, or hub (sub, sub)
+PAIR = re.compile(
+    r"([a-z][\w-]+)`{0,2}\s*(?::|→\s*sub:|\()\s*"
+    r"((?:`{0,2}[a-z][\w-]+`{0,2}(?:\s*\([^)]*\))?(?:,\s*)?)+)"
+)
+
+
+def test_written_hub_paths_name_the_owner():
+    """A reader told to open a hub for a sub-skill is sent to the hub that owns it."""
+    owner = {sub: hub for hub, subs in OWNERS.items() for sub in subs.split()}
+    docs = [(p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8")) for p in (ROOT / "docs").rglob("*.rst")]
+    wrong = []
+    for rel, text in [*shipped_files(), *docs]:
+        if not rel.endswith((".md", ".rst")):
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            for hub, subs in PAIR.findall(line):
+                if hub in OWNERS:
+                    wrong += [(rel, number, hub, s) for s in re.findall(r"[a-z][\w-]+", subs) if owner.get(s, hub) != hub]
+            if rel.endswith("/SKILL.md") and line.startswith("Hub: "):
+                sub = rel.split("/")[-2]
+                if sub in owner and f":{owner[sub]}`" not in line:
+                    wrong.append((rel, number, "footer", sub))
+    assert wrong == []
