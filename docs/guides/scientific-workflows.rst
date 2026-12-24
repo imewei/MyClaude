@@ -54,7 +54,7 @@ for differentiable physics.
 1. Set up force fields and initial configurations (hub: ``advanced-simulations`` → sub: ``md-simulation-setup``).
 2. Run production simulations (``md-sim`` for one GROMACS or OpenMM run from a structure file, or JAX-MD for simple systems such as Lennard-Jones; hub ``advanced-simulations`` for LAMMPS, polymer networks, driven protocols and campaign design).
 3. Analyze trajectories: RDF, MSD, viscosity (hub: ``advanced-simulations`` → sub: ``trajectory-analysis``).
-4. Compute correlation functions (hub: ``science-hub`` → sub: ``correlation-analysis`` → ``correlation-computational-methods``).
+4. Compute correlation functions: F(q,t) and stress autocorrelation from the trajectory (hub: ``advanced-simulations`` → sub: ``trajectory-analysis``); to implement a correlator itself (hub: ``science-hub`` → sub: ``correlation-analysis`` → ``correlation-computational-methods``).
 
 Research Paper Implementation
 -----------------------------
