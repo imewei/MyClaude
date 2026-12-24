@@ -112,9 +112,9 @@ What is the statistical physics task?
 |   --> science-suite:advanced-simulations
 |
 +-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau), or
-|   measured XPCS / DLS / SAXS / WAXS / microscopy data (g2, two-time function, detector images to I(q),
+|   reduction or correlation analysis of measured XPCS / DLS / SAXS / WAXS / microscopy data (g2, two-time function, detector images to I(q),
 |   anisotropy, in situ run planning)?
-|   (Reducing or fitting measured data belongs here even if the question names aging or equilibrium.
+|   (That analysis belongs here even if the question names aging or equilibrium.
 |   S(q) or F(q,t) from an MD trajectory belongs to advanced-simulations; writing the correlator stays here.)
 |   --> read `../correlation-analysis/SKILL.md`
 |
