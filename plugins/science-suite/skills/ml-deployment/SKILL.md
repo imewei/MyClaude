@@ -52,10 +52,10 @@ What is the ML deployment task?
 +-- Reduce model size / latency for inference?
 |   --> science-suite:model-optimization-deployment
 |
-+-- Model serialization, production ML code quality / monitoring / drift?
++-- Model serialization, inference scaling, production ML code quality / monitoring / drift?
 |   --> science-suite:ml-engineering-production
 |
-+-- Automate training / retraining pipelines?
++-- Automate training / retraining pipelines, or make one reproducible?
 |   --> science-suite:ml-pipeline-workflow
 |
 +-- Container / Kubernetes / cloud infrastructure?

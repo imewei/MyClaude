@@ -94,6 +94,8 @@ class TestUserPromptSubmit:
             ("redact identifiable model numbers from these invoices", "bayesian-inference"),
             ("update the model to redact personally identifiable information", "bayesian-inference"),
             ("make the parameters of the API easily identifiable", "bayesian-inference"),
+            ("assess re-identifiability of these anonymized records", "bayesian-inference"),
+            ("review the identifiability of people in this survey", "bayesian-inference"),
             ("summarize this GPS trajectory analysis", "advanced-simulations"),
             ("make this outfit easily identifiable from a distance", "bayesian-inference"),
         ],
@@ -145,6 +147,7 @@ class TestUserPromptSubmit:
             ("tune a PID control loop", "simulation-and-hpc"),
             ("compute the RDF from my simulation trajectory", "advanced-simulations"),
             ("is this model structurally identifiable", "bayesian-inference"),
+            ("check the parameter identifiability of this fit", "bayesian-inference"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):

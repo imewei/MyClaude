@@ -82,3 +82,22 @@ def test_delegated_serialization_has_a_branch_in_the_owning_hub():
     text = (ROOT / "plugins/science-suite/skills/ml-deployment/SKILL.md").read_text()
     tree = text[text.index("## Routing Decision Tree") :].split("```")[1]
     assert re.search(r"(?i)serializ[^\n]*\n[| ]*--> science-suite:ml-engineering-production", tree)
+
+
+@pytest.mark.parametrize(
+    ("topic", "leaf"),
+    [
+        ("serializ", "ml-engineering-production"),
+        ("scaling", "ml-engineering-production"),
+        ("reproduc", "ml-pipeline-workflow"),
+    ],
+)
+def test_delegated_ml_topics_are_handed_off_and_routed(topic, leaf):
+    """What machine-learning hands to ml-deployment keeps a named route to its leaf."""
+    skills = ROOT / "plugins/science-suite/skills"
+    trees = [
+        (skills / hub / "SKILL.md").read_text().split("## Routing Decision Tree")[1].split("```")[1]
+        for hub in ("machine-learning", "ml-deployment")
+    ]
+    assert topic in trees[0].lower()
+    assert re.search(rf"(?i){topic}[^\n]*\n[| ]*--> science-suite:{leaf}", trees[1])
