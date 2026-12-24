@@ -93,6 +93,22 @@ class TestUserPromptSubmit:
         out = run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt})
         assert f"this touches science-suite:{hub}." in hook_context(out)
 
+    @pytest.mark.parametrize(
+        "prompt",
+        [
+            "my Lux.jl training on CUDA ends up in Float32",
+            "add a Lux neural closure to the model",
+            "write a KernelAbstractions kernel",
+        ],
+    )
+    def test_julia_ml_prompts_hint_their_hub(self, prompt):
+        out = run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt})
+        assert "science-suite:julia-ml-and-dl" in hook_context(out)
+
+    def test_illuminance_in_lux_is_not_julia_ml(self):
+        out = run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": "the lamp gives 500 lux at the sample"})
+        assert "julia-ml-and-dl" not in hook_context(out)
+
     def test_hint_names_only_registered_hubs(self):
         import json as _json
 

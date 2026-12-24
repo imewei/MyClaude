@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: julia-gpu-training
 runs: 3
 execution:
-  prompt: "My Lux.jl training on CUDA silently ends up in Float32. How do I keep parameters and data in Float64 on the GPU?"
+  prompt: "Write a Lux.jl training script for CUDA that keeps parameters and data in Float64 on the GPU; mine silently ends up in Float32."
   max_turns: 6
   timeout_seconds: 240
 graders:
