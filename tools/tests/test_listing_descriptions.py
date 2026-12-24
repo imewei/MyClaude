@@ -129,3 +129,12 @@ def test_deployment_description_claims_every_branch_of_its_tree():
     tree = text.split("## Routing Decision Tree")[1].split("```")[1]
     assert set(re.findall(r"--> science-suite:([a-z-]+)", tree)) == set(claims)
     assert [c for c in claims.values() if c not in description] == []
+
+
+def test_jax_pro_keeps_its_own_production_deployment():
+    """jax-core-programming puts production deployment on jax-pro, so only serving and MLOps leave."""
+    text = (ROOT / "plugins/science-suite/agents/jax-pro.md").read_text()
+    assert "production deployment |" in text
+    assert "for serving or MLOps ml-expert." in frontmatter(
+        ROOT / "plugins/science-suite/agents/jax-pro.md"
+    )["description"]

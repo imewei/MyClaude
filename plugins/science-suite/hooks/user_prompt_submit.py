@@ -16,11 +16,11 @@ HUBS = {
     # Capital "Lux" only: lowercase lux is a unit of illuminance.
     "julia-ml-and-dl": r"(?-i:\bLux\b)|\blux\.jl\b|flux\.jl|gnnlux|neuraloperators|kernelabstractions|cuda\.jl",
     "sciml-and-diffeq":r"differentialequations|diffeq|modelingtoolkit|sciml|universal differential|\bode\b|\bpde\b|neuralpde",
-    "bayesian-inference": r"bayes|(?:parameter|structural|practical) identifiability|(?:structurally|practically) identifiable|(?<!personally )identifiable parameters?|profile likelihood|fisher information|\bmcmc\b|\bnuts\b|posterior|turing\.jl|numpyro|variational inference|pigeons|hierarchical model",
+    "bayesian-inference": r"bayes|(?:parameter|structural|practical) identifiability|(?:structurally|practically) identifiable|(?<!personally[\s-])identifiable parameters?|profile likelihood|fisher information|\bmcmc\b|\bnuts\b|posterior|turing\.jl|numpyro|variational inference|pigeons|hierarchical model",
     "deep-learning": r"neural net|transformer|\bcnn\b|\bgnn\b|backprop|attention|training loop|diffusion model|pytorch|\blstm\b|autoencoder",
     "ml-and-data-science": r"scikit|sklearn|xgboost|lightgbm|random forest|cross-valid|feature engineering|hyperparameter|mlflow|pandas|dataframe|curve fit|\bzarr\b|hdf5|netcdf|\.h5\b|\.hdf\b|\.nc\b|chunking",
     "ml-deployment": r"torchserve|model serving|\bonnx\b|quantiz|mlops|triton",
-    "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillators?\b|pattern formation|dynamical system|\bsindy\b",
+    "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillators?\b|oscillatory (?:instabilit|regime|dynamics)|pattern formation|dynamical system|\bsindy\b",
     "statistical-physics": r"statistical (mechanics|physics)|partition function|phase transition|monte carlo sampl|wang[-–]landau|langevin|fokker|fluctuation|correlation function|active matter|non-?equilibrium|brownian|soft matter|mechanophore|liquid crystal(line)? elastomer|self-oscillating|\bbz gel|autonomous (soft )?material",
     "advanced-simulations": r"molecular dynamics|\bmd\b|gromacs|openmm|lammps|hoomd|bead[- ]spring|force field|simulation trajector|mdanalysis|mdtraj|\.(?:xtc|dcd)\b",
     "simulation-and-hpc": r"monte carlo|\bhpc\b|finite[- ]difference|convergence order|signal processing|\blqr\b|model predictive control|\bcontrol theory|\bpid control",

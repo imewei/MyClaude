@@ -96,6 +96,7 @@ class TestUserPromptSubmit:
             ("make the parameters of the API easily identifiable", "bayesian-inference"),
             ("assess re-identifiability of these anonymized records", "bayesian-inference"),
             ("review the identifiability of people in this survey", "bayesian-inference"),
+            ("redact personally-identifiable parameters from these logs", "bayesian-inference"),
             ("plot the radial distribution of galaxies around the cluster center", "advanced-simulations"),
             ("summarize this GPS trajectory analysis", "advanced-simulations"),
             ("make this outfit easily identifiable from a distance", "bayesian-inference"),
@@ -151,6 +152,7 @@ class TestUserPromptSubmit:
             ("unwrap the coordinates in traj.xtc", "advanced-simulations"),
             ("is this model structurally identifiable", "bayesian-inference"),
             ("check the parameter identifiability of this fit", "bayesian-inference"),
+            ("analyze the onset of an oscillatory instability in reaction-diffusion", "nonlinear-dynamics"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):
