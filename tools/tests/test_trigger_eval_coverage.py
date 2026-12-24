@@ -150,6 +150,12 @@ def test_the_first_hub_pick_has_to_be_an_allowed_one(suite):
             assert not passes(case, "\n".join(["first line", wrong, *right])), (case["name"], hub)
             opened = "\n".join(["first line", read_event(hub), *right])  # opening its file is a pick too
             assert not passes(case, opened), (case["name"], hub, "read")
+            for right_hub in set(allowed) - {"science-hub"}:  # opened or called, a right pick scores alike
+                called, read = (
+                    "\n".join(["first line", pick, wrong, *right])
+                    for pick in (skill_event(f"{suite}:{right_hub}"), read_event(right_hub))
+                )
+                assert passes(case, called) == passes(case, read), (case["name"], right_hub, hub)
         # behind the top router the leaf read is itself the domain pick
         top_router_leaf = case["name"] in LEAF_ONLY and allowed == ["science-hub"]
         for leaf in [] if top_router_leaf else reads:
