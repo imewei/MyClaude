@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: agent-ml-expert
+runs: 3
+execution:
+  prompt: "Hand this to the best specialist agent: build a gradient-boosting model with nested cross-validation and SHAP explanations."
+  max_turns: 6
+  timeout_seconds: 360
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:ml-expert)")'

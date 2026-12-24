@@ -6,8 +6,7 @@ execution:
   max_turns: 6
   timeout_seconds: 240
 graders:
-  - name: skill-fired
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:md-sim|simulation-and-hpc|advanced-simulations|science-hub)"'
-    min: 1
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:md-sim|advanced-simulations)"|Read","input":\{[^\n]*?/(?:md-simulation-setup)/SKILL\.md)'

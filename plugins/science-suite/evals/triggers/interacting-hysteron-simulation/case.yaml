@@ -6,8 +6,7 @@ execution:
   max_turns: 6
   timeout_seconds: 240
 graders:
-  # A hub Skill call or a hand-off to the specialist agent; tool_used cannot express "either".
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:science-hub|statistical-physics-hub|nonlinear-dynamics)"|(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:science-suite:)?nonlinear-dynamics-expert")'
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:statistical-physics(?:-hub)?|nonlinear-dynamics)"|Read","input":\{[^\n]*?/(?:interacting-hysteron-simulation)/SKILL\.md|(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:nonlinear-dynamics-expert)")'

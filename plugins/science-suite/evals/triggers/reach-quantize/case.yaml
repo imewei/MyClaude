@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: reach-quantize
+runs: 3
+execution:
+  prompt: "Quantize my PyTorch model to INT8 for inference and measure the accuracy loss."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Read","input":\{[^\n]*?/(?:model-optimization-deployment)/SKILL\.md)'

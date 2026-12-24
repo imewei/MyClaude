@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: duffing-bifurcation
+runs: 3
+execution:
+  prompt: "Trace the bifurcation diagram of a driven Duffing oscillator and locate the period-doubling points."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:nonlinear-dynamics)")'

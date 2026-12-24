@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: referee-report
+runs: 3
+execution:
+  prompt: "Write a referee report on this abstract: \"Our gel remembers any strain exactly, based on one sample.\""
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:scientific-review)")'

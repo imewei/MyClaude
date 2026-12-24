@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: agent-nonlinear-dynamics-expert
+runs: 3
+execution:
+  prompt: "Hand this to the best specialist agent: compute the Lyapunov spectrum of a network of coupled oscillators."
+  max_turns: 6
+  timeout_seconds: 360
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:nonlinear-dynamics-expert)")'

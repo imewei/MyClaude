@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: ml-serving
+runs: 3
+execution:
+  prompt: "Serve my trained scikit-learn model behind FastAPI with request batching and drift monitoring."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:ml-deployment)")'

@@ -6,8 +6,7 @@ execution:
   max_turns: 6
   timeout_seconds: 240
 graders:
-  - name: skill-fired
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|bayesian-inference|continuum-mechanics-and-rheology|ml-and-data-science)"'
-    min: 1
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:bayesian-inference|continuum-mechanics-and-rheology)"|Read","input":\{[^\n]*?/(?:relaxation-spectrum-inference)/SKILL\.md)'

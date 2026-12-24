@@ -6,13 +6,7 @@ execution:
   max_turns: 6
   timeout_seconds: 240
 graders:
-  - name: skill-fired
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|ml-and-data-science|bayesian-inference|continuum-mechanics-and-rheology)"'
-    min: 1
-  - name: leaf-skill-read
-    type: tool_used
-    tool: Read
-    input_match: 'parameter-identifiability/SKILL\.md'
-    min: 1
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Read","input":\{[^\n]*?/(?:parameter-identifiability)/SKILL\.md)'

@@ -6,8 +6,7 @@ execution:
   max_turns: 6
   timeout_seconds: 240
 graders:
-  - name: skill-fired
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|statistical-physics-hub|statistical-physics)"'
-    min: 1
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Read","input":\{[^\n]*?/(?:gisaxs-dwba-fitting)/SKILL\.md)'

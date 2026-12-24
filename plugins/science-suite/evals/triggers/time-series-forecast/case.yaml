@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: time-series-forecast
+runs: 3
+execution:
+  prompt: "Test whether this monthly instrument-drift series is stationary and forecast next year with ARIMA."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:time-series-analysis)")'

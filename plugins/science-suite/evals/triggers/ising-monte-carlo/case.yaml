@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: ising-monte-carlo
+runs: 3
+execution:
+  prompt: "Write a Metropolis Monte Carlo for the 2D Ising model and locate the critical temperature by finite-size scaling."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:statistical-physics(?:-hub)?)")'

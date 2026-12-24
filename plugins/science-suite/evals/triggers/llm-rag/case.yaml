@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: llm-rag
+runs: 3
+execution:
+  prompt: "Build a retrieval-augmented pipeline over our lab's PDF papers and show how to check that answers are grounded."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:llm-and-ai)")'

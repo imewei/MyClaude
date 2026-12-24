@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: reach-physical-learning
+runs: 3
+execution:
+  prompt: "Design a training protocol that makes a spring network learn a target strain response."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Read","input":\{[^\n]*?/(?:physical-learning-systems)/SKILL\.md)'

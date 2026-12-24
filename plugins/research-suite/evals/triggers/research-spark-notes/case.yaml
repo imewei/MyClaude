@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: research-spark-notes
+runs: 3
+execution:
+  prompt: "Here are my scattered notes on why annealed gels remember strain history. Turn them into a research question with competing ideas."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:research-spark)")'

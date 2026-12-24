@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: no-fire-attention-email
+runs: 3
+execution:
+  prompt: "Draft a two-line email asking my team to pay attention to the new parking rules."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: no-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"'
+    min: 0
+    max: 0
+  - name: no-agent
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"'
+    min: 0
+    max: 0

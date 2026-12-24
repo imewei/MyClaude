@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: agent-statistical-physicist
+runs: 3
+execution:
+  prompt: "Hand this to the best specialist agent: derive the memory kernel governing aging in my two-time correlation data."
+  max_turns: 6
+  timeout_seconds: 360
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:statistical-physicist)")'

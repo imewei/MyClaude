@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: hyperelastic-fit
+runs: 3
+execution:
+  prompt: "Fit Neo-Hookean and Ogden models to my uniaxial and biaxial rubber data and check stability."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:continuum-mechanics-and-rheology)")'

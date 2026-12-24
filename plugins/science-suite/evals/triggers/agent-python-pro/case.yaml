@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: agent-python-pro
+runs: 3
+execution:
+  prompt: "Hand this to the best specialist agent: turn my numerical scripts into a typed package with a Rust extension for the hot loop."
+  max_turns: 6
+  timeout_seconds: 360
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:python-pro)")'

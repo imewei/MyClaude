@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: agent-research-spark-orchestrator
+runs: 3
+execution:
+  prompt: "Hand this to the best specialist agent: take my sparse notes on physical learning through to a literature-informed concept note."
+  max_turns: 6
+  timeout_seconds: 360
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:research-spark-orchestrator)")'

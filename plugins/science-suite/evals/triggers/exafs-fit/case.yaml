@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: exafs-fit
+runs: 3
+execution:
+  prompt: "Fit the EXAFS of a Zn-crosslinked gel to get coordination number and bond distance."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:research-and-domains)")'
