@@ -232,7 +232,7 @@ Expected: all pass. 62 cases in total.
 
 ---
 
-> **Task 1 as built.** Review tightened the graders, so the committed test and cases replace the Task 1 code block above. Each routed case also has a `first-pick` grader (the first suite skill other than `science-hub` must be an allowed one), agent cases forbid the other suite agents, the case that accepts both a skill and an agent counts another specialist only when it comes first, and no-fire cases count this plugin's skills (not built-in ones) and forbid `Task` and skill-file reads. Positive graders accept only the evaluated plugin's namespace or a bare name. A wrong specialist dispatched before the intended skill is not graded in skill cases.
+> **Task 1 as built.** Review tightened the graders, so the committed test and cases replace the Task 1 code block above. Each routed case also has a `first-pick` grader (the first suite skill other than `science-hub` must be an allowed one), agent cases forbid the other suite agents, the case that accepts both a skill and an agent counts another specialist only when it comes first, and no-fire cases count this plugin's skills (not built-in ones) and forbid `Task` and skill-file reads. Positive graders accept only the evaluated plugin's namespace or a bare name. A wrong specialist dispatched before the intended skill is not graded in skill cases. Cases are frozen from the baseline on: before the after-run (Task 8), `git diff <baseline commit> -- plugins/*/evals` must be empty.
 
 ### Task 2: Smoke check and baseline
 

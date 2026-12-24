@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: rheo-xpcs
 runs: 3
 execution:
-  prompt: "Write an analysis script that models the shear-induced g2 decorrelation in my XPCS data from a polymer gel sheared in a Couette cell, where g2 decays much faster for q along the flow than across it, and draft the start-up and oscillatory protocols."
+  prompt: "Write an analysis script that models the shear-induced g2 decorrelation in my XPCS data from a polymer gel sheared in a Couette cell, where g2 decays much faster for q along the flow than across it, and draft the start-up and oscillatory protocols. The gel also ages with waiting time and seems to keep a memory of earlier strain amplitudes."
   max_turns: 6
   timeout_seconds: 240
 graders:

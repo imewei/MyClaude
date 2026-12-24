@@ -310,3 +310,20 @@ def test_negative_cases_count_suite_skills_and_not_built_ins(suite):
             assert forbids(case, "Skill", {"skill": name}), (case["name"], name)
             assert forbids(case, "Skill", {"skill": f"{suite}:{name}"}), (case["name"], name)
         assert not forbids(case, "Skill", {"skill": "dataviz"}), case["name"]
+
+
+def test_the_measured_scattering_case_also_mentions_memory_or_aging():
+    """Review Focus 3: the prompt matches two owners and must still reach the measurement leaf."""
+    case = next(c for c in cases("science-suite") if c["name"] == "rheo-xpcs")
+    prompt = case["execution"]["prompt"].lower()
+    assert "xpcs" in prompt and re.search(r"\bag(es|ed|ing)\b|memory", prompt)
+
+
+def test_research_cases_do_not_exempt_a_top_router():
+    for case in cases("research-suite"):
+        allowed, _ = route("research-suite", case)
+        if not allowed:
+            continue
+        right = skill_event(f"research-suite:{allowed[0]}")
+        for hub in ("science-hub", "research-suite:science-hub"):
+            assert not passes(case, f"{skill_event(hub)}\n{right}"), (case["name"], hub)
