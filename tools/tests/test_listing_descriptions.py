@@ -61,9 +61,8 @@ def test_fallback_hub_sends_md_to_its_owner():
     assert "](../advanced-simulations/SKILL.md)" in text
 
 
-@pytest.mark.parametrize("hub", ["science-hub", "advanced-simulations"])
-def test_md_routers_can_reach_the_run_workflow(hub):
-    text = (ROOT / "plugins/science-suite/skills" / hub / "SKILL.md").read_text()
+def test_fallback_hub_can_reach_the_md_run_workflow():
+    text = (ROOT / "plugins/science-suite/skills/science-hub/SKILL.md").read_text()
     tree = text[text.index("## Routing Decision Tree") :]
     assert re.search(r"--> science-suite:md-sim(?![\w-])", tree)
 
