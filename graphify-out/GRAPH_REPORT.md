@@ -1,7 +1,7 @@
 # Graph Report - MyClaude  (2026-12-24)
 
 ## Corpus Check
-- 858 files · ~810,502 words
+- 858 files · ~810,538 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 6, .jsonl 5, .gz 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `68e8af75`
+- Built from commit: `220f2b63`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -4330,7 +4330,7 @@ Nodes (24): NumPyro effect handlers (trace, condition, substitute, block, scale)
   plugins/research-suite/skills/daily-research-journal/references/obsidian-contract.md · relation: semantically_similar_to
 
 ## Knowledge Gaps
-- **1890 isolated node(s):** `Non-Equilibrium Systems`, `Protein Folding`, `Python `freud` ecosystem`, `Soft Matter`, `Spin Correlations` (+1885 more)
+- **1890 isolated node(s):** `Gillespie Algorithm (Master Equation)`, `Langevin Dynamics`, `Non-Equilibrium Systems`, `Protein Folding`, `Python `freud` ecosystem` (+1885 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7769 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1152 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -4338,15 +4338,15 @@ Nodes (24): NumPyro effect handlers (trace, condition, substitute, block, scale)
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `zarr-cloud-arrays skill (cloud-native Zarr arrays)` connect `zarr-cloud-arrays skill (cloud-native Zarr arrays)` to `Correlation Analysis`, `h5_to_zarr.py`, `stack_across_files.py`, `Julia Scientific Data`, `GISAXS and DWBA Fitting`, `ML and Data Science`, `NeXus-style layout mapped to Zarr groups`, `statistical-physicist agent`?**
-  _High betweenness centrality (0.119) - this node is a cross-community bridge._
+  _High betweenness centrality (0.118) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Non-Equilibrium Systems`, `Protein Folding`, `Python `freud` ecosystem` to the rest of the system?**
+- **What connects `Gillespie Algorithm (Master Equation)`, `Langevin Dynamics`, `Non-Equilibrium Systems` to the rest of the system?**
   _1890 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `interacting-hysteron-simulation/SKILL.md` be split into smaller, more focused modules?**
   _Cohesion score 0.10416666666666667 - nodes in this community are weakly interconnected._
 - **Why does `main()` connect `main` to `numpyro_distributions`, `pinn_heat_equation.py`, `jax_numpy`, `capture_recapture.py`, `matplotlib_pyplot`, `time`, `parameter-identifiability Skill`, `json`, `bayesian_workflow_template.py`, `vqe_hydrogen.py`, `dais_demo.py`, `hierarchical_model_template.py`, `style_lint.py`, `artifact_diff.py`, `dedupe_refs.py`, `formalism_code_reconcile.py`, `concept_extractor.py`, `md_lennard_jones.py`, `str`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
