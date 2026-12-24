@@ -1,7 +1,7 @@
 # Graph Report - MyClaude  (2026-12-24)
 
 ## Corpus Check
-- 858 files · ~810,132 words
+- 858 files · ~810,156 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 6, .jsonl 5, .gz 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a64b7b6e`
+- Built from commit: `4986c651`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -4363,7 +4363,7 @@ Nodes (24): NumPyro effect handlers (trace, condition, substitute, block, scale)
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `zarr-cloud-arrays skill (cloud-native Zarr arrays)` connect `zarr-cloud-arrays skill (cloud-native Zarr arrays)` to `julia-pro.md`, `correlation-physical-systems SKILL`, `h5_to_zarr.py`, `numpy`, `statistical-physicist agent`, `julia.md`, `python.md`, `hdf5.md`, `ML and Data Science`, `NeXus-style layout mapped to Zarr groups`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Gillespie Algorithm (Master Equation)`, `Langevin Dynamics`, `Non-Equilibrium Systems` to the rest of the system?**
@@ -4371,7 +4371,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `NumPyro Core Mastery` be split into smaller, more focused modules?**
   _Cohesion score 0.02140631350765479 - nodes in this community are weakly interconnected._
 - **Why does `main()` connect `main` to `NumPyro Core Mastery`, `numpyro`, `json`, `jax_numpy`, `hierarchical_model_template.py`, `numpyro_distributions`, `vqe_hydrogen.py`, `numpy`, `capture_recapture.py`, `bayesian_workflow_template.py`, `compare_training_runs.py`, `dedupe_refs.py`, `stochastic_volatility.py`, `dais_demo.py`, `style_lint.py`, `pinn_heat_equation.py`, `concept_extractor.py`, `artifact_diff.py`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
