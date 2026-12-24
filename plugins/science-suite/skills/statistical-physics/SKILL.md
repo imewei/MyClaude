@@ -1,6 +1,6 @@
 ---
 name: statistical-physics
-description: "Use when a problem needs statistical mechanics or soft-matter theory: partition functions, phase transitions, lattice Monte Carlo, Langevin or Fokker-Planck dynamics and memory kernels, entropy production and fluctuation theorems, active matter, glasses, aging, memory formation and physical learning, rare-event or bond-exchange rates, GEV/GPD tail fits, mechanophores, liquid crystal elastomers or self-oscillating gels. For measured XPCS, DLS or SAXS data use science-hub; to plan or run MD use advanced-simulations; for rheology or constitutive fits use continuum-mechanics-and-rheology."
+description: "Use when a problem needs statistical mechanics or soft-matter theory: partition functions, phase transitions, lattice Monte Carlo, equilibration and fluctuation-dissipation checks, Langevin or Fokker-Planck dynamics and memory kernels, entropy production and fluctuation theorems, active matter, glasses, aging, memory formation and physical learning, rare-event or bond-exchange rates, GEV/GPD tail fits, mechanophores, liquid crystal elastomers or self-oscillating gels. For measured XPCS, DLS or SAXS data use science-hub; to plan or run MD use advanced-simulations; for rheology or constitutive fits use continuum-mechanics-and-rheology."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -63,7 +63,9 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 What is the statistical physics task?
 |
 +-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
-|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering)?
+|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors from correlated samples /
+|   equilibrium fluctuation-dissipation or linear-response derivations / is this (reversible-bond) network
+|   equilibrated, or still aging?
 |   --> science-suite:equilibrium-statistical-mechanics
 |
 +-- Stochastic processes / Langevin / FP equations / generalized Langevin equation / memory kernel
@@ -126,7 +128,7 @@ What is the statistical physics task?
 
 | Task | Skill |
 |------|-------|
-| Partition functions, RG, criticality, Metropolis / cluster / Wang-Landau / parallel tempering MC | `science-suite:equilibrium-statistical-mechanics` |
+| Partition functions, RG, criticality, Metropolis / cluster / Wang-Landau / parallel tempering MC, equilibrium FDT and linear response, equilibration checks | `science-suite:equilibrium-statistical-mechanics` |
 | Langevin, Fokker-Planck, SDEs, generalized Langevin / memory kernel, G(t) | `science-suite:stochastic-dynamics` |
 | Fluctuation theorems, entropy production, dissipation in driven networks, FDT violation | `science-suite:non-equilibrium-theory` |
 | Active particles, MIPS, flocking | `science-suite:active-matter` |
@@ -139,7 +141,7 @@ What is the statistical physics task?
 | Mechanophores, LCEs, self-oscillating or autonomous soft materials | `science-suite:stimuli-responsive-autonomous-materials` |
 | Interacting-hysteron simulation, return-point violation, state-transition graph, multi-period cycles | `science-suite:interacting-hysteron-simulation` |
 | MD workflow design, nonequilibrium network protocols, ML force fields, trajectory observables | `science-suite:advanced-simulations` |
-| XPCS / DLS / SAXS correlation analysis | `science-suite:correlation-analysis` |
+| Correlation functions, XPCS / DLS / SAXS data | read `../correlation-analysis/SKILL.md` |
 | Vitrimer, sticky Rouse, transient-network rheology (continuum-mechanics hub) | `science-suite:science-hub` |
 
 ### Worked routing: a polymer network under oscillatory shear
