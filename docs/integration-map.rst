@@ -15,7 +15,7 @@ Suite Dependencies
    * - **dev-suite**
      - Internal: the 6 original agents cross-delegate freely; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run only as that command's parallel passes, not standalone, and defer to ``quality-specialist`` for general-purpose review. MCP: GitHub.
    * - **research-suite**
-     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 5 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``) route to 14 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, and the ``_research-commons`` resource hub). MCP: Context7 for journal guideline lookups.
+     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 5 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``) route to 15 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, the ``_research-commons`` resource hub, and ``beamtime-experiment-log``). MCP: Context7 for journal guideline lookups.
    * - **science-suite**
      - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 21 registered skills route to 145 sub-skills. MCP: Context7.
 
@@ -78,7 +78,7 @@ All 47 registered skills (hubs and workflow skills) route to 194 sub-skills with
      - Coverage
    * - dev-suite
      - 12
-     - 18
+     - 21
      - 34
      - 100% — mapped across 6 domain agents + 6 ``/review-pr`` fan-out agents
    * - research-suite

@@ -109,6 +109,9 @@ What is the primary task?
 +-- Serving, ONNX, TensorRT, deployment pipeline?
 |   --> science-suite:ml-deployment
 |
++-- Run one MD simulation now from a structure file ("run MD on this PDB", "equilibrate this protein")?
+|   --> science-suite:md-sim
+|
 +-- MD / GROMACS/OpenMM / trajectory analysis / ML force fields?
 |   --> science-suite:advanced-simulations
 |

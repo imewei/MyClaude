@@ -45,6 +45,9 @@ Choosing the exchange model, what bond/swap means, and checks before production 
 ```
 What is the simulation concern?
 |
++-- Run one simulation now from a structure file ("run MD on this PDB", "equilibrate this protein")?
+|   --> science-suite:md-sim
+|
 +-- Preparing a classical MD system / topology / ensemble?
 |   --> science-suite:md-simulation-setup
 |

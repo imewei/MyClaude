@@ -86,6 +86,17 @@ class TestUserPromptSubmit:
         payload = {**self.PAYLOAD, "prompt": "remove personally identifiable information from these records"}
         assert "bayesian-inference" not in hook_context(run_hook("user_prompt_submit.py", payload))
 
+    @pytest.mark.parametrize(
+        ("prompt", "hub"),
+        [
+            ("denoise this GPS trajectory with a low-pass filter", "advanced-simulations"),
+            ("remove identifiable information from these records", "bayesian-inference"),
+        ],
+    )
+    def test_everyday_words_get_no_science_hint(self, prompt, hub):
+        out = run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt})
+        assert hub not in hook_context(out).split("before")[0]
+
     def test_finite_volume_gets_no_simulation_hint(self):
         payload = {**self.PAYLOAD, "prompt": "explain a finite-volume discretization"}
         assert "simulation-and-hpc" not in hook_context(run_hook("user_prompt_submit.py", payload))
@@ -127,6 +138,8 @@ class TestUserPromptSubmit:
             ("couple two nonlinear oscillators", "nonlinear-dynamics"),
             ("check the convergence order of my scheme", "simulation-and-hpc"),
             ("tune a PID control loop", "simulation-and-hpc"),
+            ("compute the RDF from my simulation trajectory", "advanced-simulations"),
+            ("is this model structurally identifiable", "bayesian-inference"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):
