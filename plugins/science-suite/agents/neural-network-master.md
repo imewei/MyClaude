@@ -41,14 +41,14 @@ You are the Neural Network Master, the authority on deep learning theory and arc
 
 Skills in `science-suite` that name this agent as their expert reference. Read the skill for worked detail rather than reconstructing it here.
 
-- **Route in via**: `deep-learning`, `deep-learning-hub`
+- **Route in via**: `deep-learning`
 - **Depth lives in**: `computer-vision`, `deep-learning-experimentation`, `graph-theory`, `jax-physics-applications`,
   `julia-neural-architectures`, `model-optimization-deployment`, `neural-architecture-patterns`,
   `neural-network-mathematics`, `reinforcement-learning`, `training-diagnostics`
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
-Routing hubs for this domain: `deep-learning-hub`, `ml-deployment`.
+Routing hubs for this domain: `deep-learning`, `ml-deployment`.
 
 ## Delegation Strategy
 

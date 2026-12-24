@@ -75,7 +75,7 @@ class TestUserPromptSubmit:
 
     def test_hint_is_not_repeated_in_the_same_session(self):
         payload = {**self.PAYLOAD, "prompt": "train a transformer with pytorch"}
-        assert "science-suite:deep-learning-hub" in hook_context(run_hook("user_prompt_submit.py", payload))
+        assert "science-suite:deep-learning." in hook_context(run_hook("user_prompt_submit.py", payload))
         assert hook_context(run_hook("user_prompt_submit.py", payload)) == ""
 
     @pytest.mark.parametrize(

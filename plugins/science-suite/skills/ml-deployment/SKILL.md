@@ -25,7 +25,7 @@ Orchestrator for ML model deployment and MLOps. Routes problems to the appropria
 Serving infrastructure: FastAPI, TorchServe, Triton, BentoML, and REST/gRPC endpoints.
 
 ### [Model Optimization Deployment](../model-optimization-deployment/SKILL.md)
-Post-training inference optimization: quantization, pruning, ONNX export, TensorRT, and mobile deployment. For training-time scaling (distributed training, mixed precision), see the `deep-learning-hub`.
+Post-training inference optimization: quantization, pruning, ONNX export, TensorRT, and mobile deployment. For training-time scaling (distributed training, mixed precision), see the `deep-learning` hub.
 
 ### [ML Engineering Production](../ml-engineering-production/SKILL.md)
 Production ML engineering: type-safe code, testing, data pipelines, monitoring, and drift detection for maintainable ML systems.
@@ -61,7 +61,7 @@ What is the ML deployment task?
 |
 +-- Federated / privacy-preserving training across separate data owners?
 |   --> science-suite:federated-learning
-|   (shared-data DDP/FSDP distributed training: deep-learning-hub)
+|   (shared-data DDP/FSDP distributed training: deep-learning)
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to ml-expert for open-ended triage, or clarify the

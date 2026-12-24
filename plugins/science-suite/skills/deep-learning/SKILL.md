@@ -1,6 +1,6 @@
 ---
 name: deep-learning
-description: Core deep-learning implementation skill for standard neural networks, training loops, regularization, loss selection, and framework-neutral PyTorch/JAX/TensorFlow patterns. Use when building baseline models, implementing custom layers or losses, validating data/shape flow, or explaining feedforward/backprop training mechanics. For architecture selection, math derivations, diagnostics, experiments, or distributed training, enter through deep-learning-hub.
+description: "Use when building, training or debugging a neural network in PyTorch, Flax/Equinox or TensorFlow: choosing a Transformer, CNN, GNN or diffusion architecture, writing layers, losses or a training loop, deriving backpropagation, diagnosing loss divergence or exploding and vanishing gradients, running ablations or hyperparameter search, or scaling with DDP/FSDP. For Julia (Lux, Flux) use julia-ml-and-dl; for quantization, pruning or serving use ml-deployment; for tabular classical models use machine-learning."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -9,9 +9,11 @@ description: Core deep-learning implementation skill for standard neural network
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
-# Deep Learning Mastery
+# Deep Learning
 
-Comprehensive guide to deep learning theory, architecture, and practice.
+> **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error.
+
+This skill covers baseline implementation itself and routes deeper work to a sub-skill.
 
 ## Expert Agents
 
@@ -19,7 +21,7 @@ For deep learning tasks, delegate to the specialized experts:
 
 - **`neural-network-master`**: Theory, architecture design, and training diagnostics.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/neural-network-master.md`
-  - *Capabilities*: Architecture selection, loss landscape analysis, gradient debugging.
+  - *Capabilities*: Architecture design, mathematical foundations, training diagnostics, large-scale systems.
 - **Distributed training (DDP/FSDP, multi-node scaling)**: read `../advanced-ml-systems/SKILL.md` for the framework mechanics and keep design questions with `neural-network-master`. `ml-expert` covers classical ML only.
 - **`julia-ml-hpc`**: Julia DL implementation with Lux.jl/Flux.jl.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/julia-ml-hpc.md`
@@ -29,22 +31,25 @@ For deep learning tasks, delegate to the specialized experts:
 ## Core Skills
 
 ### [Neural Architecture Patterns](../neural-architecture-patterns/SKILL.md)
-Design patterns for Transformers, CNNs, ViTs, and hybrid architectures.
+Architecture design: CNNs, RNNs, attention, Transformers, ViTs, diffusion models, and normalizing flows.
 
 ### [Neural Network Mathematics](../neural-network-mathematics/SKILL.md)
-Foundational math, calculus, optimization theory, and information theory.
+Mathematical foundations: universal approximation, optimization landscapes, generalization theory, and information geometry.
 
 ### [Training Diagnostics](../training-diagnostics/SKILL.md)
-Debugging vanishing gradients, loss instability, dead ReLUs, and convergence issues.
+Diagnosing training failures: loss curves, vanishing and exploding gradients, dead ReLUs, learning rate tuning.
 
-### [Model Optimization](../model-optimization-deployment/SKILL.md)
-Quantization, pruning, knowledge distillation, and efficient inference.
+### [Deep Learning Experimentation](../deep-learning-experimentation/SKILL.md)
+Experiment design: ablations, hyperparameter search, reproducibility, and benchmark evaluation.
+
+### [Advanced ML Systems](../advanced-ml-systems/SKILL.md)
+Large-scale systems: distributed training, mixed precision, gradient checkpointing, and training-time scaling.
+
+### Model Optimization
+Post-training quantization, pruning, distillation and efficient inference belong to `ml-deployment`: read `../model-optimization-deployment/SKILL.md`.
 
 ### Research Paper Implementation *(moved to research-suite)*
 Translating academic papers into working code in JAX or Julia (`/paper-implement` does not target PyTorch). Use `/paper-implement`, or invoke the `research-suite:research-hub` hub, which routes to `research-paper-implementation`.
-
-### [Deep Learning Experimentation](../deep-learning-experimentation/SKILL.md)
-Systematic workflows for training, ablation, and hyperparameter tuning.
 
 ## Routing Decision Tree
 
@@ -66,9 +71,30 @@ What is the deep-learning need?
 +-- Plan ablations, hyperparameter search, or reproducible runs?
 |   --> science-suite:deep-learning-experimentation
 |
++-- Scale to multi-GPU / distributed training?
+|   --> science-suite:advanced-ml-systems
+|
 +-- Optimize inference with quantization/pruning/ONNX/TensorRT?
-    --> science-suite:model-optimization-deployment
+|   --> science-suite:model-optimization-deployment (ml-deployment hub)
+|
++-- Julia (Lux.jl/Flux.jl)?
+|   --> science-suite:julia-ml-and-dl
+|
++-- None of the above / concern is ambiguous?
+    --> Delegate to neural-network-master for open-ended triage, or clarify the
+        primary concern and re-enter the routing decision tree.
 ```
+
+## Skill Selection Table
+
+| Task | Skill |
+|------|-------|
+| Baseline models, layers, losses, training loops | stay in `science-suite:deep-learning` |
+| CNN, Transformer, diffusion | `science-suite:neural-architecture-patterns` |
+| Optimization landscapes, generalization | `science-suite:neural-network-mathematics` |
+| Loss divergence, gradient issues | `science-suite:training-diagnostics` |
+| Ablations, HPO, benchmarks | `science-suite:deep-learning-experimentation` |
+| Distributed training, multi-GPU scaling | `science-suite:advanced-ml-systems` |
 
 ## Frameworks
 
@@ -98,3 +124,8 @@ What is the deep-learning need?
 - [ ] Run single-batch overfit test before full training to verify model capacity
 - [ ] Confirm data pipeline produces correctly shaped, normalized, and shuffled batches
 - [ ] Check for numerical stability (NaN/Inf) in forward and backward passes
+- [ ] Verify the baseline implementation is correct before designing ablations
+- [ ] Use mixed precision (bf16/fp16) only after validating numerical stability
+- [ ] Ensure experiment seeds are fixed and logged for reproducibility
+- [ ] Validate architecture math matches implementation (dimensions, masking)
+- [ ] Profile memory usage before enabling gradient checkpointing

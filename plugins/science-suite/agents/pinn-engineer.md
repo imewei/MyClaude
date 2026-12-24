@@ -71,10 +71,10 @@ Architecture selection and training loop go to `neural-network-master` and `jax-
 | Skill | When to Consult |
 |---|---|
 | `sciml-and-diffeq` | NeuralPDE.jl, ModelingToolkit PDE DSL, BPINN/BNNODE |
-| `deep-learning-hub` | Architecture selection for physics-constrained models |
+| `deep-learning` | Architecture selection for physics-constrained models |
 | `simulation-and-hpc` | Simulation constraints, force fields as loss terms |
 
-Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `sciml-and-diffeq`, `deep-learning-hub`, `simulation-and-hpc`.
+Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `sciml-and-diffeq`, `deep-learning`, `simulation-and-hpc`.
 
 ## Output Format
 

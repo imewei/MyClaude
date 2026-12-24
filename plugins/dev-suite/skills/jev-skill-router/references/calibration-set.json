@@ -153,7 +153,6 @@
   "intent": "My transformer's training loss diverges after warmup; diagnose it.",
   "expect": "ROUTE",
   "accept": [
-   "science-suite:deep-learning-hub",
    "science-suite:deep-learning"
   ],
   "split": "held"

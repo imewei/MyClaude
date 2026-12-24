@@ -1,7 +1,7 @@
 ---
 name: physical-learning-systems
 disable-model-invocation: true
-description: Memory formation and physical learning in soft matter and disordered networks — memory as stored state (return-point memory, hysteron/Preisach models, Kovacs memory, Mullins softening, multiple transient memories), how training/annealing/shear protocols write and read it, and physical learning rules (coupled learning, equilibrium propagation, contrastive Hebbian, directed aging, tuning stiffness or rest length). Use for "memory formation", "history-dependent response", "return-point memory", "physical learning", "train a material". Not software ML (machine-learning, deep-learning-hub); aging kinetics go to glass-and-collective-dynamics.
+description: Memory formation and physical learning in soft matter and disordered networks — memory as stored state (return-point memory, hysteron/Preisach models, Kovacs memory, Mullins softening, multiple transient memories), how training/annealing/shear protocols write and read it, and physical learning rules (coupled learning, equilibrium propagation, contrastive Hebbian, directed aging, tuning stiffness or rest length). Use for "memory formation", "history-dependent response", "return-point memory", "physical learning", "train a material". Not software ML (machine-learning, deep-learning); aging kinetics go to glass-and-collective-dynamics.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -21,7 +21,7 @@ Memory and learning as material properties: the physical substrate (bond stiffne
 
 ## Scope Boundary
 
-Covered: systems where the *physical substrate itself* (a mechanical network's spring stiffnesses, an electrical network's conductances, a material's internal disorder) is trained and the rule is implemented by physics acting on physical degrees of freedom. "Train" applied to a material is here; applied to a software model it is `science-suite:deep-learning-hub` (backprop, gradient descent: `science-suite:machine-learning`), even when the vocabulary overlaps.
+Covered: systems where the *physical substrate itself* (a mechanical network's spring stiffnesses, an electrical network's conductances, a material's internal disorder) is trained and the rule is implemented by physics acting on physical degrees of freedom. "Train" applied to a material is here; applied to a software model it is `science-suite:deep-learning` (backprop, gradient descent: `science-suite:machine-learning`), even when the vocabulary overlaps.
 
 ## Memory as Stored State
 
@@ -97,4 +97,4 @@ Each element needs only its own local variables in the two states; no global err
 
 Materials that drive or sense themselves: [stimuli-responsive-autonomous-materials](../stimuli-responsive-autonomous-materials/SKILL.md).
 
-Aging kinetics, waiting-time scaling, jamming: `science-suite:glass-and-collective-dynamics`. Attractors and stability of learned states: `nonlinear-dynamics-expert`. Software learning: `science-suite:machine-learning`, `science-suite:deep-learning-hub`. Self-propelled matter: `science-suite:active-matter`.
+Aging kinetics, waiting-time scaling, jamming: `science-suite:glass-and-collective-dynamics`. Attractors and stability of learned states: `nonlinear-dynamics-expert`. Software learning: `science-suite:machine-learning`, `science-suite:deep-learning`. Self-propelled matter: `science-suite:active-matter`.

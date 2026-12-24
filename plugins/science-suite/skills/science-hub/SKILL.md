@@ -41,7 +41,7 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 - [SciML & DiffEq](../sciml-and-diffeq/SKILL.md) — DiffEq.jl, ModelingToolkit, UDEs, neural PDE
 - [Correlation Analysis](../correlation-analysis/SKILL.md) — slash-only, load with Read. Correlation functions: math, physics, computational, experimental
 - [Statistical Physics](../statistical-physics-hub/SKILL.md) — Phase transitions, Langevin, fluctuation theorems, soft matter, aging
-- [Deep Learning](../deep-learning-hub/SKILL.md) — Neural architectures, Transformers/CNNs/GNNs, training diagnostics
+- [Deep Learning](../deep-learning/SKILL.md) — Neural architectures, Transformers/CNNs/GNNs, training diagnostics
 - [ML & Data Science](../ml-and-data-science/SKILL.md) — scikit-learn, XGBoost, feature engineering, MLflow
 - [LLM & AI](../llm-and-ai/SKILL.md) — LLM integration into scientific workflows, RAG, codegen
 - [ML Deployment](../ml-deployment/SKILL.md) — Model serving, optimization, deployment pipelines
@@ -96,7 +96,7 @@ What is the primary task?
 |   --> science-suite:statistical-physics-hub
 |
 +-- Neural architecture, CNNs/Transformers/GNNs, training?
-|   --> science-suite:deep-learning-hub
+|   --> science-suite:deep-learning
 |
 +-- scikit-learn, XGBoost, feature engineering, MLflow, data analysis / EDA, statistical tests (group comparisons), plots and figures, curve fitting, Zarr?
 |   --> science-suite:ml-and-data-science
@@ -135,7 +135,7 @@ What is the primary task?
 | DiffEq.jl, MTK, ModelingToolkit, UDE, SciML, NeuralPDE, PINN, Catalyst.jl, JuMP, DataDrivenDiffEq, SINDy Julia, bifurcation Julia | science-suite:sciml-and-diffeq |
 | correlation function, MSD, VACF, g(r), DLS, DDM, SAXS, XPCS, two-time correlation, in situ SAXS/WAXS/GISAXS, scattering, structure factor, spectroscopy, microrheology, Green's function, FDT | science-suite:correlation-analysis |
 | phase transition, Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau), Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche, memory formation, return-point memory, hysteron, Kovacs, aging and rejuvenation, physical learning, coupled learning, mechanophore, liquid crystal elastomer, self-oscillating gel, autonomous soft material | science-suite:statistical-physics-hub |
-| Transformer, CNN, GNN, neural architecture, training diagnostics, backpropagation, loss divergence, gradient explosion, gradient vanishing, ablation, hyperparameter search, distributed training, multi-GPU (software networks only) | science-suite:deep-learning-hub |
+| Transformer, CNN, GNN, neural architecture, training diagnostics, backpropagation, loss divergence, gradient explosion, gradient vanishing, ablation, hyperparameter search, distributed training, multi-GPU (software networks only) | science-suite:deep-learning |
 | scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, least squares, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B (fitting step only; a relaxation fit starts at its domain hub) | science-suite:ml-and-data-science |
 | LLM, RAG, Claude API, AI workflow, codegen, embeddings, LangChain, LangGraph, NLP, tokenization, NER, LLM evaluation, LLM-as-judge | science-suite:llm-and-ai |
 | ONNX, TensorRT, model serving, deployment, inference server, FastAPI serving, TorchServe, Triton, BentoML, quantization, pruning, Airflow ML, Prefect, K8s GPU, federated learning, differential privacy | science-suite:ml-deployment |
