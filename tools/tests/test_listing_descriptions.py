@@ -71,7 +71,7 @@ def test_fallback_hub_can_reach_the_md_run_workflow():
 def test_fallback_hub_claims_only_what_each_target_does():
     text = (ROOT / "plugins/science-suite/skills/science-hub/SKILL.md").read_text()
     run = re.search(r"\+-- (Run one [^\n]*)", text)
-    assert run and all(word in run[1] for word in ("GROMACS", "OpenMM", "JAX-MD", "shear", "network", "aging"))
+    assert run and all(word in run[1] for word in ("GROMACS", "OpenMM", "Lennard-Jones", "shear", "network", "aging"))
     entry = next(line for line in text.splitlines() if line.startswith("- [Research & Domains]"))
     assert "control" not in entry and "signal" not in entry
 

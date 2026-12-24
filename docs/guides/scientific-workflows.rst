@@ -52,9 +52,9 @@ For MD simulation campaigns, combine ``@simulation-expert`` with ``@jax-pro``
 for differentiable physics.
 
 1. Set up force fields and initial configurations (hub: ``advanced-simulations`` → sub: ``md-simulation-setup``).
-2. Run production simulations (``md-sim`` for one GROMACS, OpenMM or JAX-MD run from a structure file; hub ``advanced-simulations`` for LAMMPS, polymer networks, driven protocols and campaign design).
+2. Run production simulations (``md-sim`` for one GROMACS or OpenMM run from a structure file, or JAX-MD for simple systems such as Lennard-Jones; hub ``advanced-simulations`` for LAMMPS, polymer networks, driven protocols and campaign design).
 3. Analyze trajectories: RDF, MSD, viscosity (hub: ``advanced-simulations`` → sub: ``trajectory-analysis``).
-4. Compute correlation functions (hub: ``correlation-analysis`` → sub: ``correlation-computational-methods``).
+4. Compute correlation functions (hub: ``science-hub`` → sub: ``correlation-analysis`` → ``correlation-computational-methods``).
 
 Research Paper Implementation
 -----------------------------
