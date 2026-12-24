@@ -96,6 +96,7 @@ class TestUserPromptSubmit:
             ("make the parameters of the API easily identifiable", "bayesian-inference"),
             ("assess re-identifiability of these anonymized records", "bayesian-inference"),
             ("review the identifiability of people in this survey", "bayesian-inference"),
+            ("plot the radial distribution of galaxies around the cluster center", "advanced-simulations"),
             ("summarize this GPS trajectory analysis", "advanced-simulations"),
             ("make this outfit easily identifiable from a distance", "bayesian-inference"),
         ],

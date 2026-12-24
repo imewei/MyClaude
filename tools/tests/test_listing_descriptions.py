@@ -104,8 +104,10 @@ def test_delegated_ml_topics_are_handed_off_and_routed(topic, leaf):
 
 
 def test_deployment_redirect_keeps_its_own_federated_training():
-    """The "train elsewhere" redirect must not send away the training this hub owns."""
+    """The redirect must not send away the federated or pipeline training this hub owns."""
     text = (ROOT / "plugins/science-suite/skills/ml-deployment/SKILL.md").read_text()
     description = re.search(r'^description: "(.*)"$', text, re.MULTILINE)[1]
     assert "federated learning across data owners" in description
-    assert "For other training use deep-learning or machine-learning." in description
+    assert "automated training and retraining" in description
+    redirect = description.split("federated learning across data owners.")[1]
+    assert redirect.strip() == "To design or tune a model use deep-learning or machine-learning."
