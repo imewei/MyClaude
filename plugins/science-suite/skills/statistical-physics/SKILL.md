@@ -62,24 +62,25 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 ```
 What is the statistical physics task?
 |
-+-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
-|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors of Monte Carlo or equilibrium-simulation estimates /
++-- Equilibrium thermodynamics / ensembles / phase transitions, critical exponents, finite-size scaling,
+|   renormalization group / Monte Carlo sampling of lattice models (Ising, XY)
+|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors of Monte Carlo estimates /
 |   equilibrium fluctuation-dissipation or linear-response derivations / checking that a reversible-bond
 |   network is equilibrated?
 |   --> science-suite:equilibrium-statistical-mechanics
 |
-+-- Stochastic processes / Langevin / FP equations / generalized Langevin equation / memory kernel
++-- Stochastic processes / Langevin / FP and master equations / generalized Langevin equation / memory kernel
 |   / non-Markovian dynamics / stress autocorrelation G(t)?
 |   --> science-suite:stochastic-dynamics
 |
-+-- Driven / non-equilibrium systems / entropy production / fluctuation theorems / FDT violation /
++-- Driven / non-equilibrium systems / entropy production / fluctuation theorems (Jarzynski, Crooks) / FDT violation /
 |   dissipation per cycle / Green-Kubo versus NEMD?
 |   --> science-suite:non-equilibrium-theory
 |
 +-- Self-propelled particles / biological active systems?
 |   --> science-suite:active-matter
 |
-+-- Coarse-graining / bridging scales?
++-- Coarse-graining / effective field theory / bridging scales?
 |   --> science-suite:multiscale-modeling
 |
 +-- Rare events / barrier crossings / bond-exchange or dissociation rate / FFS / TIS / TPS / WE /
@@ -111,8 +112,8 @@ What is the statistical physics task?
 |   trajectory observables (S(q), F(q,t), bond lifetime, relaxation spectrum)?
 |   --> science-suite:advanced-simulations
 |
-+-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau), or
-|   reduction or correlation analysis of measured XPCS / DLS / SAXS / WAXS / microscopy data (g2, two-time function, detector images to I(q),
++-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau, Wiener-Khinchin, Green's functions), or
+|   reduction or correlation analysis of measured XPCS / DLS / SAXS / SANS / WAXS / microscopy (particle-tracking) data (g2, two-time function, detector images to I(q),
 |   anisotropy, in situ run planning)?
 |   (That analysis belongs here even if the question names aging or equilibrium.
 |   S(q) or F(q,t) from an MD trajectory belongs to advanced-simulations; writing the correlator stays here.)
