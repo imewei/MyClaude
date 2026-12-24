@@ -62,7 +62,8 @@ What is the correlation analysis task?
 +-- Plan or reduce a SAXS/WAXS run, or get anisotropy or a static form or structure factor fit from one?
 |   --> science-suite:saxs-waxs-reduction
 |
-+-- Analyze SANS data, time-resolved scattering series, XPCS, DLS, FCS or microscopy (particle-tracking) data?
++-- Analyze reduced SANS curves (raw neutron detector reduction is not covered), time-resolved scattering
+|   series, XPCS, DLS, FCS or microscopy (particle-tracking) data?
 |   --> science-suite:correlation-experimental-data
 |       (network and filled-gel models, in situ kinetics, XPCS g2 and two-time fits)
 |

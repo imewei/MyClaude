@@ -70,14 +70,14 @@ What is the statistical physics task?
 |   --> science-suite:equilibrium-statistical-mechanics
 |
 +-- Stochastic processes / Langevin / FP and master equations / generalized Langevin equation / memory kernel
-|   / non-Markovian dynamics / stress autocorrelation G(t)?
+|   / noise-driven or non-Markovian dynamics / stress autocorrelation G(t)?
 |   --> science-suite:stochastic-dynamics
 |
 +-- Driven / non-equilibrium systems / entropy production / fluctuation theorems (Jarzynski, Crooks) / FDT violation /
 |   dissipation per cycle / Green-Kubo versus NEMD?
 |   --> science-suite:non-equilibrium-theory
 |
-+-- Self-propelled particles / biological active systems?
++-- Self-propelled particles / MIPS, flocking / collective or biological active matter?
 |   --> science-suite:active-matter
 |
 +-- Coarse-graining / effective field theory / bridging scales?
@@ -113,8 +113,8 @@ What is the statistical physics task?
 |   --> science-suite:advanced-simulations
 |
 +-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau, Wiener-Khinchin, Green's functions), or
-|   reduction, correlation analysis or static scattering fits (Guinier, form or structure factor) of measured XPCS / DLS / SAXS / SANS / WAXS / microscopy (particle-tracking) data (g2, two-time function, detector images to I(q),
-|   anisotropy, in situ run planning)?
+|   reduction, parameter extraction, correlation analysis or static scattering fits (Guinier, form or structure factor) of measured XPCS / DLS / SAXS / WAXS / microscopy (particle-tracking) data (g2, two-time function, detector images to I(q),
+|   anisotropy, in situ run planning) or reduced SANS curves?
 |   (That analysis belongs here even if the question names aging or equilibrium.
 |   S(q) or F(q,t) from an MD trajectory belongs to advanced-simulations; writing the correlator stays here.)
 |   --> read `../correlation-analysis/SKILL.md`
