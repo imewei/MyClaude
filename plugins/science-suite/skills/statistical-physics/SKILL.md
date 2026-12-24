@@ -62,6 +62,10 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 ```
 What is the statistical physics task?
 |
++-- Measured XPCS / DLS / SAXS data (even if the question is whether the sample is equilibrated or
+|   aging), or correlation functions (S(q), g(r), chi4(t)) and correlator algorithms? Check this first.
+|   --> read `../correlation-analysis/SKILL.md` (simulation trajectories: advanced-simulations)
+|
 +-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
 |   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors from correlated samples /
 |   equilibrium fluctuation-dissipation or linear-response derivations / is this (reversible-bond) network
@@ -111,10 +115,6 @@ What is the statistical physics task?
 |   trajectory observables (S(q), F(q,t), bond lifetime, relaxation spectrum)?
 |   --> science-suite:advanced-simulations
 |
-+-- Correlation functions, S(q), g(r), chi4(t), correlator algorithms, or measured XPCS / DLS / SAXS
-|   data (g2, two-time function, detector images to I(q))?
-|   --> read `../correlation-analysis/SKILL.md` (simulation trajectories: advanced-simulations)
-|
 +-- Network rheology constitutive models (vitrimers, sticky Rouse, transient networks, DMA)?
 |   --> science-suite:science-hub (it routes to the continuum-mechanics hub; this hub does not
 |       link there, so the two hubs cannot hand a request back and forth)
@@ -141,7 +141,6 @@ What is the statistical physics task?
 | Mechanophores, LCEs, self-oscillating or autonomous soft materials | `science-suite:stimuli-responsive-autonomous-materials` |
 | Interacting-hysteron simulation, return-point violation, state-transition graph, multi-period cycles | `science-suite:interacting-hysteron-simulation` |
 | MD workflow design, nonequilibrium network protocols, ML force fields, trajectory observables | `science-suite:advanced-simulations` |
-| Correlation functions, XPCS / DLS / SAXS data | read `../correlation-analysis/SKILL.md` |
 | Vitrimer, sticky Rouse, transient-network rheology (continuum-mechanics hub) | `science-suite:science-hub` |
 
 ### Worked routing: a polymer network under oscillatory shear
