@@ -15,7 +15,7 @@ Orchestrator for scientific Python systems, AI-research methods, and specialized
 
 > **General research methodology has moved.** Study design, paper implementation, quality assessment, scientific writing (IMRaD), and evidence synthesis (PRISMA, meta-analysis, GRADE) now live behind the `research-hub` hub in `research-suite` (it loads `research-practice`). This hub retains AI-research methods (autonomous-agent research, scientific DSPy programs, RLAIF training) and Python/domain specializations that pair naturally with scientific computing.
 
-> **Soft-matter and materials questions are not routed here.** Memory formation, aging, physical learning, XPCS or in situ SAXS/GISAXS data, rheology, and coarse-grained network MD belong to `science-hub` targets (`statistical-physics`, `correlation-analysis`, `continuum-mechanics-and-rheology`, `simulation-and-hpc`). Words such as "train", "learning", and "memory" in those prompts do not make them RL, DSPy, or RLAIF tasks.
+> **Soft-matter and materials questions are not routed here.** Memory formation, aging, physical learning, XPCS or in situ SAXS/GISAXS data, rheology, and coarse-grained network MD belong to `science-hub` targets (`statistical-physics`, `correlation-analysis`, `continuum-mechanics-and-rheology`, `advanced-simulations`). Words such as "train", "learning", and "memory" in those prompts do not make them RL, DSPy, or RLAIF tasks.
 
 ## Core Skills
 

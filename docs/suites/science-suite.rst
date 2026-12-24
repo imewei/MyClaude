@@ -109,7 +109,7 @@ Hub: science-hub (1 sub-skill)
 
 Top-level router for all scientific computing topics.
 
-Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, ``julia-ml-and-dl``, ``sciml-and-diffeq``, ``statistical-physics``, ``deep-learning``, ``ml-and-data-science``, ``llm-and-ai``, ``ml-deployment``, ``simulation-and-hpc``, ``continuum-mechanics-and-rheology``, ``research-and-domains``, ``bayesian-inference``
+Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, ``julia-ml-and-dl``, ``sciml-and-diffeq``, ``statistical-physics``, ``deep-learning``, ``ml-and-data-science``, ``llm-and-ai``, ``ml-deployment``, ``advanced-simulations``, ``simulation-and-hpc``, ``continuum-mechanics-and-rheology``, ``research-and-domains``, ``bayesian-inference``
 
 - ``correlation-analysis`` — Second-tier hub for correlation functions: math foundations, physical systems, computational methods, experimental data
 

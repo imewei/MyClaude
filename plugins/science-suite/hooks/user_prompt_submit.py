@@ -16,7 +16,7 @@ HUBS = {
     # Capital "Lux" only: lowercase lux is a unit of illuminance.
     "julia-ml-and-dl": r"(?-i:\bLux\b)|\blux\.jl\b|flux\.jl|gnnlux|neuraloperators|kernelabstractions|cuda\.jl",
     "sciml-and-diffeq":r"differentialequations|diffeq|modelingtoolkit|sciml|universal differential|\bode\b|\bpde\b|neuralpde",
-    "bayesian-inference": r"bayes|identifiab|profile likelihood|fisher information|\bmcmc\b|\bnuts\b|posterior|turing\.jl|numpyro|variational inference|pigeons|hierarchical model",
+    "bayesian-inference": r"bayes|(?<!personally )identifiab|profile likelihood|fisher information|\bmcmc\b|\bnuts\b|posterior|turing\.jl|numpyro|variational inference|pigeons|hierarchical model",
     "deep-learning": r"neural net|transformer|\bcnn\b|\bgnn\b|backprop|attention|training loop|diffusion model|pytorch|\blstm\b|autoencoder",
     "ml-and-data-science": r"scikit|sklearn|xgboost|lightgbm|random forest|cross-valid|feature engineering|hyperparameter|mlflow|pandas|dataframe|curve fit|\bzarr\b|hdf5|netcdf|\.h5\b|\.hdf\b|\.nc\b|chunking",
     "ml-deployment": r"torchserve|model serving|\bonnx\b|quantiz|mlops|triton",
@@ -48,9 +48,9 @@ PATTERNS = {hub: re.compile(rx, re.IGNORECASE) for hub, rx in HUBS.items()}
 
 
 def classify(prompt: str) -> list[str]:
-    """Hubs whose domain the prompt touches, best match first."""
+    """Hubs whose domain the prompt touches: measured scattering (the fallback's pattern) first, then best match."""
     scores = {hub: len(rx.findall(prompt)) for hub, rx in PATTERNS.items()}
-    return [h for h, n in sorted(scores.items(), key=lambda kv: -kv[1]) if n][:MAX_HUBS]
+    return [h for h, n in sorted(scores.items(), key=lambda kv: (kv[0] != FALLBACK, -kv[1])) if n][:MAX_HUBS]
 
 
 def due_hubs(matched: list[str], session_id: str) -> list[str]:
