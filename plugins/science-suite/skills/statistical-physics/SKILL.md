@@ -64,7 +64,7 @@ What is the statistical physics task?
 |
 +-- Equilibrium thermodynamics / ensembles / phase transitions, critical exponents, finite-size scaling,
 |   renormalization group / Monte Carlo sampling (Ising and XY lattices, off-lattice fluids)
-|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors of Monte Carlo estimates /
+|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors of equilibrium Monte Carlo observables /
 |   equilibrium fluctuation-dissipation or linear-response derivations / checking that a reversible-bond
 |   network is equilibrated?
 |   --> science-suite:equilibrium-statistical-mechanics
@@ -113,7 +113,7 @@ What is the statistical physics task?
 |   --> science-suite:advanced-simulations
 |
 +-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau, Wiener-Khinchin, Green's functions), or
-|   reduction or correlation analysis of measured XPCS / DLS / SAXS / SANS / WAXS / microscopy (particle-tracking) data (g2, two-time function, detector images to I(q),
+|   reduction, correlation analysis or static scattering fits (Guinier, form or structure factor) of measured XPCS / DLS / SAXS / SANS / WAXS / microscopy (particle-tracking) data (g2, two-time function, detector images to I(q),
 |   anisotropy, in situ run planning)?
 |   (That analysis belongs here even if the question names aging or equilibrium.
 |   S(q) or F(q,t) from an MD trajectory belongs to advanced-simulations; writing the correlator stays here.)
