@@ -6,8 +6,8 @@ cross-cutting concerns.
 
 .. note::
 
-   Since v3.1.0, skills use a two-tier :term:`Hub Skill` architecture (49 registered skills
-   routing to 193 sub-skills as of v4.1.2). Cross-suite workflows invoke hub skills, which
+   Since v3.1.0, skills use a two-tier :term:`Hub Skill` architecture (47 registered skills
+   routing to 194 sub-skills). Cross-suite workflows invoke hub skills, which
    load the right sub-skill by reading its file. See :doc:`skill-routing`.
 
 Cross-Suite Delegation

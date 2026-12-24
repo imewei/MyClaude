@@ -65,7 +65,7 @@ Intra-Suite Delegation Patterns
 Skill Coverage
 ~~~~~~~~~~~~~~
 
-All 49 registered skills (hubs and workflow skills) route to 193 sub-skills with 100% Expert Agent coverage:
+All 47 registered skills (hubs and workflow skills) route to 194 sub-skills with 100% Expert Agent coverage:
 
 .. list-table::
    :header-rows: 1

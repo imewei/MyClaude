@@ -1,6 +1,6 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **13 Registered Commands** | **49 Registered Skills** (routing to 193 sub-skills; 242 SKILL.md on disk)
+**3 Suites** | **27 Agents** | **13 Registered Commands** | **47 Registered Skills** (routing to 194 sub-skills; 241 SKILL.md on disk)
 **Version:** 4.1.2
 
 ---

@@ -73,6 +73,10 @@ class TestUserPromptSubmit:
     def test_silent_on_unrelated_or_command_prompts(self, prompt):
         assert run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}) == {}
 
+    def test_finite_volume_gets_no_simulation_hint(self):
+        payload = {**self.PAYLOAD, "prompt": "explain a finite-volume discretization"}
+        assert "simulation-and-hpc" not in hook_context(run_hook("user_prompt_submit.py", payload))
+
     def test_oscillatory_shear_is_not_an_oscillator_problem(self):
         payload = {**self.PAYLOAD, "prompt": "draft the oscillatory shear protocol"}
         assert "nonlinear-dynamics" not in hook_context(run_hook("user_prompt_submit.py", payload))
@@ -97,6 +101,7 @@ class TestUserPromptSubmit:
             ("export the classifier to ONNX and quantize it", "ml-deployment"),
             ("finite-difference solver for the 2D heat equation", "simulation-and-hpc"),
             ("are these fit parameters identifiable from the profile likelihood", "bayesian-inference"),
+            ("discover the governing equations with SINDy", "nonlinear-dynamics"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):
