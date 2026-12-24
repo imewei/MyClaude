@@ -303,13 +303,11 @@ def test_a_bare_top_router_call_counts_like_the_prefixed_one():
 
 
 @pytest.mark.parametrize("suite", SUITES)
-def test_negative_cases_count_suite_skills_and_not_built_ins(suite):
-    names = registered(suite) | {p.stem for p in (ROOT / "plugins" / suite / "commands").glob("*.md")}
+def test_negative_cases_fail_on_any_skill_call(suite):
+    names = [f"{suite}:{s}" for s in registered(suite)] + sorted(registered(suite)) + ["dataviz"]
     for case in (c for c in cases(suite) if c["name"].startswith("no-fire-")):
         for name in names:
             assert forbids(case, "Skill", {"skill": name}), (case["name"], name)
-            assert forbids(case, "Skill", {"skill": f"{suite}:{name}"}), (case["name"], name)
-        assert not forbids(case, "Skill", {"skill": "dataviz"}), case["name"]
 
 
 def test_the_measured_scattering_case_also_mentions_memory_or_aging():
