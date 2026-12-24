@@ -40,7 +40,7 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 - [Julia ML & DL](../julia-ml-and-dl/SKILL.md) — MLJ, Flux/Lux, CUDA.jl, GNN in Julia
 - [SciML & DiffEq](../sciml-and-diffeq/SKILL.md) — DiffEq.jl, ModelingToolkit, UDEs, neural PDE
 - [Correlation Analysis](../correlation-analysis/SKILL.md) — slash-only, load with Read. Correlation functions: math, physics, computational, experimental
-- [Statistical Physics](../statistical-physics-hub/SKILL.md) — Phase transitions, Langevin, fluctuation theorems, soft matter, aging
+- [Statistical Physics](../statistical-physics/SKILL.md) — Phase transitions, Langevin, fluctuation theorems, soft matter, aging
 - [Deep Learning](../deep-learning/SKILL.md) — Neural architectures, Transformers/CNNs/GNNs, training diagnostics
 - [ML & Data Science](../ml-and-data-science/SKILL.md) — scikit-learn, XGBoost, feature engineering, MLflow
 - [LLM & AI](../llm-and-ai/SKILL.md) — LLM integration into scientific workflows, RAG, codegen
@@ -57,18 +57,18 @@ What is the primary task?
 |
 +-- Adaptive soft matter (test first; these words collide with later branches)
 |   +-- Memory formation / training or annealing protocol / aging and rejuvenation / physical learning ("train a polymer network to remember a strain")?
-|   |   --> science-suite:statistical-physics-hub (physical-learning-systems; glass-and-collective-dynamics for aging)
+|   |   --> science-suite:statistical-physics (physical-learning-systems; glass-and-collective-dynamics for aging)
 |   |       a hysteron, return-point-memory or Kovacs model to simulate or fit as dynamics, or a bistability read as a bifurcation --> nonlinear-dynamics
 |   +-- GISAXS Yoneda or DWBA fitting? --> science-suite:gisaxs-dwba-fitting
 |   +-- XPCS under shear or flow? --> science-suite:rheo-xpcs
 |   +-- Measured scattering: XPCS g2 / two-time map / waiting time, in situ SAXS-WAXS-GISAXS series?
-|   |   --> science-suite:correlation-analysis (saxs-waxs-reduction to plan and reduce; correlation-experimental-data to model); physics of the aging --> statistical-physics-hub
+|   |   --> science-suite:correlation-analysis (saxs-waxs-reduction to plan and reduce; correlation-experimental-data to model); physics of the aging --> statistical-physics
 |   +-- X-ray absorption or emission (XANES, EXAFS, XES)?
 |   |   --> science-suite:research-and-domains (xas-xes-spectroscopy)
 |   +-- Network synthesis or design (which dynamic bond, gel point, graft density) or dielectric spectra?
 |   |   --> science-suite:continuum-mechanics-and-rheology (polymer-network-synthesis; dielectric-spectroscopy)
 |   +-- Mechanophore, liquid crystal elastomer, self-oscillating or autonomous soft material?
-|   |   --> science-suite:statistical-physics-hub (stimuli-responsive-autonomous-materials)
+|   |   --> science-suite:statistical-physics (stimuli-responsive-autonomous-materials)
 |   +-- Vitrimer / associative network / gel stress relaxation, LAOS, relaxation spectrum?
 |   |   --> science-suite:continuum-mechanics-and-rheology (transient-networks-and-can; dma-rheology for LAOS and spectra); then ml-and-data-science (jax-optimization-pro), bayesian-inference for the fit
 |   +-- S(q), g(r), MSD from a simulation trajectory (bead-spring)?
@@ -93,7 +93,7 @@ What is the primary task?
 |   --> science-suite:correlation-analysis
 |
 +-- Phase transitions / Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau) / Langevin / Fokker-Planck / stochastic dynamics / non-equilibrium / active matter / rare events / extreme value statistics / soft matter?
-|   --> science-suite:statistical-physics-hub
+|   --> science-suite:statistical-physics
 |
 +-- Neural architecture, CNNs/Transformers/GNNs, training?
 |   --> science-suite:deep-learning
@@ -134,7 +134,7 @@ What is the primary task?
 | Lux, Flux.jl, MLJ, CUDA.jl, GNNLux, Julia neural network, Enzyme, Zygote, KernelAbstractions, Julia RL, Julia model export, ONNX Julia | science-suite:julia-ml-and-dl |
 | DiffEq.jl, MTK, ModelingToolkit, UDE, SciML, NeuralPDE, PINN, Catalyst.jl, JuMP, DataDrivenDiffEq, SINDy Julia, bifurcation Julia | science-suite:sciml-and-diffeq |
 | correlation function, MSD, VACF, g(r), DLS, DDM, SAXS, XPCS, two-time correlation, in situ SAXS/WAXS/GISAXS, scattering, structure factor, spectroscopy, microrheology, Green's function, FDT | science-suite:correlation-analysis |
-| phase transition, Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau), Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche, memory formation, return-point memory, hysteron, Kovacs, aging and rejuvenation, physical learning, coupled learning, mechanophore, liquid crystal elastomer, self-oscillating gel, autonomous soft material | science-suite:statistical-physics-hub |
+| phase transition, Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau), Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche, memory formation, return-point memory, hysteron, Kovacs, aging and rejuvenation, physical learning, coupled learning, mechanophore, liquid crystal elastomer, self-oscillating gel, autonomous soft material | science-suite:statistical-physics |
 | Transformer, CNN, GNN, neural architecture, training diagnostics, backpropagation, loss divergence, gradient explosion, gradient vanishing, ablation, hyperparameter search, distributed training, multi-GPU (software networks only) | science-suite:deep-learning |
 | scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, least squares, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B (fitting step only; a relaxation fit starts at its domain hub) | science-suite:ml-and-data-science |
 | LLM, RAG, Claude API, AI workflow, codegen, embeddings, LangChain, LangGraph, NLP, tokenization, NER, LLM evaluation, LLM-as-judge | science-suite:llm-and-ai |

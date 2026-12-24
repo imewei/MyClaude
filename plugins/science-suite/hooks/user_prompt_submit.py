@@ -21,7 +21,7 @@ HUBS = {
     "ml-and-data-science": r"scikit|sklearn|xgboost|lightgbm|random forest|cross-valid|feature engineering|hyperparameter|mlflow|pandas|dataframe|curve fit|\bzarr\b|hdf5|netcdf|\.h5\b|\.hdf\b|\.nc\b|chunking",
     "ml-deployment": r"torchserve|model serving|\bonnx\b|quantiz|mlops|triton",
     "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillator|pattern formation|dynamical system",
-    "statistical-physics-hub": r"statistical (mechanics|physics)|partition function|phase transition|monte carlo sampl|wang[-–]landau|langevin|fokker|fluctuation|correlation function|active matter|non-?equilibrium|brownian|soft matter|\bxpcs\b|\bdls\b|mechanophore|liquid crystal(line)? elastomer|self-oscillating|\bbz gel|autonomous (soft )?material",
+    "statistical-physics": r"statistical (mechanics|physics)|partition function|phase transition|monte carlo sampl|wang[-–]landau|langevin|fokker|fluctuation|correlation function|active matter|non-?equilibrium|brownian|soft matter|\bxpcs\b|\bdls\b|mechanophore|liquid crystal(line)? elastomer|self-oscillating|\bbz gel|autonomous (soft )?material",
     "simulation-and-hpc": r"molecular dynamics|\bmd\b|gromacs|openmm|lammps|force field|trajectory|monte carlo|\bhpc\b|slurm|\bmpi\b|\bcuda\b",
     "continuum-mechanics-and-rheology": r"finite element|\bfem\b|\bfea\b|constitutive|viscoelastic|rheolog|\bdma\b|hyperelastic|vitrimer|nanocomposite|polymer network|gel point|flory[- ]stockmayer|dynamic (covalent )?bond|covalent adaptable|raft polymer|graft density|dielectric|permittivity|havriliak",
     "llm-and-ai": r"\bllms?\b|\brag\b|langchain|embedding|retrieval|\bnlp\b",

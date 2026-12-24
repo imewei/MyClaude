@@ -85,8 +85,8 @@ class TestUserPromptSubmit:
             ("fit broadband dielectric spectroscopy loss peaks", "continuum-mechanics-and-rheology"),
             ("reduce my 2D SAXS images to I(q)", "science-hub"),
             ("fit EXAFS data for a Zn crosslinked sample", "research-and-domains"),
-            ("design a liquid crystal elastomer actuator", "statistical-physics-hub"),
-            ("model a self-oscillating BZ gel", "statistical-physics-hub"),
+            ("design a liquid crystal elastomer actuator", "statistical-physics"),
+            ("model a self-oscillating BZ gel", "statistical-physics"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):

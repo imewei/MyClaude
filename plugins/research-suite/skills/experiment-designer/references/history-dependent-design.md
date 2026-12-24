@@ -1,6 +1,6 @@
 # Designs for history-dependent materials
 
-For claims about memory, aging, training or physical learning in polymer networks, nanocomposites, glasses and gels. The response depends on preparation and protocol history, so protocol order, waiting time and the read itself are experimental factors. Technical detail on the materials and on analysis lives in the science-suite hubs (`science-suite:statistical-physics-hub` for aging, glassy dynamics and physical learning; `science-suite:continuum-mechanics-and-rheology` for DMA, rheology and transient networks); this file covers design only.
+For claims about memory, aging, training or physical learning in polymer networks, nanocomposites, glasses and gels. The response depends on preparation and protocol history, so protocol order, waiting time and the read itself are experimental factors. Technical detail on the materials and on analysis lives in the science-suite hubs (`science-suite:statistical-physics` for aging, glassy dynamics and physical learning; `science-suite:continuum-mechanics-and-rheology` for DMA, rheology and transient networks); this file covers design only.
 
 Contents: 1 Memory claims; 2 Physical-learning claims; 3 Order, counterbalancing and reset; 4 Replicates; 5 Drift and aging controls; 6 History record; 7 Where these go in `08_evidence.md`.
 

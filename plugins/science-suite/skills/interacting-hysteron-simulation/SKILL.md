@@ -128,4 +128,4 @@ With J = 0 the same protocol returns the stored state. The full asserted run, `p
 
 ## Delegation
 
-Hub: `science-suite:statistical-physics-hub`. Experimental memory protocols: [physical-learning-systems](../physical-learning-systems/SKILL.md); the noise-stabilised amplitude memory (Keim and Nagel 2011, sheared-suspension model): [memory-protocols](../physical-learning-systems/references/memory-protocols.md). Aging and relaxation-time evolution: [aging-and-two-time](../glass-and-collective-dynamics/references/aging-and-two-time.md). Stability of the cyclic map: `nonlinear-dynamics-expert`.
+Hub: `science-suite:statistical-physics`. Experimental memory protocols: [physical-learning-systems](../physical-learning-systems/SKILL.md); the noise-stabilised amplitude memory (Keim and Nagel 2011, sheared-suspension model): [memory-protocols](../physical-learning-systems/references/memory-protocols.md). Aging and relaxation-time evolution: [aging-and-two-time](../glass-and-collective-dynamics/references/aging-and-two-time.md). Stability of the cyclic map: `nonlinear-dynamics-expert`.

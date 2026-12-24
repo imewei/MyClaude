@@ -1,6 +1,6 @@
 ---
 name: continuum-mechanics-and-rheology
-description: Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, nanocomposites, polymer network synthesis and dielectric spectroscopy. Use when designing a dynamic network, reading dielectric spectra, formulating finite element models, fitting viscoelastic, hyperelastic or history-dependent laws (relaxation spectrum, Kohlrausch, thixotropy, Mullins), reading LAOS or DMA data, judging whether time-temperature superposition holds, relating bond lifetime to relaxation time and modulus in vitrimers, associative networks or gels, or predicting nanocomposite properties. Aging, memory formation and physical learning go to statistical-physics-hub; XPCS and scattering correlation analysis to science-hub.
+description: Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, nanocomposites, polymer network synthesis and dielectric spectroscopy. Use when designing a dynamic network, reading dielectric spectra, formulating finite element models, fitting viscoelastic, hyperelastic or history-dependent laws (relaxation spectrum, Kohlrausch, thixotropy, Mullins), reading LAOS or DMA data, judging whether time-temperature superposition holds, relating bond lifetime to relaxation time and modulus in vitrimers, associative networks or gels, or predicting nanocomposite properties. Aging, memory formation and physical learning go to statistical-physics; XPCS and scattering correlation analysis to science-hub.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -46,7 +46,7 @@ Exchange-chemistry choice, stoichiometry and gel point, synthesis routes, grafte
 Segmental, secondary, interfacial and conductivity processes; Havriliak-Negami analysis; comparison with mechanical spectra.
 
 ### Neighbouring skills outside this hub
-[Glass & Collective Dynamics](../glass-and-collective-dynamics/SKILL.md) (aging, rejuvenation, jamming) and [Physical Learning Systems](../physical-learning-systems/SKILL.md) (memory formation, coupled learning), both entered through `statistical-physics-hub`; [Correlation: Experimental Data](../correlation-experimental-data/SKILL.md) (XPCS, DLS, SAXS), entered through `science-hub`. This hub supplies the stress law and rheology for them; it does not re-derive their physics.
+[Glass & Collective Dynamics](../glass-and-collective-dynamics/SKILL.md) (aging, rejuvenation, jamming) and [Physical Learning Systems](../physical-learning-systems/SKILL.md) (memory formation, coupled learning), both entered through `statistical-physics`; [Correlation: Experimental Data](../correlation-experimental-data/SKILL.md) (XPCS, DLS, SAXS), entered through `science-hub`. This hub supplies the stress law and rheology for them; it does not re-derive their physics.
 
 ## Routing Decision Tree
 
@@ -102,10 +102,10 @@ What is the continuum-mechanics task?
 |   --> science-suite:nanocomposites-and-adaptive-materials
 |
 +-- Glassy aging, rejuvenation, jamming, Kovacs or return-point memory?
-|   --> science-suite:statistical-physics-hub (glass-and-collective-dynamics)
+|   --> science-suite:statistical-physics (glass-and-collective-dynamics)
 |
 +-- Memory formation by training protocol / coupled or physical learning?
-|   --> science-suite:statistical-physics-hub (physical-learning-systems)
+|   --> science-suite:statistical-physics (physical-learning-systems)
 |
 +-- XPCS two-time correlation, in situ SAXS/DLS correlation functions?
 |   --> science-suite:science-hub (correlation-analysis, correlation-experimental-data)
@@ -134,8 +134,8 @@ Typical chain for an associative network or vitrimer: amplitude sweep and LAOS (
 | Broadband dielectric spectroscopy | `science-suite:dielectric-spectroscopy` |
 | Halpin-Tsai, Mori-Tanaka, percolation | `science-suite:nanocomposites-and-adaptive-materials` |
 | Mesh-connectivity graph representations, spectral graph theory | `science-suite:graph-theory` |
-| Aging, rejuvenation, jamming, Kovacs | `science-suite:statistical-physics-hub` -> `glass-and-collective-dynamics` |
-| Memory formation, physical or coupled learning | `science-suite:statistical-physics-hub` -> `physical-learning-systems` |
+| Aging, rejuvenation, jamming, Kovacs | `science-suite:statistical-physics` -> `glass-and-collective-dynamics` |
+| Memory formation, physical or coupled learning | `science-suite:statistical-physics` -> `physical-learning-systems` |
 | XPCS two-time correlation, DLS/SAXS correlation analysis | `science-suite:science-hub` -> `correlation-experimental-data` |
 
 ## Checklist
@@ -144,5 +144,5 @@ Typical chain for an associative network or vitrimer: amplitude sweep and LAOS (
 - [ ] Confirm whether the material is elastic, viscoelastic, or exhibits bond-exchange dynamics before selecting a constitutive model
 - [ ] Before linear fits (spectrum, Prony, master curve), confirm the data are inside the linear regime and the sample is not aging; otherwise route to the history-dependent route above
 - [ ] Report relaxation-time information as functionals with intervals (viscosity, mean time, loss-peak position), not as single mode times from a free Prony fit
-- [ ] Cross-check percolation/composite claims with `statistical-physics-hub` rather than re-deriving percolation theory here
+- [ ] Cross-check percolation/composite claims with `statistical-physics` rather than re-deriving percolation theory here
 - [ ] Verify mesh convergence for any FEM result before reporting it as final

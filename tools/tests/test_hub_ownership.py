@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-REMOVED = ("deep-learning-hub",)
+REMOVED = ("deep-learning-hub", "statistical-physics-hub")
 
 
 def shipped_files():

@@ -59,7 +59,7 @@ Skills in `science-suite` that name this agent as their expert reference. Read t
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
-Routing hubs for this domain: `continuum-mechanics-and-rheology`, `statistical-physics-hub`.
+Routing hubs for this domain: `continuum-mechanics-and-rheology`, `statistical-physics`.
 
 ## Delegation Table
 

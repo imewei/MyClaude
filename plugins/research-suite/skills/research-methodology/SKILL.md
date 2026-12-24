@@ -90,7 +90,7 @@ A small p-value with a tiny effect size is a statistical fact, not a scientific 
 
 ## Worked domain notes: history-dependent soft matter
 
-For memory, aging, training and physical-learning studies: the specimen is the unit of replication, protocol order is a factor, and a relaxation time or exponent needs a planned interval width, not only a power calculation. `references/soft-matter-examples.md` has a simulation of the false-positive inflation from treating scans as replicates (41% against a nominal 5%), ratio-scale analysis, the limits of three-specimen designs and a pre-registration list for a memory study. Controls, order and reset, and in situ run plans (dose budget, log-spaced sampling, XPCS checks) are in `../experiment-designer/references/`. Technical depth: `science-suite:statistical-physics-hub` and `science-suite:continuum-mechanics-and-rheology`.
+For memory, aging, training and physical-learning studies: the specimen is the unit of replication, protocol order is a factor, and a relaxation time or exponent needs a planned interval width, not only a power calculation. `references/soft-matter-examples.md` has a simulation of the false-positive inflation from treating scans as replicates (41% against a nominal 5%), ratio-scale analysis, the limits of three-specimen designs and a pre-registration list for a memory study. Controls, order and reset, and in situ run plans (dose budget, log-spaced sampling, XPCS checks) are in `../experiment-designer/references/`. Technical depth: `science-suite:statistical-physics` and `science-suite:continuum-mechanics-and-rheology`.
 
 ## Related skills
 

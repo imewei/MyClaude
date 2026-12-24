@@ -1,6 +1,6 @@
 # Reproducing soft-matter papers: constants, units and protocol details that papers omit
 
-For `/paper-implement`, `/replicate` and the 6-step framework in `SKILL.md` when the paper concerns polymer networks, nanocomposites, rheology, relaxation, memory and aging, simulation of soft matter or in situ scattering. Technical background: `science-suite:continuum-mechanics-and-rheology`, `science-suite:statistical-physics-hub`, `science-suite:statistical-physics`.
+For `/paper-implement`, `/replicate` and the 6-step framework in `SKILL.md` when the paper concerns polymer networks, nanocomposites, rheology, relaxation, memory and aging, simulation of soft matter or in situ scattering. Technical background: `science-suite:continuum-mechanics-and-rheology`, `science-suite:statistical-physics`.
 
 Contents: 1 Conventions to settle before coding; 2 Protocol details papers omit; 3 Checks for two common conversions; 4 Tolerances and assumptions.
 

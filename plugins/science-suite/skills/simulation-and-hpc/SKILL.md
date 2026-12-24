@@ -1,6 +1,6 @@
 ---
 name: simulation-and-hpc
-description: Meta-orchestrator for simulation, HPC, and computational methods. Routes to MD setup, trajectory analysis, ML force fields, parallel computing, GPU acceleration, numerical methods, and applied math (signal processing, time series, optimization, control). Use for MD setup, trajectory analysis, ML force fields, GPU kernels, or numerical methods. To run one MD simulation now use md-sim; for multi-stage study design (nonequilibrium network protocols, S(q) and F(q,t), rare events, multiscale) use advanced-simulations; for generalized Langevin or entropy-production theory use statistical-physics-hub; for MPI or SLURM use parallel-computing; for JAX use jax-computing; for Julia SciML use sciml-and-diffeq.
+description: Meta-orchestrator for simulation, HPC, and computational methods. Routes to MD setup, trajectory analysis, ML force fields, parallel computing, GPU acceleration, numerical methods, and applied math (signal processing, time series, optimization, control). Use for MD setup, trajectory analysis, ML force fields, GPU kernels, or numerical methods. To run one MD simulation now use md-sim; for multi-stage study design (nonequilibrium network protocols, S(q) and F(q,t), rare events, multiscale) use advanced-simulations; for generalized Langevin or entropy-production theory use statistical-physics; for MPI or SLURM use parallel-computing; for JAX use jax-computing; for Julia SciML use sciml-and-diffeq.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -73,7 +73,7 @@ What is the simulation / HPC task?
 |
 +-- Statistical-mechanics theory behind a simulation (generalized Langevin / memory kernel,
 |   entropy production, fluctuation theorems, aging)?
-|   --> science-suite:statistical-physics-hub
+|   --> science-suite:statistical-physics
 |
 +-- Running or scaling a Monte Carlo simulation?
 |   --> Delegate to simulation-expert (sampler choice: science-suite:statistical-physics)

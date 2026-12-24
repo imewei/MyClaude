@@ -83,7 +83,7 @@ What is the simulation concern?
 |       (FFS, TIS/RETIS, WE/WESTPA, OPS, AMS, milestoning; see Section 4 here for Python reference stack)
 |
 +-- Aging and rejuvenation theory (glass-and-collective-dynamics), memory formation and physical learning
-|   (physical-learning-systems), via statistical-physics-hub; constitutive fits of network rheology
+|   (physical-learning-systems), via statistical-physics; constitutive fits of network rheology
 |   (transient networks, vitrimers, relaxation spectrum): science-suite:continuum-mechanics-and-rheology
 |
 +-- None of the above / concern is ambiguous?

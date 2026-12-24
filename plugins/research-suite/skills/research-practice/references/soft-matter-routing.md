@@ -4,8 +4,8 @@ Where a methodology question about polymer networks, nanocomposites, memory, agi
 
 | Question | Research-suite skill | Technical depth (science-suite hub; the hub routes to the specialist skill) |
 |---|---|---|
-| Design a memory, aging or training study; replicate specimens or scans; protocol order | `../../research-methodology/SKILL.md`; inside a research-spark project, `../../experiment-designer/SKILL.md` and `../../experiment-designer/references/history-dependent-design.md` | `science-suite:statistical-physics-hub` (physical-learning-systems, glass-and-collective-dynamics) |
-| Plan an in situ synchrotron run: dose budget, log-spaced sampling, analysis plan, fallbacks, data management | `../../experiment-designer/references/in-situ-run-plan.md` | `science-suite:statistical-physics` (correlation-experimental-data for XPCS and scattering analysis) |
+| Design a memory, aging or training study; replicate specimens or scans; protocol order | `../../research-methodology/SKILL.md`; inside a research-spark project, `../../experiment-designer/SKILL.md` and `../../experiment-designer/references/history-dependent-design.md` | `science-suite:statistical-physics` (physical-learning-systems, glass-and-collective-dynamics) |
+| Plan an in situ synchrotron run: dose budget, log-spaced sampling, analysis plan, fallbacks, data management | `../../experiment-designer/references/in-situ-run-plan.md` | `science-suite:science-hub` (correlation-experimental-data for XPCS and scattering analysis) |
 | Interval for a relaxation time or exponent; number of specimens | `../../experiment-designer/references/precision-planning.md` | `science-suite:bayesian-inference` |
 | Prototype a relaxation fit, a memory model or a scattering simulation | `../../numerical-prototype/references/soft-matter-prototypes.md` | `science-suite:continuum-mechanics-and-rheology` (dma-rheology, constitutive-equations, transient-networks-and-can) |
 | Score or red-flag an existing paper on these topics | `../../research-quality-assessment/references/soft-matter-red-flags.md` | same hubs as above, for the physics behind a flag |

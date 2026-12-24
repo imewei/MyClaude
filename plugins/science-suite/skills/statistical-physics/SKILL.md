@@ -1,6 +1,6 @@
 ---
 name: statistical-physics
-description: Equilibrium statistical mechanics and Monte Carlo sampling, covering ensembles, partition functions, phase transitions, critical exponents, finite-size scaling, Metropolis/cluster/Wang-Landau/replica-exchange samplers, error analysis for correlated samples, and the equilibrium reference for FDT, linear-response and aging tests. Use when computing partition functions, analyzing phase transitions, writing a lattice Monte Carlo sampler (Ising, XY), deriving fluctuation-dissipation relations, or checking that a reversible-bond network is equilibrated. For Langevin, non-equilibrium, aging, rare-event, multiscale or extreme-value work use statistical-physics-hub.
+description: "Use when a problem needs statistical mechanics or soft-matter theory: partition functions, phase transitions, lattice Monte Carlo, Langevin or Fokker-Planck dynamics and memory kernels, entropy production and fluctuation theorems, active matter, glasses, aging, memory formation and physical learning, rare-event or bond-exchange rates, GEV/GPD tail fits, mechanophores, liquid crystal elastomers or self-oscillating gels. For measured XPCS, DLS or SAXS data use science-hub; to plan or run MD use advanced-simulations; for rheology or constitutive fits use continuum-mechanics-and-rheology."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -9,161 +9,160 @@ description: Equilibrium statistical mechanics and Monte Carlo sampling, coverin
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
-# Statistical Physics
+# Statistical Physics and Soft Matter
 
-Master the theoretical and computational tools of statistical mechanics.
+Routes statistical-mechanics and soft-matter theory problems to the sub-skill that covers them.
 
 ## Expert Agent
 
-For complex statistical mechanics problems, active matter simulations, and theoretical derivations, delegate to the expert agent:
-
-- **`statistical-physicist`**: Unified specialist for Statistical Physics and Soft Matter.
+- **`statistical-physicist`**: Specialist for statistical mechanics, field theory, and soft matter.
   - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/statistical-physicist.md`
-  - *Capabilities*: Non-equilibrium thermodynamics, active matter simulations, correlation function analysis, and stochastic calculus.
+  - *Capabilities*: Equilibrium and non-equilibrium theory, phase transitions, stochastic calculus, active matter, correlation function analysis, and multiscale modeling.
 
 ## Core Skills
 
+### [Equilibrium Statistical Mechanics](../equilibrium-statistical-mechanics/SKILL.md)
+Equilibrium statistical mechanics: partition functions, phase transitions, critical phenomena, renormalization group, and Monte Carlo samplers (Metropolis / heat-bath / cluster / Wang-Landau / replica exchange) with Julia idiomatic patterns and the Python production handoff.
+
 ### [Stochastic Dynamics](../stochastic-dynamics/SKILL.md)
-Langevin equations, Fokker-Planck modeling, and noise-driven systems.
+Langevin equations, Fokker-Planck, Brownian motion, stochastic differential equations, the generalized Langevin equation (memory kernels, Markovian embedding), and the stress-relaxation modulus G(t).
 
 ### [Non-Equilibrium Theory](../non-equilibrium-theory/SKILL.md)
-Fluctuation theorems, entropy production, and driven systems.
+Driven systems, fluctuation theorems, entropy production and dissipation per cycle, FDT violation and effective temperature, linear response, Green-Kubo versus nonequilibrium measurement.
 
 ### [Active Matter](../active-matter/SKILL.md)
-Self-propelled particles, MIPS, and collective behavior.
+Self-propelled particles, collective motion, motility-induced phase separation, and biological active systems.
 
-### [Correlation Analysis](../correlation-analysis/SKILL.md)
-FFT-based analysis, structure factors, and dynamic heterogeneity.
+### Multiscale Modeling
+Coarse-graining and bridging micro to macro scales: read `../multiscale-modeling/SKILL.md`.
 
-### [Correlation Math Foundations](../correlation-math-foundations/SKILL.md)
-Mathematical basis for two-point and higher-order correlation functions.
+### [Advanced Simulations](../advanced-simulations/SKILL.md)
+MD workflow hub: MD setup, nonequilibrium protocols for polymer networks (shear, LAOS, quench, aging, bond-swap), ML force fields, multiscale bridging, trajectory analysis (S(q), F(q,t), bond lifetimes), Green-Kubo transport. Not for rare-event rates (FFS, TIS, TPS, WE): those go to Rare Events Sampling below.
 
-### [Correlation Physical Systems](../correlation-physical-systems/SKILL.md)
-S(q), g(r), and χ₄(t) across different physical states.
+### [Rare Events Sampling](../rare-events-sampling/SKILL.md)
+FFS, TIS / RETIS, TPS, AMS, WE, OPS / WESTPA / pyretis, milestoning, and cloning algorithms for thermally-activated barriers, bond-exchange and dissociation rates, large-deviation statistics, avalanche exponents, self-organized criticality, sandpile models, and crackling noise.
 
-### [Correlation Computational Methods](../correlation-computational-methods/SKILL.md)
-O(N log N) algorithms and multi-tau implementation.
+### [Extreme Value Statistics](../extreme-value-statistics/SKILL.md)
+GEV (block-maxima) and GPD (peaks-over-threshold) fits, tail-index estimators (Hill / Pickands / moment), return-level plots, non-stationary EVT, and the boundary between power-law SOC and heavy-tail EVT analyses.
 
-### [Correlation Experimental Data](../correlation-experimental-data/SKILL.md)
-Extracting physical parameters from DLS, SAXS, and microscopy.
+### [Glass & Collective Dynamics](../glass-and-collective-dynamics/SKILL.md)
+Glass transition, jamming, aging and rejuvenation, waiting-time dependence, dynamical heterogeneity, and percolation theory.
 
-### [SAXS/WAXS Reduction](../saxs-waxs-reduction/SKILL.md)
-Detector images to I(q), anisotropy under strain or shear, in situ run planning.
+### [Physical Learning Systems](../physical-learning-systems/SKILL.md)
+Memory formation and physical learning: return-point and Kovacs memory, training/annealing/shear protocols that write and read memory, coupled learning, contrastive Hebbian learning in physical networks, and plasticity in disordered materials.
+
+### [Interacting Hysteron Simulation](../interacting-hysteron-simulation/SKILL.md)
+Interacting two-state hysteron ensembles: quasi-static avalanche update, return-point-memory tests, state-transition graph, limit cycles and multi-period response.
+
+### [Stimuli-Responsive & Autonomous Materials](../stimuli-responsive-autonomous-materials/SKILL.md)
+Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel-driven autonomy, and material feedback design.
 
 ## Routing Decision Tree
 
 ```
-What is the primary statistical physics concern?
+What is the statistical physics task?
 |
-+-- Langevin equations, Fokker-Planck modeling, or noise-driven dynamics?
++-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
+|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering)?
+|   --> science-suite:equilibrium-statistical-mechanics
+|
++-- Stochastic processes / Langevin / FP equations / generalized Langevin equation / memory kernel
+|   / non-Markovian dynamics / stress autocorrelation G(t)?
 |   --> science-suite:stochastic-dynamics
 |
-+-- Fluctuation theorems, entropy production, or driven non-equilibrium systems?
++-- Driven / non-equilibrium systems / entropy production / fluctuation theorems / FDT violation /
+|   dissipation per cycle / Green-Kubo versus NEMD?
 |   --> science-suite:non-equilibrium-theory
 |
-+-- Self-propelled particles, MIPS, or collective active-matter behavior?
++-- Self-propelled particles / biological active systems?
 |   --> science-suite:active-matter
 |
-+-- Correlation function analysis (FFT correlators, structure factors, dynamic heterogeneity)?
-|   --> science-suite:correlation-analysis (science-suite hub: ../correlation-analysis/SKILL.md)
++-- Coarse-graining / bridging scales?
+|   --> science-suite:multiscale-modeling
 |
-+-- Mathematical foundations of two-point or higher-order correlation functions?
-|   --> science-suite:correlation-math-foundations
++-- Rare events / barrier crossings / bond-exchange or dissociation rate / FFS / TIS / TPS / WE /
+|   large-deviation / avalanche statistics / SOC / crackling noise?
+|   --> science-suite:rare-events-sampling
 |
-+-- S(q), g(r), or χ₄(t) across physical states?
-|   --> science-suite:correlation-physical-systems
++-- Umbrella sampling / free-energy biasing and reweighting (WHAM / MBAR)?
+|   --> science-suite:rare-events-sampling (method selection and tool pointers only: no window-setup, overlap-check, or reweighting walkthrough)
+|   (replica exchange / parallel tempering: science-suite:equilibrium-statistical-mechanics, equilibrium branch above)
 |
-+-- O(N log N) algorithms or multi-tau correlator implementation?
-|   --> science-suite:correlation-computational-methods
++-- Extreme-value distributions on magnitudes (GEV, GPD, tail index, return level)?
+|   --> science-suite:extreme-value-statistics
 |
-+-- In situ SAXS/WAXS run: detector images to I(q), anisotropy?
-|   --> science-suite:saxs-waxs-reduction
++-- Glass transition / jamming / aging and rejuvenation / waiting-time dependence / dynamical
+|   heterogeneity / percolation?
+|   --> science-suite:glass-and-collective-dynamics
 |
-+-- Extracting parameters from DLS, SAXS, or microscopy data?
-|   --> science-suite:correlation-experimental-data
++-- Memory formation / history-dependent response / return-point or Kovacs memory / training protocols /
+|   physical/energy-based learning / coupled learning / contrastive Hebbian learning in physical networks?
+|   --> science-suite:physical-learning-systems
 |
-+-- None of the above / concern is ambiguous or spans multiple areas?
-    --> Delegate to statistical-physicist for open-ended triage, or clarify
-        the primary concern and re-enter the routing decision tree.
++-- Simulate interacting hysterons (return-point violation, state-transition graph, multi-period cycles)?
+|   --> science-suite:interacting-hysteron-simulation (protocols that write memory: physical-learning-systems)
+|
++-- Mechanophore / liquid crystal elastomer / self-oscillating gel / autonomous or fuel-driven soft material?
+|   --> science-suite:stimuli-responsive-autonomous-materials
+|
++-- MD workflow design / shear, LAOS, quench or aging protocols / bond-swap networks / ML force fields /
+|   trajectory observables (S(q), F(q,t), bond lifetime, relaxation spectrum)?
+|   --> science-suite:advanced-simulations
+|
++-- Correlation functions, S(q), g(r), chi4(t), correlator algorithms, or measured XPCS / DLS / SAXS
+|   data (g2, two-time function, detector images to I(q))?
+|   --> read `../correlation-analysis/SKILL.md` (simulation trajectories: advanced-simulations)
+|
++-- Network rheology constitutive models (vitrimers, sticky Rouse, transient networks, DMA)?
+|   --> science-suite:science-hub (it routes to the continuum-mechanics hub; this hub does not
+|       link there, so the two hubs cannot hand a request back and forth)
+|
++-- None of the above / concern is ambiguous?
+    --> Delegate to statistical-physicist for open-ended triage, or clarify the
+        primary concern and re-enter the routing decision tree.
 ```
 
-## 1. Equilibrium Statistical Mechanics
+## Skill Selection Table
 
-- **Ensembles**: Microcanonical (NVE), Canonical (NVT), Grand Canonical (μVT).
-- **Phase Transitions**: Critical phenomena, scaling laws, and order parameters.
-- **Fluctuations**: Fluctuation-Dissipation Theorem (FDT) and linear response.
+| Task | Skill |
+|------|-------|
+| Partition functions, RG, criticality, Metropolis / cluster / Wang-Landau / parallel tempering MC | `science-suite:equilibrium-statistical-mechanics` |
+| Langevin, Fokker-Planck, SDEs, generalized Langevin / memory kernel, G(t) | `science-suite:stochastic-dynamics` |
+| Fluctuation theorems, entropy production, dissipation in driven networks, FDT violation | `science-suite:non-equilibrium-theory` |
+| Active particles, MIPS, flocking | `science-suite:active-matter` |
+| Coarse-graining, EFT | `science-suite:multiscale-modeling` |
+| Umbrella sampling, free-energy biasing and reweighting: method selection and tool pointers only (replica exchange: `equilibrium-statistical-mechanics`) | `science-suite:rare-events-sampling` |
+| FFS / TIS / WE / cloning / rare events / bond-exchange rate / SOC / avalanche | `science-suite:rare-events-sampling` |
+| GEV / GPD / Hill / POT / tail-index / return level | `science-suite:extreme-value-statistics` |
+| Glass transition, jamming, aging and rejuvenation, waiting-time dependence, percolation | `science-suite:glass-and-collective-dynamics` |
+| Memory formation, return-point / Kovacs memory, coupled learning, physical/energy-based learning, plasticity in disordered materials | `science-suite:physical-learning-systems` |
+| Mechanophores, LCEs, self-oscillating or autonomous soft materials | `science-suite:stimuli-responsive-autonomous-materials` |
+| Interacting-hysteron simulation, return-point violation, state-transition graph, multi-period cycles | `science-suite:interacting-hysteron-simulation` |
+| MD workflow design, nonequilibrium network protocols, ML force fields, trajectory observables | `science-suite:advanced-simulations` |
+| XPCS / DLS / SAXS correlation analysis | `science-suite:correlation-analysis` |
+| Vitrimer, sticky Rouse, transient-network rheology (continuum-mechanics hub) | `science-suite:science-hub` |
 
-### Monte Carlo samplers — ecosystem selection
+### Worked routing: a polymer network under oscillatory shear
 
-| Update rule | Use for | Python production | Julia idiom |
-|-------------|---------|--------------------|-------------|
-| Metropolis-Hastings | Generic equilibrium sampling, Ising / XY / Heisenberg / lattice gauge, classical fluids | HOOMD-blue (HPMC), LAMMPS (`fix sgcmc`: semi-grand-canonical atom-type swaps only, not lattice models), ESPResSo | Hand-rolled with `Random` + `StaticArrays.jl`; ~20 lines |
-| Heat-bath / Glauber | Ising-like lattice models | LAMMPS, custom | Hand-rolled (deterministic transition probabilities, no accept/reject) |
-| Cluster (Wolff / Swendsen-Wang) | Critical-slowing-down systems near Tc — breaks critical-slowing bottleneck | HOOMD-blue cluster moves, custom | Hand-rolled union-find cluster build |
-| Wang-Landau | Density of states, flat histograms across energy | LAMMPS (WL via REXMC), custom | Hand-rolled; one counter + one log-g array |
-| Replica exchange (parallel tempering) | Multimodal or rough landscapes | LAMMPS `temper`, HOOMD-blue + MPI | `Distributed.jl` or `MPI.jl` + manual exchange step |
-| Event-driven / kinetic MC | Dynamics on a lattice with time-scale separation | `kmcpy`, `SPPARKS` | Hand-rolled; priority queue via `DataStructures.jl` |
-
-Python versus Julia for production and prototype MC (when to drive LAMMPS/HOOMD-blue, when to hand-roll in Julia): `references/julia-ising-metropolis.md`.
-
-Canonical pattern (2D Ising, `Xoshiro` seeded RNG, `OnlineStats.jl` accumulators for streaming magnetization
-statistics): `references/julia-ising-metropolis.md`.
-
-Parallel tempering across β-replicas: spin up workers with `Distributed.addprocs(N)`, run independent chains with `pmap`, and exchange configurations at Metropolis-weighted swap rates. For error bars on correlated-sample means, combine `OnlineStats.jl` with log-binning analysis (an estimate: needs a visible plateau and enough effectively independent blocks) — the `BinningAnalysis.jl` package (Carsten Bauer's group) implements this; verify its current status on GitHub before depending on it for production work.
-
-**When to reach outside Julia**: if the system is large enough that a single Julia thread can't keep up with the per-sweep cost, *or* if you need an MC update rule (e.g. geometric cluster moves, directed-loop, worm algorithm) that has an existing LAMMPS / HOOMD-blue implementation, delegate to the Python production path via `PythonCall.jl`. See `advanced-simulations` for the HOOMD-blue / LAMMPS / ESPResSo side of the ecosystem.
-
-### Error analysis for correlated samples
-
-MC samples are autocorrelated; naïve `std / sqrt(N)` underestimates the error. Tools:
-
-- **Log-binning** — `BinningAnalysis.jl` (Julia, well-known, not Context7-indexed) or hand-rolled recursive binning; the plateau in the binned variance gives the integrated autocorrelation time.
-- **Jackknife** — block jackknife (block length above the autocorrelation time) for derived quantities (ratios, susceptibilities); ordinary jackknife on correlated samples underestimates the error.
-- **Bootstrap** — `scipy.stats.bootstrap` (Python), `Bootstrap.jl` (Julia); apply to block means or independent runs, not to raw correlated samples.
-- **Auto-correlation time** — `emcee.autocorr` (Python), or Madras-Sokal adaptive estimator hand-rolled in Julia.
-
-### Equilibrium reference for FDT, linear-response and aging tests
-
-- Classical FDT, `H = H₀ − f(t)B`: `R_AB(t) = −β d⟨A(t)B(0)⟩/dt` (`t > 0`); `χ₀ = β[⟨AB⟩ − ⟨A⟩⟨B⟩]`. Violations measure the
-  distance from equilibrium (`non-equilibrium-theory`).
-- Stationarity first: no drift in energy or pressure, and `C(t_w, t_w + τ)` independent of `t_w`; otherwise the run is aging
-  (`glass-and-collective-dynamics`), not equilibrium.
-- Metropolis `min(1, e^(−βΔE))` samples Boltzmann only for a symmetric proposal; otherwise multiply by `q(x'→x)/q(x→x')`. A constant
-  extra factor `e^(−βE_a)`, equal forward and back, keeps detailed balance and only slows kinetics. LAMMPS `fix bond/swap` tries at most
-  one 4-tuple per processor per call, at the whole-system kinetic temperature; its exact detailed balance is unverified, so check
-  stationarity. Bond create/break rules with fixed probabilities have no energy function; the rules define the stationary state.
-
-## 2. Non-Equilibrium & Active Matter
-
-- **Stochastic Dynamics**: Langevin equations, Fokker-Planck, and Master equations.
-- **Active Matter**: Self-propelled particles (ABPs), motility-induced phase separation (MIPS).
-- **Fluctuation Theorems**: Jarzynski equality, Crooks fluctuation theorem, and entropy production.
-
-## 3. Correlation Analysis
-
-- **Mathematical Foundations**: Wiener-Khinchin theorem, Fourier transforms, and Green's functions.
-- **Computational Methods**: FFT-based autocorrelation, multi-tau algorithms, and block averaging.
-- **Physical Systems**: Structure factors S(q), radial distribution functions g(r), and dynamic heterogeneity χ₄(t).
-
-## 4. Experimental Connection
-
-- **Scattering**: SAXS/SANS/DLS interpretation.
-- **Rheology**: Viscoelasticity and transport coefficients.
-- **Microscopy**: Particle tracking and trajectory analysis.
-
-## Further reading in this skill
-
-- `references/julia-ising-metropolis.md`: the Julia Metropolis chain with `OnlineStats.jl` accumulators.
+| Question | Skill |
+|----------|-------|
+| Build the Kremer-Grest network, apply LAOS, quench, aging and training cycles | `advanced-simulations` → `md-simulation-setup` |
+| Is the stress-strain loop dissipation consistent with the thermostat heat? Is the aging run stationary? | `non-equilibrium-theory`, `equilibrium-statistical-mechanics` |
+| Does the monomer or crosslink dynamics need a memory kernel? | `stochastic-dynamics` |
+| Bond-exchange rate or barrier, stress-dependent lifetime | `rare-events-sampling` |
+| Waiting-time scaling and rejuvenation (theory) / memory write and read-out | `glass-and-collective-dynamics` / `physical-learning-systems` |
+| `S(q)`, `F(q,t)` against XPCS, `G(t)` spectrum, bond lifetimes | `advanced-simulations` → `trajectory-analysis` |
+| Map to a constitutive law | `multiscale-modeling`; the continuum-mechanics hub through `science-suite:science-hub` |
 
 ## Checklist
 
-- [ ] Verify ensemble selection matches experimental constraints (NVE, NVT, NPT, or grand canonical)
-- [ ] Confirm partition function calculation accounts for all relevant microstates
-- [ ] Check that order parameter correctly identifies the phase transition (e.g., magnetization, density)
-- [ ] Validate fluctuation-dissipation theorem connects measured susceptibility to equilibrium fluctuations
-- [ ] Ensure critical exponents satisfy known scaling relations (e.g., Rushbrooke, Widom)
-- [ ] Verify finite-size scaling extrapolation to thermodynamic limit L -> infinity
+- [ ] Identify equilibrium vs non-equilibrium before routing
+- [ ] Verify thermodynamic limit assumptions are valid for the system size
+- [ ] Check detailed balance / broken detailed balance for dynamics classification
+- [ ] Confirm simulation ensemble matches physical conditions (NVT, NPT, etc.)
+- [ ] Validate coarse-grained models reproduce fine-grained observables
+- [ ] Use fluctuation theorems to cross-check non-equilibrium simulation results
+- [ ] Document all simulation parameters and random seeds for reproducibility
 - [ ] Confirm entropy production calculation is non-negative for irreversible processes
 - [ ] Check that Langevin/Fokker-Planck parameters match the physical noise source
 - [ ] Validate correlation function analysis against known sum rules and asymptotic behaviors
-- [ ] Confirm stationarity (no drift, two-time functions independent of waiting time) before quoting equilibrium averages

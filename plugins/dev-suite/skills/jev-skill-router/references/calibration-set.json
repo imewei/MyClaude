@@ -202,8 +202,7 @@
   "intent": "Derive the fluctuation-dissipation relation for a Langevin particle.",
   "expect": "ROUTE",
   "accept": [
-   "science-suite:statistical-physics",
-   "science-suite:statistical-physics-hub"
+   "science-suite:statistical-physics"
   ],
   "split": "held"
  },

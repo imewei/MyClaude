@@ -152,7 +152,7 @@ Always keep $\\sigma > 0$ through a log-link; fit by joint MLE. The R `ismev` pa
 ## Composition with neighboring skills
 
 - **Rare events sampling** — produce the tail samples; EVT fits a distribution to them. See `rare-events-sampling`.
-- **Statistical physics hub** — parent routing for SOC, avalanches, and non-equilibrium physics. See `statistical-physics-hub`.
+- **Statistical physics hub** — parent routing for SOC, avalanches, and non-equilibrium physics. See `statistical-physics`.
 - **Time series analysis** — stationarity tests before applying block-maxima EVT. See `time-series-analysis`.
 - **Point processes** — temporal clustering of exceedance events (above a POT threshold). See `point-processes`.
 - **Bayesian inference hub** — Bayesian EVT with NumPyro / PyMC priors. See `bayesian-inference`.
