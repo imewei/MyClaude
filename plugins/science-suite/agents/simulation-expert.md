@@ -1,6 +1,6 @@
 ---
 name: simulation-expert
-description: Use this agent for molecular simulation and HPC execution. Typical triggers include coarse-grained bead-spring polymer-network MD, computing S(q) or intermediate scattering functions from trajectories, setting up or debugging a GROMACS, OpenMM, LAMMPS, or JAX-MD run, Monte Carlo or rare-event sampling, and machine-learned force fields on GPU or multi-node hardware. Statistical-mechanics theory routes to statistical-physicist.
+description: Use this agent when the task involves molecular simulation and HPC execution. Typical triggers include coarse-grained bead-spring polymer-network MD, computing S(q) or intermediate scattering functions from trajectories, setting up or debugging a GROMACS, OpenMM, LAMMPS, or JAX-MD run, Monte Carlo or rare-event sampling, and machine-learned force fields on GPU or multi-node hardware. Statistical-mechanics theory routes to statistical-physicist.
 model: sonnet
 color: purple
 effort: high

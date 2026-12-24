@@ -1,6 +1,6 @@
 ---
 name: research-and-domains
-description: Meta-orchestrator for AI-research methods, scientific Python systems, and specialized domains outside the main JAX, Julia, ML, simulation, and research hubs. Routes to self-improving-AI surveys, DSPy scientific prompt programs, RLAIF training, Python systems engineering (uv packaging, PyO3/Rust extensions, type-driven design, asyncio, profiling, Hypothesis property-based tests, PySide6 scientific GUIs), and domain skills such as quantum computing, bioinformatics, computer vision, reinforcement learning, and symbolic math. Not for soft-matter memory or physical learning, scattering data, or rheology (reach those through science-hub); reinforcement learning here means software agents. For study design or literature synthesis use research-suite research-hub. Also X-ray absorption and emission spectroscopy (XANES, EXAFS, XES).
+description: "Use when the task is XANES, EXAFS or XES spectroscopy, quantum computing, bioinformatics, computer vision, software-agent reinforcement learning, symbolic math, Python systems work (uv packaging, PyO3/Rust extensions, type-driven design, asyncio, profiling, Hypothesis tests, PySide6 GUIs), or AI-research methods (self-improving AI, DSPy, RLAIF). Not for soft-matter memory, scattering data or rheology (use science-hub) or study design (research-suite research-hub)."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

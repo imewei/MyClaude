@@ -1,7 +1,6 @@
 ---
 name: science-hub
-description: >-
-  Top-level router for all scientific computing topics. Use for: JAX/NumPyro/Diffrax/JIT/vmap/pmap/custom-VJP/optax; Julia language/packages/SciML/DiffEq.jl/Lux/ModelingToolkit; nonlinear dynamics/bifurcation/chaos/Lyapunov/SINDy/attractors/coupled oscillators/pattern formation; correlation functions/DLS/SAXS/XPCS/FFT correlators/MSD/VACF/g(r); statistical physics/non-equilibrium/stochastic dynamics/active matter/multiscale/rare-event sampling/extreme-value statistics; deep learning architecture/transformers/CNNs/GNNs/training diagnostics/gradient explosion; classical ML/scikit-learn/XGBoost/data analysis/wrangling/scientific visualization/Zarr/HDF5 and NetCDF to cloud-native Zarr conversion; LLM applications/RAG/LangChain/NLP/evaluation; ML deployment/FastAPI/TorchServe/MLOps/quantization/federated learning; MD simulation/HPC/GPU kernels/GROMACS/OpenMM/numerical methods/trajectory analysis/ML force fields; scientific Python packaging/Rust extensions/type-driven design/quantum computing/bioinformatics/RL/symbolic math; Bayesian inference/MCMC/NumPyro/Turing.jl/Pigeons/consensus MCMC/Bayesian UDE/PINNs/variational inference/MCMC diagnostics; continuum-mechanics/FEM/FEA/constitutive equations/DMA/rheology/transient networks/vitrimers/nanocomposites. Adaptive soft matter: memory formation/return-point memory/Kovacs/aging and rejuvenation/physical learning; XPCS two-time correlation/in situ SAXS-WAXS-GISAXS; vitrimer stress relaxation/sticky Rouse/associative network/LAOS; S(q) from a bead-spring trajectory.
+description: "Use when a scientific-computing request spans several domains or you cannot tell which hub owns it (the fallback), and for measured scattering or correlation data: XPCS g2 and two-time maps, speckle stacks, DLS, SAXS, WAXS or GISAXS images, including gels under shear or during aging, and writing FFT or multi-tau correlators. A question inside one domain goes to that domain's hub, such as jax-computing, statistical-physics or advanced-simulations (observables from an MD trajectory)."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -9,6 +8,8 @@ description: >-
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Read the sub-skill the tree selects before answering.** This hub routes; the method is in the sub-skill.
 
 # Science Suite (science-hub)
 

@@ -1,6 +1,6 @@
 ---
 name: deep-learning
-description: "Use when building, training or debugging a neural network in PyTorch, Flax/Equinox or TensorFlow: choosing a Transformer, CNN, GNN or diffusion architecture, writing layers, losses or a training loop, deriving backpropagation, diagnosing loss divergence or exploding and vanishing gradients, running ablations or hyperparameter search, or scaling with DDP/FSDP. For Julia (Lux, Flux) use julia-ml-and-dl; for quantization, pruning or serving use ml-deployment; for tabular classical models use machine-learning."
+description: "Use when the task is a neural network: choosing between a CNN, vision transformer, GNN or diffusion model, deriving backpropagation, writing layers, losses or a training loop, diagnosing NaN or diverging loss and exploding or vanishing gradients, running ablations or hyperparameter search, or scaling with DDP/FSDP, in PyTorch, Flax/Equinox or TensorFlow. For Julia (Lux, Flux) use julia-ml-and-dl; for quantization, pruning or serving use ml-deployment; for tabular classical models use machine-learning."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

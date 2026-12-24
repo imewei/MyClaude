@@ -1,6 +1,6 @@
 ---
 name: sciml-and-diffeq
-description: Meta-orchestrator for Scientific Machine Learning and differential equations in Julia. Routes to SciML ecosystem, DiffEq solvers, ModelingToolkit, optimization, neural PDE, nonlinear and linear solvers, reaction networks, JuMP, SINDy equation discovery, bifurcation analysis, and Bayesian UDE skills. Use when solving ODEs or PDEs in Julia, choosing an SDE/DAE/DDE package, using ModelingToolkit, training universal or neural ODEs with adjoint sensitivities, fitting models with Optimization.jl, building neural PDEs, modeling chemical reactions, discovering equations from data, computing bifurcation diagrams, or fitting Bayesian neural ODEs.
+description: "Use when solving or fitting differential equations in Julia: ODE, SDE, DAE, DDE or PDE solves with DifferentialEquations.jl, ModelingToolkit, universal or neural ODEs with adjoint sensitivities, parameter estimation with Optimization.jl, NeuralPDE, large sparse nonlinear or linear solves, reaction networks, JuMP, bifurcation diagrams in Julia, or Bayesian UDEs. For type stability or packaging use julia-language."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

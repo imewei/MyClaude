@@ -1,6 +1,6 @@
 ---
 name: julia-pro
-description: Use this agent for Julia language and SciML work. Typical triggers include dispatch design and type-stability tuning, DifferentialEquations.jl or ModelingToolkit modeling, sensitivity analysis and universal differential equations, and Bayesian or optimization work with Turing, Optimization.jl, or JuMP. ML/HPC scaling routes to julia-ml-hpc; package scaffolding, tests, docs, and release audits to julia-implementer.
+description: Use this agent when the task involves Julia language and SciML work. Typical triggers include dispatch design and type-stability tuning, DifferentialEquations.jl or ModelingToolkit modeling, sensitivity analysis and universal differential equations, and Bayesian or optimization work with Turing, Optimization.jl, or JuMP. ML/HPC scaling routes to julia-ml-hpc; package scaffolding, tests, docs, and release audits to julia-implementer.
 model: sonnet
 color: cyan
 effort: high

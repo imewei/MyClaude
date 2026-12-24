@@ -1,6 +1,6 @@
 ---
 name: simulation-and-hpc
-description: Meta-orchestrator for simulation, HPC, and computational methods. Routes to MD setup, trajectory analysis, ML force fields, parallel computing, GPU acceleration, numerical methods, and applied math (signal processing, time series, optimization, control). Use for MD setup, trajectory analysis, ML force fields, GPU kernels, or numerical methods. To run one MD simulation now use md-sim; for multi-stage study design (nonequilibrium network protocols, S(q) and F(q,t), rare events, multiscale) use advanced-simulations; for generalized Langevin or entropy-production theory use statistical-physics; for MPI or SLURM use parallel-computing; for JAX use jax-computing; for Julia SciML use sciml-and-diffeq.
+description: "Use when a numerical computation has no library-specific owner: finite-difference, finite-volume or spectral PDE solvers and checking their convergence order, time integrators and linear solvers, signal processing, optimization, control, or HPC numerics in general. For molecular dynamics and trajectory analysis use advanced-simulations; for MPI or SLURM use parallel-computing; for JAX use jax-computing; for Julia differential equations use sciml-and-diffeq."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -8,6 +8,8 @@ description: Meta-orchestrator for simulation, HPC, and computational methods. R
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Read the sub-skill the tree selects before answering.** This hub routes; the method is in the sub-skill.
 
 # Simulation and HPC
 

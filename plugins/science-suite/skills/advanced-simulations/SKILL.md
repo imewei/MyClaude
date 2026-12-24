@@ -1,6 +1,6 @@
 ---
 name: advanced-simulations
-description: Hub for multi-stage molecular simulation workflows, covering MD setup, ML force fields, coarse-graining and multiscale bridging, trajectory analysis, Green-Kubo transport, nonequilibrium polymer-network studies (shear and oscillatory-shear protocols, quench and aging runs, bond-swap networks, S(q) and F(q,t) against SAXS and XPCS), and rare-event sampling. Use when planning an MD study end to end, choosing or training a force field, bridging atomistic to mesoscale models, extracting transport coefficients or relaxation spectra, or estimating bond-exchange rates. To set up and run one simulation now use md-sim; for general HPC, GPU, or numerical-method routing use simulation-and-hpc.
+description: "Use when designing or analysing a molecular simulation: MSD, self-intermediate scattering, S(q), g(r), F(q,t) or stress relaxation from a LAMMPS, GROMACS or HOOMD trajectory; setting up an MD system; choosing or training a force field, ML potentials included; nonequilibrium polymer-network runs (shear, oscillatory shear, quench, aging, fix bond/swap); coarse-graining and multiscale bridging; Green-Kubo transport. To execute one simulation from a structure file use md-sim; for measured scattering data use science-hub."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -8,6 +8,8 @@ description: Hub for multi-stage molecular simulation workflows, covering MD set
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Read the sub-skill the tree selects before answering.** This hub routes; the method is in the sub-skill.
 
 # Advanced Simulations
 

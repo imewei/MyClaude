@@ -73,6 +73,10 @@ class TestUserPromptSubmit:
     def test_silent_on_unrelated_or_command_prompts(self, prompt):
         assert run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}) == {}
 
+    def test_oscillatory_shear_is_not_an_oscillator_problem(self):
+        payload = {**self.PAYLOAD, "prompt": "draft the oscillatory shear protocol"}
+        assert "nonlinear-dynamics" not in hook_context(run_hook("user_prompt_submit.py", payload))
+
     def test_hint_is_not_repeated_in_the_same_session(self):
         payload = {**self.PAYLOAD, "prompt": "train a transformer with pytorch"}
         assert "science-suite:deep-learning." in hook_context(run_hook("user_prompt_submit.py", payload))
@@ -87,6 +91,12 @@ class TestUserPromptSubmit:
             ("fit EXAFS data for a Zn crosslinked sample", "research-and-domains"),
             ("design a liquid crystal elastomer actuator", "statistical-physics"),
             ("model a self-oscillating BZ gel", "statistical-physics"),
+            ("set up a LAMMPS bead-spring network run", "advanced-simulations"),
+            ("write the SLURM and MPI launch script", "parallel-computing"),
+            ("analyze the XPCS two-time correlation map", "science-hub"),
+            ("export the classifier to ONNX and quantize it", "ml-deployment"),
+            ("finite-difference solver for the 2D heat equation", "simulation-and-hpc"),
+            ("are these fit parameters identifiable from the profile likelihood", "bayesian-inference"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):

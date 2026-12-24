@@ -1,6 +1,6 @@
 ---
 name: time-series-analysis
-description: "Analyze and forecast time series data with statsmodels, Prophet, and neural methods including ARIMA/SARIMA, GARCH, STL decomposition, stationarity testing (ADF, KPSS, Phillips-Perron), change-point detection (PELT, BinSeg, dynamic programming via `ruptures`), anomaly detection, and deep learning forecasting (N-BEATS, TFT). Use when building forecasting models, testing stationarity, detecting change points or anomalies in regularly-sampled temporal data, or analyzing seasonal patterns. For irregular event timestamps (Hawkes, Cox, renewal), route to bayesian-inference."
+description: "Use when analysing regularly sampled time series: stationarity tests (ADF, KPSS), ARIMA, SARIMA or GARCH forecasting, STL decomposition, change-point or anomaly detection, or N-BEATS and TFT models with statsmodels or Prophet. For irregular event times (Hawkes, Cox) use bayesian-inference."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

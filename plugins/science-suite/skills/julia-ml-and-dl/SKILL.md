@@ -1,6 +1,6 @@
 ---
 name: julia-ml-and-dl
-description: Meta-orchestrator for Julia ML and deep learning. Routes to neural networks, architectures, training diagnostics, AD backends, GPU kernels, GNNs, neural operators, RL, pipelines, and deployment skills. Use when training neural networks in Julia with Lux.jl, designing architectures, debugging training, writing GPU kernels, or deploying Julia ML models.
+description: "Use when doing machine learning in Julia: training Lux.jl networks on CPU or GPU, choosing architectures, neural operators (NeuralOperators.jl), graph networks, AD backends, KernelAbstractions kernels, reinforcement learning, or deploying Julia models. For differential-equation models use sciml-and-diffeq; for Python networks use deep-learning."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

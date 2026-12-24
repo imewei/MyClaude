@@ -1,6 +1,6 @@
 ---
 name: benchmark
-description: Profile a JAX, Julia or HPC script and report wall time, memory, GPU utilization (GPU runs) and JIT compilation overhead (JAX), then suggest optimizations. Use when asked to benchmark or profile a specific target or to find where the time or memory goes, e.g. "profile train.py" or "why is the first call slow". For parallelization strategy (MPI, OpenMP, SLURM, GPU kernels) use parallel-computing.
+description: "Use when asked to benchmark or profile a specific JAX, Julia or HPC target, or to find where the time or memory goes (\"profile train.py\", \"why is the first call slow\"): wall time, memory, GPU utilization and JIT overhead. For parallelization strategy use parallel-computing."
 argument-hint: "[--target path/to/script] [--backend jax|julia|cuda] [--profile memory|time|both]"
 allowed-tools: ["Read", "Bash", "Glob"]
 ---

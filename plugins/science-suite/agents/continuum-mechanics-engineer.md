@@ -1,6 +1,6 @@
 ---
 name: continuum-mechanics-engineer
-description: Use this agent for continuum mechanics, FEM, and viscoelastic rheology of deformable materials. Typical triggers include fitting stress relaxation of vitrimers or associative networks, interpreting DMA or LAOS data, constitutive model fitting, nanocomposite mechanics, dynamic polymer network synthesis and gel point, dielectric spectra, and mechanophore or liquid crystal elastomer mechanics. Neural-PDE work routes to pinn-engineer, molecular dynamics to simulation-expert, JAX numerics to jax-pro.
+description: Use this agent when the task involves continuum mechanics, FEM, and viscoelastic rheology of deformable materials. Typical triggers include fitting stress relaxation of vitrimers or associative networks, interpreting DMA or LAOS data, constitutive model fitting, nanocomposite mechanics, dynamic polymer network synthesis and gel point, dielectric spectra, and mechanophore or liquid crystal elastomer mechanics. Neural-PDE work routes to pinn-engineer, molecular dynamics to simulation-expert, JAX numerics to jax-pro.
 model: opus
 color: orange
 effort: high

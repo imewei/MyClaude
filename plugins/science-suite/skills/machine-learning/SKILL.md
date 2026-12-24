@@ -1,6 +1,6 @@
 ---
 name: machine-learning
-description: Comprehensive Classical Machine Learning suite. Covers scikit-learn, XGBoost, LightGBM, and MLOps pipelines. Focuses on tabular data, feature engineering, algorithm selection, cross-validation, hyperparameter tuning (GridSearch, Optuna), handling imbalanced data (SMOTE), model evaluation, and SHAP interpretability. Use when training or tuning a classical model, selecting an algorithm for tabular data, handling class imbalance, or explaining predictions with SHAP. For data wrangling, statistics, visualization, or Zarr/HDF5 use ml-and-data-science; for model serving, inference optimization, or ML infrastructure use ml-deployment.
+description: "Use when training or tuning a classical model on tabular data: scikit-learn, XGBoost or LightGBM, choosing an algorithm, feature engineering, cross-validation, Optuna or grid search, class imbalance, or explaining predictions with SHAP. For statistics, wrangling, plotting or Zarr/HDF5 use ml-and-data-science; for serving or infrastructure use ml-deployment."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

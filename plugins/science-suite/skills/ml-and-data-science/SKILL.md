@@ -1,6 +1,6 @@
 ---
 name: ml-and-data-science
-description: Meta-orchestrator for machine learning and data science. Routes to classical ML, data analysis, wrangling, statistics, visualization, curve fitting, and experiment tracking skills. Use when analyzing experimental data, wrangling datasets, running statistical tests, creating scientific visualizations, or storing and converting large N-dimensional array data (Zarr, HDF5 or NetCDF to cloud-native Zarr, chunking and sharding). For tabular classical-model training use machine-learning; for production ML deployment and serving, see the ml-deployment hub.
+description: "Use when analysing data: comparing groups and picking a statistical test, uncertainty and confidence intervals, cleaning and reshaping datasets, curve fitting, scientific plots, experiment tracking, or storing and converting large arrays (HDF5 or NetCDF to Zarr, chunking and sharding). For training a tabular classifier or regressor use machine-learning; for serving use ml-deployment."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

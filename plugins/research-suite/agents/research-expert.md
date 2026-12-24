@@ -1,6 +1,6 @@
 ---
 name: research-expert
-description: Use this agent for research methodology, evidence synthesis, and scientific figures, covering literature reviews, experimental design and power analysis, systematic reviews (PRISMA) and meta-analysis (GRADE), statistical-rigor audits (p-hacking, HARKing, effect sizes), IMRaD structuring, publication-quality plots, and designs for history-dependent soft-matter experiments and in situ scattering run plans. Executable paper reproduction goes to /paper-implement or /replicate, refining the user's own rough idea to `research-spark-orchestrator`, and peer review of others' manuscripts to the `scientific-review` skill.
+description: Use this agent when the task involves research methodology, evidence synthesis, and scientific figures, covering literature reviews, experimental design and power analysis, systematic reviews (PRISMA) and meta-analysis (GRADE), statistical-rigor audits (p-hacking, HARKing, effect sizes), IMRaD structuring, publication-quality plots, and designs for history-dependent soft-matter experiments and in situ scattering run plans. Executable paper reproduction goes to /paper-implement or /replicate, refining the user's own rough idea to `research-spark-orchestrator`, and peer review of others' manuscripts to the `scientific-review` skill.
 model: opus
 color: blue
 effort: high

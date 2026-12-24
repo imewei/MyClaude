@@ -1,6 +1,6 @@
 ---
 name: neural-network-master
-description: Use this agent for deep learning architecture and training theory. Typical triggers include choosing an architecture (Transformer, CNN, GNN, diffusion), diagnosing divergence or collapse, deriving a loss, and comparing physical-learning rules (coupled learning, contrastive Hebbian) with backpropagation. Framework-specific implementation routes to jax-pro or julia-ml-hpc, classical ML to ml-expert.
+description: Use this agent when the task involves deep learning architecture and training theory. Typical triggers include choosing an architecture (Transformer, CNN, GNN, diffusion), diagnosing divergence or collapse, deriving a loss, and comparing physical-learning rules (coupled learning, contrastive Hebbian) with backpropagation. Framework-specific implementation routes to jax-pro or julia-ml-hpc, classical ML to ml-expert.
 model: opus
 color: purple
 effort: high

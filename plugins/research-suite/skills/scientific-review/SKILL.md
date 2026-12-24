@@ -1,15 +1,6 @@
 ---
 name: scientific-review
-description: |
-  Use this skill whenever the user wants a formal peer review of a scientific manuscript, journal-style
-  referee comments, reviewer recommendations, or structured review feedback on someone else's paper.
-  Trigger on phrases like 'review this paper', 'review this manuscript', 'peer review', 'referee report',
-  'reviewer comments', 'critique this paper', 'evaluate this manuscript', or when the user provides a
-  scientific paper (PDF, DOCX, or pasted text) and asks for formal feedback, novelty assessment,
-  experimental design check, statistical-claim verification, or a review for journal submission.
-  If the user names a specific journal, performs a web search for that journal's reviewer guidelines.
-  For a literature review of a topic use lit-review; for methodology assessment use research-hub.
-  The final deliverable is a downloadable .docx review report (markdown fallback if python-docx is unavailable).
+description: "Use when the user wants a formal peer review of someone else's manuscript (PDF, DOCX or pasted text): \"review this paper\", \"referee report\", \"reviewer comments\", \"evaluate this manuscript\", a journal recommendation, or a check of its novelty, experimental design and statistical claims. For a literature review of a topic use lit-review; for methodology questions use research-hub."
 ---
 
 # Scientific Manuscript Review

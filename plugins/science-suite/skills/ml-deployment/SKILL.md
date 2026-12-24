@@ -1,6 +1,6 @@
 ---
 name: ml-deployment
-description: Meta-orchestrator for ML model deployment and operations. Routes to model serving, optimization, production engineering, pipelines, DevOps infrastructure, and federated learning skills. Use when deploying ML models with FastAPI/TorchServe, optimizing with quantization/pruning, building production ML systems, building MLOps pipelines, or implementing federated learning.
+description: "Use when a trained model has to run somewhere: serving with FastAPI, TorchServe or Triton, quantization to INT8, pruning, ONNX or TensorRT export, drift monitoring, MLOps pipelines (Airflow, Dagster), Docker or Kubernetes for ML, or federated learning. For training the model use deep-learning or machine-learning."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -8,6 +8,8 @@ description: Meta-orchestrator for ML model deployment and operations. Routes to
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Read the sub-skill the tree selects before answering.** This hub routes; the method is in the sub-skill.
 
 # ML Deployment
 

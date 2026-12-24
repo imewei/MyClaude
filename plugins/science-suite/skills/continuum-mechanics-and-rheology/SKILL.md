@@ -1,6 +1,6 @@
 ---
 name: continuum-mechanics-and-rheology
-description: Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, nanocomposites, polymer network synthesis and dielectric spectroscopy. Use when designing a dynamic network, reading dielectric spectra, formulating finite element models, fitting viscoelastic, hyperelastic or history-dependent laws (relaxation spectrum, Kohlrausch, thixotropy, Mullins), reading LAOS or DMA data, judging whether time-temperature superposition holds, relating bond lifetime to relaxation time and modulus in vitrimers, associative networks or gels, or predicting nanocomposite properties. Aging, memory formation and physical learning go to statistical-physics; XPCS and scattering correlation analysis to science-hub.
+description: "Use when modelling how a material deforms or relaxes: fitting viscoelastic, hyperelastic (Neo-Hookean, Ogden) or history-dependent laws (relaxation spectrum, Kohlrausch, thixotropy, Mullins), reading DMA, LAOS or time-temperature superposition data, finite-element formulations, vitrimer and associative-network rheology (bond lifetime to modulus), nanocomposite properties, polymer-network synthesis and gel point, or dielectric spectra. Whether fitted parameters are identifiable goes to bayesian-inference, aging and memory formation to statistical-physics, measured scattering to science-hub."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

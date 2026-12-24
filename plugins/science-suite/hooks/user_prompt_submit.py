@@ -16,19 +16,20 @@ HUBS = {
     # Capital "Lux" only: lowercase lux is a unit of illuminance.
     "julia-ml-and-dl": r"(?-i:\bLux\b)|\blux\.jl\b|flux\.jl|gnnlux|neuraloperators|kernelabstractions|cuda\.jl",
     "sciml-and-diffeq":r"differentialequations|diffeq|modelingtoolkit|sciml|universal differential|\bode\b|\bpde\b|neuralpde|\bsindy\b",
-    "bayesian-inference": r"bayes|\bmcmc\b|\bnuts\b|posterior|turing\.jl|numpyro|variational inference|pigeons|hierarchical model",
+    "bayesian-inference": r"bayes|identifiab|profile likelihood|fisher information|\bmcmc\b|\bnuts\b|posterior|turing\.jl|numpyro|variational inference|pigeons|hierarchical model",
     "deep-learning": r"neural net|transformer|\bcnn\b|\bgnn\b|backprop|attention|training loop|diffusion model|pytorch|\blstm\b|autoencoder",
     "ml-and-data-science": r"scikit|sklearn|xgboost|lightgbm|random forest|cross-valid|feature engineering|hyperparameter|mlflow|pandas|dataframe|curve fit|\bzarr\b|hdf5|netcdf|\.h5\b|\.hdf\b|\.nc\b|chunking",
     "ml-deployment": r"torchserve|model serving|\bonnx\b|quantiz|mlops|triton",
-    "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillator|pattern formation|dynamical system",
-    "statistical-physics": r"statistical (mechanics|physics)|partition function|phase transition|monte carlo sampl|wang[-–]landau|langevin|fokker|fluctuation|correlation function|active matter|non-?equilibrium|brownian|soft matter|\bxpcs\b|\bdls\b|mechanophore|liquid crystal(line)? elastomer|self-oscillating|\bbz gel|autonomous (soft )?material",
-    "simulation-and-hpc": r"molecular dynamics|\bmd\b|gromacs|openmm|lammps|force field|trajectory|monte carlo|\bhpc\b|slurm|\bmpi\b|\bcuda\b",
+    "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillators?\b|pattern formation|dynamical system",
+    "statistical-physics": r"statistical (mechanics|physics)|partition function|phase transition|monte carlo sampl|wang[-–]landau|langevin|fokker|fluctuation|correlation function|active matter|non-?equilibrium|brownian|soft matter|mechanophore|liquid crystal(line)? elastomer|self-oscillating|\bbz gel|autonomous (soft )?material",
+    "advanced-simulations": r"molecular dynamics|\bmd\b|gromacs|openmm|lammps|hoomd|bead[- ]spring|force field|trajectory",
+    "simulation-and-hpc": r"monte carlo|\bhpc\b|finite[- ](?:difference|volume)|stencil|convergence order|signal processing",
     "continuum-mechanics-and-rheology": r"finite element|\bfem\b|\bfea\b|constitutive|viscoelastic|rheolog|\bdma\b|hyperelastic|vitrimer|nanocomposite|polymer network|gel point|flory[- ]stockmayer|dynamic (covalent )?bond|covalent adaptable|raft polymer|graft density|dielectric|permittivity|havriliak",
     "llm-and-ai": r"\bllms?\b|\brag\b|langchain|embedding|retrieval|\bnlp\b",
     "time-series-analysis": r"time series|arima|garch|forecast|stationarity|prophet",
     "research-and-domains": r"pyo3|rust extension|type hints|\bmypy\b|\bruff\b|pyproject|taskgroup|xanes|exafs|x-ray (absorption|emission)|\bxes\b",
-    "science-hub": r"\b(gi)?saxs\b|\bwaxs\b|anisotropic scattering",
-    "parallel-computing": r"parallel|openmp|multithread|distributed",
+    "science-hub": r"\b(gi)?saxs\b|\bwaxs\b|\bxpcs\b|\bdls\b|two[- ]time|anisotropic scattering",
+    "parallel-computing": r"parallel|openmp|multithread|distributed|slurm|\bmpi\b|\bcuda\b",
 }
 
 import json

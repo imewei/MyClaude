@@ -1,6 +1,6 @@
 ---
 name: sci-workflow-engineer
-description: Use this agent for LLM-assisted scientific workflow engineering. Typical triggers include templating reproducible experiments and data pipelines for in situ scattering campaigns (XPCS, SAXS, WAXS, GISAXS), writing codegen prompts that produce correct JAX or Julia, building retrieval over scientific literature or internal results, and designing evaluations for an LLM-in-the-loop pipeline.
+description: Use this agent when the task involves LLM-assisted scientific workflow engineering. Typical triggers include templating reproducible experiments and data pipelines for in situ scattering campaigns (XPCS, SAXS, WAXS, GISAXS), writing codegen prompts that produce correct JAX or Julia, building retrieval over scientific literature or internal results, and designing evaluations for an LLM-in-the-loop pipeline.
 model: sonnet
 color: yellow
 effort: medium

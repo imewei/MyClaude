@@ -1,6 +1,6 @@
 ---
 name: statistical-physicist
-description: Use this agent for statistical-mechanics theory and the correlation and Bayesian analysis built on it. Typical triggers include aging and nonequilibrium dynamics, memory kernels, fluctuation theorems, XPCS two-time or DLS/SAXS correlation data, XANES/EXAFS and broadband dielectric data, phase transitions, Langevin or Fokker-Planck dynamics, and MCMC convergence. Running simulations routes to simulation-expert; NumPyro performance to jax-pro.
+description: Use this agent when the task involves statistical-mechanics theory and the correlation and Bayesian analysis built on it. Typical triggers include aging and nonequilibrium dynamics, memory kernels, fluctuation theorems, XPCS two-time or DLS/SAXS correlation data, XANES/EXAFS and broadband dielectric data, phase transitions, Langevin or Fokker-Planck dynamics, and MCMC convergence. Running simulations routes to simulation-expert; NumPyro performance to jax-pro.
 model: opus
 color: blue
 effort: high
