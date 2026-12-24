@@ -8,7 +8,7 @@ agents that write and debug code (contractor).
 ## Overview
 
 Science Suite provides 13 specialized agents (4 opus, 9 sonnet) covering JAX, Julia, physics, ML/DL, continuum
-mechanics, and nonlinear dynamics. Its 21 hub skills (plus the `md-sim` and `benchmark` workflow skills) route to 144 sub-skills spanning nonlinear dynamics, Bayesian
+mechanics, and nonlinear dynamics. Its 19 hub skills (plus the `md-sim` and `benchmark` workflow skills) route to 145 sub-skills spanning nonlinear dynamics, Bayesian
 inference, statistical physics, simulation, and more. Opus agents handle deep reasoning (statistical physics,
 bifurcation theory, DL architecture, constitutive modeling) while sonnet agents handle implementation (JAX kernels, Julia
 code, PINN construction, classical ML, Python systems, MD/HPC simulation). SessionStart hooks auto-detect JAX devices, GPU availability, and Julia environments. *(Research
@@ -69,7 +69,7 @@ commands, routing through `science-suite:ml-and-data-science`. `/paper-review` w
 use `scientific-review` in `research-suite` instead. `/adopt-code` was removed along with 14 other unregistered
 dev-suite commands; use `/modernize` for codebase adoption/migration.
 
-## Skills (21 hubs → 144 sub-skills)
+## Skills (19 hubs → 145 sub-skills)
 
 Organized by domain:
 

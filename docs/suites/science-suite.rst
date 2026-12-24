@@ -1,9 +1,9 @@
 Scientific Computing Suite
 ==========================
 
-High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 144 sub-skills.
+High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 19 hubs routing to 145 sub-skills.
 
-**Version:** 4.1.2 | **13 Agents** | **2 Registered Commands** | **23 Registered Skills → 144 Sub-skills** | **5 Hook Events**
+**Version:** 4.1.2 | **13 Agents** | **2 Registered Commands** | **21 Registered Skills → 145 Sub-skills** | **5 Hook Events**
 
 .. note::
 
@@ -100,7 +100,7 @@ The legacy ``paper-review`` command moved to ``research-suite`` and was then rem
 Hub Skills
 ----------
 
-Skills use a hub architecture: 23 skills registered in ``plugin.json`` (21 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 144 specialized sub-skills. Hubs
+Skills use a hub architecture: 21 skills registered in ``plugin.json`` (19 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 145 specialized sub-skills. Hubs
 overlap by design — a sub-skill reachable from several hubs is listed under each; counts below are per-hub routing
 fan-out, not disjoint partitions. ``science-hub`` is the top-level router.
 
@@ -109,7 +109,7 @@ Hub: science-hub (1 sub-skill)
 
 Top-level router for all scientific computing topics.
 
-Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, ``julia-ml-and-dl``, ``sciml-and-diffeq``, ``statistical-physics-hub``, ``deep-learning-hub``, ``ml-and-data-science``, ``llm-and-ai``, ``ml-deployment``, ``simulation-and-hpc``, ``continuum-mechanics-and-rheology``, ``research-and-domains``, ``bayesian-inference``
+Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, ``julia-ml-and-dl``, ``sciml-and-diffeq``, ``statistical-physics``, ``deep-learning``, ``ml-and-data-science``, ``llm-and-ai``, ``ml-deployment``, ``simulation-and-hpc``, ``continuum-mechanics-and-rheology``, ``research-and-domains``, ``bayesian-inference``
 
 - ``correlation-analysis`` — Second-tier hub for correlation functions: math foundations, physical systems, computational methods, experimental data
 
@@ -235,28 +235,12 @@ Meta-orchestrator for nonlinear dynamics analysis.
 - ``bayesian-ude-workflow`` — Turing + DiffEq + Lux staged pipeline for Bayesian Universal Differential Equations *(new in v3.1.4)*
 - ``memory-variable-dynamics`` — Prony, internal-variable, fractional and hysteron memory models written as first-order ODEs; Kovacs and stiffness checks, identifying protocols
 
-Hub: statistical-physics-hub (10 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Meta-orchestrator for statistical physics and soft matter.
-
-Routes to hubs: ``statistical-physics``, ``advanced-simulations``
-
-- ``stochastic-dynamics`` — Master equations, Fokker-Planck direct PDE methods, Langevin, Green-Kubo, jump-diffusion SDEs *(Fokker-Planck v3.1.5)*
-- ``non-equilibrium-theory`` — Fluctuation theorems, entropy production, linear response, BAR/Jarzynski/MBAR with pymbar worked example *(BAR example v3.1.7)*
-- ``active-matter`` — Self-propelled particles, flocking, MIPS, bio-inspired materials
-- ``multiscale-modeling`` — Coarse-graining, DPD
-- ``rare-events-sampling`` — Large-deviation theory, cloning / importance splitting, SOC / sandpile / avalanche statistics *(new in v3.1.4)*
-- ``extreme-value-statistics`` — GEV/GPD/Hill/Pickands/POT, return levels, non-stationary EVT *(new in v3.1.4)*
-- ``glass-and-collective-dynamics`` — Glassy relaxation, jamming, aging, cooperative dynamics, percolation in disordered media
-- ``physical-learning-systems`` — Coupled / contrastive Hebbian learning in physical networks, plasticity and memory in disordered materials
-- ``stimuli-responsive-autonomous-materials`` — Mechanophores, liquid crystal elastomers, self-oscillating gels, material feedback design
-- ``interacting-hysteron-simulation`` — Interacting two-state hysterons: avalanche update, return-point-memory tests, state-transition graph, multi-period cycles
-
-Hub: statistical-physics (11 sub-skills)
+Hub: statistical-physics (19 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Equilibrium and non-equilibrium statistical mechanics, active matter, stochastic dynamics, and correlation analysis.
+Statistical mechanics and soft matter: equilibrium and non-equilibrium theory, stochastic dynamics, active matter, aging and physical learning.
+
+Routes to hubs: ``advanced-simulations``, ``science-hub``
 
 - ``stochastic-dynamics`` — Master equations, Fokker-Planck direct PDE methods, Langevin, Green-Kubo, jump-diffusion SDEs *(Fokker-Planck v3.1.5)*
 - ``non-equilibrium-theory`` — Fluctuation theorems, entropy production, linear response, BAR/Jarzynski/MBAR with pymbar worked example *(BAR example v3.1.7)*
@@ -269,6 +253,14 @@ Equilibrium and non-equilibrium statistical mechanics, active matter, stochastic
 - ``gisaxs-dwba-fitting`` — GISAXS Born versus DWBA modelling, Yoneda band, BornAgain set-up and fits
 - ``rheo-xpcs`` — XPCS under shear or flow: advective decorrelation envelope, oscillatory, start-up and step protocols
 - ``saxs-waxs-reduction`` — In situ SAXS/WAXS planning, reduction, anisotropy and orientation
+- ``multiscale-modeling`` — Coarse-graining, DPD
+- ``rare-events-sampling`` — Large-deviation theory, cloning / importance splitting, SOC / sandpile / avalanche statistics *(new in v3.1.4)*
+- ``extreme-value-statistics`` — GEV/GPD/Hill/Pickands/POT, return levels, non-stationary EVT *(new in v3.1.4)*
+- ``glass-and-collective-dynamics`` — Glassy relaxation, jamming, aging, cooperative dynamics, percolation in disordered media
+- ``physical-learning-systems`` — Coupled / contrastive Hebbian learning in physical networks, plasticity and memory in disordered materials
+- ``stimuli-responsive-autonomous-materials`` — Mechanophores, liquid crystal elastomers, self-oscillating gels, material feedback design
+- ``interacting-hysteron-simulation`` — Interacting two-state hysterons: avalanche update, return-point-memory tests, state-transition graph, multi-period cycles
+- ``equilibrium-statistical-mechanics`` — Ensembles, partition functions, phase transitions, finite-size scaling, Monte Carlo sampling
 
 Hub: advanced-simulations (5 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -340,29 +332,19 @@ Meta-orchestrator for Bayesian inference and probabilistic programming.
 - ``relaxation-spectrum-inference`` — Relaxation spectra and kinetic rates from G(t), G*(ω), J(t) or conversion curves: representation, regulariser as prior, mode count, what to report
 - ``parameter-identifiability`` — Profile likelihood, Fisher information and prior contraction: whether the data determine the parameters
 
-Hub: deep-learning-hub (5 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Meta-orchestrator for deep learning.
-
-Routes to hubs: ``deep-learning``
-
-- ``neural-architecture-patterns`` — CNNs, RNNs, Transformers, diffusion models, normalizing flows
-- ``neural-network-mathematics`` — Universal approximation, optimization landscapes, generalization theory
-- ``training-diagnostics`` — Loss curves, gradient pathologies, learning rate tuning
-- ``deep-learning-experimentation`` — Ablations, HPO, reproducibility, benchmarks
-- ``advanced-ml-systems`` — Distributed training, mixed precision, gradient checkpointing
-
-Hub: deep-learning (5 sub-skills)
+Hub: deep-learning (6 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Core deep-learning implementation: standard networks, training loops, regularization, loss selection.
+Neural networks: architectures, mathematics, training diagnostics, experiments and distributed training.
+
+Routes to hubs: ``ml-deployment``, ``julia-ml-and-dl``
 
 - ``neural-architecture-patterns`` — CNNs, RNNs, Transformers, diffusion models, normalizing flows
 - ``neural-network-mathematics`` — Universal approximation, optimization landscapes, generalization theory
 - ``training-diagnostics`` — Loss curves, gradient pathologies, learning rate tuning
 - ``model-optimization-deployment`` — Quantization, pruning, ONNX, TensorRT, mobile
 - ``deep-learning-experimentation`` — Ablations, HPO, reproducibility, benchmarks
+- ``advanced-ml-systems`` — Distributed training, mixed precision, gradient checkpointing
 
 Hub: machine-learning (7 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
