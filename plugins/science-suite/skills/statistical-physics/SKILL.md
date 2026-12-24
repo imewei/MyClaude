@@ -1,6 +1,6 @@
 ---
 name: statistical-physics
-description: "Use when a problem needs statistical mechanics or soft-matter theory: partition functions, phase transitions and critical exponents, Monte Carlo sampling (replica exchange, lattice models), equilibration and fluctuation-dissipation checks, Langevin or Fokker-Planck dynamics and memory kernels, driven non-equilibrium systems (entropy production, fluctuation theorems), active matter, glasses, aging, memory formation and physical learning, rare-event or bond-exchange rates, GEV/GPD tail fits, or responsive and autonomous soft materials (mechanophores, liquid crystal elastomers, self-oscillating gels). For measured XPCS, DLS or SAXS data use science-hub; to plan an MD study use advanced-simulations, to run one simulation use md-sim; for rheology or constitutive fits use continuum-mechanics-and-rheology."
+description: "Use when a problem needs statistical mechanics or soft-matter theory: ensembles, partition functions, phase transitions, critical exponents and finite-size scaling, Monte Carlo sampling (replica exchange, lattice models) and error analysis for correlated samples, equilibration, fluctuation-dissipation and linear-response checks, Langevin or Fokker-Planck dynamics and memory kernels, driven non-equilibrium systems (entropy production, fluctuation theorems), active matter, glasses, aging, memory formation and physical learning, rare-event or bond-exchange rates, GEV/GPD tail fits, or responsive and autonomous soft materials (mechanophores, liquid crystal elastomers, self-oscillating gels). For measured XPCS, DLS or SAXS data use science-hub; to plan an MD study use advanced-simulations, to run one simulation use md-sim; for rheology or constitutive fits use continuum-mechanics-and-rheology."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -67,7 +67,7 @@ What is the statistical physics task?
 |   Ensembles, partition functions, critical exponents, finite-size scaling, error analysis for correlated
 |   samples, and the equilibrium reference for FDT, linear-response and aging tests? Writing a lattice Monte
 |   Carlo sampler (Ising, XY), deriving fluctuation-dissipation relations, or checking that a reversible-bond
-|   network is equilibrated?
+|   network is equilibrated? (Percolation, its exponents included: the glass and percolation branch below.)
 |   --> science-suite:equilibrium-statistical-mechanics
 |
 +-- Stochastic processes / Langevin / FP equations / generalized Langevin equation / memory kernel
