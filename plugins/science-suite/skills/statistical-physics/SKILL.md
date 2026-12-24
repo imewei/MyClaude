@@ -62,26 +62,26 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 ```
 What is the statistical physics task?
 |
-+-- Equilibrium thermodynamics / ensembles / equilibrium phase transitions with their critical exponents,
-|   finite-size scaling and renormalization group / equilibrium Monte Carlo sampling (Ising and XY
-|   lattices, off-lattice fluids)
-|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors of equilibrium Monte Carlo observables /
-|   equilibrium fluctuation-dissipation or linear-response derivations / checking that a reversible-bond
++-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
+|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering)?
+|   Ensembles, partition functions, critical exponents, finite-size scaling, error analysis for correlated
+|   samples, and the equilibrium reference for FDT, linear-response and aging tests? Writing a lattice Monte
+|   Carlo sampler (Ising, XY), deriving fluctuation-dissipation relations, or checking that a reversible-bond
 |   network is equilibrated?
 |   --> science-suite:equilibrium-statistical-mechanics
 |
-+-- Stochastic processes / Langevin / FP and master equations / generalized Langevin equation / memory kernel
++-- Stochastic processes / Langevin / FP equations / generalized Langevin equation / memory kernel
 |   / noise-driven or non-Markovian dynamics / stress autocorrelation G(t)?
 |   --> science-suite:stochastic-dynamics
 |
-+-- Driven / non-equilibrium systems / entropy production / fluctuation theorems (Jarzynski, Crooks) / FDT violation /
++-- Driven / non-equilibrium systems / entropy production / fluctuation theorems / FDT violation /
 |   dissipation per cycle / Green-Kubo versus NEMD?
 |   --> science-suite:non-equilibrium-theory
 |
-+-- Self-propelled particles / MIPS, flocking / collective or biological active matter?
++-- Self-propelled particles, MIPS, or collective active-matter behavior / biological active systems?
 |   --> science-suite:active-matter
 |
-+-- Coarse-graining / effective field theory / bridging scales?
++-- Coarse-graining / bridging scales?
 |   --> science-suite:multiscale-modeling
 |
 +-- Rare events / barrier crossings / bond-exchange or dissociation rate / FFS / TIS / TPS / WE /
@@ -113,14 +113,14 @@ What is the statistical physics task?
 |   trajectory observables (S(q), F(q,t), bond lifetime, relaxation spectrum)?
 |   --> science-suite:advanced-simulations
 |
-+-- Correlation functions (FFT correlators, structure factors S(q), g(r), chi4(t), multi-tau,
-|   Wiener-Khinchin, Green's functions), or analysis of measured data:
-|     SAXS / WAXS: detector images to I(q), anisotropy, static form or structure factor fits, run planning
-|     XPCS / DLS / microscopy (particle tracking): g2, two-time functions, parameter extraction
-|     SANS: reduced curves only
-|   (That analysis belongs here even if the question names aging or equilibrium.
-|   S(q) or F(q,t) from an MD trajectory belongs to advanced-simulations; writing the correlator stays here.)
-|   --> read `../correlation-analysis/SKILL.md`
++-- Experimental XPCS / DLS / SAXS correlation analysis (g2, two-time function)?
+|   Correlation function analysis (FFT correlators, structure factors, dynamic heterogeneity)?
+|   Mathematical foundations of two-point or higher-order correlation functions?
+|   S(q), g(r), or χ₄(t) across physical states?
+|   O(N log N) algorithms or multi-tau correlator implementation?
+|   In situ SAXS/WAXS run: detector images to I(q), anisotropy?
+|   Extracting parameters from DLS, SAXS, or microscopy data? Scattering: SAXS/SANS/DLS interpretation.
+|   --> read `../correlation-analysis/SKILL.md` (its sub-skills; simulation side: advanced-simulations)
 |
 +-- Network rheology constitutive models (vitrimers, sticky Rouse, transient networks, DMA)?
 |   --> science-suite:science-hub (it routes to the continuum-mechanics hub; this hub does not
