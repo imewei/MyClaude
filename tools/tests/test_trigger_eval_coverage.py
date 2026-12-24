@@ -250,3 +250,23 @@ def test_a_case_accepting_skills_and_an_agent_allows_a_later_hand_off(suite):
                 first = f"{agent_event(suite, agent)}\n{agent_event(suite, wanted[0])}"
                 assert not passes(case, first), (case["name"], agent)
                 assert not forbids(case, "Agent", {"subagent_type": f"{suite}:{agent}"}), agent
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_a_bare_command_name_counts_as_a_wrong_pick(suite):
+    commands = [p.stem for s in SUITES for p in (ROOT / "plugins" / s / "commands").glob("*.md")]
+    for case in cases(suite):
+        allowed, _ = route(suite, case)
+        if not allowed:
+            continue
+        right = [skill_event(f"{suite}:{allowed[0]}")]
+        if case["name"] in LEAF_ONLY:
+            right.append(read_event(LEAF_ONLY[case["name"]][0]))
+        for command in commands:
+            if not accepts(case, "Skill", {"skill": command}):
+                trace = "\n".join([skill_event(command), *right])
+                assert not passes(case, trace), (case["name"], command)
+
+
+def test_every_leaf_only_case_exists():
+    assert set(LEAF_ONLY) - {c["name"] for c in cases("science-suite")} == set()
