@@ -144,7 +144,9 @@ def test_the_first_hub_pick_has_to_be_an_allowed_one(suite):
         assert passes(case, good), case["name"]
         assert passes(case, f"{good}\n{wrong}"), case["name"]
         assert not passes(case, "\n".join(["first line", wrong, *right])), case["name"]
-        for leaf in reads:
+        # behind the top router the leaf read is itself the domain pick
+        top_router_leaf = case["name"] in LEAF_ONLY and allowed == ["science-hub"]
+        for leaf in [] if top_router_leaf else reads:
             assert not passes(case, f"{read_event(leaf)}\n{wrong}\n{right[0]}"), case["name"]
         if suite == "science-suite":
             hub = skill_event("science-suite:science-hub")
@@ -166,7 +168,7 @@ def test_a_case_that_accepts_an_agent_forbids_the_other_specialists(suite):
     agents = [a.stem for a in (ROOT / "plugins" / suite / "agents").glob("*.md")]
     for case in cases(suite):
         wanted = [a for a in agents if accepts(case, "Agent", {"subagent_type": f"{suite}:{a}"})]
-        if not wanted:
+        if not wanted or route(suite, case)[0]:
             continue
         for tool in ("Agent", "Task"):
             for other in agents:
@@ -199,3 +201,52 @@ def test_the_first_pick_ignores_built_ins_and_a_subagents_later_calls(suite):
             call = f'"name":"Agent","input":{{"subagent_type":"{suite}:{agent}"}}'
             if passes(case, call):
                 assert passes(case, f"{call}\n{skill_event(f'{suite}:{other}')}"), case["name"]
+
+
+def agent_event(suite, agent):
+    return f'"name":"Agent","input":{{"subagent_type":"{suite}:{agent}"}}'
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_a_wrong_pick_by_bare_name_fails_the_case(suite):
+    for case in cases(suite):
+        allowed, _ = route(suite, case)
+        if not allowed:
+            continue
+        other = next(h for h in sorted(registered(suite)) if h not in [*allowed, "science-hub"])
+        right = [skill_event(f"{suite}:{allowed[0]}")]
+        if case["name"] in LEAF_ONLY:
+            right.append(read_event(LEAF_ONLY[case["name"]][0]))
+        assert not passes(case, "\n".join([skill_event(other), *right])), case["name"]
+
+
+@pytest.mark.parametrize(
+    "name", [n for n, (_, hub) in LEAF_ONLY.items() if hub == "science-hub"]
+)
+def test_science_hub_does_not_hide_a_wrong_hub(name):
+    case = next(c for c in cases("science-suite") if c["name"] == name)
+    leaf = read_event(LEAF_ONLY[name][0])
+    trace = [
+        skill_event("science-suite:science-hub"),
+        skill_event("science-suite:statistical-physics"),
+        leaf,
+    ]
+    assert not passes(case, "\n".join(trace))
+    assert passes(case, "\n".join([trace[0], leaf]))
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_a_case_accepting_skills_and_an_agent_allows_a_later_hand_off(suite):
+    agents = [a.stem for a in (ROOT / "plugins" / suite / "agents").glob("*.md")]
+    for case in cases(suite):
+        allowed, _ = route(suite, case)
+        wanted = [a for a in agents if passes(case, agent_event(suite, a))]
+        if not (allowed and wanted):
+            continue
+        hub = skill_event(f"{suite}:{allowed[0]}")
+        for agent in agents:
+            assert passes(case, f"{hub}\n{agent_event(suite, agent)}"), (case["name"], agent)
+            if agent not in wanted:
+                first = f"{agent_event(suite, agent)}\n{agent_event(suite, wanted[0])}"
+                assert not passes(case, first), (case["name"], agent)
+                assert not forbids(case, "Agent", {"subagent_type": f"{suite}:{agent}"}), agent

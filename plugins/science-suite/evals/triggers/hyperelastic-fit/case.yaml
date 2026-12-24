@@ -13,4 +13,4 @@ graders:
   - name: first-pick
     type: regex
     target: trace
-    pattern: '(?<![\s\S])(?:(?!"name":"Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:science|research)-suite:(?!science-hub"))[\s\S])*?(?:"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:continuum-mechanics-and-rheology)")|(?![\s\S]))'
+    pattern: '(?<![\s\S])(?:(?!"name":"Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:(?:science|research)-suite:(?!science-hub")|(?:advanced-simulations|bayesian-inference|benchmark|continuum-mechanics-and-rheology|daily-research-journal|deep-learning|deep-learning-hub|jax-computing|julia-language|julia-ml-and-dl|lit-review|llm-and-ai|machine-learning|md-sim|ml-and-data-science|ml-deployment|nonlinear-dynamics|parallel-computing|research-and-domains|research-hub|research-spark|scientific-review|sciml-and-diffeq|simulation-and-hpc|statistical-physics|statistical-physics-hub|time-series-analysis)"))[\s\S])*?(?:"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:continuum-mechanics-and-rheology)")|(?![\s\S]))'
