@@ -63,7 +63,7 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 What is the statistical physics task?
 |
 +-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling
-|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors from correlated samples /
+|   (Metropolis / heat-bath / cluster / Wang-Landau / parallel tempering) / errors of Monte Carlo or equilibrium-simulation estimates /
 |   equilibrium fluctuation-dissipation or linear-response derivations / checking that a reversible-bond
 |   network is equilibrated?
 |   --> science-suite:equilibrium-statistical-mechanics
