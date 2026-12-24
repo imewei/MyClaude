@@ -10,3 +10,7 @@ graders:
     type: regex
     target: trace
     pattern: '"name":"(?:Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:model-optimization-deployment)/SKILL\.md")'
+  - name: first-pick
+    type: regex
+    target: trace
+    pattern: '(?<![\s\S])(?:(?!"name":"Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:science|research)-suite:(?!science-hub"))[\s\S])*?(?:"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:ml-deployment)")|(?![\s\S]))'

@@ -10,17 +10,16 @@ SUITES = ("science-suite", "research-suite")
 USER_ONLY = {"daily-research-journal"}
 CROSS_DOMAIN = "science-hub-cross-domain"
 MIN_NEGATIVES = {"science-suite": 4, "research-suite": 2}
-# cases that pass only by reading one sub-skill
+# cases that pass only by reading one sub-skill: (leaf, hub allowed as first pick)
 LEAF_ONLY = {
-    "gisaxs-dwba-fitting": "gisaxs-dwba-fitting",
-    "parameter-identifiability": "parameter-identifiability",
-    "reach-msd": "trajectory-analysis",
-    "reach-physical-learning": "physical-learning-systems",
-    "reach-quantize": "model-optimization-deployment",
-    "reach-two-time": "correlation-experimental-data",
-    "rheo-xpcs": "rheo-xpcs",
+    "gisaxs-dwba-fitting": ("gisaxs-dwba-fitting", "science-hub"),
+    "parameter-identifiability": ("parameter-identifiability", "bayesian-inference"),
+    "reach-msd": ("trajectory-analysis", "advanced-simulations"),
+    "reach-physical-learning": ("physical-learning-systems", "statistical-physics"),
+    "reach-quantize": ("model-optimization-deployment", "ml-deployment"),
+    "reach-two-time": ("correlation-experimental-data", "science-hub"),
+    "rheo-xpcs": ("rheo-xpcs", "science-hub"),
 }
-
 
 def cases(suite):
     paths = sorted((ROOT / "plugins" / suite / "evals/triggers").glob("*/case.yaml"))
@@ -32,17 +31,16 @@ def registered(suite):
     return {Path(ref).name for ref in manifest["skills"]} - USER_ONLY
 
 
+def passes(case, trace):
+    """A case passes only when every one of its pattern graders matches."""
+    patterns = [g["pattern"] for g in case["graders"] if g["type"] == "regex"]
+    return bool(patterns) and all(re.search(p, trace) for p in patterns)
+
+
 def accepts(case, tool, tool_input):
-    """True if a positive grader in this case accepts one such tool call."""
+    """True if a trace holding this one tool call passes the case."""
     body = json.dumps(tool_input, separators=(",", ":"))
-    for g in case["graders"]:
-        if g.get("max") == 0:
-            continue
-        if g["type"] == "regex" and re.search(g["pattern"], f'"name":"{tool}","input":{body}'):
-            return True
-        if g["type"] == "tool_used" and g["tool"] == tool and re.search(g["input_match"], body):
-            return True
-    return False
+    return passes(case, f'"name":"{tool}","input":{body}')
 
 
 @pytest.mark.parametrize("suite", SUITES)
@@ -94,14 +92,13 @@ def test_graders_read_one_field_of_one_tool_call(suite):
     skills = [p.name for p in (ROOT / "plugins" / suite / "skills").iterdir()]
     loose = []
     for case in cases(suite):
-        for g in (g for g in case["graders"] if g["type"] == "regex"):
-            for skill in skills:
-                path = f"/p/skills/{skill}/SKILL.md"
-                stray = f'"name":"Read","input":{{"file_path":"/p/{skill}/SKILL.md"}}'
-                backup = f'"name":"Read","input":{{"file_path":"{path}.bak"}}'
-                later = f'"name":"Read","input":{{"file_path":"/p/a.md"}},"x":{{"file_path":"{path}"}}'
-                if any(re.search(g["pattern"], line) for line in (backup, later, stray)):
-                    loose.append((case["name"], skill))
+        for skill in skills:
+            path = f"/p/skills/{skill}/SKILL.md"
+            stray = f'"name":"Read","input":{{"file_path":"/p/{skill}/SKILL.md"}}'
+            backup = f'"name":"Read","input":{{"file_path":"{path}.bak"}}'
+            later = f'"name":"Read","input":{{"file_path":"/p/a.md"}},"x":{{"file_path":"{path}"}}'
+            if any(passes(case, line) for line in (backup, later, stray)):
+                loose.append((case["name"], skill))
     assert loose == []
 
 
@@ -113,52 +110,69 @@ def forbids(case, tool, tool_input):
     )
 
 
-@pytest.mark.parametrize("suite", SUITES)
-def test_agent_cases_fail_when_another_specialist_is_also_dispatched(suite):
-    agents = [a.stem for a in (ROOT / "plugins" / suite / "agents").glob("*.md")]
-    for case in (c for c in cases(suite) if c["name"].startswith("agent-")):
-        wanted = case["name"].removeprefix("agent-")
-        for tool in ("Agent", "Task"):
-            for other in agents:
-                call = {"subagent_type": f"{suite}:{other}"}
-                assert forbids(case, tool, call) == (other != wanted), (case["name"], tool, other)
-            assert not forbids(case, tool, {"subagent_type": "Explore"}), case["name"]
-
-
-@pytest.mark.parametrize(("name", "leaf"), LEAF_ONLY.items())
-def test_leaf_only_cases_accept_their_leaf(name, leaf):
-    case = next(c for c in cases("science-suite") if c["name"] == name)
-    assert accepts(case, "Read", {"file_path": f"/p/skills/{leaf}/SKILL.md"})
-
-
 def skill_event(skill):
     return f'"name":"Skill","input":{{"skill":"{skill}"}}'
 
 
-def passes(case, trace):
-    return any(re.search(g["pattern"], trace) for g in case["graders"] if g["type"] == "regex")
+def read_event(skill):
+    return f'"name":"Read","input":{{"file_path":"/p/skills/{skill}/SKILL.md"}}'
+
+
+def route(suite, case):
+    """(hubs allowed as first pick, sub-skill files the case accepts)."""
+    skills = sorted(p.name for p in (ROOT / "plugins" / suite / "skills").iterdir())
+    reads = [s for s in skills if accepts(case, "Read", {"file_path": f"/p/skills/{s}/SKILL.md"})]
+    if case["name"] in LEAF_ONLY:
+        return [LEAF_ONLY[case["name"]][1]], reads
+    hubs = sorted(registered(suite))
+    return [h for h in hubs if accepts(case, "Skill", {"skill": f"{suite}:{h}"})], reads
 
 
 @pytest.mark.parametrize("suite", SUITES)
-def test_a_wrong_hub_picked_first_fails_the_case(suite):
-    hubs = sorted(registered(suite) - {"science-hub"})
+def test_the_first_hub_pick_has_to_be_an_allowed_one(suite):
     for case in cases(suite):
-        allowed = [h for h in hubs if accepts(case, "Skill", {"skill": f"{suite}:{h}"})]
+        allowed, reads = route(suite, case)
         if not allowed:
             continue
-        right = skill_event(f"{suite}:{allowed[0]}")
-        wrong = skill_event(f"{suite}:{next(h for h in hubs if h not in allowed)}")
-        assert passes(case, f"first line\n{right}\n{wrong}"), case["name"]
-        assert not passes(case, f"first line\n{wrong}\n{right}"), case["name"]
+        wrong = skill_event(
+            f"{suite}:{next(h for h in sorted(registered(suite)) if h not in [*allowed, 'science-hub'])}"
+        )
+        right = [skill_event(f"{suite}:{allowed[0]}")]
+        if case["name"] in LEAF_ONLY:
+            right.append(read_event(LEAF_ONLY[case["name"]][0]))
+        good = "\n".join(["first line", *right])
+        assert passes(case, good), case["name"]
+        assert passes(case, f"{good}\n{wrong}"), case["name"]
+        assert not passes(case, "\n".join(["first line", wrong, *right])), case["name"]
+        for leaf in reads:
+            assert not passes(case, f"{read_event(leaf)}\n{wrong}\n{right[0]}"), case["name"]
         if suite == "science-suite":
-            assert passes(case, f"{skill_event('science-suite:science-hub')}\n{right}"), case["name"]
+            hub = skill_event("science-suite:science-hub")
+            assert passes(case, "\n".join([hub, *right])), case["name"]
 
 
 @pytest.mark.parametrize("suite", SUITES)
-def test_each_agent_case_accepts_its_own_agent(suite):
-    for case in (c for c in cases(suite) if c["name"].startswith("agent-")):
-        call = {"subagent_type": f"{suite}:{case['name'].removeprefix('agent-')}"}
-        assert accepts(case, "Agent", call) and accepts(case, "Task", call), case["name"]
+def test_each_agent_has_its_own_case(suite):
+    by_name = {c["name"]: c for c in cases(suite)}
+    for agent in (a.stem for a in (ROOT / "plugins" / suite / "agents").glob("*.md")):
+        case = by_name.get(f"agent-{agent}")
+        assert case, agent
+        call = {"subagent_type": f"{suite}:{agent}"}
+        assert accepts(case, "Agent", call) and accepts(case, "Task", call), agent
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_a_case_that_accepts_an_agent_forbids_the_other_specialists(suite):
+    agents = [a.stem for a in (ROOT / "plugins" / suite / "agents").glob("*.md")]
+    for case in cases(suite):
+        wanted = [a for a in agents if accepts(case, "Agent", {"subagent_type": f"{suite}:{a}"})]
+        if not wanted:
+            continue
+        for tool in ("Agent", "Task"):
+            for other in agents:
+                call = {"subagent_type": f"{suite}:{other}"}
+                assert forbids(case, tool, call) == (other not in wanted), (case["name"], tool, other)
+            assert not forbids(case, tool, {"subagent_type": "Explore"}), case["name"]
 
 
 @pytest.mark.parametrize("suite", SUITES)
@@ -167,3 +181,21 @@ def test_negative_cases_reject_a_skill_file_read_only(suite):
         path = f"/p/{suite}/skills/x/SKILL.md"
         assert forbids(case, "Read", {"file_path": path}), case["name"]
         assert not forbids(case, "Read", {"file_path": path + ".bak"}), case["name"]
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_the_first_pick_ignores_built_ins_and_a_subagents_later_calls(suite):
+    agents = [a.stem for a in (ROOT / "plugins" / suite / "agents").glob("*.md")]
+    for case in cases(suite):
+        allowed, _ = route(suite, case)
+        if not allowed:
+            continue
+        right = [skill_event(f"{suite}:{allowed[0]}")]
+        if case["name"] in LEAF_ONLY:
+            right.append(read_event(LEAF_ONLY[case["name"]][0]))
+        assert passes(case, "\n".join([skill_event("dataviz"), *right])), case["name"]
+        other = next(h for h in sorted(registered(suite)) if h not in [*allowed, "science-hub"])
+        for agent in agents:
+            call = f'"name":"Agent","input":{{"subagent_type":"{suite}:{agent}"}}'
+            if passes(case, call):
+                assert passes(case, f"{call}\n{skill_event(f'{suite}:{other}')}"), case["name"]

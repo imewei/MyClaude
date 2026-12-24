@@ -232,6 +232,8 @@ Expected: all pass. 62 cases in total.
 
 ---
 
+> **Task 1 as built.** Review tightened the graders, so the committed test and cases replace the Task 1 code block above. Each routed case also has a `first-pick` grader (the first suite skill other than `science-hub` must be an allowed one), cases that accept an agent forbid the other suite agents, and no-fire cases forbid `Task` and skill-file reads. A wrong skill named without its suite prefix is not counted.
+
 ### Task 2: Smoke check and baseline
 
 **Files:**

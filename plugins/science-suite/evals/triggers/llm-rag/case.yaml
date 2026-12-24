@@ -9,4 +9,8 @@ graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '(?<![\s\S])(?:(?!"name":"Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?!(?:[\w-]+:)?science-hub"))[\s\S])*?"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:llm-and-ai)")'
+    pattern: '"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:llm-and-ai)")'
+  - name: first-pick
+    type: regex
+    target: trace
+    pattern: '(?<![\s\S])(?:(?!"name":"Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:science|research)-suite:(?!science-hub"))[\s\S])*?(?:"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:llm-and-ai)")|(?![\s\S]))'
