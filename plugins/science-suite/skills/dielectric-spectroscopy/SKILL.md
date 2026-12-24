@@ -56,4 +56,4 @@ The secondary, normal-mode and interfacial rows, and the derivative expression a
 
 ## Delegation
 
-Fitting: [nlsq-core-mastery](../nlsq-core-mastery/SKILL.md), uncertainty [bayesian-inference](../bayesian-inference/SKILL.md). Bond kinetics: [transient-networks-and-can](../transient-networks-and-can/SKILL.md). Composite interfaces: [nanocomposites-and-adaptive-materials](../nanocomposites-and-adaptive-materials/SKILL.md).
+Fitting: [jax-optimization-pro](../jax-optimization-pro/SKILL.md), uncertainty [bayesian-inference](../bayesian-inference/SKILL.md). Bond kinetics: [transient-networks-and-can](../transient-networks-and-can/SKILL.md). Composite interfaces: [nanocomposites-and-adaptive-materials](../nanocomposites-and-adaptive-materials/SKILL.md).

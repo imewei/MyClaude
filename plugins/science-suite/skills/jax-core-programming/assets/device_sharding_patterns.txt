@@ -1,6 +1,10 @@
 JAX Device Sharding Patterns
 ============================
 
+Precision: the FP16 sizes below are general-ML estimates. A scientific model runs in float64 (4x FP16
+memory) unless the user explicitly authorizes otherwise for a named component, with a float64 reference
+comparison and a disclosed error.
+
 1D DATA PARALLELISM (Most Common)
 ----------------------------------
 

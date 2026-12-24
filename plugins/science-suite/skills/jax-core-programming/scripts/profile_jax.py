@@ -13,6 +13,8 @@ from functools import wraps
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 
 def profile_function(
     fn: Callable, *args, n_warmup: int = 3, n_runs: int = 10, **kwargs

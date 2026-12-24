@@ -68,7 +68,7 @@ What is the primary task?
 |   +-- Mechanophore, liquid crystal elastomer, self-oscillating or autonomous soft material?
 |   |   --> science-suite:statistical-physics-hub (stimuli-responsive-autonomous-materials)
 |   +-- Vitrimer / associative network / gel stress relaxation, LAOS, relaxation spectrum?
-|   |   --> science-suite:continuum-mechanics-and-rheology (transient-networks-and-can; dma-rheology for LAOS and spectra); then ml-and-data-science (nlsq-core-mastery), bayesian-inference for the fit
+|   |   --> science-suite:continuum-mechanics-and-rheology (transient-networks-and-can; dma-rheology for LAOS and spectra); then ml-and-data-science (jax-optimization-pro), bayesian-inference for the fit
 |   +-- S(q), g(r), MSD from a simulation trajectory (bead-spring)?
 |       --> science-suite:simulation-and-hpc (trajectory-analysis; advanced-simulations for protocol plus S(q) and F(q,t) studies); then correlation-analysis (correlation-physical-systems) to compare with measured I(q)
 |
@@ -134,7 +134,7 @@ What is the primary task?
 | correlation function, MSD, VACF, g(r), DLS, DDM, SAXS, XPCS, two-time correlation, in situ SAXS/WAXS/GISAXS, scattering, structure factor, spectroscopy, microrheology, Green's function, FDT | science-suite:correlation-analysis |
 | phase transition, Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau), Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche, memory formation, return-point memory, hysteron, Kovacs, aging and rejuvenation, physical learning, coupled learning, mechanophore, liquid crystal elastomer, self-oscillating gel, autonomous soft material | science-suite:statistical-physics-hub |
 | Transformer, CNN, GNN, neural architecture, training diagnostics, backpropagation, loss divergence, gradient explosion, gradient vanishing, ablation, hyperparameter search, distributed training, multi-GPU (software networks only) | science-suite:deep-learning-hub |
-| scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, NLSQ, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B (fitting step only; a relaxation fit starts at its domain hub) | science-suite:ml-and-data-science |
+| scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, least squares, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B (fitting step only; a relaxation fit starts at its domain hub) | science-suite:ml-and-data-science |
 | LLM, RAG, Claude API, AI workflow, codegen, embeddings, LangChain, LangGraph, NLP, tokenization, NER, LLM evaluation, LLM-as-judge | science-suite:llm-and-ai |
 | ONNX, TensorRT, model serving, deployment, inference server, FastAPI serving, TorchServe, Triton, BentoML, quantization, pruning, Airflow ML, Prefect, K8s GPU, federated learning, differential privacy | science-suite:ml-deployment |
 | GROMACS, OpenMM, LAMMPS, molecular dynamics, running or scaling Monte Carlo simulations, HPC, MPI (non-Julia), trajectory analysis, MDAnalysis, bead-spring MD, S(q) from a trajectory, ML force fields, NequIP, MACE, signal processing, FFT, filtering, time series, ARIMA, changepoint detection, control theory, PID, LQR, MPC, numerical methods | science-suite:simulation-and-hpc |

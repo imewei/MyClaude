@@ -17,6 +17,8 @@ import numpyro
 import numpyro.distributions as dist
 import jax.numpy as jnp
 
+numpyro.enable_x64()
+
 def linear_model(X, y=None):
     # Priors
     w = numpyro.sample('w', dist.Normal(0, 1).expand([X.shape[1]]))
@@ -57,7 +59,10 @@ def hierarchical_model(group_idx, y=None):
 ### NUTS Sampling
 
 ```python
+import jax
 from numpyro.infer import MCMC, NUTS
+
+jax.config.update("jax_enable_x64", True)
 
 # Setup MCMC
 nuts_kernel = NUTS(linear_model)
@@ -103,8 +108,11 @@ predictions = predict_sample(samples['w'], samples['b'], X_test)
 ### SVI with AutoGuide
 
 ```python
+import jax
 from numpyro.infer import SVI, Trace_ELBO
 from numpyro.infer.autoguide import AutoNormal
+
+jax.config.update("jax_enable_x64", True)
 
 # Automatic variational family
 guide = AutoNormal(linear_model)
@@ -148,7 +156,10 @@ all_samples = batched_inference(rng_keys, X_batch, y_batch)
 ### Custom Distributions with JAX
 
 ```python
+import jax
 from numpyro.distributions import Distribution
+
+jax.config.update("jax_enable_x64", True)
 
 class CustomDist(Distribution):
     def __init__(self, loc, scale):
@@ -193,30 +204,33 @@ def bnn(X, y=None, hidden_dim=50):
 ### With Flax NNX
 
 ```python
+import jax
+import jax.numpy as jnp
 from flax import nnx
+import numpyro
+import numpyro.distributions as dist
+from numpyro.contrib.module import random_nnx_module
+
+jax.config.update("jax_enable_x64", True)
 
 class BayesianFlaxModel(nnx.Module):
     def __init__(self, rngs):
-        self.dense1 = nnx.Linear(10, 50, rngs=rngs)
-        self.dense2 = nnx.Linear(50, 1, rngs=rngs)
+        self.dense1 = nnx.Linear(10, 50, param_dtype=jnp.float64, rngs=rngs)
+        self.dense2 = nnx.Linear(50, 1, param_dtype=jnp.float64, rngs=rngs)
 
     def __call__(self, x):
         x = nnx.relu(self.dense1(x))
         return self.dense2(x)
 
 def bayesian_flax_model(X, y=None):
-    # Sample network parameters
-    model = BayesianFlaxModel(rngs=nnx.Rngs(0))
+    # A prior on every network parameter; the returned module uses the sampled values
+    model = random_nnx_module(
+        'nn', BayesianFlaxModel(rngs=nnx.Rngs(0)), prior=dist.Normal(0.0, 1.0))
 
-    # Place priors on all parameters
-    for name, param in nnx.state(model).items():
-        numpyro.sample(name, dist.Normal(0, 1).expand(param.shape))
-
-    # Forward pass with sampled params
     mean = model(X).squeeze(-1)
 
     # Likelihood
-    sigma = numpyro.sample('sigma', dist.HalfNormal(1))
+    sigma = numpyro.sample('sigma', dist.HalfNormal(1.0))
     with numpyro.plate('data', X.shape[0]):
         numpyro.sample('y', dist.Normal(mean, sigma), obs=y)
 ```
@@ -228,7 +242,10 @@ def bayesian_flax_model(X, y=None):
 ### Posterior Predictive
 
 ```python
+import jax
 from numpyro.infer import Predictive
+
+jax.config.update("jax_enable_x64", True)
 
 # Get posterior predictive samples
 predictive = Predictive(linear_model, samples)

@@ -20,10 +20,10 @@ For deploying Julia models to production, delegate to:
 Save and load trained model parameters:
 
 ```julia
-using JLD2, Lux
+using JLD2, Lux, Random
 
 model = Chain(Dense(784, 256, relu), Dense(256, 10))
-ps, st = Lux.setup(Random.default_rng(), model)
+ps, st = f64(Lux.setup(Random.default_rng(), model))   # Lux initializes in Float32; widen
 
 # Train model...
 
@@ -44,21 +44,34 @@ Run an existing ONNX model for cross-platform inference:
 using ONNXRunTime
 
 # Load an ONNX model for inference
-model = ONNXRunTime.load("model.onnx")
+model = ONNXRunTime.load_inference("model.onnx")
 
-# Run inference
-input = Dict("input" => randn(Float32, 784, 1))
+# Run inference. The element type must match the graph's declared input: export with Float64 weights.
+# A float32 graph is reduced precision and falls under the rule at the top of this file.
+input = Dict(only(model.input_names) => randn(Float64, 1, 784))   # ONNX layout: (batch, features)
 output = model(input)
 ```
 
-Exporting a trained Lux model to ONNX is not covered here: Lux has no direct ONNX exporter, and the General registry has no `ONNXExporter` package. Serve Lux models from the JLD2 `ps`/`st` above, or via Python interop below. To produce an ONNX file, rebuild the architecture as a Flux model, load the trained weights into it, and export that model with `ONNXNaiveNASflux` (check its documentation for the export call).
+Exporting a trained Lux model to ONNX is not covered here: Lux has no direct ONNX exporter, and the General registry has no `ONNXExporter` package. Serve Lux models from the JLD2 `ps`/`st` above, or via Python interop below. To produce an ONNX file, rebuild the architecture as a Flux model, load the trained weights into it, widen it (Flux layers default to Float32), and export it. `ONNXNaiveNASflux` declares graph inputs and outputs as float32 even when the weights are float64, and ONNX Runtime then rejects the file, so rewrite the declarations before saving (0.2.16, internal API):
+
+```julia
+using Flux, ONNXNaiveNASflux
+
+flux_model = Chain(Dense(784 => 256, relu), Dense(256 => 10)) |> f64   # then load the trained weights
+proto = ONNXNaiveNASflux.modelproto(flux_model)
+for io in (proto.graph.input, proto.graph.output)
+    # 11 = ONNX TensorProto.DOUBLE
+    map!(v -> ONNXNaiveNASflux.ONNX.ValueInfoProto(v.name, size(v), 11), io, io)
+end
+ONNXNaiveNASflux.save("model.onnx", proto)
+```
 
 ## Genie.jl REST API
 
 Serve predictions via HTTP:
 
 ```julia
-using Genie, Genie.Router, Genie.Renderer.Json
+using Genie, Genie.Router, Genie.Requests, Genie.Renderer.Json
 using JLD2, Lux
 
 # Load model at startup
@@ -67,7 +80,7 @@ const PARAMS = load("model.jld2")
 
 route("/predict", method=POST) do
     payload = jsonpayload()
-    x = Float32.(payload["input"])
+    x = Float64.(payload["input"])
     y, _ = MODEL(x, PARAMS["ps"], PARAMS["st"])
     json(Dict("prediction" => Array(y)))
 end
@@ -88,7 +101,7 @@ using Oxygen, HTTP
 
 @post "/predict" function(req::HTTP.Request)
     data = json(req)
-    x = Float32.(data["input"])
+    x = Float64.(data["input"])
     y, _ = MODEL(x, PARAMS["ps"], PARAMS["st"])
     return Dict("prediction" => Array(y))
 end
@@ -119,10 +132,10 @@ The precompile script exercises key code paths:
 
 ```julia
 # precompile_script.jl
-using Lux, JLD2, Genie
+using Lux, JLD2, Genie, Random
 model = Chain(Dense(10, 5, relu), Dense(5, 2))
-ps, st = Lux.setup(Random.default_rng(), model)
-x = randn(Float32, 10, 1)
+ps, st = f64(Lux.setup(Random.default_rng(), model))
+x = randn(Float64, 10, 1)
 model(x, ps, st)
 ```
 
@@ -211,7 +224,7 @@ flask = pyimport("flask")
 
 # Bridge Julia inference into a Python web framework
 function julia_predict(input_array)
-    x = pyconvert(Matrix{Float32}, input_array)
+    x = pyconvert(Matrix{Float64}, input_array)
     y, _ = MODEL(x, PARAMS["ps"], PARAMS["st"])
     return Py(Array(y))
 end

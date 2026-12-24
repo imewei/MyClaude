@@ -26,7 +26,7 @@ For Bayesian PINN workflows, delegate to:
 | Purely neural surrogate of a known ODE/PDE, need credible intervals on the solution? | **BNNODE / BayesianPINN** (this skill) |
 | Known-physics + neural-network-correction hybrid (UDE)? | `bayesian-ude-workflow` (Turing `@model` with embedded `solve`) |
 | Inverse problem: unknown ODE coefficients, fit from data with uncertainty? | BNNODE with `param = [prior, ...]` — this skill (PDE systems: `BayesianPINN` discretizer, below) |
-| Multimodal BPINN posterior that NUTS cannot escape? | Wrap the NeuralPDE log-density via `LogDensityProblems` and feed to `consensus-mcmc-pigeons` |
+| Multimodal BPINN posterior that NUTS cannot escape? | Write the log-density with Lux and hand it to Pigeons (see "Multimodal escape hatch") |
 
 The split from the vanilla `neural-pde` skill is **deterministic PINN vs. Bayesian PINN**. If you just want a point estimate of the PDE solution, stay in `neural-pde`.
 
@@ -37,7 +37,8 @@ The split from the vanilla `neural-pde` skill is **deterministic PINN vs. Bayesi
 The high-level interface: pass `BNNODE` as the algorithm to `solve(prob, alg)`.
 
 ```julia
-using NeuralPDE, Lux, AdvancedHMC, OrdinaryDiffEq
+using NeuralPDE, Lux, AdvancedHMC, OrdinaryDiffEq, Distributions, ComponentArrays, Random
+using MCMCChains, LogDensityProblems   # NeuralPDE 7+: BNNODE lives in an extension that needs both (] add them)
 
 # Out-of-place form is REQUIRED — `du = f(u, p, t)`, not `f!(du, u, p, t)`
 function lotka(u, p, t)
@@ -50,17 +51,27 @@ chain = Chain(Dense(1, 8, tanh), Dense(8, 8, tanh), Dense(8, 2))
 
 alg = BNNODE(
     chain;
-    dataset       = [t_obs, u_obs],          # for inverse problems / data fitting
+    dataset       = [u1_obs, u2_obs, t_obs],  # one Float64 vector per state, then time
     draw_samples  = 1500,
     priorsNNw     = (0.0, 2.0),              # (mean, std) of Gaussian weight prior — default
     phystd        = [0.05, 0.05],            # std of physics residual likelihood
     l2std         = [0.05, 0.05],            # std of data-fit likelihood
-    param         = [Normal(1.0, 2.0)],      # priors on physical parameters (inverse)
-    Adaptorkwargs = (Integrator = Leapfrog,),
+    param         = [Normal(1.0, 2.0) for _ in 1:4], # one prior per entry of p (inverse)
     progress      = true,
 )
 
 sol = solve(prob, alg)
+
+# NeuralPDE rounds the network output to Float32 inside `sol.ensemblesol` when the ODE has
+# more than one state (BPINN_ode.jl), although its eltype reads Float64. Rebuild the posterior mean from the Float64 samples:
+ps0, st = Lux.setup(Random.default_rng(), chain)
+ax = getaxes(ComponentArray(f64(ps0)))
+draws = sol.original.samples[(end - end ÷ 3):end]   # the last third, as NeuralPDE averages
+t = sol.timepoints
+u_mean = sum(draws) do θ                     # 2 × length(t), Float64
+    y, _ = chain(t', ComponentArray(θ[1:end-4], ax), st)   # last 4 entries are p
+    u0 .+ y .* (t' .- tspan[1])
+end ./ length(draws)
 ```
 
 The lower-level function `ahmc_bayesian_pinn_ode(prob, chain; ...)` exposes the same kwargs for callers that want to drive HMC directly without going through the SciML solver interface.
@@ -74,23 +85,23 @@ The lower-level function `ahmc_bayesian_pinn_ode(prob, chain; ...)` exposes the 
 For full PDE systems (built with `@parameters` / `@variables` / `Differential` — see `neural-pde` for the symbolic-spec layer), use the `BayesianPINN` discretizer instead of `PhysicsInformedNN`:
 
 ```julia
-using NeuralPDE, Lux, AdvancedHMC
+using NeuralPDE, Lux, AdvancedHMC, MCMCChains, LogDensityProblems   # the last two load the BPINN extension
 
 discretization = BayesianPINN(
-    chain,
+    [chain],                                  # one network per unknown, always as a vector
     GridTraining(0.1);
-    Kernel  = HMC(0.05, 4),                   # step size, leapfrog steps
-    dataset = [u_obs, t_obs],
+    dataset = [[hcat(u_obs, t_obs)], nothing],  # [PDE data, BC data]; one [u t] matrix per unknown
 )
 
-sol = solve(
+sol = ahmc_bayesian_pinn_pde(
     pde_system, discretization;
     draw_samples = 1500,
+    Kernel       = HMC(0.05, 4),                   # step size, leapfrog steps
     priorsNNw    = (0.0, 2.0),
 )
 ```
 
-The result of either path (`BNNODE` or `BayesianPINN`) is an object whose `sol.original` field carries the underlying `MCMCChains.Chains`, fully compatible with `mcmc-diagnostics` (R-hat, ESS, ArviZ).
+The result of either path (`BNNODE` or `BayesianPINN`) is an object whose `sol.original.mcmc_chain` is the underlying `MCMCChains.Chains`, fully compatible with `mcmc-diagnostics` (R-hat, ESS, ArviZ).
 
 ---
 
@@ -110,32 +121,17 @@ The weight prior `priorsNNw = (μ, σ)` directly controls posterior identifiabil
 
 BPINN posteriors are notoriously multimodal — neural-network weight symmetries (neuron permutation, sign flips) create disjoint basins that NUTS bridges poorly. Symptoms: high per-chain ESS but R-hat > 1.01 across chains.
 
-Wrap the NeuralPDE log-density via `LogDensityProblems` and feed it to `Pigeons.jl`:
+Hand the posterior to `Pigeons.jl`. NeuralPDE's samplers return the chain, the samples and the statistics, not the
+log-density, so write it yourself with Lux. That needs no NeuralPDE. Runnable example:
+[references/pigeons-handoff.md](references/pigeons-handoff.md).
 
-```julia
-using NeuralPDE, Pigeons, LogDensityProblems
-
-# Wrap a log-density callable (physics residual + data + weight-prior terms,
-# built from the discretizer's loss) in the LogDensityProblems interface:
-struct BPINNTarget{F}
-    logπ::F      # θ -> log posterior density of the flat weight vector
-    dim::Int     # number of network weights
-end
-LogDensityProblems.logdensity(t::BPINNTarget, x) = t.logπ(x)
-(t::BPINNTarget)(x) = t.logπ(x)   # Pigeons calls the target directly
-LogDensityProblems.dimension(t::BPINNTarget)     = t.dim
-LogDensityProblems.capabilities(::Type{<:BPINNTarget}) = LogDensityProblems.LogDensityOrder{0}()
-
-# A custom target also needs `Pigeons.initialization` (not shown) and an explicit `reference` (e.g. a BPINNTarget of the weight prior): see consensus-mcmc-pigeons.
-pt = pigeons(
-    target      = BPINNTarget(logπ, n_weights),
-    reference   = BPINNTarget(logπ_prior, n_weights),
-    n_chains    = 10,
-    n_rounds    = 10,
-    variational = GaussianReference(),    # critical for NN weight posteriors
-    seed        = 1,
-)
-```
+- Define target and reference over the same vector: network weights, then the physical parameters.
+- Keep the fixed prior as a reference. In the tested example `variational = GaussianReference()` alone gave no round
+  trips; added as a second leg (`n_chains_variational`) it gave the most.
+- Count the run only if `Pigeons.n_round_trips(pt) > 0` (record `round_trip`).
+- Sampling NeuralPDE's own target instead relies on its internal `LogTargetDensity` types and needs both packages in
+  one project. NeuralPDE 5.24.0 and Pigeons resolved in a fresh project (not loaded or run); adding Pigeons to an
+  existing NeuralPDE project can change the NeuralPDE version.
 
 See `consensus-mcmc-pigeons` for the full NRPT pattern and Pigeons tuning.
 
@@ -143,7 +139,7 @@ See `consensus-mcmc-pigeons` for the full NRPT pattern and Pigeons tuning.
 
 ## Diagnostics
 
-Post-process `sol.original` (a `MCMCChains.Chains`) via `mcmc-diagnostics`:
+Post-process `sol.original.mcmc_chain` (a `MCMCChains.Chains`) via `mcmc-diagnostics`:
 
 - R-hat < 1.01 on all NN weight + physical parameter chains
 - ESS > 400 per parameter
@@ -160,7 +156,7 @@ For inverse problems, the physical parameters (`p`) should have narrow posterior
 - **Modeling toolkit** — symbolic PDE primitives (`@parameters`, `@variables`, `Differential`). See `modeling-toolkit`.
 - **Bayesian UDE workflow** — when the target is known-physics + NN correction, not pure neural surrogate. See `bayesian-ude-workflow`.
 - **Consensus MCMC with Pigeons** — multimodal escape hatch for BPINN weight posteriors. See `consensus-mcmc-pigeons`.
-- **MCMC diagnostics** — post-processing `sol.original` chains. See `mcmc-diagnostics`.
+- **MCMC diagnostics** — post-processing `sol.original.mcmc_chain`. See `mcmc-diagnostics`.
 - **Bayesian inference hub** — parent routing. See `bayesian-inference`.
 
 ---
@@ -170,7 +166,7 @@ For inverse problems, the physical parameters (`p`) should have narrow posterior
 - [ ] Converted any in-place `f!(du, u, p, t)` ODEs to out-of-place before passing to `BNNODE`
 - [ ] Picked `priorsNNw` deliberately based on network width (not left at default for wide nets)
 - [ ] For inverse problems: defined priors on physical parameters via `param = [...]`
-- [ ] Ran R-hat / ESS on `sol.original` via `mcmc-diagnostics`
+- [ ] Ran R-hat / ESS on `sol.original.mcmc_chain` via `mcmc-diagnostics`
 - [ ] Compared the Bayesian PINN against a deterministic PINN (via `neural-pde`) for sanity
-- [ ] If R-hat stayed elevated, escalated to Pigeons via `consensus-mcmc-pigeons`
+- [ ] If R-hat stayed elevated, escalated to Pigeons via `consensus-mcmc-pigeons` and confirmed round trips > 0
 - [ ] Verified posterior predictive coverage against held-out data

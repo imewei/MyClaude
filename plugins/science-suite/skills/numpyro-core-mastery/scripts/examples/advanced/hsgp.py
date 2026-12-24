@@ -61,6 +61,8 @@ from numpyro.handlers import scope
 from numpyro.infer import MCMC, NUTS, init_to_median
 from tensorflow_probability.substrates import jax as tfp
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 # --- Data processing functions
 def get_labour_days(dates):
@@ -528,8 +530,8 @@ def parse_arguments():
     parser.add_argument("--num-samples", nargs="?", default=1000, type=int)
     parser.add_argument("--num-warmup", nargs="?", default=1000, type=int)
     parser.add_argument("--num-chains", nargs="?", default=1, type=int)
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
-    parser.add_argument("--x64", action=argparse.BooleanOptionalAction, default=True, help="Enable double precision (default; --no-x64 needs the user's explicit authorization)")
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
+    parser.add_argument("--x64", action=argparse.BooleanOptionalAction, default=True, help="Double precision (default). --no-x64 needs the user's explicit authorization, a float64 reference run and a disclosed error")
     parser.add_argument(
         "--save-figure",
         default="",
@@ -566,7 +568,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     args = parse_arguments()
     numpyro.enable_x64(args.x64)
     numpyro.set_platform(args.device)

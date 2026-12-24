@@ -1,7 +1,7 @@
 ---
 name: data-analysis
 disable-model-invocation: true
-description: Reference patterns for analyzing experimental correlation data from DLS, SAXS/SANS, rheology, and microscopy using Green-Kubo relations, Bayesian inference (MCMC), and model validation, with Poisson counting-statistics error propagation through scattering reductions, parameter covariance, and NumPyro/ArviZ fits of SAXS or XPCS curves. Provides domain knowledge for the /analyze-data command. Use when interpreting scattering data, quantifying the uncertainty of fitted parameters, validating non-equilibrium theories, or predicting transport coefficients; curve-fit mechanics go to nlsq-core-mastery.
+description: Reference patterns for analyzing experimental correlation data from DLS, SAXS/SANS, rheology, and microscopy using Green-Kubo relations, Bayesian inference (MCMC), and model validation, with Poisson counting-statistics error propagation through scattering reductions, parameter covariance, and NumPyro/ArviZ fits of SAXS or XPCS curves. Provides domain knowledge for the /analyze-data command. Use when interpreting scattering data, quantifying the uncertainty of fitted parameters, validating non-equilibrium theories, or predicting transport coefficients; curve-fit mechanics go to jax-optimization-pro.
 ---
 
 # Data Analysis & Model Validation
@@ -97,10 +97,16 @@ Scattering data are photon counts. Carry Poisson variance through every step: su
 - Weighting a fit with σ² = observed N biases it low where counts are small; use the Poisson likelihood or model-variance weights. In a seeded test (counts near 1 per bin in the tail) it biased ξ by +12% and the background by -69%, against +3% and +10% for Poisson maximum likelihood.
 - Parameter covariance: (JᵀWJ)⁻¹ for weighted least squares, the inverse Fisher information for Poisson. Report the correlation matrix and propagate derived quantities with the delta method, σ_f² = ∇fᵀC∇f.
 - Correlated points (pixel splitting, multi-tau) make the diagonal covariance optimistic; check with a block bootstrap.
-- Bayesian route: NLSQ or maximum-likelihood warm start, NumPyro NUTS with a Poisson likelihood, ArviZ r̂, effective sample size and BFMI, posterior predictive check.
+- Bayesian route: least-squares or maximum-likelihood warm start, NumPyro NUTS with a Poisson likelihood, ArviZ r̂, effective sample size and BFMI, posterior predictive check.
 
 ```python
 # illustrative, not run
+import jax.numpy as jnp
+import numpyro
+import numpyro.distributions as dist
+
+numpyro.enable_x64()
+
 def model(q, N=None):
     A = numpyro.sample("A", dist.LogNormal(jnp.log(30.0), 1.0))
     xi = numpyro.sample("xi", dist.LogNormal(jnp.log(20.0), 1.0))

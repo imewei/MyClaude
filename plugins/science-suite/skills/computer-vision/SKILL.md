@@ -21,7 +21,10 @@ For designing and training computer vision models, delegate to the expert agent:
 ```python
 import cv2
 import numpy as np
+import torch
 from torchvision import transforms
+
+torch.set_default_dtype(torch.float64)
 
 def build_preprocessing(target_size: tuple[int, int] = (224, 224)) -> transforms.Compose:
     """Standard preprocessing for vision models."""
@@ -85,6 +88,8 @@ for det in detections[0].boxes:
 from transformers import DetrImageProcessor, DetrForObjectDetection
 from PIL import Image
 import torch
+
+torch.set_default_dtype(torch.float64)
 
 processor = DetrImageProcessor.from_pretrained("facebook/detr-resnet-50")
 model = DetrForObjectDetection.from_pretrained("facebook/detr-resnet-50")

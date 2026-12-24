@@ -10,13 +10,17 @@ The ability to look at the HLO (High Level Optimizer) intermediate representatio
 
 ```python
 import jax
+import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
 
 def my_fn(x, y):
     return jnp.dot(x, y) + jnp.sin(x)
 
-# Get the HLO text representation
-hlo = jax.xla_computation(my_fn)(jnp.ones((100, 100)), jnp.ones((100, 100)))
-print(hlo.as_hlo_text())
+# Get the lowered (StableHLO) and optimised HLO text
+lowered = jax.jit(my_fn).lower(jnp.ones((100, 100)), jnp.ones((100, 100)))
+print(lowered.as_text())
+print(lowered.compile().as_text())
 ```
 
 ### Common HLO Issues
@@ -63,7 +67,10 @@ result.block_until_ready()
 
 ```python
 # Gradient checkpointing for large models
-from jax.checkpoint import checkpoint
+import jax
+from jax import checkpoint
+
+jax.config.update("jax_enable_x64", True)
 
 @jax.jit
 def memory_efficient_forward(params, x):
@@ -118,7 +125,7 @@ def parallel_step(params, batch):
     return grads
 
 # Replicate params across devices
-replicated_params = jax.device_put_replicated(params, jax.devices())
+replicated_params = jax.tree.map(lambda p: jnp.broadcast_to(p, (num_devices, *p.shape)), params)
 
 # Shard data across devices
 sharded_batches = batch.reshape(num_devices, -1, *batch.shape[1:])
@@ -132,8 +139,11 @@ grads = jax.tree.map(lambda x: x.mean(axis=0), grads)
 ### jax.sharding: Tensor Parallelism
 
 ```python
+import jax
 from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
 from jax.experimental import mesh_utils
+
+jax.config.update("jax_enable_x64", True)
 
 # Create device mesh
 devices = mesh_utils.create_device_mesh((4, 2))  # 4 data, 2 model parallel
@@ -158,7 +168,10 @@ result = sharded_matmul(x_sharded, w_sharded)
 ### shard_map: Explicit SPMD Control
 
 ```python
+import jax
 from jax.experimental.shard_map import shard_map
+
+jax.config.update("jax_enable_x64", True)
 
 @partial(shard_map, mesh=mesh,
          in_specs=(P('data', None), P(None, 'model')),
@@ -192,9 +205,14 @@ For extreme optimization cases, bypass XLA limitations with Pallas (JAX's kernel
 
 ### Basic Pallas Kernel
 
+In JAX 0.12.2, `pallas_call` compiles natively for TPU. On GPU it runs only with `interpret=True`, which checks
+correctness and gives no speedup; native GPU kernels use `jax.experimental.pallas.mosaic_gpu` instead.
+
 ```python
+import jax
 from jax.experimental import pallas as pl
-import jax.experimental.pallas.triton as plgpu
+
+jax.config.update("jax_enable_x64", True)
 
 def add_kernel(x_ref, y_ref, o_ref):
     # x_ref, y_ref, o_ref are references to memory
@@ -213,6 +231,7 @@ def pallas_add(x, y):
         add_kernel,
         out_shape=jax.ShapeDtypeStruct(x.shape, x.dtype),
         grid=(x.shape[0],),  # One program per row
+        interpret=jax.default_backend() != "tpu",   # off TPU: interpreter only
     )(x, y)
 ```
 
@@ -227,8 +246,9 @@ def matmul_kernel(x_ref, y_ref, o_ref, *, block_k):
     acc = jnp.zeros((block_k,), dtype=x_ref.dtype)   # keep the input's dtype (float64 in scientific code)
 
     def body(i, acc):
-        x_block = x_ref[row_idx, i * block_k:(i + 1) * block_k]
-        y_block = y_ref[i * block_k:(i + 1) * block_k, col_idx]
+        block = pl.ds(i * block_k, block_k)   # i is traced: a Python slice cannot use it
+        x_block = x_ref[row_idx, block]
+        y_block = y_ref[block, col_idx]
         return acc + x_block * y_block
 
     acc = jax.lax.fori_loop(0, x_ref.shape[1] // block_k, body, acc)

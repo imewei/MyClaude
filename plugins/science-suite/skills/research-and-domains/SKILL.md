@@ -1,6 +1,6 @@
 ---
 name: research-and-domains
-description: Meta-orchestrator for AI-research methods, scientific Python systems, and specialized domains outside the main JAX, Julia, ML, simulation, and research hubs. Routes to self-improving-AI surveys, DSPy scientific prompt programs, RLAIF training, Python systems engineering (uv packaging, PyO3/Rust extensions, type-driven design, asyncio, profiling, Hypothesis property-based tests), and domain skills such as quantum computing, bioinformatics, computer vision, reinforcement learning, and symbolic math. Not for soft-matter memory or physical learning, scattering data, or rheology (reach those through science-hub); reinforcement learning here means software agents. For study design or literature synthesis use research-suite research-hub. Also X-ray absorption and emission spectroscopy (XANES, EXAFS, XES).
+description: Meta-orchestrator for AI-research methods, scientific Python systems, and specialized domains outside the main JAX, Julia, ML, simulation, and research hubs. Routes to self-improving-AI surveys, DSPy scientific prompt programs, RLAIF training, Python systems engineering (uv packaging, PyO3/Rust extensions, type-driven design, asyncio, profiling, Hypothesis property-based tests, PySide6 scientific GUIs), and domain skills such as quantum computing, bioinformatics, computer vision, reinforcement learning, and symbolic math. Not for soft-matter memory or physical learning, scattering data, or rheology (reach those through science-hub); reinforcement learning here means software agents. For study design or literature synthesis use research-suite research-hub. Also X-ray absorption and emission spectroscopy (XANES, EXAFS, XES).
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -30,6 +30,7 @@ Orchestrator for scientific Python systems, AI-research methods, and specialized
 | Python | [Type-Driven Design](../type-driven-design/SKILL.md) | Type safety, protocols |
 | Python | [Modern Concurrency](../modern-concurrency/SKILL.md) | asyncio, threading, multiprocessing |
 | Python | [Robust Testing](../robust-testing/SKILL.md) | Property-based testing (Hypothesis), mutation testing, advanced pytest fixtures for scientific code |
+| Python | [PySide6 Scientific GUI](../pyside6-scientific-gui/SKILL.md) | PySide6 + PyQtGraph apps around JAX: worker threads, float64 plots, theming |
 | Domain | [Quantum Computing](../quantum-computing/SKILL.md) | Qiskit, PennyLane, VQE/QAOA |
 | Domain | [Bioinformatics](../bioinformatics/SKILL.md) | Genomics, proteomics, BioPython |
 | Domain | [Computer Vision](../computer-vision/SKILL.md) | Image processing, detection |
@@ -67,6 +68,9 @@ What is the task category?
 |   --> science-suite:python-development / science-suite:python-packaging-advanced
 |   --> science-suite:rust-extensions / science-suite:type-driven-design / science-suite:modern-concurrency
 |   --> science-suite:robust-testing (Hypothesis property-based tests, mutation testing)
+|
++-- Desktop GUI for numerics (PySide6/PyQt, PyQtGraph, frozen UI)?
+|   --> science-suite:pyside6-scientific-gui
 |
 +-- Specialized scientific domain?
     +-- Quantum circuits / VQE / QAOA? --> science-suite:quantum-computing

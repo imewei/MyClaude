@@ -71,6 +71,8 @@ Measures sensitivity of output to input perturbations
 import torch
 import numpy as np
 
+torch.set_default_dtype(torch.float64)
+
 def condition_number(A: torch.Tensor, p: float = 2) -> float:
     """
     Compute condition number of matrix A.
@@ -154,7 +156,7 @@ float64: ε ≈ 2.2e-16
 **Python Check:**
 
 ```python
-def machine_epsilon(dtype=torch.float32):
+def machine_epsilon(dtype=torch.float64):
     """Compute machine epsilon for given dtype."""
     epsilon = torch.tensor(1.0, dtype=dtype)
     while torch.tensor(1.0, dtype=dtype) + epsilon / 2 != torch.tensor(1.0, dtype=dtype):
@@ -610,6 +612,8 @@ for name, module in model.named_modules():
 
 ## Mixed Precision Training
 
+Mixed precision is allowed for general ML; for a scientific model only with the user's explicit authorization for a named component, a float64 reference comparison and a disclosed error.
+
 ### FP16 Training Benefits
 
 **Advantages:**
@@ -636,8 +640,10 @@ for name, module in model.named_modules():
 **Implementation:**
 
 ```python
+import torch
 from torch.cuda.amp import autocast, GradScaler
 
+# General ML only (see above): a float32 model; autocast does not act on float64 tensors
 # Initialize scaler for gradient scaling
 scaler = GradScaler()
 
@@ -738,7 +744,7 @@ class ManualMixedPrecision:
 - [ ] Use batch normalization or layer normalization
 - [ ] Initialize weights properly (Xavier, He initialization)
 - [ ] Monitor for NaN/Inf during training
-- [ ] Consider mixed precision for large models
+- [ ] Consider mixed precision for large models (general ML only; see Mixed Precision Training)
 
 ### Common Numerical Issues
 

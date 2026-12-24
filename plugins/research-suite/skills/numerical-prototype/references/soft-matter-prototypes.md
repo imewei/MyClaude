@@ -6,7 +6,7 @@ Contents: 1 Stack and seeds; 2 Known limits for validation pass 1 and 2; 3 Runna
 
 ## 1. Stack and seeds
 
-- Python: JAX with float64 (`jax.config.update("jax_enable_x64", True)`; relaxation fits span decades and lose precision in float32), NLSQ for the least-squares warm start, NumPyro with ArviZ diagnostics for uncertainty, Diffrax for ODE-based memory models, optax for gradient-based fitting. Julia: SciML and Turing in the matching environment.
+- Python: JAX with float64 (`jax.config.update("jax_enable_x64", True)`; relaxation fits span decades and lose precision in float32), Optimistix for the least-squares warm start, NumPyro with ArviZ diagnostics for uncertainty, Diffrax for ODE-based memory models, optax for gradient-based fitting. Julia: SciML and Turing in the matching environment.
 - One root seed per run, stored in the output metadata. JAX: one `jax.random.PRNGKey(seed)`, split per use, never reuse a key. NumPy: `np.random.default_rng(seed)`. Julia: pass an explicit `Random.Xoshiro(seed)`. Record package versions from `uv.lock` or `Manifest.toml`.
 - Parametrise a time constant as `ln(tau)` and work in units where the relevant `tau` is of order one.
 
@@ -160,7 +160,7 @@ mcmc = MCMC(NUTS(model), num_warmup=1000, num_samples=1000, num_chains=4)
 mcmc.run(jax.random.PRNGKey(0), t, spec, n_spec, y=y)
 ```
 
-Check with ArviZ: R-hat, bulk and tail ESS, divergences, and the joint posterior of `ln_tau` and `alpha`. With three to five specimens `s_ln_tau` is mostly set by its prior: say so, and run a prior-sensitivity check. Warm-start the sampler from an NLSQ fit. Report `alpha > 1` as such; do not clip it to 1.
+Check with ArviZ: R-hat, bulk and tail ESS, divergences, and the joint posterior of `ln_tau` and `alpha`. With three to five specimens `s_ln_tau` is mostly set by its prior: say so, and run a prior-sensitivity check. Warm-start the sampler from a least-squares fit. Report `alpha > 1` as such; do not clip it to 1.
 
 ## 5. Simple memory models
 

@@ -14,6 +14,8 @@ Comprehensive guide to optimizing JAX code for maximum performance, memory effic
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)
+
 # JIT expensive computations (>1ms)
 @jax.jit
 def expensive_fn(x):
@@ -51,6 +53,9 @@ def padded_fn(x, n, max_n=10):
 ```python
 # Enable persistent compilation cache
 import jax
+
+jax.config.update("jax_enable_x64", True)
+
 jax.config.update('jax_compilation_cache_dir', '/tmp/jax_cache')
 jax.config.update('jax_persistent_cache_min_entry_size_bytes', 0)
 
@@ -96,7 +101,10 @@ result = efficient_fn(x_batch, param)  # Efficient
 ### Rematerialization (Gradient Checkpointing)
 
 ```python
-from jax.ad_checkpoint import checkpoint as remat
+import jax
+from jax import checkpoint as remat
+
+jax.config.update("jax_enable_x64", True)
 
 # Without remat: High memory, fast
 def memory_heavy_model(x):
@@ -125,6 +133,10 @@ def selective_remat_model(x):
 
 ```python
 # Reuse buffers to reduce memory
+import jax
+
+jax.config.update("jax_enable_x64", True)
+
 @jax.jit
 def update_fn(x, y):
     # x buffer can be reused since we don't use it after
@@ -142,6 +154,8 @@ update_fn = jax.jit(update_fn, donate_argnums=(0,))  # Donate x
 ```python
 # Profile memory usage
 import jax.profiler
+
+jax.config.update("jax_enable_x64", True)
 
 # Start profiler
 jax.profiler.start_trace('/tmp/jax_profile')
@@ -164,7 +178,10 @@ jax.profiler.stop_trace()
 ### BF16 for 2-3x Speedup
 
 ```python
+import jax
 from jax import lax
+
+jax.config.update("jax_enable_x64", True)
 
 # Policy: use bf16 for compute, fp32 for params
 def mixed_precision_matmul(x, w):
@@ -183,13 +200,13 @@ def mixed_precision_matmul(x, w):
 def train_step(params, batch):
     # Downcast for forward/backward
     def loss_fn(params):
-        params_bf16 = jax.tree_map(lambda x: x.astype(jnp.bfloat16), params)
+        params_bf16 = jax.tree.map(lambda x: x.astype(jnp.bfloat16), params)
         logits = model(params_bf16, batch['x'])
         return loss(logits, batch['y'])
 
     # Gradients computed in bf16, then upcast
     loss, grads = jax.value_and_grad(loss_fn)(params)
-    grads = jax.tree_map(lambda x: x.astype(jnp.float32), grads)
+    grads = jax.tree.map(lambda x: x.astype(jnp.float32), grads)
     return loss, grads
 ```
 
@@ -200,8 +217,11 @@ def train_step(params, batch):
 ### Modern Sharding API
 
 ```python
+import jax
 from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
 from jax.experimental import mesh_utils
+
+jax.config.update("jax_enable_x64", True)
 
 # Create 2D device mesh (data x model parallelism)
 devices = mesh_utils.create_device_mesh((4, 2))  # 8 GPUs total
@@ -254,6 +274,8 @@ def pipeline_model(x):
 
 ```python
 import jax.profiler
+
+jax.config.update("jax_enable_x64", True)
 
 # Method 1: Programmatic profiling
 with jax.profiler.trace('/tmp/profile'):
@@ -355,6 +377,9 @@ PROFILING:
 
 ## 8. Performance Patterns
 
+> The two bf16 patterns below fall under the condition in section 4: general ML, or a scientific model only with the
+> user's explicit authorization.
+
 ### Training Loop Optimization
 
 ```python
@@ -364,7 +389,7 @@ def optimized_train_step(params, opt_state, batch):
 
     def loss_fn(params):
         # Mixed precision forward pass
-        params_bf16 = jax.tree_map(lambda x: x.astype(jnp.bfloat16), params)
+        params_bf16 = jax.tree.map(lambda x: x.astype(jnp.bfloat16), params)
 
         # Vectorized batch processing
         logits = jax.vmap(model, in_axes=(None, 0))(params_bf16, batch['x'])
@@ -376,7 +401,7 @@ def optimized_train_step(params, opt_state, batch):
     loss, grads = jax.value_and_grad(remat(loss_fn))(params)
 
     # Upcast gradients to fp32
-    grads = jax.tree_map(lambda x: x.astype(jnp.float32), grads)
+    grads = jax.tree.map(lambda x: x.astype(jnp.float32), grads)
 
     # Optimizer update
     updates, opt_state = optimizer.update(grads, opt_state)
@@ -399,7 +424,7 @@ def optimized_inference(params, x_batch):
     """Optimized batch inference"""
 
     # Cast to bf16 for speed
-    params_bf16 = jax.tree_map(lambda x: x.astype(jnp.bfloat16), params)
+    params_bf16 = jax.tree.map(lambda x: x.astype(jnp.bfloat16), params)
     x_bf16 = x_batch.astype(jnp.bfloat16)
 
     # Vectorized inference
@@ -422,17 +447,22 @@ BATCH_SIZE = 256  # GPU likes powers of 2
 # Reduced precision (bf16 on A100, fp16 on V100, TF32) only with the user's explicit authorization;
 # scientific code stays float64. TF32 on A100:
 import jax
+
+jax.config.update("jax_enable_x64", True)
 jax.config.update('jax_default_matmul_precision', 'tensorfloat32')
 ```
 
 ### TPU Optimization
 
 ```python
-# TPUs love bf16 and large batches
+# TPUs favor large batches (bf16 only under the condition in section 4)
 BATCH_SIZE = 1024  # TPU v3/v4 excel at large batches
 
 # Use data parallelism across cores
+import jax
 from jax.sharding import Mesh
+
+jax.config.update("jax_enable_x64", True)
 mesh = Mesh(jax.devices(), axis_names=('data',))
 
 # Prefer 128-byte aligned shapes

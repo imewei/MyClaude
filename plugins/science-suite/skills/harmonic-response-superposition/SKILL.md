@@ -65,7 +65,7 @@ When the tests fail: shift only inside windows where one process dominates and r
 1. Collect frequency sweeps at multiple temperatures (from `science-suite:dma-rheology`), each inside the LVE limit at that temperature (the limit moves with T) and after the same thermal conditioning.
 2. Pick a reference temperature `T_ref` (often Tg or Tg+50K by convention).
 3. Run the tests above before shifting.
-4. Fit `a_T` (and `b_T` if justified) globally: a smooth master-curve model with one `ln a_T` per temperature, `a_T(T_ref) = 1`, residuals in log space, covariance from the Jacobian or from NumPyro posteriors (NLSQ and NumPyro: `science-suite:nlsq-core-mastery`, `science-suite:numpyro-core-mastery`). Propagate the full covariance when regressing `ln a_T` on `1/T`.
+4. Fit `a_T` (and `b_T` if justified) globally: a smooth master-curve model with one `ln a_T` per temperature, `a_T(T_ref) = 1`, residuals in log space, covariance from the Jacobian or from NumPyro posteriors (Optimistix and NumPyro: `science-suite:jax-optimization-pro`, `science-suite:numpyro-core-mastery`). Propagate the full covariance when regressing `ln a_T` on `1/T`.
 5. Verify the shift factors vary smoothly and monotonically with temperature; a non-monotonic `a_T(T)` is a red flag for the thermorheological-simplicity assumption.
 
 Worked tests, the two-process demonstration, and a global shift-factor fit with checked output: `references/tts-limits-and-shift-factors.md`.

@@ -25,11 +25,11 @@ using Catalyst, DifferentialEquations
 rn = @reaction_network begin
     k1, A + B --> C
     k2, C --> A + B
-end k1 k2
+end
 
-odesys = convert(ODESystem, rn)
-prob = ODEProblem(odesys, [A => 10, B => 10, C => 0],
-                  (0.0, 10.0), [k1 => 0.1, k2 => 0.05])
+odesys = ode_model(rn)   # symbolic ModelingToolkit System, for inspection
+prob = ODEProblem(rn, [:A => 10.0, :B => 10.0, :C => 0.0],
+                  (0.0, 10.0), [:k1 => 0.1, :k2 => 0.05])
 sol = solve(prob, Tsit5())
 ```
 
@@ -37,11 +37,11 @@ sol = solve(prob, Tsit5())
 
 ## Simulation Types
 
-| Type | Convert To | Use Case |
+| Type | Build With | Use Case |
 |------|------------|----------|
-| Deterministic | ODESystem | Large populations |
-| Stochastic | JumpSystem | Small populations |
-| SDE | SDESystem | Chemical noise (Gaussian approximation) |
+| Deterministic | `ODEProblem(rn, ...)` (`ode_model`) | Large populations |
+| Stochastic | `JumpProblem(rn, ...)` (`jump_model`) | Small populations |
+| SDE | `SDEProblem(rn, ...)` (`sde_model`) | Chemical noise (Gaussian approximation) |
 | Jump-diffusion | `JumpProblem(sde_prob, ...)` | Continuous noise + rare discrete jumps |
 | PDMP | `PDMPProblem(F!, R!, DX, ...)` | Deterministic flow between stochastic events — see Jump processes section |
 
@@ -102,15 +102,14 @@ rn = @reaction_network begin
     k_on,  S + E --> SE        # fast
     k_off, SE --> S + E        # fast
     k_cat, SE --> P + E        # slow
-end k_on k_off k_cat
+end
 
 u0 = [:S => 100, :E => 10, :SE => 0, :P => 0]
 tspan = (0.0, 50.0)
 p = [:k_on => 0.01, :k_off => 0.1, :k_cat => 0.05]
 
-dprob = DiscreteProblem(rn, u0, tspan, p)
-jprob = JumpProblem(rn, dprob, Direct())         # exact SSA
-sol   = solve(jprob, SSAStepper())
+jprob = JumpProblem(rn, u0, tspan, p; aggregator = Direct())   # exact SSA
+sol   = solve(jprob, SSAStepper(); seed = 1)
 ```
 
 For PDMP, define the continuous flow and rate separately:
@@ -128,7 +127,7 @@ problem = PDMPProblem(F!, R!, DX!, 1, [1.0], [0], (0.0, 10.0))
 sol = solve(problem, CHV(Tsit5()))
 ```
 
-> **When to use PDMP vs SDE vs pure SSA**: pure SSA when every reaction fires discretely and the population is small; SDE (`SDESystem`) when chemical noise is approximately Gaussian and the population is large; **PDMP** when between jumps the dynamics are *deterministic* (e.g. receptor occupancy driven by an ODE, with stochastic binding/unbinding events) — PDMP is much cheaper than SSA and avoids the Gaussian approximation of chemical Langevin.
+> **When to use PDMP vs SDE vs pure SSA**: pure SSA when every reaction fires discretely and the population is small; SDE (`SDEProblem`) when chemical noise is approximately Gaussian and the population is large; **PDMP** when between jumps the dynamics are *deterministic* (e.g. receptor occupancy driven by an ODE, with stochastic binding/unbinding events) — PDMP is much cheaper than SSA and avoids the Gaussian approximation of chemical Langevin.
 
 ### Python counterparts
 

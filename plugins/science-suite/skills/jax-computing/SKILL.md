@@ -1,6 +1,6 @@
 ---
 name: jax-computing
-description: Meta-orchestrator for JAX scientific computing. Routes to core JAX, optimization, JAX-side NumPyro performance, differential equations, and physics application skills. Use when writing JAX code, debugging JIT, vmap, or pmap behavior, writing custom gradients, fitting with Optax or NLSQ, solving ODEs with Diffrax, running JAX-MD or lattice physics simulations, or making NumPyro sampling fast on GPU. For Bayesian model design, priors, or MCMC diagnostics use bayesian-inference.
+description: Meta-orchestrator for JAX scientific computing. Routes to core JAX, optimization, JAX-side NumPyro performance, differential equations, and physics application skills. Use when writing JAX code, debugging JIT, vmap, or pmap behavior, writing custom gradients, fitting with Optax or Optimistix, solving ODEs with Diffrax, running JAX-MD or lattice physics simulations, or making NumPyro sampling fast on GPU. For Bayesian model design, priors, or MCMC diagnostics use bayesian-inference.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -10,6 +10,8 @@ description: Meta-orchestrator for JAX scientific computing. Routes to core JAX,
 > `ecc:*`, …) are unaffected and invoke normally.
 
 # JAX Computing
+
+> **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error. In JAX, call `jax.config.update("jax_enable_x64", True)` (NumPyro: `numpyro.enable_x64()`) before any array is created: the default is float32.
 
 Orchestrator for JAX scientific computing. Routes problems to the appropriate specialized skill based on the computation type.
 
@@ -28,7 +30,7 @@ Comprehensive JAX patterns: JIT, vmap, grad, pmap, and functional transformation
 Low-level JAX: pytrees, custom primitives, XLA operations, and device memory management.
 
 ### [JAX Optimization Pro](../jax-optimization-pro/SKILL.md)
-Gradient-based optimization with optax, custom schedules, NLSQ, and convergence diagnostics.
+Gradient-based optimization with optax, custom schedules, Optimistix least squares, and convergence diagnostics.
 
 ### [JAX Bayesian Pro](../jax-bayesian-pro/SKILL.md)
 JAX-specific NumPyro integration patterns, GPU-accelerated sampling, and JAX-native posterior workflows. For general Bayesian modeling (model design, prior selection, MCMC diagnostics), prefer the `bayesian-inference` hub.
@@ -50,7 +52,7 @@ What is the JAX task?
 +-- Low-level XLA / custom primitives / memory?
 |   --> science-suite:jax-core-programming
 |
-+-- Gradient optimization / NLSQ / schedules?
++-- Optimization / least squares / schedules?
 |   --> science-suite:jax-optimization-pro
 |
 +-- JAX-specific NumPyro / GPU sampling patterns?
@@ -74,7 +76,7 @@ What is the JAX task?
 |------|-------|
 | vmap/pmap, JIT patterns | `science-suite:jax-mastery` |
 | Custom VJP, pytrees, XLA | `science-suite:jax-core-programming` |
-| optax, NLSQ, schedules | `science-suite:jax-optimization-pro` |
+| optax, optimistix, schedules | `science-suite:jax-optimization-pro` |
 | JAX-specific NumPyro / GPU sampling | `science-suite:jax-bayesian-pro` (general NumPyro model design, NUTS, ArviZ: `bayesian-inference` hub) |
 | Diffrax, neural ODEs | `science-suite:jax-diffeq-pro` |
 | MD, lattice, field theory | `science-suite:jax-physics-applications` |

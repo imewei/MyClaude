@@ -21,6 +21,8 @@ The `q` form needs neither the derivative of noisy data nor a jump rule: `q` is 
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)
+
 def prony_stress(t, gam, g_inf, g, tau):
     h, dg = jnp.diff(t)[:, None], jnp.diff(gam)[:, None]
     e = jnp.exp(-h / tau)

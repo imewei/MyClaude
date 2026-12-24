@@ -11,6 +11,8 @@ import jax
 import jax.numpy as jnp
 import optax
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 # =============================================================================
 # Pattern 1: RecursiveCheckpointAdjoint (Memory-Efficient)
 # =============================================================================
@@ -328,57 +330,54 @@ def train_neural_ode():
 
 
 def implicit_adjoint_example():
-    """Use implicit adjoint for stiff ODE systems."""
+    """Differentiate a stiff system's steady state with ImplicitAdjoint.
 
-    def stiff_vector_field(t, y, args):
-        """Stiff chemical kinetics."""
-        k1, k2, k3 = args["k1"], args["k2"], args["k3"]
-        y1, y2, y3 = y
+    ImplicitAdjoint applies the implicit function theorem, so it is only valid at a
+    steady state with a nonsingular Jacobian. For a stiff transient use the default
+    RecursiveCheckpointAdjoint.
+    """
 
-        dy1 = -k1 * y1 + k3 * y2 * y3
-        dy2 = k1 * y1 - k2 * y2**2 - k3 * y2 * y3
-        dy3 = k2 * y2**2
-
-        return jnp.array([dy1, dy2, dy3])
-
-    def simulate(params, y0):
-        term = diffrax.ODETerm(stiff_vector_field)
-        solver = diffrax.Kvaerno5()  # Implicit solver for stiff ODE
-
-        # ImplicitAdjoint: use implicit solver for adjoint too
-        adjoint = diffrax.ImplicitAdjoint()
-
-        stepsize_controller = diffrax.PIDController(
-            rtol=1e-6,
-            atol=1e-8,
+    def vector_field(t, y, args):
+        """Production and stiff two-step decay."""
+        y1, y2 = y
+        return jnp.array(
+            [args["k_in"] - args["k1"] * y1, args["k1"] * y1 - args["k2"] * y2]
         )
 
+    def steady_state(params):
         solution = diffrax.diffeqsolve(
-            term,
-            solver,
+            diffrax.ODETerm(vector_field),
+            diffrax.Kvaerno5(),  # Implicit solver for stiff ODE
             t0=0.0,
-            t1=100.0,
-            dt0=0.001,
-            y0=y0,
+            t1=jnp.inf,
+            dt0=None,
+            y0=jnp.zeros(2),
             args=params,
-            adjoint=adjoint,
-            stepsize_controller=stepsize_controller,
+            stepsize_controller=diffrax.PIDController(rtol=1e-10, atol=1e-12),
+            event=diffrax.Event(diffrax.steady_state_event()),
+            adjoint=diffrax.ImplicitAdjoint(),
         )
-
         return solution.ys[-1]
 
-    def loss(params, y0):
-        final = simulate(params, y0)
-        return jnp.sum(final**2)
+    def loss(params):
+        return jnp.sum(steady_state(params) ** 2)
 
-    params = {"k1": 0.04, "k2": 3e7, "k3": 1e4}
-    y0 = jnp.array([1.0, 0.0, 0.0])
+    params = {"k_in": 2.0, "k1": 1e3, "k2": 1.0}
+    grad_params = jax.grad(loss)(params)
 
-    grad_params = jax.grad(loss)(params, y0)
-
-    print("ImplicitAdjoint gradients (stiff system):")
+    print("ImplicitAdjoint gradients (stiff steady state):")
     for k, v in grad_params.items():
         print(f"  d(loss)/d({k}) = {v:.6e}")
+
+    # Analytic reference: y* = (k_in/k1, k_in/k2)
+    k_in, k1, k2 = params["k_in"], params["k1"], params["k2"]
+    exact = {
+        "k_in": 2 * k_in * (k1**-2 + k2**-2),
+        "k1": -2 * k_in**2 / k1**3,
+        "k2": -2 * k_in**2 / k2**3,
+    }
+    for k, value in exact.items():
+        assert jnp.allclose(grad_params[k], value, rtol=1e-6, atol=0.0), k
 
     return grad_params
 
@@ -409,9 +408,9 @@ def get_adjoint_method(
     if system_type == "chaotic":
         return diffrax.RecursiveCheckpointAdjoint()
 
-    # Stiff systems: use implicit adjoint
+    # Stiff transients: checkpointing (ImplicitAdjoint is only for steady states)
     if system_type == "stiff":
-        return diffrax.ImplicitAdjoint()
+        return diffrax.RecursiveCheckpointAdjoint()
 
     # Long, non-chaotic, non-stiff: can try BacksolveAdjoint
     if simulation_length == "long" and accuracy_requirement == "standard":
@@ -448,7 +447,7 @@ def demo():
     print("-" * 40)
     train_neural_ode()
 
-    print("\n5. ImplicitAdjoint (Stiff Systems)")
+    print("\n5. ImplicitAdjoint (Steady States)")
     print("-" * 40)
     implicit_adjoint_example()
 

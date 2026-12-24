@@ -1,6 +1,6 @@
 # Identifiability of relaxation, creep, aging and correlation fits
 
-What the data window, the noise and the model form decide for a stretched exponential and for sums of modes. The generic tools (F, profile likelihood, thresholds) are in [fim-and-profile-likelihood](fim-and-profile-likelihood.md). Fits and error bars: [relaxation-fits](../../nlsq-core-mastery/references/relaxation-fits.md). Priors, label switching and permutation-invariant summaries for mode sums: [relaxation-kinetics-inference](../../bayesian-inference/references/relaxation-kinetics-inference.md), sections 2 and 3.
+What the data window, the noise and the model form decide for a stretched exponential and for sums of modes. The generic tools (F, profile likelihood, thresholds) are in [fim-and-profile-likelihood](fim-and-profile-likelihood.md). Fits and error bars: [relaxation-fits](../../jax-optimization-pro/references/relaxation-fits.md). Priors, label switching and permutation-invariant summaries for mode sums: [relaxation-kinetics-inference](../../bayesian-inference/references/relaxation-kinetics-inference.md), sections 2 and 3.
 
 Numbers come from `../scripts/stretched_exp_identifiability.py` (same setup as the other reference: A = 1, tau = 1, beta = 0.6, noise sd 0.01, 40 log-spaced points, theta = (A, ln tau, beta)). Windows in units of tau: wide 0.01 to 100, short 0.01 to 0.05, late 1 to 10.
 

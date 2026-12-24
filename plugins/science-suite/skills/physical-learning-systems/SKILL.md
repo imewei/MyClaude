@@ -85,7 +85,7 @@ Each element needs only its own local variables in the two states; no global err
 2. Write: one protocol with logged amplitude, cycle count, rate, temperature.
 3. Rest for a logged delay; repeat for several delays.
 4. Read with a different protocol (rising-amplitude sweep just past the stored amplitude, Kovacs jump, reload curve). Reading beyond the stored amplitude is destructive: retrain or use a fresh sample per read.
-5. Check the effect exceeds the naive and untrained-rest controls; fit a kink location or decay time with honest uncertainty (`science-suite:nlsq-core-mastery`, `science-suite:numpyro-core-mastery`).
+5. Check the effect exceeds the naive and untrained-rest controls; fit a kink location or decay time with honest uncertainty (`science-suite:jax-optimization-pro`, `science-suite:numpyro-core-mastery`).
 6. Pair with in situ SAXS/XPCS during write and read ([saxs-waxs-reduction](../saxs-waxs-reduction/SKILL.md) for I(q) and anisotropy; [rheo-xpcs](../rheo-xpcs/SKILL.md) for dynamics under shear; `science-suite:correlation-experimental-data` for g₂ and two-time maps).
 
 ## Further reading in this skill

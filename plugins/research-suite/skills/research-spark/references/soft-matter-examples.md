@@ -14,7 +14,7 @@ Use for projects on memory formation, history-dependent response, physical learn
 | 8 | Cheapest pilot first: a laboratory rheometer, a laboratory-source scattering run or a simulation, before beamtime. | `../../experiment-designer/references/history-dependent-design.md`, `../../experiment-designer/references/in-situ-run-plan.md` |
 | 9 | Beamtime-limited failure clusters: dose, protocol order, specimen variability, analysis forking, stationarity, fallback and data management. | `../../premortem-critique/references/beamtime-premortem.md` |
 | Theory track | Which equations and limits to state first for a relaxation, aging or learning claim. | `../../theory-scaffold/references/soft-matter-examples.md` |
-| Prototype track | JAX first: Diffrax for the state evolution, optax for the conventional-optimisation reference, NLSQ for relaxation fits, NumPyro with ArviZ diagnostics for uncertainty, explicit PRNG keys. Julia alternative: SciML and Turing. Pin the environment. | `../../numerical-prototype/SKILL.md` |
+| Prototype track | JAX first: Diffrax for the state evolution, optax for the conventional-optimisation reference, Optimistix for relaxation fits, NumPyro with ArviZ diagnostics for uncertainty, explicit PRNG keys. Julia alternative: SciML and Turing. Pin the environment. | `../../numerical-prototype/SKILL.md` |
 
 ## Weakest-assumption examples
 

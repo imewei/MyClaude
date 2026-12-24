@@ -76,6 +76,8 @@ rates and barriers of bond exchange are in `rare-events-sampling`; mapping CG re
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)
+
 def make_loss(u_model):
     def per_frame(params, R, F_ref):                         # R, F_ref: (n_beads, 3)
         F_cg = -jax.grad(u_model, argnums=1)(params, R)       # conservative force by autodiff

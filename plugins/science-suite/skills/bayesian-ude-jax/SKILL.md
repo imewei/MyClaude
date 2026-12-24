@@ -6,6 +6,8 @@ description: Build Bayesian Universal Differential Equations end-to-end in JAX w
 
 # Bayesian Universal Differential Equations in JAX
 
+> **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error. In JAX, call `jax.config.update("jax_enable_x64", True)` (NumPyro: `numpyro.enable_x64()`) before any array is created: the default is float32.
+
 The Python / JAX counterpart to `bayesian-ude-workflow` — same staged pipeline (deterministic warm-start → Bayesian posterior sampling → diagnostics → optional tempering), different ecosystem.
 
 ## Expert Agents
@@ -53,6 +55,8 @@ import jax, jax.numpy as jnp
 import equinox as eqx
 import diffrax as dfx
 import optax
+
+jax.config.update("jax_enable_x64", True)
 
 class NeuralCorrection(eqx.Module):
     mlp: eqx.nn.MLP
@@ -103,6 +107,8 @@ Wrap the same `diffeqsolve` call inside a NumPyro `@model` and feed sampled para
 ```python
 import numpyro
 import numpyro.distributions as dist
+
+numpyro.enable_x64()
 
 def bayesian_ude(y_obs, t_obs, map_model):
     alpha = numpyro.sample("alpha", dist.TruncatedNormal(1.0, 0.5, low=0.0))

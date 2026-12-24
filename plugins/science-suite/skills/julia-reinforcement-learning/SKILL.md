@@ -8,6 +8,8 @@ description: Implement reinforcement learning in Julia with ReinforcementLearnin
 
 > **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error.
 
+> **ReinforcementLearning.jl narrows internally.** The agent snippets below use the 0.10 API (`NeuralNetworkApproximator`, `CircularArraySARTTrajectory`), which does not resolve on Julia 1.13 (it needs CUDA.jl 3), so they have not been run. `f64` on the networks and `Float64` traces widen what your code controls; the 0.10 learners still keep discount, GAE, clipping, soft-update and loss-weight fields in `Float32`, and `DQNLearner`'s batch sampler writes the discounted rewards into a `Float32` vector, so `Float64` reward data does not reach the update in `Float64` (read in the 0.10 source). For a scientific model that needs your explicit authorization for the RL learner, a float64 reference comparison and a disclosed error.
+
 ## Expert Agent
 
 For RL algorithm design and environment implementation in Julia, delegate to:
@@ -99,7 +101,7 @@ ns = length(state(env))
 na = length(action_space(env))
 
 # Q-network
-q_net = Chain(Dense(ns, 128, relu), Dense(128, 128, relu), Dense(128, na))
+q_net = Chain(Dense(ns, 128, relu), Dense(128, 128, relu), Dense(128, na)) |> f64   # Flux layers default to Float32
 
 agent = Agent(
     policy = QBasedPolicy(
@@ -122,7 +124,8 @@ agent = Agent(
     ),
     trajectory = CircularArraySARTTrajectory(
         capacity = 10_000,
-        state = Vector{Float32} => (ns,),
+        state = Vector{Float64} => (ns,),
+        reward = Float64 => ()            # the default reward trace is Float32
     )
 )
 
@@ -151,8 +154,8 @@ learner = DQNLearner(
 Proximal Policy Optimization with GAE:
 
 ```julia
-actor = Chain(Dense(ns, 64, tanh), Dense(64, 64, tanh), Dense(64, na))
-critic = Chain(Dense(ns, 64, tanh), Dense(64, 64, tanh), Dense(64, 1))
+actor = Chain(Dense(ns, 64, tanh), Dense(64, 64, tanh), Dense(64, na)) |> f64
+critic = Chain(Dense(ns, 64, tanh), Dense(64, 64, tanh), Dense(64, 1)) |> f64
 
 agent = Agent(
     policy = PPOPolicy(
@@ -167,7 +170,8 @@ agent = Agent(
         n_microbatches = 4,
         update_freq = 2048
     ),
-    trajectory = CircularArraySARTTrajectory(capacity = 2048)
+    trajectory = CircularArraySARTTrajectory(
+        capacity = 2048, state = Vector{Float64} => (ns,), reward = Float64 => ())
 )
 
 run(agent, env, StopAfterEpisode(1000))
@@ -190,7 +194,9 @@ agent = Agent(
         entropy_loss_weight = 0.01,  # Entropy bonus for exploration
         n_actors = 8                  # Parallel environments
     ),
-    trajectory = CircularArraySARTTrajectory(capacity = 128)
+    trajectory = CircularArraySARTTrajectory(      # one column per parallel environment
+        capacity = 128, state = Matrix{Float64} => (ns, 8), action = Vector{Int} => (8,),
+        reward = Vector{Float64} => (8,), terminal = Vector{Bool} => (8,))
 )
 ```
 
@@ -204,11 +210,11 @@ ns = length(state(env))
 na = 1  # Continuous action dimension
 
 # Actor (deterministic policy)
-behavior_actor = Chain(Dense(ns, 64, relu), Dense(64, 64, relu), Dense(64, na, tanh))
+behavior_actor = Chain(Dense(ns, 64, relu), Dense(64, 64, relu), Dense(64, na, tanh)) |> f64
 target_actor = deepcopy(behavior_actor)
 
 # Critic Q(s, a)
-behavior_critic = Chain(Dense(ns + na, 64, relu), Dense(64, 64, relu), Dense(64, 1))
+behavior_critic = Chain(Dense(ns + na, 64, relu), Dense(64, 64, relu), Dense(64, 1)) |> f64
 target_critic = deepcopy(behavior_critic)
 
 agent = Agent(
@@ -224,8 +230,9 @@ agent = Agent(
     ),
     trajectory = CircularArraySARTTrajectory(
         capacity = 100_000,
-        state = Vector{Float32} => (ns,),
-        action = Vector{Float32} => (na,)
+        state = Vector{Float64} => (ns,),
+        action = Vector{Float64} => (na,),
+        reward = Float64 => ()
     )
 )
 ```

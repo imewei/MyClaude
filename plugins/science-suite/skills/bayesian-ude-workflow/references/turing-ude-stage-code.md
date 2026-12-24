@@ -11,7 +11,7 @@ using OrdinaryDiffEq, Lux, ComponentArrays, Optimization, OptimizationOptimJL, S
 
 # Define the UDE: known physics + Lux neural correction
 nn = Chain(Dense(2, 16, tanh), Dense(16, 2))
-ps_init, st = Lux.setup(Random.default_rng(), nn)
+ps_init, st = f64(Lux.setup(Random.default_rng(), nn))   # Lux initializes in Float32; widen
 ps_ca = ComponentArray(ps_init)             # contiguous, AD-friendly packing
 
 function ude!(du, u, p, t)
@@ -61,7 +61,7 @@ using Turing
                 saveat = t_obs,
                 sensealg = ForwardDiffSensitivity())
     σ ~ truncated(Normal(0, 0.1), 0, Inf)
-    y_obs .~ Normal.(Array(sol), σ)
+    y_obs ~ product_distribution(Normal.(Array(sol), σ))
 end
 
 model = bayesian_ude(y_obs, t_obs, prob, p0)

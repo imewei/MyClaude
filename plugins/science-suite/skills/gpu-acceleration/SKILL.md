@@ -47,7 +47,7 @@ def gpu_kernel(x, y, out):
 
 ```julia
 using CUDA
-x_gpu = CUDA.rand(10000, 10000)
+x_gpu = CUDA.rand(Float64, 10000, 10000)   # without the type, CUDA.rand gives Float32
 y_gpu = x_gpu * x_gpu'
 result = Array(y_gpu)
 ```

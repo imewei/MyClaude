@@ -43,7 +43,6 @@ NeuralPDE consumes a `PDESystem` built with ModelingToolkit symbolic primitives:
 
 ```julia
 using NeuralPDE, Lux, ModelingToolkit, DomainSets, IntervalSets, Random
-import ModelingToolkit: Interval
 
 @parameters t x
 @variables u(..)
@@ -75,8 +74,11 @@ chain = Chain(Dense(2, 16, σ),
               Dense(16, 16, σ),
               Dense(16, 1))
 
-rng = Random.default_rng()
+using ComponentArrays
+
+rng = Xoshiro(42)
 ps_init, st = Lux.setup(rng, chain)
+ps_init = ComponentArray{Float64}(ps_init)    # Lux initializes in Float32; widen
 ```
 
 For systems of PDEs, pass a `Vector` of chains — one per dependent variable.
@@ -92,7 +94,7 @@ using QuasiMonteCarlo, Optimization, OptimizationOptimisers
 
 strategy = QuasiRandomTraining(256;                # 256 collocation points
                                sampling_alg = SobolSample())
-discretization = PhysicsInformedNN(chain, strategy)
+discretization = PhysicsInformedNN(chain, strategy; init_params = ps_init)    # without it: global RNG, unseeded
 
 prob = discretize(pde_system, discretization)
 result = solve(prob, OptimizationOptimisers.Adam(0.01); maxiters = 5000)
@@ -123,10 +125,10 @@ discretization = MOLFiniteDifference(
     [x => dx], t;
     approx_order    = 2,                # finite-difference order
     advection_scheme = UpwindScheme(),  # or WENOScheme() for shocks
-    grid_align       = CenterAlignedGrid(),
+    grid_align       = center_align,
 )
 prob = discretize(pde_system, discretization)
-sol  = solve(prob, Tsit5(), saveat = 0.1)
+sol  = solve(prob, saveat = 0.1)   # MethodOfLines can return a DAEProblem, which Tsit5 rejects
 ```
 
 This is much faster and more accurate than a PINN for routine 1D/2D problems. Use PINN only when MOL would require an impractical mesh. **For advection-dominated or hyperbolic PDEs**, switch the `advection_scheme` to `WENOScheme()` — vanilla central differences will introduce spurious oscillations near sharp fronts.
@@ -147,15 +149,22 @@ eq = Dt(u(t, x)) ~ α * Dxx(u(t, x))
 @named pde_system_inv = PDESystem(eq, bcs, domains, [t, x], [u(t, x)], [α]; initial_conditions = Dict(α => 0.1))
 
 # tx_obs: 2 × N matrix of (t, x) observation points (the network takes both); u_obs: 1 × N values
-# NeuralPDE 5.24 (checked in its source) calls additional_loss(phi, θ, p) with θ = network weights only and p = the PDE parameters;
-# other versions may differ. init_params is for Lux weights, so it is left at its default here.
+# Declare both `const` in a script: the default AD (Enzyme) errors on non-constant globals captured by additional_loss
+# With param_estim = true: pass the chain as a one-element vector, one per dependent variable.
+# additional_loss(phi, θ, p) then gets θ.u = weights of u's network and p = the PDE parameters.
 discretization = PhysicsInformedNN(
-    chain,
+    [chain],
     strategy;
-    additional_loss = (phi, θ, p) -> sum(abs2, phi(tx_obs, θ) .- u_obs),  # data term
+    init_params = [ps_init],                      # Float64, seeded
+    additional_loss = (phi, θ, p) -> sum(abs2, phi[1](tx_obs, θ.u) .- u_obs),  # data term
     param_estim = true
 )
 prob = discretize(pde_system_inv, discretization)
+
+using OptimizationOptimJL: BFGS
+# BFGS recovers α on synthetic data here; Adam(0.01) from the same start drove α negative
+result_inv = solve(prob, BFGS(); maxiters = 3000)
+α_fit = result_inv.original_sol[α]             # result_inv.u now holds the solution grid, not weights
 ```
 
 `additional_loss` adds a data-misfit term; `param_estim = true` exposes the symbolic parameters as trainable.
@@ -186,6 +195,8 @@ NeuralPDE.jl has no drop-in Python equivalent; JAX has no MTK-level symbolic PDE
 ```python
 import jax, jax.numpy as jnp
 from scipy.stats import qmc
+
+jax.config.update("jax_enable_x64", True)
 
 # QMC collocation (direct analog to Julia's SobolSample)
 X_colloc = jnp.asarray(qmc.Sobol(d=2, scramble=True, seed=0).random_base2(m=8))

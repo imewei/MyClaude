@@ -31,13 +31,27 @@ For advanced deep learning architectures, distributed training, and model optimi
 ### torch.compile and Mixed Precision
 ```python
 import torch
-from torch.cuda.amp import autocast, GradScaler
+
+torch.set_default_dtype(torch.float64)
 
 # Compile for 2-10x speedup
 model = YourModel()
 compiled_model = torch.compile(model)
 
-# Mixed precision training
+# Training step (float64)
+for batch in dataloader:
+    optimizer.zero_grad()
+    outputs = compiled_model(batch.inputs)
+    loss = criterion(outputs, batch.labels)
+    loss.backward()
+    optimizer.step()
+```
+
+Mixed precision is allowed for general ML; for a scientific model only with the user's explicit authorization for a named component, a float64 reference comparison and a disclosed error. It applies to a float32 model (autocast leaves float64 tensors alone):
+
+```python
+from torch.cuda.amp import autocast, GradScaler
+
 scaler = GradScaler()
 for batch in dataloader:
     optimizer.zero_grad()
@@ -66,6 +80,8 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
+torch.set_default_dtype(torch.float64)
+
 def train_ddp(rank, world_size):
     dist.init_process_group("nccl", rank=rank, world_size=world_size)
     model = DDP(YourModel().to(rank), device_ids=[rank])
@@ -90,7 +106,7 @@ def train_ddp(rank, world_size):
 ds_config = {
     "train_batch_size": 64,
     "zero_optimization": {"stage": 2, "offload_optimizer": {"device": "cpu"}},
-    "fp16": {"enabled": True, "initial_scale_power": 16}
+    "fp16": {"enabled": False, "initial_scale_power": 16}  # True only for general ML (see Precision above)
 }
 model_engine, optimizer, _, _ = deepspeed.initialize(model=model, config=ds_config)
 ```
@@ -160,7 +176,7 @@ model.print_trainable_parameters()  # Only 0.2% trainable!
 | Practice | Implementation |
 |----------|----------------|
 | torch.compile | Use on hot paths for 2-10x speedup |
-| Mixed precision | FP16/BF16 for 2-3x faster training |
+| Mixed precision | General ML only: FP16/BF16 for 2-3x faster training |
 | Gradient accumulation | Simulate larger batches on small GPUs |
 | DDP before FSDP | Start simple, scale complexity as needed |
 | Profile first | Use torch.profiler before optimizing |
@@ -177,7 +193,7 @@ model.print_trainable_parameters()  # Only 0.2% trainable!
 ## Checklist
 
 - [ ] torch.compile on model for inference
-- [ ] Mixed precision enabled
+- [ ] Precision float64, or reduced precision under the Precision condition above
 - [ ] DDP/FSDP for multi-GPU
 - [ ] Gradient checkpointing for large models
 - [ ] Learning rate warmup configured

@@ -75,6 +75,8 @@ import numpyro
 import numpyro.distributions as dist
 from numpyro.contrib.hsgp.approximation import hsgp_squared_exponential
 
+numpyro.enable_x64()
+
 def hawkes_hsgp(event_times, T_end, M=20):
     length = numpyro.sample("length", dist.LogNormal(0.0, 1.0))
     alpha  = numpyro.sample("alpha",  dist.HalfNormal(1.0))       # excitation scale

@@ -26,6 +26,8 @@ import jax.numpy as jnp
 import matplotlib.pyplot as plt
 import optax
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 
 def main():
     # Configuration

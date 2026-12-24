@@ -38,13 +38,13 @@ vals = svdvals(x)             # cuSOLVER SVD
 Move a Lux model to GPU:
 
 ```julia
-using Lux, CUDA
+using Lux, CUDA, cuDNN, Random   # Lux needs cuDNN too: with CUDA alone, gpu_device() warns and returns the CPU
 
 model = Chain(Dense(784, 256, relu), Dense(256, 10))
 ps, st = Lux.setup(Random.default_rng(), model)
 ps, st = f64(ps), f64(st)     # Lux initializes in Float32; widen
 
-dev = gpu_device()
+dev = gpu_device(Float64; force = true)   # error instead of CPU; the default precision is Float32 on CUDA
 ps_gpu = ps |> dev
 st_gpu = st |> dev
 x_gpu  = CUDA.rand(Float64, 784, 64)
@@ -107,7 +107,7 @@ end
 backend = get_backend(A)          # Auto-detect: CUDABackend, ROCBackend, etc.
 kernel! = ka_vector_add!(backend, 256)
 kernel!(C, A, B; ndrange=length(A))
-synchronize(backend)
+KernelAbstractions.synchronize(backend)   # CUDA.jl also exports synchronize: qualify it
 ```
 
 ### Backend Portability
@@ -128,7 +128,7 @@ Use shared memory for efficient parallel reductions:
 # Launch constraint: threads per block must be a power of two no larger than 256 (the buffer size);
 # a larger block indexes past shmem, a non-power-of-two block drops entries in the halving loop.
 function reduce_sum_kernel!(output, input, N)
-    shmem = @cuStaticSharedMem(Float64, 256)
+    shmem = CuStaticSharedArray(Float64, 256)
 
     tid = threadIdx().x
     gid = (blockIdx().x - 1) * blockDim().x + threadIdx().x
@@ -160,25 +160,25 @@ end
 | Type | API | Latency | Use Case |
 |------|-----|---------|----------|
 | Device | `CuArray(...)` | Lowest on GPU | Default GPU computation |
-| Unified | `cu(x; unified=true)` | Auto-migrate | Mixed CPU/GPU access |
-| Pinned | `CUDA.Mem.pin(x)` | Fast H2D/D2H | Staging for async transfers |
+| Unified | `CuArray{eltype(x),ndims(x),CUDA.UnifiedMemory}(x)` | Auto-migrate | Mixed CPU/GPU access |
+| Pinned | `CUDA.pin(x)` | Fast H2D/D2H | Staging for async transfers |
 | Async | Stream-ordered | Overlapped | Pipeline copy + compute |
 
-Stream-ordered memory operations:
+Each Julia task has its own CUDA stream, so separate tasks overlap without creating `CuStream` objects:
 
 ```julia
-s1 = CuStream()
-s2 = CuStream()
-
-# Overlap data transfer and computation
-CUDA.@sync begin
+# Overlap data transfer and computation. Base @sync waits for the tasks and rethrows their errors;
+# CUDA.@sync does neither.
+@sync begin
     @async begin
-        copyto!(d_a, h_a; stream=s1)
-        @cuda stream=s1 threads=256 blocks=blocks compute_kernel!(d_a, N)
+        copyto!(d_a, h_a)
+        @cuda threads=256 blocks=blocks compute_kernel!(d_a, N)
+        CUDA.synchronize()      # waits for this task's stream (qualified: KernelAbstractions also exports it)
     end
     @async begin
-        copyto!(d_b, h_b; stream=s2)
-        @cuda stream=s2 threads=256 blocks=blocks compute_kernel!(d_b, N)
+        copyto!(d_b, h_b)
+        @cuda threads=256 blocks=blocks compute_kernel!(d_b, N)
+        CUDA.synchronize()
     end
 end
 ```
@@ -190,15 +190,18 @@ Distribute work across multiple GPUs:
 ```julia
 using CUDA, NCCL
 
-ndevs = length(CUDA.devices())
-comms = NCCL.Communicators(ndevs)
+devs  = CUDA.devices()
+comms = NCCL.Communicators(devs)      # takes the devices, not their count
 
-@sync for (i, dev) in enumerate(CUDA.devices())
-    @async begin
-        CUDA.device!(dev)
-        sendbuf = CUDA.rand(Float64, 1024)
-        recvbuf = similar(sendbuf)
-        NCCL.Allreduce!(sendbuf, recvbuf, +, comms[i])
+bufs = map(collect(devs)) do dev
+    CUDA.device!(dev)                 # allocate each rank's buffers on its own GPU
+    send = CUDA.rand(Float64, 1024)
+    (send, similar(send))
+end
+
+NCCL.group() do                       # enqueue every rank of a collective together
+    for ((send, recv), comm) in zip(bufs, comms)
+        NCCL.Allreduce!(send, recv, +, comm)
     end
 end
 ```

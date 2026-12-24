@@ -18,7 +18,10 @@ Requirements:
 import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
+import numpy as np
 from jax_md import energy, quantity, simulate, space
+
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
 
 
 def main():
@@ -39,7 +42,7 @@ def main():
     print()
 
     # 1. Define simulation space (periodic boundary conditions)
-    displacement_fn, shift_fn = space.periodic(box_size=box_size)
+    displacement_fn, shift_fn = space.periodic(box_size)
 
     # 2. Define energy function (Lennard-Jones potential)
     energy_fn = energy.lennard_jones_pair(
@@ -48,11 +51,13 @@ def main():
 
     # 3. Initialize system
     key = jax.random.PRNGKey(0)
-    R = space.random_position(key, (N, 3), box_size=box_size)
+    # cubic lattice start: uniform random positions overlap and blow up LJ
+    side = int(np.ceil(N ** (1 / 3)))
+    R = (np.indices((side,) * 3).reshape(3, -1).T[:N] + 0.5) * (box_size / side)
 
     # 4. Create integrator (NVE ensemble - constant energy)
     init_fn, apply_fn = simulate.nve(energy_fn, shift_fn, dt=dt)
-    state = init_fn(key, R, mass=1.0)
+    state = init_fn(key, jnp.asarray(R), kT=1.0, mass=1.0)
 
     # JIT compile for performance
     @jax.jit
@@ -65,8 +70,10 @@ def main():
         state = step_fn(state)
 
         if (step + 1) % 200 == 0:
-            E = energy_fn(state.position)
-            T = quantity.temperature(state, kB=1.0)
+            E = energy_fn(state.position) + quantity.kinetic_energy(
+                momentum=state.momentum, mass=state.mass
+            )
+            T = quantity.temperature(momentum=state.momentum, mass=state.mass)
             print(
                 f"  Equilibration step {step + 1}/{n_equilibration}: "
                 f"E={E:.4f}, T={T:.4f}"
@@ -86,8 +93,10 @@ def main():
         if step % sample_every == 0:
             # Sample observables
             positions_trajectory.append(state.position)
-            E = energy_fn(state.position)
-            T = quantity.temperature(state, kB=1.0)
+            E = energy_fn(state.position) + quantity.kinetic_energy(
+                momentum=state.momentum, mass=state.mass
+            )
+            T = quantity.temperature(momentum=state.momentum, mass=state.mass)
             energies.append(E)
             temperatures.append(T)
 
@@ -224,7 +233,7 @@ def compute_rdf(positions, box_size, displacement_fn, n_bins=100, r_max=None):
     r_bins = (bins[:-1] + bins[1:]) / 2
     volume_shell = 4 * jnp.pi * r_bins**2 * dr
     number_density = N / box_size**3
-    ideal_count = number_density * volume_shell * N
+    ideal_count = number_density * volume_shell * N / 2  # hist counts i<j pairs
 
     rdf = hist / ideal_count
 

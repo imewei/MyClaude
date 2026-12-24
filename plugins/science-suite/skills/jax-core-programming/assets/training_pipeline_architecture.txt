@@ -220,7 +220,7 @@ MEMORY OPTIMIZATION STACK
 │  - 2-5x memory reduction                │
 └─────────────────────────────────────────┘
 
-↓ Apply Mixed Precision
+↓ Apply Mixed Precision (general ML; for a scientific model only with the user's explicit authorization for a named component, a float64 reference comparison and a disclosed error)
 
 ┌─────────────────────────────────────────┐
 │       Mixed Precision (BF16)            │  Memory: 20%
@@ -243,7 +243,7 @@ PERFORMANCE OPTIMIZATION CHECKLIST
 ✓ Use @jax.jit for all hot paths
 ✓ Use vmap for batch processing
 ✓ Enable XLA compilation cache
-✓ Use mixed precision (BF16/FP16)
+✓ Keep float64 for scientific models (BF16/FP16: general ML only)
 ✓ Apply gradient checkpointing for large models
 ✓ Shard across multiple devices when available
 ✓ Use async checkpointing (non-blocking)

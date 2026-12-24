@@ -112,6 +112,8 @@ Two-time memory is n_t² float64 values per q-bin; at n_t = 10⁴ it is 800 MB. 
 # illustrative, not run
 import jax, jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)
+
 @jax.jit
 def two_time_jax(frames):                      # frames (n_t, n_pix), float64 (widen detector counts on read)
     m = frames.mean(axis=1)

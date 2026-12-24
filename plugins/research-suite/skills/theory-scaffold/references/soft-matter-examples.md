@@ -95,4 +95,4 @@ Hubs for detail: `science-suite:statistical-physics-hub` (then physical-learning
 
 ## 4. Prototype stack
 
-JAX first: Diffrax for the fast relaxation and the slow dynamics, optax for the conventional-optimisation reference, NLSQ for relaxation fits, NumPyro with ArviZ diagnostics for uncertainty, explicit PRNG keys, a pinned environment. Julia alternative: SciML and Turing. See `science-suite:bayesian-inference` for the inference workflow.
+JAX first: Diffrax for the fast relaxation and the slow dynamics, optax for the conventional-optimisation reference, Optimistix for relaxation fits, NumPyro with ArviZ diagnostics for uncertainty, explicit PRNG keys, a pinned environment. Julia alternative: SciML and Turing. See `science-suite:bayesian-inference` for the inference workflow.

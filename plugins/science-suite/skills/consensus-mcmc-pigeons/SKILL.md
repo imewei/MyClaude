@@ -1,7 +1,7 @@
 ---
 name: consensus-mcmc-pigeons
 disable-model-invocation: true
-description: Sample multimodal posteriors with Pigeons.jl non-reversible parallel tempering. Use when NUTS chains fail to mix across modes, R-hat stays elevated, or the posterior is multimodal by construction (mixtures, weakly identified UDEs, label-switching). Also use when scaling MCMC across MPI ranks or threads. Use proactively when the user mentions consensus Monte Carlo, parallel tempering, NRPT, multimodal posterior, or Pigeons.
+description: Sample multimodal posteriors with Pigeons.jl non-reversible parallel tempering. Use when NUTS chains fail to mix across modes, R-hat stays elevated, or the posterior is multimodal by construction (mixtures, weakly identified UDEs, label-switching). Also use when scaling MCMC across MPI ranks or threads. Use proactively when the user mentions parallel tempering, NRPT, multimodal posterior, or Pigeons.
 ---
 
 # Consensus MCMC with Pigeons.jl
@@ -13,7 +13,7 @@ Non-Reversible Parallel Tempering (NRPT) for posteriors that defeat single-chain
 > | Flavor | Algorithm | When it helps | Where it lives |
 > |--------|-----------|---------------|-----------------|
 > | **Pigeons NRPT** (this skill) | Run `n_chains` tempered replicas of the *same* full-data posterior on one machine (or across MPI ranks); replicas swap non-reversibly along the temperature ladder. Cold chain samples the posterior. | Multimodal posteriors, weakly identified UDEs, label-switching, thin-neck posteriors. Data is not partitioned. | This skill. |
-> | **Scott-2016 Consensus Monte Carlo** (divide-and-conquer) | Shard the data into `K` pieces, run NUTS on each shard with a rescaled prior `p(θ)^{1/K}`, then combine the `K` sub-posteriors by weighted-average (or density-product) to approximate the full-data posterior. | Posterior is *unimodal* but the full dataset is too large to fit on one node; embarrassingly parallel is acceptable. | Not covered in depth here — the NumPyro / Turing `@model` is identical to the single-machine version; only the orchestration differs. Use `numpyro-core-mastery` + a thin sharding layer. |
+> | **Scott-2016 Consensus Monte Carlo** (divide-and-conquer) | Shard the data into `K` pieces, run NUTS on each shard with a rescaled prior `p(θ)^{1/K}`, then combine the `K` sub-posteriors by weighted-average (or density-product) to approximate the full-data posterior. | Posterior is *unimodal* but the full dataset is too large to fit on one node; embarrassingly parallel is acceptable. | [consensus-monte-carlo](../consensus-monte-carlo/SKILL.md) |
 >
 > These solve different problems. If your issue is multimodality or a bad posterior geometry, you want Pigeons. If your issue is data volume and the posterior is well-behaved, you want Scott-2016 divide-and-conquer. The rest of this skill is about Pigeons NRPT.
 
@@ -30,7 +30,7 @@ For multimodal Bayesian inference and parallel tempering workflows, delegate to:
 
 ## When to use Pigeons (symptom-driven)
 
-> **Version note**: this skill targets the `@bayes` env's **Pigeons DEV override** (PR #409, commit `4d981068`), paired with **DynamicPPL v0.40** -- not a released Pigeons version. A DEV branch's API can drift from the last tagged release, so verify against the installed `@bayes` environment rather than published Pigeons.jl docs if something doesn't match.
+> **Version note**: this skill targets a **Pigeons development build** (PR #409, commit `4d981068`), paired with **DynamicPPL v0.40** -- not a released Pigeons version. A DEV branch's API can drift from the last tagged release, so verify against the installed build rather than published Pigeons.jl docs if something doesn't match. See [Julia environments](../julia-language/references/julia-environments.md).
 
 Reach for Pigeons when one or more of these holds:
 
@@ -85,7 +85,7 @@ pt = pigeons(
 )
 ```
 
-This often improves the global communication barrier `Λ` by an order of magnitude on UDE-style posteriors and other ill-conditioned problems where the prior is wildly broader than the posterior. Combine with `n_chains` tuning until `Λ / n_chains` is small.
+This often improves the global communication barrier `Λ` by an order of magnitude on UDE-style posteriors and other ill-conditioned problems where the prior is wildly broader than the posterior. Combine with `n_chains` tuning until `Λ / n_chains` is small. Check round trips either way (`record = [round_trip]`, `Pigeons.n_round_trips(pt)`): on the [Bayesian PINN test case](../bayesian-pinn/references/pigeons-handoff.md) the variational reference alone gave none, while a fixed-prior leg plus a variational leg (`n_chains_variational`) gave the most.
 
 ### Advanced configuration (`Inputs`)
 

@@ -50,6 +50,8 @@ from numpyro.infer.hmc import hmc
 from numpyro.infer.util import initialize_model
 from numpyro.util import fori_collect
 
+numpyro.enable_x64()  # float64; the default is float32
+
 matplotlib.use("Agg")
 
 
@@ -121,11 +123,10 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="Stochastic Volatility Model")
     parser.add_argument("-n", "--num-samples", nargs="?", default=600, type=int)
     parser.add_argument("--num-warmup", nargs="?", default=600, type=int)
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     parser.add_argument(
         "--rng_seed", default=21, type=int, help="random number generator seed"
     )

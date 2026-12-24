@@ -25,7 +25,7 @@ For advanced numerical methods, solver selection, and stability analysis, delega
 | Problem Type | Stiffness | Recommended Solver (Julia) | Recommended Solver (Python) |
 |--------------|-----------|----------------------------|-----------------------------|
 | **General ODE** | Non-stiff | `Tsit5()`                 | `solve_ivp(method='RK45')` |
-| **Stiff ODE**   | Stiff     | `QNDF()` or `Rodas4()`    | `solve_ivp(method='BDF')`  |
+| **Stiff ODE**   | Stiff     | `QNDF()` (`OrdinaryDiffEqBDF`) or `Rodas4()`| `solve_ivp(method='BDF')`  |
 | **DAEs**        | Stiff     | `IDA()`                   | Reduce to an ODE first (`solve_ivp` expects `y' = f(t, y)`, e.g. `method='Radau'`), or use a residual-form solver such as `scikits.odes` |
 
 ### PDE
@@ -65,7 +65,11 @@ For advanced numerical methods, solver selection, and stability analysis, delega
 
 ### Differentiable MD (JAX-MD)
 ```python
+import jax
 from jax_md import space, energy, simulate
+
+jax.config.update("jax_enable_x64", True)
+
 displacement_fn, shift_fn = space.periodic(box_size=10.0)
 energy_fn = energy.lennard_jones_pair(displacement_fn)
 init_fn, apply_fn = simulate.nve(energy_fn, shift_fn, dt=0.005)
@@ -82,6 +86,7 @@ def solve_ode(f, t_span, y0, stiff=False):
 
 ```julia
 using DifferentialEquations
+using OrdinaryDiffEqBDF   # QNDF lives in this sub-package
 prob = ODEProblem(f, u0, tspan)
 alg = stiff ? QNDF() : Tsit5()
 solve(prob, alg; reltol=1e-6, abstol=1e-9)
@@ -92,8 +97,11 @@ solve(prob, alg; reltol=1e-6, abstol=1e-9)
 Use JAX for gradient-based optimization of physical parameters.
 
 ```python
+import jax
 import jax.numpy as jnp
 from jax import grad, jit
+
+jax.config.update("jax_enable_x64", True)
 
 @jit
 def potential_energy(params, positions):

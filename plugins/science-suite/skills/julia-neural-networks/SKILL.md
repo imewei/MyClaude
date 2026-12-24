@@ -25,7 +25,7 @@ For neural network training in Julia, delegate to:
 | AD compatibility | All backends | Zygote only |
 | Composability | High (pure functions) | Medium |
 | SciML integration | Native | Limited |
-| GPU transfer | Explicit `gpu_device()` | `gpu()` on model |
+| GPU transfer | Explicit `gpu_device(Float64)` | `gpu()` on model |
 | Recommended for | New projects, SciML | Legacy, quick prototyping |
 
 ## Lux.jl Training Loop
@@ -42,11 +42,11 @@ model = Chain(
 
 # Initialize parameters and state
 rng = Random.MersenneTwister(42)
-ps, st = Lux.setup(rng, model)
+ps, st = f64(Lux.setup(rng, model))    # Lux initializes in Float32; widen
 
-# Move to GPU
-using LuxCUDA
-gdev = gpu_device()
+# Move to GPU. Float64 keeps precision; the default calls CUDA.cu, which narrows to Float32
+using CUDA, cuDNN   # both: with CUDA alone, gpu_device() warns and returns the CPU
+gdev = gpu_device(Float64; force = true)
 ps = ps |> gdev
 st = st |> gdev
 
@@ -65,13 +65,15 @@ end
 
 # DataLoader loop
 train_loader = DataLoader((x_train, y_train); batchsize=64, shuffle=true)
-for epoch in 1:100
-    for (x_batch, y_batch) in train_loader
-        x_batch = x_batch |> gdev
-        y_batch = y_batch |> gdev
-        ps, st, opt_state, loss = train_step(model, ps, st, opt_state, x_batch, y_batch)
+
+# A function, not a top-level loop: in a script, a top-level `for` cannot reassign the globals `ps` and `st`
+function train(model, ps, st, opt_state, loader; epochs = 100)
+    for epoch in 1:epochs, (x_batch, y_batch) in loader
+        ps, st, opt_state, loss = train_step(model, ps, st, opt_state, gdev(x_batch), gdev(y_batch))
     end
+    return ps, st, opt_state
 end
+ps, st, opt_state = train(model, ps, st, opt_state, train_loader)
 ```
 
 ## Inference with Test Mode
@@ -88,7 +90,7 @@ y_pred, _ = model(x_test |> gdev, ps, st_test)  # same device as ps/st
 |-----------|--------------|----------|-------|
 | `Adam(lr)` | 1e-3 | Default choice | Good for most tasks |
 | `AdamW(lr; weight_decay)` | 1e-3 to 1e-4 | Regularized training | Decoupled weight decay |
-| `SGD(lr; momentum)` | 1e-2 to 1e-1 | Vision, fine-tuning | Better generalization |
+| `Momentum(lr, ρ)` (SGD with momentum) | 1e-2 to 1e-1 | Vision, fine-tuning | Better generalization |
 | `Lion(lr)` | 1e-4 | Memory-efficient | Sign-based updates |
 
 ### Learning Rate Schedules with ParameterSchedulers.jl
@@ -117,7 +119,7 @@ train_data, val_data = splitobs((X, Y); at=0.8, shuffle=true)
 train_loader = DataLoader(train_data; batchsize=32, shuffle=true, parallel=true)
 
 # Lazy transforms
-transformed = mapobs(x -> x ./ 255f0, X)
+transformed = mapobs(x -> x ./ 255.0, X)
 ```
 
 ## Loss Functions
@@ -132,13 +134,13 @@ loss_mse = MSELoss()                  # Regression
 loss_mae = MAELoss()                  # Robust regression
 
 # Huber loss
-loss_huber = HuberLoss(; delta=1.0f0)
+loss_huber = HuberLoss(; delta=1.0)
 
 # Custom focal loss for imbalanced classification
 # alpha: per-class weights (length = number of classes), y_true one-hot (classes x batch)
-function focal_loss(y_pred, y_true, alpha; gamma=2.0f0)
+function focal_loss(y_pred, y_true, alpha; gamma=2.0)
     p = softmax(y_pred)
-    ce = -y_true .* log.(p .+ 1f-8)
+    ce = -y_true .* log.(p .+ 1e-8)
     weight = alpha .* (1 .- p) .^ gamma   # alpha broadcasts along the class dimension
     return mean(sum(weight .* ce; dims=1))
 end
@@ -171,7 +173,7 @@ end
 | `model(x)` | `model(x, ps, st)` | Explicit params |
 | `params(model)` | `Lux.setup(rng, model)` | Returns `(ps, st)` |
 | `Flux.train!(loss, ps, data, opt)` | Manual loop with `Zygote.withgradient` | More control |
-| `gpu(model)` | `ps \|> gpu_device()` | Params only |
+| `gpu(model)` | `ps \|> gpu_device(Float64)` | Params only |
 | `@epochs N train!(...)` | `for epoch in 1:N` loop | Explicit loop |
 
 ## Anti-Patterns
@@ -180,7 +182,7 @@ end
 |-------------|---------|-----|
 | Mutating parameters in-place | Breaks AD | Use functional updates |
 | Forgetting `st` return | Stale BatchNorm stats | Always capture updated state |
-| `Float64` on GPU | 2x slower, 2x memory | Use `Float32` / `f32()` |
+| `Float32` on GPU via `f32()` or `cu(x)` | Narrows scientific data without an error | Keep `Float64` (`f64` on `ps`/`st`, `CuArray(x)`) and report the FP64 cost |
 | Not using `testmode` | Dropout active at inference | Call `Lux.testmode(st)` |
 | Loading full dataset to GPU | OOM | Use `DataLoader` with batches |
 | Ignoring gradient clipping | Exploding gradients | Use `OptimiserChain(ClipNorm(1.0), Adam())` |
@@ -189,7 +191,7 @@ end
 
 - [ ] Choose Lux.jl for new projects (explicit parameters, multi-AD support)
 - [ ] Initialize with explicit RNG seed for reproducibility
-- [ ] Use `Float32` for GPU training (`f32()` or `Float32.()`)
+- [ ] Keep `Float64` data, parameters and state on the GPU; narrow only with the user's explicit authorization
 - [ ] Set up `DataLoader` with appropriate batch size and shuffling
 - [ ] Select optimizer based on task (Adam default, AdamW for regularization)
 - [ ] Implement learning rate schedule with ParameterSchedulers.jl

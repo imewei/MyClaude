@@ -71,11 +71,11 @@ def model(K, ln_tau, tau, log_d=None):                 # K: (2n, J) kernel on a 
     numpyro.sample("obs", dist.Normal(jnp.log(scale * (K @ g)), sigma), obs=log_d)
 
 mcmc = MCMC(NUTS(model, target_accept_prob=0.9), num_warmup=1000, num_samples=1000, num_chains=4)
-mcmc.run(jax.random.PRNGKey(0), K, ln_tau, tau, log_d=jnp.log(d))
+mcmc.run(jax.random.PRNGKey(0), K, ln_tau, tau, log_d=jnp.log(d), extra_fields=("energy",))
 pp = Predictive(model, mcmc.get_samples())(jax.random.PRNGKey(1), K, ln_tau, tau)
 idata = az.from_numpyro(mcmc, posterior_predictive=pp, log_likelihood=True)   # 1.x default is log_likelihood=False
 print(az.summary(idata, var_names=["ell", "amp", "sigma", "strength", "eta0"]))
-az.plot_ppc_dist(idata)        # 1.x names: plot_ppc_dist, plot_loo_pit, plot_energy; there is no plot_ppc
+az.plot_ppc_dist(idata, var_names=["obs"])   # 1.x names: plot_ppc_dist, plot_loo_pit, plot_energy; there is no plot_ppc
 # model comparison across M or priors: az.compare({"a": idata_a, "b": idata_b}) (no ic= argument in 1.x)
 ```
 

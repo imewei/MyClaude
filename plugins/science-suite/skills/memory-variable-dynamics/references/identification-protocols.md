@@ -44,7 +44,7 @@ Measured example (`check_protocol_transfer`): a material with two modes (`τ = 1
 | Situation | Route |
 |---|---|
 | Linear, time-translation invariant | non-negative least squares on a fixed `τ` grid (memory features), then reduce to a few modes; integrated functionals first; see the SINDy neighbour §3 |
-| Few modes, nonlinear rates | ODE inside NLSQ with parameters `ln τ_i`, `ln g_i`, `ln a`; warm start from the linear fit; then NumPyro with ArviZ diagnostics (R-hat, ESS, BFMI) for uncertainty |
+| Few modes, nonlinear rates | ODE inside Optimistix least squares with parameters `ln τ_i`, `ln g_i`, `ln a`; warm start from the linear fit; then NumPyro with ArviZ diagnostics (R-hat, ESS, BFMI) for uncertainty |
 | Internal variable measured (scattering order parameter, spectroscopy band) | fit `z' = f(z, u)` directly, or SINDy with input-state cross terms (SINDy neighbour §2) |
 | Hidden variable, nonlinear | delay embedding of output and input lags, or an ODE model with the variable latent; choose by held-out protocol |
 | Hysterons | non-negative weights on a threshold grid with random-reversal input |

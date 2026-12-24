@@ -1,6 +1,6 @@
 # Sensitivity, Fisher information and profile likelihood
 
-Definitions, assumptions and procedures behind the decision table in [SKILL.md](../SKILL.md). Covariance recipes, Poisson counting statistics and Bayesian fits are in [uncertainty-and-bayesian-fits](../../data-analysis/references/uncertainty-and-bayesian-fits.md); the relaxation fits themselves are in [relaxation-fits](../../nlsq-core-mastery/references/relaxation-fits.md). Both only say "use profile likelihood where the covariance fails"; this file gives the procedure and the thresholds.
+Definitions, assumptions and procedures behind the decision table in [SKILL.md](../SKILL.md). Covariance recipes, Poisson counting statistics and Bayesian fits are in [uncertainty-and-bayesian-fits](../../data-analysis/references/uncertainty-and-bayesian-fits.md); the relaxation fits themselves are in [relaxation-fits](../../jax-optimization-pro/references/relaxation-fits.md). Both only say "use profile likelihood where the covariance fails"; this file gives the procedure and the thresholds.
 
 Every number below comes from `../scripts/stretched_exp_identifiability.py` (numpy + scipy, seeded, about 40 s; its assertions fail if a quoted claim stops holding). Data there: y = A exp[-(t/tau)^beta], A = 1, tau = 1, beta = 0.6, Gaussian noise sd 0.01, 40 log-spaced points, theta = (A, ln tau, beta). "Wide" window: 0.01 to 100 tau. "Short" window: 0.01 to 0.05 tau.
 

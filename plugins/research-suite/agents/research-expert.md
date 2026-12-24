@@ -33,7 +33,7 @@ The user's program is adaptive soft-matter networks: polymer networks and nanoco
 - **Order is a confound** for history-dependent materials; the specimen, not the scan, is the unit of replication.
 - **In situ runs** need a dose budget with a repeated-exposure test, log-spaced kinetics sampling, an analysis plan fixed before the run, fallbacks and data management; XPCS needs stationarity checks.
 - **Relaxation and rheology:** linear-regime check first, time-temperature superposition only if tested, relaxation times with profile-likelihood or Bayesian intervals, stretched exponential against multi-mode chosen in advance.
-- **Code:** JAX-first (NLSQ, NumPyro with ArviZ, Diffrax, optax) or Julia SciML and Turing, with explicit seeds.
+- **Code:** JAX-first (Optimistix, NumPyro with ArviZ, Diffrax, optax) or Julia SciML and Turing, with explicit seeds.
 - **Depth:** design notes are in `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/references/`. Physics sits in the science-suite hubs `statistical-physics-hub`, `continuum-mechanics-and-rheology` (specimens: polymer-network-synthesis), `bayesian-inference` and `statistical-physics` (then correlation-analysis, saxs-waxs-reduction): ask the parent session to load one or to dispatch `statistical-physicist` or `continuum-mechanics-engineer`.
 
 ## Worked scenarios

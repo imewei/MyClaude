@@ -1,6 +1,6 @@
 ---
 name: julia-language
-description: Meta-orchestrator for Julia language and ecosystem. Routes to multiple dispatch, type stability, and metaprogramming idioms, core patterns, packages, compilation, performance, testing, CI/CD, visualization, and interop skills. Use when writing Julia code, designing dispatch hierarchies or fixing type instability, creating, testing, documenting, or auditing a Julia package (Project.toml, Documenter, exports, precompilation, JET), profiling performance, setting up CI/CD, or building cross-language workflows. For SciML/DiffEq use sciml-and-diffeq; for Lux or GPU use julia-ml-and-dl.
+description: Meta-orchestrator for Julia language and ecosystem. Routes to multiple dispatch, type stability, and metaprogramming idioms, core patterns, packages, compilation, performance, testing, CI/CD, visualization, scientific data I/O, and interop skills. Use when writing Julia code, designing dispatch hierarchies or fixing type instability, creating, testing, documenting, or auditing a Julia package (Project.toml, Documenter, exports, precompilation, JET), profiling performance, setting up CI/CD, or building cross-language workflows. For SciML/DiffEq use sciml-and-diffeq; for Lux or GPU use julia-ml-and-dl.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -30,7 +30,7 @@ Core Julia idioms: multiple dispatch, type system, metaprogramming, and performa
 Idiomatic Julia: broadcasting, comprehensions, closures, and standard library usage.
 
 ### [Package Management](../package-management/SKILL.md)
-Pkg.jl workflows: environments, registries, Manifest.toml, and reproducible setups.
+Pkg.jl workflows: environments, registries, Manifest.toml, and reproducible setups. What `@sciml`, `@bayes`, `@pinn` and `@gnn` hold: [references/julia-environments.md](references/julia-environments.md).
 
 ### [Package Development Workflow](../package-development-workflow/SKILL.md)
 Creating and publishing packages: PkgTemplates.jl, documentation, versioning, and registration.
@@ -58,6 +58,9 @@ Multi-node Julia: Distributed.jl, MPI.jl, SLURM job management, and pmap/remotec
 
 ### [Interop Patterns](../interop-patterns/SKILL.md)
 PyCall.jl, RCall.jl, ccall, and cross-language data exchange.
+
+### [Julia Scientific Data](../julia-scientific-data/SKILL.md)
+CSV, Arrow, DataFrames, HDF5 and Zarr I/O, FFT/DSP and long-memory series, in Float64.
 
 ### [Ecosystem Selection](../ecosystem-selection/SKILL.md)
 Choosing the right Julia packages for a given domain or task.
@@ -136,6 +139,9 @@ What is the Julia task?
 |
 +-- CLI app, MCP server, or static rule checks?
 |   --> science-suite:creating-julia-app / science-suite:using-juliacheck
+|
++-- Load, save or process data (CSV/Arrow/HDF5/Zarr, FFT/DSP, long-memory series)?
+|   --> science-suite:julia-scientific-data
 |
 +-- Plotting / visualization?
 |   --> science-suite:visualization-patterns

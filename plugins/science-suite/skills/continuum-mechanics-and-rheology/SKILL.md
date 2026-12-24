@@ -25,7 +25,7 @@ Orchestrator for continuum-scale materials engineering. Routes problems to the a
 Weak-form formulation, mesh convergence, element selection, nonlinear solvers. For mesh-connectivity graph representations, see [Graph Theory](../graph-theory/SKILL.md).
 
 ### [Constitutive Equations](../constitutive-equations/SKILL.md)
-Linear/nonlinear viscoelasticity, hyperelastic models (Neo-Hookean, Mooney-Rivlin), Prony series fitting, relaxation/retardation-spectrum inversion and why it is non-unique, Kohlrausch, Havriliak-Negami and fractional forms, honest uncertainty on relaxation times (NLSQ, NumPyro), history-dependent models (thixotropy structure kinetics, Mullins-type softening, structure-variable networks), bond lifetime to relaxation time to modulus.
+Linear/nonlinear viscoelasticity, hyperelastic models (Neo-Hookean, Mooney-Rivlin), Prony series fitting, relaxation/retardation-spectrum inversion and why it is non-unique, Kohlrausch, Havriliak-Negami and fractional forms, honest uncertainty on relaxation times (Optimistix, NumPyro), history-dependent models (thixotropy structure kinetics, Mullins-type softening, structure-variable networks), bond lifetime to relaxation time to modulus.
 
 ### [DMA & Rheology](../dma-rheology/SKILL.md)
 Storage/loss modulus interpretation, oscillatory shear from SAOS to MAOS and LAOS (Lissajous curves, Fourier-transform rheology, intra-cycle elastic and viscous measures), amplitude sweeps and history, shear and extensional flow curves.
@@ -63,7 +63,7 @@ What is the continuum-mechanics task?
 |   --> science-suite:constitutive-equations
 |
 +-- Relaxation/retardation spectrum, Prony non-uniqueness, Kohlrausch/Havriliak-Negami/fractional
-|   form, uncertainty on relaxation times (NLSQ, NumPyro)?
+|   form, uncertainty on relaxation times (Optimistix, NumPyro)?
 |   --> science-suite:constitutive-equations
 |
 +-- History-dependent response: thixotropy, structure variable, Mullins-type softening,

@@ -79,7 +79,7 @@ using Turing, OrdinaryDiffEq, SciMLSensitivity
         Turing.@addlogprob! -Inf
         return
     end
-    y_obs .~ Normal.(Array(sol), σ)
+    y_obs ~ product_distribution(Normal.(Array(sol), σ))
 end
 ```
 
@@ -94,14 +94,14 @@ using Lux, ComponentArrays, Random
 using LinearAlgebra: I
 
 nn = Chain(Dense(2, 16, tanh), Dense(16, 2))
-ps_init, st = Lux.setup(Random.default_rng(), nn)
+ps_init, st = f64(Lux.setup(Random.default_rng(), nn))    # Lux initializes in Float32; widen
 
 @model function nn_regression(x, y, st)
     nn_dim = length(ComponentArray(ps_init))
     θ ~ MvNormal(zeros(nn_dim), I)                     # standard-normal prior: regularizes weights toward 0 (not flat)
     p = ComponentArray(θ, getaxes(ComponentArray(ps_init)))
     pred, _ = nn(x, p, st)
-    y .~ Normal.(vec(pred), 0.1)
+    y ~ product_distribution(Normal.(vec(pred), 0.1))
 end
 ```
 

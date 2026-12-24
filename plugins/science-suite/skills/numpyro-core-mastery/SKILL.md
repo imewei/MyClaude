@@ -6,6 +6,8 @@ description: Master NumPyro for production Bayesian inference, MCMC sampling (NU
 
 # NumPyro Core Mastery
 
+> **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error. In JAX, call `jax.config.update("jax_enable_x64", True)` (NumPyro: `numpyro.enable_x64()`) before any array is created: the default is float32.
+
 Production Bayesian inference with JAX-accelerated probabilistic programming.
 
 ## Expert Agents
@@ -38,6 +40,7 @@ For the Julia counterpart (Turing.jl) see `turing-model-design`. For multimodal 
 ```python
 import numpyro
 import numpyro.distributions as dist
+numpyro.enable_x64()                                   # float64; before any array is created
 
 def bayesian_regression(x, y=None):
     alpha = numpyro.sample('alpha', dist.Normal(0, 10))
@@ -71,8 +74,11 @@ def hierarchical_model(group_idx, n_groups, x, y=None):
 ## MCMC Inference
 
 ```python
+import jax
 from numpyro.infer import NUTS, MCMC, init_to_median
 import jax.random as random
+
+jax.config.update("jax_enable_x64", True)
 
 # Select a model from "Model Building" (also used by the SVI and Predictive examples below);
 # for hierarchical_model use functools.partial(hierarchical_model, group_idx, n_groups) with matching args.
@@ -82,7 +88,7 @@ model = bayesian_regression
 nuts_kernel = NUTS(model, target_accept_prob=0.8, max_tree_depth=10,
                    init_strategy=init_to_median())
 mcmc = MCMC(nuts_kernel, num_warmup=1000, num_samples=2000, num_chains=4)
-mcmc.run(random.PRNGKey(0), x, y)
+mcmc.run(random.PRNGKey(0), x, y, extra_fields=("energy",))
 
 # Check convergence
 mcmc.print_summary(prob=0.95)
@@ -98,9 +104,12 @@ print(f"Divergences: {extra['diverging'].sum()}")
 ## Variational Inference
 
 ```python
+import jax
 from numpyro.infer import SVI, Trace_ELBO
 from numpyro.infer.autoguide import AutoNormal, AutoMultivariateNormal
 import numpyro.optim as optim
+
+jax.config.update("jax_enable_x64", True)
 
 guide = AutoNormal(model)  # Factorized Gaussian
 svi = SVI(model, guide, optim.Adam(0.001), Trace_ELBO())
@@ -170,7 +179,10 @@ NumPyro is the default JAX PPL, but several neighboring libraries cover adjacent
 ## Predictive Distributions
 
 ```python
+import jax
 from numpyro.infer import Predictive
+
+jax.config.update("jax_enable_x64", True)
 
 # Prior predictive
 prior_pred = Predictive(model, num_samples=1000)
@@ -200,6 +212,10 @@ y_upper = jnp.percentile(ppc['obs'], 97.5, axis=0)
 ### Fixing Divergences
 
 ```python
+import numpyro
+
+numpyro.enable_x64()
+
 # 1. Increase target acceptance
 nuts = NUTS(model, target_accept_prob=0.95)
 
@@ -215,7 +231,7 @@ from numpyro.handlers import reparam
 from numpyro.infer.reparam import LocScaleReparam
 
 with reparam(config={'theta': LocScaleReparam()}):
-    mcmc.run(rng_key, x, y)
+    mcmc.run(rng_key, x, y, extra_fields=("energy",))
 ```
 
 ---
@@ -226,7 +242,7 @@ with reparam(config={'theta': LocScaleReparam()}):
 |----------|----------------|----------|
 | **Parallel Chains** | `MCMC(num_chains=4, chain_method='parallel')` | Standard production use |
 | **Vectorized Map** | `numpyro.plate('data', N)` | Independent data points |
-| **Pmap (Data)** | `pmap(lambda k: run_mcmc(k, data_shard))` | Distributed data (consensus) |
+| **Pmap (Data)** | `pmap(run_mcmc)(keys, shards)`, each shard under prior^(1/K), then recombine the K posteriors | Distributed data (consensus) |
 | **Pmap (Model)** | `jax.sharding` mesh | Large model parameter count |
 
 ## Best Practices

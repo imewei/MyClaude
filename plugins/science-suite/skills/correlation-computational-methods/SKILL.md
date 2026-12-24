@@ -155,6 +155,8 @@ def block_averaged_correlation(trajectory, block_size=10000, max_lag=1000):
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)
+
 @jax.jit
 def jax_autocorrelation(data):
     N = len(data)

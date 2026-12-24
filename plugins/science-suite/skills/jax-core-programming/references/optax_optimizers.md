@@ -13,7 +13,10 @@ Optax is JAX's gradient transformation library for optimization. It provides com
 Optax views optimizers as chains of gradient transformations:
 
 ```python
+import jax
 import optax
+
+jax.config.update("jax_enable_x64", True)
 
 # Adam = gradient clipping + scale by Adam statistics + weight decay
 optimizer = optax.chain(
@@ -30,6 +33,8 @@ optimizer = optax.chain(
 import jax
 import jax.numpy as jnp
 import optax
+
+jax.config.update("jax_enable_x64", True)
 
 # 1. Create optimizer
 optimizer = optax.adam(learning_rate=1e-3)
@@ -307,7 +312,7 @@ weight_decay = optax.add_decayed_weights(
 # Masked weight decay (exclude biases and norms)
 def weight_decay_mask(params):
     # Don't apply to bias and norm parameters
-    return jax.tree_map(
+    return jax.tree.map(
         lambda name: 'bias' not in name and 'norm' not in name,
         params
     )
@@ -397,7 +402,7 @@ def train_step(params, opt_state, batch):
         return loss * 2.0**15  # Scale loss
 
     grads = jax.grad(scaled_loss_fn)(params)
-    grads = jax.tree_map(lambda g: g / 2.0**15, grads)  # Unscale grads
+    grads = jax.tree.map(lambda g: g / 2.0**15, grads)  # Unscale grads
 
     updates, opt_state = optimizer.update(grads, opt_state)
     params = optax.apply_updates(params, updates)
@@ -449,6 +454,8 @@ optimizer = optax.multi_transform(
 import optax
 import jax
 import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
 
 # Setup
 model = create_model()
@@ -588,7 +595,7 @@ finetune_optimizer = optax.sgd(
 
 ```python
 def log_gradient_stats(grads):
-    flat_grads = jax.tree_leaves(grads)
+    flat_grads = jax.tree.leaves(grads)
     grad_norm = jnp.sqrt(sum(jnp.sum(g**2) for g in flat_grads))
     grad_mean = jnp.mean(jnp.array([jnp.mean(g) for g in flat_grads]))
     grad_std = jnp.std(jnp.array([jnp.std(g) for g in flat_grads]))
@@ -606,7 +613,7 @@ log_gradient_stats(grads)
 
 ```python
 def check_grads(grads):
-    for name, grad in jax.tree_leaves_with_path(grads):
+    for name, grad in jax.tree_util.tree_leaves_with_path(grads):
         if jnp.any(jnp.isnan(grad)) or jnp.any(jnp.isinf(grad)):
             print(f"NaN/Inf in gradient: {name}")
             return False

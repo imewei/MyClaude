@@ -102,7 +102,7 @@ print(f"G'_M={GM:.1f} G'_L={GL:.1f} S={(GL - GM) / GL:+.3f} | eta'_M={etaM:.2f} 
 
 1. Choose targets with honest errors: per-cycle `G'ₙ`, `G''ₙ` for n = 1, 3 (and 5 if above noise) at each (ω, γ₀); the spread over stationary cycles is the measurement error. Fit the SAOS limit and MAOS/LAOS data with one parameter set.
 2. Models with a structure variable (bound-fraction kinetics, strain-dependent breakage; see `science-suite:constitutive-equations`, `references/history-dependent-models.md`) have no closed-form harmonics. Integrate over start-up plus analysis cycles, discard the start-up, FFT the rest. In JAX this is Diffrax with an implicit solver (stiff when bond kinetics are fast) and a tight tolerance, since harmonic amplitudes of order 10⁻³ of the fundamental need a solver error far below that.
-3. Point estimate with NLSQ (signature and return in `science-suite:nlsq-core-mastery`); then sample with NumPyro and check R-hat, ESS and BFMI with ArviZ (`science-suite:numpyro-core-mastery`). Correlated parameters (rate constant and number density) are the norm: report the posterior of the derived quantities, not marginals of each.
+3. Point estimate with Optimistix least squares (`science-suite:jax-optimization-pro`); then sample with NumPyro and check R-hat, ESS and BFMI with ArviZ (`science-suite:numpyro-core-mastery`). Correlated parameters (rate constant and number density) are the norm: report the posterior of the derived quantities, not marginals of each.
 
 ```python
 # illustrative, not run: simulate() is a user-supplied differentiable forward model

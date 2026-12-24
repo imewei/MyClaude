@@ -38,6 +38,8 @@ from numpyro.handlers import reparam
 from numpyro.infer import MCMC, NUTS, Predictive
 from numpyro.infer.reparam import LocScaleReparam
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def model(dim=10):
     y = numpyro.sample("y", dist.Normal(0, 3))
@@ -137,14 +139,13 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(
         description="Non-centered reparameterization example"
     )
     parser.add_argument("-n", "--num-samples", nargs="?", default=1000, type=int)
     parser.add_argument("--num-warmup", nargs="?", default=1000, type=int)
     parser.add_argument("--num-chains", nargs="?", default=1, type=int)
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     args = parser.parse_args()
 
     numpyro.set_platform(args.device)

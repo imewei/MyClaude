@@ -14,6 +14,8 @@ import diffrax
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 # =============================================================================
 # Pattern 1: Basic SDE with VirtualBrownianTree
 # =============================================================================
@@ -230,6 +232,7 @@ def langevin_in_potential():
         y0=jnp.array(0.0),  # Start at barrier top
         args={"kT": 0.3, "gamma": 1.0},
         saveat=diffrax.SaveAt(ts=ts),
+        max_steps=20_000,  # fixed dt0 takes 10 000 steps; the default limit is 4096
     )
 
     # Count transitions between wells (|x| > 0.5 as threshold)

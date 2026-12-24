@@ -30,6 +30,8 @@ from numpyro.diagnostics import summary
 from numpyro.infer import MCMC, NUTS
 from scipy.special import expit
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 # regression model with continuous-valued outputs/responses
 def model_normal_likelihood(X, Y):
@@ -160,13 +162,12 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="Horseshoe regression example")
     parser.add_argument("-n", "--num-samples", nargs="?", default=2000, type=int)
     parser.add_argument("--num-warmup", nargs="?", default=1000, type=int)
     parser.add_argument("--num-chains", nargs="?", default=1, type=int)
     parser.add_argument("--num-data", nargs="?", default=100, type=int)
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     args = parser.parse_args()
 
     numpyro.set_platform(args.device)

@@ -38,8 +38,11 @@ where J is the Jacobian of the reaction kinetics and D = diag(D_u, D_v).
 ### JAX: Dispersion Relation Sweep
 
 ```python
+import jax
 import jax.numpy as jnp
 from jax import vmap, jit
+
+jax.config.update("jax_enable_x64", True)
 
 def dispersion(k, J, D):
     """Growth rate omega(k) for 2-component RD system."""
@@ -59,12 +62,12 @@ k_crit = k_vals[jnp.argmax(omega)]  # most unstable wavenumber
 ### Julia: Symbolic Turing Analysis
 
 ```julia
-using Symbolics
+using Symbolics, LinearAlgebra
 @variables k D_u D_v a b c d
 J = [a b; c d]
 D = Diagonal([D_u, D_v])
 M = J - D * k^2
-det_M = Symbolics.det(M)
+det_M = det(M)
 # Solve det_M == 0 for critical k
 ```
 
@@ -75,8 +78,11 @@ det_M = Symbolics.det(M)
 Two-species (U, V) with feed rate F and kill rate k on a 2D periodic grid:
 
 ```python
+import jax
 import jax.numpy as jnp
 from jax import jit
+
+jax.config.update("jax_enable_x64", True)
 
 def laplacian_2d(u, dx):
     """Periodic 2D Laplacian via nearest-neighbour finite differences."""
@@ -107,7 +113,8 @@ Replace the spatial Laplacian with the **graph Laplacian** L = D_deg - A, where 
 
 ```julia
 using Graphs, DifferentialEquations, LinearAlgebra, Random
-Random.seed!(0)  # explicit seed: graph rewiring and the initial noise below (illustrative, not run)
+using OrdinaryDiffEqStabilizedRK   # ROCK2 lives in this sub-package
+Random.seed!(0)  # explicit seed: graph rewiring and the initial noise below
 
 g = watts_strogatz(100, 4, 0.3)  # 100 nodes, rewiring prob 0.3
 A = Float64.(adjacency_matrix(g))
@@ -142,8 +149,11 @@ where N(u) is typically a cubic nonlinearity (e.g., -u^3 or quadratic-cubic). Th
 ### JAX: Pseudo-Spectral Semi-Implicit Step
 
 ```python
+import jax
 import jax.numpy as jnp
 from jax import jit
+
+jax.config.update("jax_enable_x64", True)
 
 @jit
 def swift_hohenberg_step(u_hat, dt, r, kx, ky):

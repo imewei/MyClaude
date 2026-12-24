@@ -1,6 +1,6 @@
 # Fitting GISAXS with a DWBA model: cuts, weights, order, identifiability, BornAgain
 
-How to fit once the model is chosen. Theory and conventions: [dwba-theory.md](dwba-theory.md). Weighted-fit mechanics, ln-parameters and robust losses: [relaxation-fits](../../nlsq-core-mastery/references/relaxation-fits.md). Series of frames (warm start forward and reverse): [insitu-series](../../correlation-experimental-data/references/insitu-series.md). Poisson errors through a reduction: [saxs-waxs-gisaxs-reduction](../../correlation-experimental-data/references/saxs-waxs-gisaxs-reduction.md).
+How to fit once the model is chosen. Theory and conventions: [dwba-theory.md](dwba-theory.md). Weighted-fit mechanics, ln-parameters and robust losses: [relaxation-fits](../../jax-optimization-pro/references/relaxation-fits.md). Series of frames (warm start forward and reverse): [insitu-series](../../correlation-experimental-data/references/insitu-series.md). Poisson errors through a reduction: [saxs-waxs-gisaxs-reduction](../../correlation-experimental-data/references/saxs-waxs-gisaxs-reduction.md).
 
 Labels: **established**, **heuristic**, **[verify]**, **computed** (asserted in `scripts/gisaxs_dwba_core.py`).
 

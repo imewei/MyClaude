@@ -41,7 +41,7 @@ Learned energy/force surrogates that replace classical force fields (Lennard-Jon
 
 | Package | Role |
 |---|---|
-| `ACEpotentials.jl` (v0.10.x, Julia 1.12) | Primary entry point for fitting ACE potentials; internally migrated to `EquivariantTensors.jl`; AtomsBase-integrated. |
+| `ACEpotentials.jl` (v0.10.x) | Primary entry point for fitting ACE potentials; internally migrated to `EquivariantTensors.jl`; AtomsBase-integrated. |
 | `ACE1.jl` | Legacy backend (ACEpotentials v0.6.x). Maintenance-only. Use v0.10 for new work. |
 | `PotentialLearning.jl` (CESMIX-MIT) | Data-centric fitting interface: DPP/kDPP active subsampling, PCA-ACE, linear basis potentials (`LBasisPotential`), metrics (MAE/MSE/RSQ). |
 | `Molly.jl` | Native Julia MD engine. Supports any potential implementing the `AtomsCalculators.jl` interface, CUDA/KernelAbstractions GPU, Float32/Float64, and differentiable MD as a first-class feature. |

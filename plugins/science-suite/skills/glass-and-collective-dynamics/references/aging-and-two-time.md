@@ -81,6 +81,7 @@ Fit the per-window `ln τ` values with shared μ and an excess-scatter term. A j
 import jax, jax.numpy as jnp
 import numpyro, numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS
+numpyro.enable_x64()                                   # float64; before any array is created
 
 def aging_model(tw, tau_hat, tau_se):
     ln_tau_ref = numpyro.sample("ln_tau_ref", dist.Normal(3.0, 3.0))
@@ -91,7 +92,7 @@ def aging_model(tw, tau_hat, tau_se):
                    obs=jnp.log(tau_hat))
 
 mcmc = MCMC(NUTS(aging_model), num_warmup=1000, num_samples=1000, num_chains=4)
-mcmc.run(jax.random.PRNGKey(0), tw, tau_hat, tau_se)
+mcmc.run(jax.random.PRNGKey(0), tw, tau_hat, tau_se, extra_fields=("energy",))
 # then ArviZ: R-hat, ESS, BFMI, divergences
 ```
 

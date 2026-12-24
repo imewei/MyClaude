@@ -20,6 +20,8 @@ import numpy as np
 import torch
 from torch import nn
 
+torch.set_default_dtype(torch.float64)  # build models after this import
+
 
 class ActivationHook:
     """Hook to capture activations from intermediate layers."""

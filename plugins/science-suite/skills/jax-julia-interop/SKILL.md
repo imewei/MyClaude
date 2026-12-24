@@ -1,7 +1,7 @@
 ---
 name: jax-julia-interop
 disable-model-invocation: true
-description: "Bridge JAX (Python) and Julia SciML ecosystems using PythonCall.jl and juliacall. Use when combining Julia continuation/DiffEq solvers with JAX vmap, calling Julia solvers from Python, or exchanging arrays between ecosystems. Note: the BifurcationKit examples below are blocked on Julia 1.12 (MiniQhull build failure) -- see bifurcation-analysis skill for the AUTO-07p alternative."
+description: "Bridge JAX (Python) and Julia SciML ecosystems using PythonCall.jl and juliacall. Use when combining Julia continuation/DiffEq solvers with JAX vmap, calling Julia solvers from Python, or exchanging arrays between ecosystems."
 ---
 
 # JAX-Julia Interop
@@ -13,7 +13,7 @@ Bridge JAX Python and Julia SciML ecosystems for hybrid scientific computing wor
 ## Expert Agents
 
 - **jax-pro** (`${CLAUDE_PLUGIN_ROOT}/agents/jax-pro.md`): JAX optimization, JIT compilation, vmap/pmap transformations
-- **julia-pro** (`${CLAUDE_PLUGIN_ROOT}/agents/julia-pro.md`): Julia SciML, DifferentialEquations.jl, AUTO-07p continuation (BifurcationKit blocked on Julia 1.12)
+- **julia-pro** (`${CLAUDE_PLUGIN_ROOT}/agents/julia-pro.md`): Julia SciML, DifferentialEquations.jl, BifurcationKit.jl continuation
 
 ---
 
@@ -21,29 +21,36 @@ Bridge JAX Python and Julia SciML ecosystems for hybrid scientific computing wor
 
 ### Python to Julia (juliacall)
 
-```python
-pip install juliacall
+```bash
+uv add juliacall
+# Reuse an existing Julia project. Set both variables together, before `import juliacall`;
+# the project must already contain a PythonCall version matching juliacall.
+export PYTHON_JULIACALL_EXE="$(julia -e 'print(joinpath(Sys.BINDIR, "julia"))')"
+export PYTHON_JULIACALL_PROJECT="/path/to/your/julia/project"   # holds your packages and PythonCall
 ```
 
 ```python
 from juliacall import Main as jl
 
-# Load Julia packages
-jl.seval("using BifurcationKit")
-jl.seval("using DifferentialEquations")
+jl.seval("using OrdinaryDiffEq")
+jl.seval("decay(u, p, t) = -p .* u")
 
 # Call Julia functions from Python
-result = jl.seval("solve(ODEProblem(f, u0, tspan, p), Tsit5())")
+sol = jl.seval("solve(ODEProblem(decay, [1.0], (0.0, 1.0), 2.0), Tsit5(); reltol=1e-10, abstol=1e-12)")
 ```
 
 ### Julia to Python (PythonCall.jl)
 
 ```julia
+# Use the uv environment instead of CondaPkg. Set both before `using PythonCall`.
+ENV["JULIA_CONDAPKG_BACKEND"] = "Null"
+ENV["JULIA_PYTHONCALL_EXE"] = abspath(".venv/bin/python")
+
 using PythonCall
 
 jax = pyimport("jax")
+jax.config.update("jax_enable_x64", true)    # before any array is created
 jnp = pyimport("jax.numpy")
-np  = pyimport("numpy")
 
 # Call JAX functions from Julia
 x = jnp.linspace(0, 1, 1000)
@@ -52,7 +59,8 @@ y = jnp.sin(x)
 
 ### Environment Management
 
-Use **CondaPkg.jl** for reproducible Python dependencies from Julia:
+Give each Python environment one owner. When Python drives, `uv` owns it (above). Only when Julia owns the
+Python environment, use **CondaPkg.jl**:
 
 ```julia
 using CondaPkg
@@ -61,7 +69,7 @@ CondaPkg.add("jaxlib")
 CondaPkg.add_pip("diffrax")
 ```
 
-This creates a `CondaPkg.toml` locked to exact versions, ensuring reproducibility.
+`CondaPkg.toml` records version constraints, not a lockfile; pin with `==` where results must reproduce.
 
 ---
 
@@ -77,7 +85,7 @@ np = pyimport("numpy")
 
 # Zero-copy: Julia and Python see the same memory
 py_arr = np.zeros(1000)
-jl_arr = pyconvert(Vector{Float64}, py_arr)  # shared memory
+jl_arr = PyArray(py_arr)    # a view: shares memory
 ```
 
 ### JAX Arrays Require Copy
@@ -86,8 +94,11 @@ JAX arrays live on device (GPU/TPU) and must be transferred to host first:
 
 ```python
 import numpy as np
+import jax
 import jax.numpy as jnp
 from juliacall import Main as jl
+
+jax.config.update("jax_enable_x64", True)
 
 # JAX -> NumPy -> Julia (requires copy)
 x_jax = jnp.ones((100, 100))
@@ -113,9 +124,10 @@ result_jax = jnp.array(result_np)  # host-to-device transfer
 
 ## Workflow Patterns
 
-### Pattern 1: Julia Bifurcation + JAX Dense Sweep
+### Pattern 1: Julia Critical Points + JAX Dense Sweep
 
-Julia BifurcationKit finds critical points, then JAX vmap sweeps densely around each.
+Julia locates where a branch loses stability, then JAX vmap sweeps densely around each point. This handles
+the trivial branch only; to follow branches use BifurcationKit.jl (see `bifurcation-analysis`).
 
 ```python
 from juliacall import Main as jl
@@ -123,24 +135,26 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-# Step 1: Julia finds bifurcation points
+jax.config.update("jax_enable_x64", True)  # before any array is created
+
+# Step 1: Julia finds where the largest Jacobian eigenvalue at u = 0 crosses zero
 jl.seval("""
-using BifurcationKit
+using ForwardDiff, LinearAlgebra
 
-function rhs(u, p, t)
-    x, y = u
-    mu = p[1]
-    return [mu*x - x^3, -y]
+rhs(u, mu) = [mu*u[1] - u[1]^3, -u[2]]
+lead(mu) = maximum(real, eigvals(ForwardDiff.jacobian(u -> rhs(u, mu), [0.0, 0.0])))
+
+function crossing(lo, hi; tol=1e-12)
+    lead(lo) * lead(hi) < 0 || error("no sign change on [lo, hi]")
+    while hi - lo > tol
+        mid = (lo + hi) / 2
+        lead(lo) * lead(mid) <= 0 ? (hi = mid) : (lo = mid)
+    end
+    return (lo + hi) / 2
 end
-
-prob = BifurcationProblem(rhs, [0.0, 0.0], [0.0],
-    (@lens _[1]); record_from_solution = (x, p) -> x[1])
-opts = ContinuationPar(p_min=-1.0, p_max=2.0, ds=0.01)
-br = continuation(prob, PALC(), opts)
 """)
 
-# Extract critical parameter values
-critical_params = np.array(jl.seval("[bp.param for bp in br.specialpoint]"))
+critical_params = np.array([jl.crossing(-1.0, 2.0)])
 
 # Step 2: JAX dense sweep around each critical point
 @jax.jit
@@ -167,6 +181,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from juliacall import Main as jl
+
+jax.config.update("jax_enable_x64", True)  # before any array is created
 
 # Step 1: JAX GPU simulation (coupled oscillator network)
 @jax.jit
@@ -196,7 +212,7 @@ lyapunov(ds, 10000)  # per map iteration; divide by dt = 0.01 for a rate per sim
 """))
 
 corr_dim = float(jl.seval("""
-correlationdimension(StateSpaceSet(traj'), 2:12)
+grassberger_proccacia_dim(StateSpaceSet(traj[:, 1:3]))  # rows are time points; 3 of the N coordinates. This network settles to a fixed point, so D_c ≈ 0
 """))
 ```
 
@@ -208,7 +224,8 @@ Julia ModelingToolkit defines a symbolic model; its equations are transcribed by
 # Step 1: Julia - symbolic model definition
 using ModelingToolkit
 
-@variables t x(t) y(t)
+@independent_variables t
+@variables x(t) y(t)
 @parameters alpha beta gamma delta
 D = Differential(t)
 
@@ -228,6 +245,8 @@ import jax.numpy as jnp
 from jax import grad, jit
 import optax
 import diffrax
+
+jax.config.update("jax_enable_x64", True)  # before any array is created
 
 def solve_ode(f, y0, ts, params):
     term = diffrax.ODETerm(lambda t, y, p: f(y, t, p))
@@ -271,7 +290,7 @@ for step in range(5000):
 | Memory doubling | JAX arrays require copy to host | Batch transfers; avoid per-element copies |
 | GIL blocking | Julia calls hold Python GIL | Use `@spawn` in Julia for long computations |
 | Float32 vs Float64 mismatch | JAX defaults to float32, Julia to Float64 | Enable x64 first (`jax.config.update("jax_enable_x64", True)`; without it `dtype=jnp.float64` is truncated to float32 with a warning), then set dtypes at boundaries: `jnp.array(x, dtype=jnp.float64)` |
-| CondaPkg vs pip conflicts | Mixed package managers | Use CondaPkg exclusively from Julia side, pip exclusively from Python side |
+| CondaPkg vs uv conflicts | Two managers for one Python | One owner per environment: `uv` when Python drives, CondaPkg only when Julia owns it |
 
 ---
 
@@ -279,7 +298,7 @@ for step in range(5000):
 
 | Task | Best Ecosystem | Reason |
 |------|---------------|--------|
-| Bifurcation continuation | Julia (AUTO-07p; BifurcationKit blocked on Julia 1.12) | Mature continuation algorithms, deflation |
+| Bifurcation continuation | Julia (BifurcationKit.jl) | Mature continuation algorithms, deflation |
 | Lyapunov spectrum | Julia (DynamicalSystems.jl) | Purpose-built, validated implementations |
 | Parameter sweep >10K points | JAX (vmap) | GPU-parallel vectorization |
 | Network simulation >1K nodes | JAX (jit + vmap) | GPU memory and SIMD parallelism |
@@ -292,7 +311,7 @@ for step in range(5000):
 - [ ] Verify Julia JIT warmup is complete before benchmarking interop performance
 - [ ] Confirm JAX arrays are converted to NumPy (`np.asarray`) before passing to Julia (device-to-host copy)
 - [ ] Enable JAX x64 and check that both sides are 64-bit at boundaries: JAX defaults to float32, Julia to Float64
-- [ ] Ensure CondaPkg.jl manages Python dependencies from Julia side for reproducibility
+- [ ] Ensure each Python environment has one owner (`uv.lock`, or CondaPkg when Julia owns it)
 - [ ] Validate zero-copy NumPy-Julia array sharing via `PythonCall.PyArray`
 - [ ] Test that batch transfers minimize per-element copy overhead for large arrays
 - [ ] Verify `juliacall` and `PythonCall.jl` versions are compatible

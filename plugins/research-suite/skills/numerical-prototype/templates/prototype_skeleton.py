@@ -19,6 +19,8 @@ import jax
 import jax.numpy as jnp
 from jax import Array
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 # --- Dtype policy ------------------------------------------------------------
 # float64 is the default. A narrower dtype needs the user's explicit authorization
 # for a named component, noted in a separate module-level comment.

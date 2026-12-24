@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: julia-neural-operator
+runs: 3
+execution:
+  prompt: "Train a Fourier neural operator in Julia with NeuralOperators.jl and Lux to map initial conditions to PDE solutions, and evaluate it on a finer grid."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:julia-ml-and-dl|sciml-and-diffeq|science-hub)"'
+    min: 1

@@ -15,7 +15,7 @@ For symbolic differential equation modeling with ModelingToolkit.jl, delegate to
 
 Symbolic modeling with automatic equation simplification.
 
-> **Version split across envs**: this repo runs two incompatible MTK generations. `@sciml` and `@bayes` pin **MTK v9 / Symbolics v6**. `@pinn` is isolated on **MTK v11 / Symbolics v7** (required by NeuralPDE). Code and API details below may not transfer as-is between the two -- check which env you're targeting before assuming an API surface.
+> **Version**: see [Julia environments](../julia-language/references/julia-environments.md) for where ModelingToolkit is installed. Code below uses the v11 API: `System` and `mtkcompile` replace `ODESystem` and `structural_simplify`.
 
 ---
 
@@ -24,16 +24,18 @@ Symbolic modeling with automatic equation simplification.
 ```julia
 using ModelingToolkit, DifferentialEquations
 
-@variables t x(t) y(t)
+@independent_variables t
+@variables x(t) y(t)
 @parameters α β
 D = Differential(t)
 
 eqs = [D(x) ~ α * x, D(y) ~ -β * y]
-@named sys = ODESystem(eqs, t)
-sys_simple = structural_simplify(sys)
+@named sys = System(eqs, t)
+sys_simple = mtkcompile(sys)
 
-prob = ODEProblem(sys_simple, [x => 1.0, y => 1.0],
-                  (0.0, 10.0), [α => 0.5, β => 0.3])
+# Initial conditions and parameter values go in one map
+prob = ODEProblem(sys_simple, [x => 1.0, y => 1.0, α => 0.5, β => 0.3],
+                  (0.0, 10.0))
 sol = solve(prob, Tsit5())
 ```
 
@@ -43,8 +45,8 @@ sol = solve(prob, Tsit5())
 
 | Feature | Benefit |
 |---------|---------|
-| Symbolic variables | @variables, @parameters |
-| Automatic simplification | structural_simplify() |
+| Symbolic variables | @independent_variables, @variables, @parameters |
+| Automatic simplification | mtkcompile() |
 | Code generation | Efficient numerical code |
 | Component-based | Reusable model parts |
 
@@ -55,7 +57,7 @@ sol = solve(prob, Tsit5())
 ```julia
 using ModelingToolkit
 
-@variables t
+@independent_variables t
 @variables x(t) y(t) z(t)           # State variables (time-dependent)
 @parameters α β γ δ                  # Constants (estimated or fixed)
 D = Differential(t)                   # First derivative operator
@@ -65,8 +67,9 @@ D2 = Differential(t)^2               # Second derivative operator
 ## DAE Systems (Differential-Algebraic)
 
 ```julia
-@variables t x(t) y(t) T(t)
-@parameters k cp
+@independent_variables t
+@variables x(t) y(t) T(t)
+@parameters k γ
 D = Differential(t)
 
 eqs = [
@@ -75,8 +78,8 @@ eqs = [
     0 ~ x + y + T - 1.0,            # Algebraic constraint (x, y, T: nondimensional fractions summing to 1)
 ]
 
-@named dae_sys = ODESystem(eqs, t)
-dae_simple = structural_simplify(dae_sys)  # Reduces DAE index automatically
+@named dae_sys = System(eqs, t)
+dae_simple = mtkcompile(dae_sys)  # Eliminates T; reduces DAE index when needed
 ```
 
 ## Component-Based Modeling
@@ -84,34 +87,36 @@ dae_simple = structural_simplify(dae_sys)  # Reduces DAE index automatically
 ```julia
 using ModelingToolkit
 
+@independent_variables t
+
 function Resistor(; name, R = 1.0)
-    @variables t v(t) i(t)
+    @variables v(t) i(t)
     @parameters R = R
     eqs = [v ~ R * i]
-    ODESystem(eqs, t, [v, i], [R]; name)
+    System(eqs, t, [v, i], [R]; name)
 end
 
 function Capacitor(; name, C = 1.0)
-    @variables t v(t) i(t)
+    @variables v(t) i(t)
     @parameters C = C
     D = Differential(t)
     eqs = [D(v) ~ i / C]
-    ODESystem(eqs, t, [v, i], [C]; name)
+    System(eqs, t, [v, i], [C]; name)
 end
 
 # Compose into a circuit
 @named resistor = Resistor(R = 100.0)
 @named capacitor = Capacitor(C = 1e-6)
 connections = [resistor.v ~ capacitor.v, resistor.i ~ -capacitor.i]
-@named circuit = ODESystem(connections, t, systems = [resistor, capacitor])
-circuit_simple = structural_simplify(circuit)
+@named circuit = System(connections, t, systems = [resistor, capacitor])
+circuit_simple = mtkcompile(circuit)
 ```
 
 ## Structural Simplification
 
 | Transformation | Effect |
 |----------------|--------|
-| `structural_simplify` | Eliminate algebraic variables, reduce DAE index |
+| `mtkcompile` | Eliminate algebraic variables, reduce DAE index |
 | `alias_elimination` | Remove trivially equal variables |
 | `tearing` | Solve for algebraic variables analytically |
 | `dae_index_lowering` | Convert high-index DAE to index-1 form |
@@ -119,14 +124,15 @@ circuit_simple = structural_simplify(circuit)
 ## Code Generation
 
 ```julia
+using OrdinaryDiffEqSDIRK   # TRBDF2 lives in this sub-package
 # Uses sys_simple from "Basic Pattern" (the x, y, α, β system), not the DAE or circuit systems
 u0 = [x => 1.0, y => 0.5]
 tspan = (0.0, 100.0)
 p = [α => 0.1, β => 0.05]
-prob = ODEProblem(sys_simple, u0, tspan, p)
+prob = ODEProblem(sys_simple, [u0; p], tspan)
 
 # ModelingToolkit auto-generates sparse Jacobian
-prob_sparse = ODEProblem(sys_simple, u0, tspan, p, jac = true, sparse = true)
+prob_sparse = ODEProblem(sys_simple, [u0; p], tspan; jac = true, sparse = true)
 sol = solve(prob_sparse, TRBDF2())  # Exploit sparsity for stiff systems
 ```
 
@@ -134,7 +140,7 @@ sol = solve(prob_sparse, TRBDF2())  # Exploit sparsity for stiff systems
 
 - [ ] Variables declared as functions of independent variable (`x(t)`)
 - [ ] Parameters separated from state variables
-- [ ] `structural_simplify` applied before problem construction
+- [ ] `mtkcompile` applied before problem construction
 - [ ] Sparse Jacobian enabled for systems with >10 equations
 - [ ] Component models tested independently before composition
 - [ ] Conservation laws verified in algebraic constraints

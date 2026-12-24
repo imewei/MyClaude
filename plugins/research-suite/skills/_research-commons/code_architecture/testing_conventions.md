@@ -39,6 +39,8 @@ import pytest
 from hypothesis import given, strategies as st
 from mymod.core import step, integrate
 
+jax.config.update("jax_enable_x64", True)
+
 
 @pytest.fixture
 def default_params():

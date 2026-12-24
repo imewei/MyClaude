@@ -1,7 +1,7 @@
 ---
 name: relaxation-spectrum-inference
 disable-model-invocation: true
-description: "Infers a relaxation spectrum or kinetic rates with honest uncertainty from rheology, DMA, creep or in situ time series: choosing discrete Maxwell modes, a continuous spectrum H(tau) or a parametric form (stretched exponential, Cole-Cole, Havriliak-Negami) from the data type and the question; Tikhonov or maximum-entropy regularisation versus a Bayesian prior; error models; Kramers-Kronig consistency; mode count by cross-validation; which moments to report; A to B to C kinetics. Use for \"relaxation spectrum\", \"how many Maxwell modes\", \"regularised inversion of G' and G''\", \"Bayesian spectrum\". Ridges in tau and beta go to parameter-identifiability; the point fit to nlsq-core-mastery."
+description: "Infers a relaxation spectrum or kinetic rates with honest uncertainty from rheology, DMA, creep or in situ time series: choosing discrete Maxwell modes, a continuous spectrum H(tau) or a parametric form (stretched exponential, Cole-Cole, Havriliak-Negami) from the data type and the question; Tikhonov or maximum-entropy regularisation versus a Bayesian prior; error models; Kramers-Kronig consistency; mode count by cross-validation; which moments to report; A to B to C kinetics. Use for \"relaxation spectrum\", \"how many Maxwell modes\", \"regularised inversion of G' and G''\", \"Bayesian spectrum\". Ridges in tau and beta go to parameter-identifiability; the point fit to jax-optimization-pro."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -21,7 +21,7 @@ Workflow for going from relaxation, oscillatory, creep or kinetics data to a spe
 
 ## Scope Boundary
 
-Covered: representation choice, regularisation against a prior, error model, data checks, mode count, what to report, multi-step kinetics. Elsewhere: the point fit and `pcov` ([nlsq-core-mastery](../nlsq-core-mastery/references/relaxation-fits.md)); whether a parameter is determined, ridges, window effects ([parameter-identifiability](../parameter-identifiability/SKILL.md), [relaxation-identifiability](../parameter-identifiability/references/relaxation-identifiability.md)); LVE limit and SAOS against LAOS ([dma-rheology](../dma-rheology/SKILL.md)); master curves ([harmonic-response-superposition](../harmonic-response-superposition/SKILL.md)); sampler convergence ([mcmc-diagnostics](../mcmc-diagnostics/SKILL.md)); bond-lifetime meaning ([transient-networks-and-can](../transient-networks-and-can/SKILL.md)).
+Covered: representation choice, regularisation against a prior, error model, data checks, mode count, what to report, multi-step kinetics. Elsewhere: the point fit and `pcov` ([relaxation-fits](../jax-optimization-pro/references/relaxation-fits.md)); whether a parameter is determined, ridges, window effects ([parameter-identifiability](../parameter-identifiability/SKILL.md), [relaxation-identifiability](../parameter-identifiability/references/relaxation-identifiability.md)); LVE limit and SAOS against LAOS ([dma-rheology](../dma-rheology/SKILL.md)); master curves ([harmonic-response-superposition](../harmonic-response-superposition/SKILL.md)); sampler convergence ([mcmc-diagnostics](../mcmc-diagnostics/SKILL.md)); bond-lifetime meaning ([transient-networks-and-can](../transient-networks-and-can/SKILL.md)).
 
 ## Pick the representation
 

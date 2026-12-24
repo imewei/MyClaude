@@ -63,6 +63,8 @@ from numpyro.handlers import mask
 from numpyro.infer import HMC, MCMC, NUTS
 from numpyro.ops.indexing import Vindex
 
+numpyro.enable_x64()  # float64; the default is float32
+
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
@@ -338,6 +340,7 @@ def main(args):
 
     _, fetch = load_dataset(JSB_CHORALES, split="train", shuffle=False)
     lengths, sequences = fetch()
+    sequences = jnp.asarray(sequences, dtype=jnp.int64)  # the loader returns int32
     if args.num_sequences:
         sequences = sequences[0 : args.num_sequences]
         lengths = lengths[0 : args.num_sequences]
@@ -372,7 +375,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="HMC for HMMs")
     parser.add_argument(
         "-m",
@@ -388,11 +390,10 @@ if __name__ == "__main__":
     parser.add_argument("--kernel", default="nuts", type=str)
     parser.add_argument("--num-warmup", nargs="?", default=500, type=int)
     parser.add_argument("--num-chains", nargs="?", default=1, type=int)
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
 
     args = parser.parse_args()
 
-    numpyro.enable_x64()  # int64 state arrays and float64 sampling
     numpyro.set_platform(args.device)
     numpyro.set_host_device_count(args.num_chains)
 

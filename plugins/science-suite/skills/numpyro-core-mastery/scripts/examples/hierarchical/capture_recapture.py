@@ -53,6 +53,8 @@ from numpyro.examples.datasets import DIPPER_VOLE, load_dataset
 from numpyro.infer import HMC, MCMC, NUTS
 from numpyro.infer.reparam import LocScaleReparam
 
+numpyro.enable_x64()  # float64; the default is float32
+
 # %%
 # Our first and simplest CJS model variant only has two continuous
 # (scalar) latent random variables: i) the survival probability phi;
@@ -330,7 +332,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(
         description="CJS capture-recapture model for ecological data"
     )
@@ -352,5 +353,4 @@ if __name__ == "__main__":
         "--algo", default="NUTS", type=str, help='whether to run "NUTS" or "HMC"'
     )
     args = parser.parse_args()
-    numpyro.enable_x64()  # int64 state arrays and float64 sampling
     main(args)

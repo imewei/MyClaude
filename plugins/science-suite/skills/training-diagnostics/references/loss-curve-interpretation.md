@@ -1,5 +1,7 @@
 # Loss Curve Interpretation Guide
 
+> **Precision.** Call `torch.set_default_dtype(torch.float64)` before building modules or tensors. Fragments without imports assume it.
+
 Comprehensive guide to understanding training and validation loss curves, identifying pathologies, and taking corrective action.
 
 ---
@@ -117,7 +119,10 @@ Loss
 
 3. **Data Augmentation**
    ```python
+   import torch
    from torchvision import transforms
+
+   torch.set_default_dtype(torch.float64)
 
    transform = transforms.Compose([
        transforms.RandomHorizontalFlip(),

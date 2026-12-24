@@ -43,6 +43,8 @@ from jax.scipy.special import logsumexp
 from numpyro.infer import MCMC, NUTS
 from scipy.stats import gaussian_kde
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def simulate_data(
     rng_key, num_categories, num_words, num_supervised_data, num_unsupervised_data
@@ -259,7 +261,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="Semi-supervised Hidden Markov Model")
     parser.add_argument("--num-categories", default=3, type=int)
     parser.add_argument("--num-words", default=10, type=int)
@@ -269,7 +270,7 @@ if __name__ == "__main__":
     parser.add_argument("--num-warmup", nargs="?", default=500, type=int)
     parser.add_argument("--num-chains", nargs="?", default=1, type=int)
     parser.add_argument("--unroll-loop", action="store_true")
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     args = parser.parse_args()
 
     numpyro.set_platform(args.device)

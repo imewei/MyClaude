@@ -1,5 +1,7 @@
 # Training Diagnostics Scripts
 
+> **Precision.** Call `torch.set_default_dtype(torch.float64)` before building modules or tensors. Fragments without imports assume it.
+
 Practical Python tools for diagnosing neural network training issues.
 
 ## Available Scripts
@@ -283,6 +285,8 @@ from torch.utils.data import DataLoader
 
 from diagnose_gradients import compute_gradient_stats, diagnose_gradient_pathology
 from analyze_activations import register_activation_hooks, analyze_activation_statistics
+
+torch.set_default_dtype(torch.float64)
 
 # Setup
 model = YourModel()

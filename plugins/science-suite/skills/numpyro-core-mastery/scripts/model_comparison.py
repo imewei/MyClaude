@@ -1,47 +1,37 @@
 #!/usr/bin/env python3
-"""Model comparison using WAIC and LOO."""
+"""Model comparison using PSIS-LOO (ArviZ >= 1.0, which no longer provides WAIC)."""
 
-from numpyro.diagnostics import loo, waic
+import arviz as az
+import numpyro
+from numpyro.infer import log_likelihood
+
+numpyro.enable_x64()  # float64; the default is float32
 
 
 def compare_models(models_dict, data_x, data_y):
     """
-    Compare multiple models using WAIC and LOO.
+    Rank models by expected log pointwise predictive density (higher is better).
 
     Args:
-        models_dict: {name: (model_fn, posterior_samples)}
+        models_dict: {name: (model_fn, posterior_samples)}, each model called as model(x, y)
         data_x: Input data
         data_y: Output data
 
     Returns:
-        dict: Comparison results
+        pandas.DataFrame: the ArviZ comparison table, best model first.
+        Check for Pareto-k warnings before trusting the ranking.
     """
-    results = {}
-
-    print("Model Comparison")
-    print("=" * 60)
-
+    traces = {}
     for name, (model, samples) in models_dict.items():
-        # WAIC
-        waic_result = waic(model, samples, data_x, data_y)
-        # LOO
-        loo_result = loo(model, samples, data_x, data_y)
+        log_lik = log_likelihood(model, samples, data_x, data_y)
+        traces[name] = az.from_dict(
+            {
+                # flat samples are treated as one chain
+                "posterior": {k: v[None] for k, v in samples.items()},
+                "log_likelihood": {k: v[None] for k, v in log_lik.items()},
+            }
+        )
 
-        results[name] = {
-            "waic": waic_result.waic,
-            "waic_se": waic_result.waic_se,
-            "loo": loo_result.loo,
-            "loo_se": loo_result.loo_se,
-        }
-
-        print(f"\n{name}:")
-        print(f"  WAIC: {waic_result.waic:.2f} ± {waic_result.waic_se:.2f}")
-        print(f"  LOO:  {loo_result.loo:.2f} ± {loo_result.loo_se:.2f}")
-
-    # Best model (lowest LOO)
-    best_model = min(results.items(), key=lambda x: x[1]["loo"])
-    print(f"\n{'=' * 60}")
-    print(f"Best model: {best_model[0]} (LOO={best_model[1]['loo']:.2f})")
-    print("=" * 60)
-
-    return results
+    table = az.compare(traces, round_to="none")  # the default rounds the returned values
+    print(table)
+    return table

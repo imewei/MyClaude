@@ -11,6 +11,8 @@ from jax.experimental import mesh_utils
 from jax.sharding import Mesh, NamedSharding
 from jax.sharding import PartitionSpec as P
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 
 def example_multi_device_scaling():
     """Complete multi-device scaling example"""

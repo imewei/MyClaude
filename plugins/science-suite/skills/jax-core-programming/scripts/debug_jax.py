@@ -11,6 +11,8 @@ from typing import Any
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 
 def check_nan_inf(x: Any, name: str = "tensor") -> bool:
     """
@@ -30,7 +32,7 @@ def check_nan_inf(x: Any, name: str = "tensor") -> bool:
         return has_nan, has_inf
 
     # Handle pytrees
-    leaves = jax.tree_leaves(x)
+    leaves = jax.tree.leaves(x)
     for i, leaf in enumerate(leaves):
         has_nan, has_inf = check_array(leaf)
         if has_nan or has_inf:
@@ -187,7 +189,7 @@ def check_gradient_flow(loss_fn: Callable, params: Any, *args, **kwargs):
             print("    ⚠ Zero gradient (no gradient flow)")
 
     # Check all parameters
-    jax.tree_map_with_path(check_param, grads)
+    jax.tree_util.tree_map_with_path(check_param, grads)
 
 
 def monitor_training_step(train_step_fn: Callable, params: Any, batch: Any):
@@ -251,7 +253,7 @@ def check_device_placement(pytree: Any):
         devices = arr.devices()
         print(f"{'.'.join(map(str, path))}: {[str(d) for d in devices]}")
 
-    jax.tree_map_with_path(check_array, pytree)
+    jax.tree_util.tree_map_with_path(check_array, pytree)
 
 
 # Example usage
@@ -271,7 +273,7 @@ if __name__ == "__main__":
     print("\n2. PyTree Structure")
     params = {
         "layer1": {"w": jnp.ones((10, 5)), "b": jnp.zeros(10)},
-        "layer2": {"w": jnp.ones((10, 3)), "b": jnp.zeros(3)},
+        "layer2": {"w": jnp.ones((3, 10)), "b": jnp.zeros(3)},
     }
     print_pytree_structure(params, "model_params")
 

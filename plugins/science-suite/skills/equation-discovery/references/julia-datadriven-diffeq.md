@@ -5,7 +5,7 @@
 ## Basic Usage
 
 ```julia
-using DataDrivenDiffEq, ModelingToolkit
+using DataDrivenDiffEq, DataDrivenSparse, ModelingToolkit
 
 # Define symbolic variables
 @variables x y
@@ -16,12 +16,12 @@ basis = Basis(polynomial_basis([x, y], 3), [x, y])
 # Create problem from data
 prob = DataDrivenProblem(X, DX=DX)  # X: state data, DX: derivative data
 
-# Solve with STLSQ sparse regression
-result = solve(prob, basis, STLSQ(threshold=0.1))
+# Solve with STLSQ sparse regression (threshold is positional)
+result = solve(prob, basis, STLSQ(0.1))
 
 # Extract discovered equations
-system = result.basis        # Symbolic equations
-coefficients = result.coeff  # Sparse coefficient matrix
+system = get_basis(result)                   # Symbolic equations
+coefficients = get_parameter_values(system)  # Fitted coefficients, ordered as parameters(system)
 ```
 
 ## Custom Library Functions
@@ -52,14 +52,14 @@ custom_basis = Basis(
 ## Thresholding Algorithms
 
 ```julia
-# STLSQ — default for clean data
-result_stlsq = solve(prob, basis, STLSQ(threshold=0.1))
+# STLSQ(threshold) — default for clean data
+result_stlsq = solve(prob, basis, STLSQ(0.1))
 
-# SR3 — noisy data
-result_sr3 = solve(prob, basis, SR3(threshold=0.05, relaxation=1.0))
+# SR3(threshold, relaxation) — noisy data
+result_sr3 = solve(prob, basis, SR3(0.05, 1.0))
 
-# ADMM — constrained
-result_admm = solve(prob, basis, ADMM(threshold=0.1, rho=1.0))
+# ADMM(threshold, rho) — constrained
+result_admm = solve(prob, basis, ADMM(0.1, 1.0))
 ```
 
 See the SKILL.md thresholding table for when to pick each algorithm.
@@ -70,17 +70,15 @@ For dynamics that cannot be written as explicit `dX/dt = f(X)` (e.g., implicit O
 
 ```julia
 # Implicit formulation: F(X, dX/dt) = 0
-# Augment library with derivative terms
+# Augment library with derivative terms; `implicits` marks them as the measured targets
 @variables x dx
 
-implicit_basis = Basis(
-    vcat(polynomial_basis([x, dx], 3), [sin(x) * dx, x^2 * dx]),
-    [x, dx]
-)
+h = polynomial_basis([x], 3)
+implicit_basis = Basis(vcat(h, h .* dx), [x], implicits = [dx])
 
-# Solve with implicit flag
+# Solve with an implicit optimizer
 prob_implicit = DataDrivenProblem(X, DX=DX)
-result = solve(prob_implicit, implicit_basis, ImplicitOptimizer(STLSQ(threshold=0.1)))
+result = solve(prob_implicit, implicit_basis, ImplicitOptimizer(STLSQ(0.1)))
 ```
 
 ## DifferentialEquations.jl Integration
@@ -88,20 +86,20 @@ result = solve(prob_implicit, implicit_basis, ImplicitOptimizer(STLSQ(threshold=
 Discover-simulate-validate loop:
 
 ```julia
-using DifferentialEquations, DataDrivenDiffEq, ModelingToolkit
+using DifferentialEquations, DataDrivenDiffEq, DataDrivenSparse, ModelingToolkit, LinearAlgebra
 
 # 1. Discover equations from data
-result = solve(prob, basis, STLSQ(threshold=0.1))
+result = solve(prob, basis, STLSQ(0.1))
 
-# 2. Convert to ODESystem for simulation
-@named discovered_sys = ODESystem(result.basis)
+# 2. The solution's Basis is a callable right-hand side with fitted parameters
+discovered = get_basis(result)
 
 # 3. Simulate discovered model
-ode_prob = ODEProblem(discovered_sys, u0, tspan)
+ode_prob = ODEProblem(discovered, u0, tspan, get_parameter_values(discovered))
 sol = solve(ode_prob, Tsit5())
 
 # 4. Validate: compare simulation vs held-out data
-error = norm(sol(t_test) .- X_test) / norm(X_test)
+error = norm(Array(sol(t_test)) .- X_test) / norm(X_test)
 ```
 
 > **Rule:** Always validate on held-out data not used in the SINDy fit. In-sample error is misleading for sparse models.
@@ -112,9 +110,9 @@ error = norm(sol(t_test) .- X_test) / norm(X_test)
 # Pareto front sweep over thresholds
 thresholds = [0.01, 0.05, 0.1, 0.2, 0.5]
 for thresh in thresholds
-    res = solve(prob_train, basis, STLSQ(threshold=thresh))
+    res = solve(prob_train, basis, STLSQ(thresh))
     err = validate_on_test(res, X_test, t_test)
-    n_terms = count(!iszero, res.coeff)
+    n_terms = count(!iszero, get_parameter_values(get_basis(res)))
     println("Threshold=$thresh, Terms=$n_terms, Error=$err")
 end
 ```

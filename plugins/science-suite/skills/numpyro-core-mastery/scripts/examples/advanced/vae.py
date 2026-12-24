@@ -22,6 +22,8 @@ from numpyro import optim
 from numpyro.examples.datasets import MNIST, load_dataset
 from numpyro.infer import SVI, Trace_ELBO
 
+numpyro.enable_x64()  # float64; the default is float32
+
 RESULTS_DIR = os.path.abspath(
     os.path.join(os.path.dirname(inspect.getfile(lambda: None)), ".results")
 )
@@ -70,7 +72,8 @@ def guide(batch, hidden_dim=400, z_dim=100):
 
 @jit
 def binarize(rng_key, batch):
-    return random.bernoulli(rng_key, batch).astype(batch.dtype)
+    # MNIST pixels load as float32
+    return random.bernoulli(rng_key, batch).astype(jnp.float64)
 
 
 def main(args):
@@ -119,7 +122,7 @@ def main(args):
         return loss
 
     def reconstruct_img(epoch, rng_key):
-        img = test_fetch(0, test_idx)[0][0]
+        img = test_fetch(0, test_idx)[0][0].astype(jnp.float64)
         plt.imsave(
             os.path.join(RESULTS_DIR, f"original_epoch={epoch}.png"),
             img,
@@ -156,7 +159,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="parse args")
     parser.add_argument(
         "-n", "--num-epochs", default=15, type=int, help="number of training epochs"

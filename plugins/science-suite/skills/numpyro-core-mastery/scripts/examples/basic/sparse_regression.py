@@ -34,6 +34,8 @@ from jax import random, vmap
 from jax.scipy.linalg import cho_factor, cho_solve, solve_triangular
 from numpyro.infer import MCMC, NUTS
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def dot(X, Z):
     return jnp.dot(X, Z[..., None])[..., 0]
@@ -379,7 +381,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="Gaussian Process example")
     parser.add_argument("-n", "--num-samples", nargs="?", default=1000, type=int)
     parser.add_argument("--num-warmup", nargs="?", default=500, type=int)
@@ -387,7 +388,7 @@ if __name__ == "__main__":
     parser.add_argument("--num-data", nargs="?", default=100, type=int)
     parser.add_argument("--num-dimensions", nargs="?", default=20, type=int)
     parser.add_argument("--active-dimensions", nargs="?", default=3, type=int)
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     args = parser.parse_args()
 
     numpyro.set_platform(args.device)

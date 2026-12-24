@@ -1,7 +1,7 @@
 ---
 name: parameter-identifiability
 disable-model-invocation: true
-description: "Decides whether the parameters of a fitted relaxation, creep, aging or scattering-correlation model are determined by the data, and what to do when they are not: structural versus practical identifiability, sensitivity (Jacobian) rank, Fisher information and condition number, sloppy models, profile-likelihood intervals, reparameterisation, the stretched-exponential tau-beta ridge, non-unique multi-mode Maxwell spectra, prior-dominated posteriors. Use for \"are my parameters identifiable\", \"singular or huge covariance\", \"tau and beta are correlated\", \"profile likelihood\", \"how many modes can I fit\". Producing the fit goes to nlsq-core-mastery; sampling and priors go to bayesian-inference."
+description: "Decides whether the parameters of a fitted relaxation, creep, aging or scattering-correlation model are determined by the data, and what to do when they are not: structural versus practical identifiability, sensitivity (Jacobian) rank, Fisher information and condition number, sloppy models, profile-likelihood intervals, reparameterisation, the stretched-exponential tau-beta ridge, non-unique multi-mode Maxwell spectra, prior-dominated posteriors. Use for \"are my parameters identifiable\", \"singular or huge covariance\", \"tau and beta are correlated\", \"profile likelihood\", \"how many modes can I fit\". Producing the fit goes to jax-optimization-pro; sampling and priors go to bayesian-inference."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -21,7 +21,7 @@ A converged fit with finite error bars does not show that a parameter is determi
 
 ## Scope Boundary
 
-Covered: the decision "is this parameter determined, and if not, what now". Producing the fit and its covariance: [nlsq-core-mastery](../nlsq-core-mastery/SKILL.md) ([relaxation-fits](../nlsq-core-mastery/references/relaxation-fits.md)). Counting statistics, Poisson fits, covariance recipes: [data-analysis](../data-analysis/references/uncertainty-and-bayesian-fits.md). Priors, label switching, posterior checks: [relaxation-kinetics-inference](../bayesian-inference/references/relaxation-kinetics-inference.md) (hub `science-suite:bayesian-inference`); convergence: [mcmc-diagnostics](../mcmc-diagnostics/SKILL.md). Choosing the functional form: [equation-discovery](../equation-discovery/SKILL.md).
+Covered: the decision "is this parameter determined, and if not, what now". Producing the fit and its covariance: [jax-optimization-pro](../jax-optimization-pro/SKILL.md) ([relaxation-fits](../jax-optimization-pro/references/relaxation-fits.md)). Counting statistics, Poisson fits, covariance recipes: [data-analysis](../data-analysis/references/uncertainty-and-bayesian-fits.md). Priors, label switching, posterior checks: [relaxation-kinetics-inference](../bayesian-inference/references/relaxation-kinetics-inference.md) (hub `science-suite:bayesian-inference`); convergence: [mcmc-diagnostics](../mcmc-diagnostics/SKILL.md). Choosing the functional form: [equation-discovery](../equation-discovery/SKILL.md).
 
 ## Definitions and assumptions
 

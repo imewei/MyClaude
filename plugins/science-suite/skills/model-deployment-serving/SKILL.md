@@ -36,6 +36,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import torch
 
+torch.set_default_dtype(torch.float64)
+
 app = FastAPI(title="ML Model API")
 
 class PredictionRequest(BaseModel):

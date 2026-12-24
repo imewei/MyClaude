@@ -63,6 +63,8 @@ from jax.scipy.special import logsumexp
 from numpyro.examples.datasets import BASEBALL, load_dataset
 from numpyro.infer import HMC, MCMC, NUTS, SA, Predictive, log_likelihood
 
+numpyro.enable_x64()  # float64; the default is float32
+
 
 def fully_pooled(at_bats, hits=None):
     r"""
@@ -209,7 +211,6 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser(description="Baseball batting average using MCMC")
     parser.add_argument("-n", "--num-samples", nargs="?", default=3000, type=int)
     parser.add_argument("--num-warmup", nargs="?", default=1500, type=int)
@@ -224,7 +225,7 @@ if __name__ == "__main__":
         default=False,
         help="whether to disable progress bar",
     )
-    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "gpu".')
+    parser.add_argument("--device", default="cpu", type=str, help='use "cpu" or "cuda".')
     args = parser.parse_args()
 
     numpyro.set_platform(args.device)

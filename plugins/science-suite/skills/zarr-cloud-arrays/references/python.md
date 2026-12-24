@@ -20,7 +20,7 @@ z = zarr.create_array(
     shape=(10_000, 10_000),
     chunks=(500, 500),          # read granularity
     shards=(5_000, 5_000),      # object granularity (v3 only); must be a multiple of chunks
-    dtype="f4",
+    dtype="f8",
     compressors=zarr.codecs.BloscCodec(cname="zstd", clevel=3, shuffle="bitshuffle"),
     overwrite=True,
 )
@@ -33,7 +33,7 @@ z[:500, :500] = 1.0
 
 ```python
 group = zarr.open_group("s3://bucket/path.zarr", mode="r", storage_options={"anon": True})
-z = zarr.create_array("s3://bucket/new", shape=(100, 100), chunks=(10, 10), dtype="f4")
+z = zarr.create_array("s3://bucket/new", shape=(100, 100), chunks=(10, 10), dtype="f8")
 ```
 
 An `s3://` or `gs://` URL creates an `FsspecStore` and needs `s3fs` or `gcsfs`. Pass credentials through `storage_options` sourced from the environment, never literals.

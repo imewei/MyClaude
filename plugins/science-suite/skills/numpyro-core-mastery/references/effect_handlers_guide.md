@@ -6,7 +6,10 @@ NumPyro effect handlers for model surgery and advanced inference patterns.
 
 ### seed (Control Randomness)
 ```python
+import jax
 from numpyro.handlers import seed
+
+jax.config.update("jax_enable_x64", True)
 
 with seed(rng_seed=42):
     samples = model(x, y)  # Reproducible
@@ -15,7 +18,10 @@ with seed(rng_seed=42):
 
 ### substitute (Fix Parameter Values)
 ```python
+import jax
 from numpyro.handlers import substitute
+
+jax.config.update("jax_enable_x64", True)
 
 # Fix alpha=5, sample rest
 with substitute(data={'alpha': 5.0}):
@@ -25,7 +31,10 @@ with substitute(data={'alpha': 5.0}):
 
 ### condition (Observe Latent Variables)
 ```python
+import jax
 from numpyro.handlers import condition
+
+jax.config.update("jax_enable_x64", True)
 
 # Condition on latent z
 with condition(data={'z': z_observed}):
@@ -35,7 +44,10 @@ with condition(data={'z': z_observed}):
 
 ### trace (Inspect Execution)
 ```python
+import jax
 from numpyro.handlers import trace
+
+jax.config.update("jax_enable_x64", True)
 
 trace_data = trace(model).get_trace(x, y)
 for name, site in trace_data.items():
@@ -46,8 +58,11 @@ for name, site in trace_data.items():
 
 ### reparam (Reparameterization)
 ```python
+import jax
 from numpyro.handlers import reparam
 from numpyro.infer.reparam import LocScaleReparam
+
+jax.config.update("jax_enable_x64", True)
 
 # Auto-reparameterize location-scale distributions
 with reparam(config={'theta': LocScaleReparam()}):
@@ -88,7 +103,10 @@ def noncentered():
 Handlers can be composed (nested):
 
 ```python
+import jax
 from numpyro.handlers import seed, substitute, trace
+
+jax.config.update("jax_enable_x64", True)
 
 # Fix alpha, set seed, trace execution
 with seed(rng_seed=42):

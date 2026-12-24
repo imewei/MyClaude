@@ -100,7 +100,7 @@ Pitfalls: reading a compressed decay (exponent near 2, Γ ∝ q) as internal bal
 
 ## Delegation
 
-Estimator code: [xpcs-correlators](../correlation-computational-methods/references/xpcs-correlators.md); fit covariance: [relaxation-fits](../nlsq-core-mastery/references/relaxation-fits.md). Aging, yielding, jamming kinetics: [glass-and-collective-dynamics](../glass-and-collective-dynamics/SKILL.md). Rheology and DMA practice: [dma-rheology](../dma-rheology/SKILL.md). Hysteron models of cyclic irreversibility: [interacting-hysteron-simulation](../interacting-hysteron-simulation/SKILL.md). Spectrum from stress relaxation: [relaxation-spectrum-inference](../relaxation-spectrum-inference/SKILL.md). Posterior sampling: `science-suite:bayesian-inference`.
+Estimator code: [xpcs-correlators](../correlation-computational-methods/references/xpcs-correlators.md); fit covariance: [relaxation-fits](../jax-optimization-pro/references/relaxation-fits.md). Aging, yielding, jamming kinetics: [glass-and-collective-dynamics](../glass-and-collective-dynamics/SKILL.md). Rheology and DMA practice: [dma-rheology](../dma-rheology/SKILL.md). Hysteron models of cyclic irreversibility: [interacting-hysteron-simulation](../interacting-hysteron-simulation/SKILL.md). Spectrum from stress relaxation: [relaxation-spectrum-inference](../relaxation-spectrum-inference/SKILL.md). Posterior sampling: `science-suite:bayesian-inference`.
 
 ## Further reading in this skill
 

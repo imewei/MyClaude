@@ -7,9 +7,12 @@ for scaling JAX programs across GPUs and TPUs.
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 from jax.experimental import mesh_utils
 from jax.sharding import Mesh, NamedSharding
 from jax.sharding import PartitionSpec as P
+
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
 
 # =============================================================================
 # Pattern 1: Basic Device Placement
@@ -33,13 +36,15 @@ def explicit_device_placement():
     x = jax.device_put(jnp.ones(1000), devices[0])
     print(f"x is on: {x.devices()}")
 
-    # Replicate across all devices
-    x_replicated = jax.device_put_replicated(jnp.ones(1000), devices)
+    # One copy per device: stack along a leading axis and shard that axis
+    mesh = jax.sharding.Mesh(np.array(devices), ("device",))
+    by_device = jax.sharding.NamedSharding(mesh, jax.sharding.PartitionSpec("device"))
+    x_replicated = jax.device_put(jnp.stack([jnp.ones(1000)] * len(devices)), by_device)
     print(f"Replicated shape: {x_replicated.shape}")
 
     # Shard across devices (first axis)
-    x_sharded = jax.device_put_sharded(
-        [jnp.ones(1000) * i for i in range(len(devices))], devices
+    x_sharded = jax.device_put(
+        jnp.stack([jnp.ones(1000) * i for i in range(len(devices))]), by_device
     )
     print(f"Sharded on: {x_sharded.devices()}")
 
@@ -76,7 +81,9 @@ def run_pmap_example():
         "w": jnp.ones((10, 10)),
         "b": jnp.zeros(10),
     }
-    replicated_params = jax.device_put_replicated(params, jax.devices())
+    replicated_params = jax.tree.map(
+        lambda p: jnp.broadcast_to(p, (n_devices, *p.shape)), params
+    )
 
     # Create sharded batch (first axis = n_devices)
     batch_per_device = 32

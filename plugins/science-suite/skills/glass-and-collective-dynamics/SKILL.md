@@ -44,7 +44,7 @@ Cooperative and collective phenomena in disordered and glassy soft-matter system
 **Workflow: relaxation versus age.**
 1. Build the two-time map with narrow diagonal age windows (width ≪ `t_w`).
 2. Fit `g₂ − 1 = c₀ exp[−2(t/τ)^β]` per window; keep the τ–β covariance.
-3. Fit `ln τ` against `ln t_w` for μ with weights from the fit errors; or fit all windows jointly with shared μ (NLSQ, or NumPyro with ArviZ diagnostics).
+3. Fit `ln τ` against `ln t_w` for μ with weights from the fit errors; or fit all windows jointly with shared μ (Optimistix least squares, or NumPyro with ArviZ diagnostics).
 4. Repeat at several q; the exponent of `τ(q)` distinguishes diffusive (2) from ballistic-like (1) relaxation.
 5. Repeat with a dose series: beam damage can mimic rejuvenation or speed up dynamics in polymers.
 

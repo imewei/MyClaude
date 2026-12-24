@@ -1,9 +1,9 @@
 Scientific Computing Suite
 ==========================
 
-High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 140 sub-skills.
+High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 21 hubs routing to 144 sub-skills.
 
-**Version:** 4.1.1 | **13 Agents** | **2 Registered Commands** | **23 Registered Skills → 140 Sub-skills** | **5 Hook Events**
+**Version:** 4.1.1 | **13 Agents** | **2 Registered Commands** | **23 Registered Skills → 144 Sub-skills** | **5 Hook Events**
 
 .. note::
 
@@ -100,7 +100,7 @@ The legacy ``paper-review`` command moved to ``research-suite`` and was then rem
 Hub Skills
 ----------
 
-Skills use a hub architecture: 23 skills registered in ``plugin.json`` (21 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 140 specialized sub-skills. Hubs
+Skills use a hub architecture: 23 skills registered in ``plugin.json`` (21 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 144 specialized sub-skills. Hubs
 overlap by design — a sub-skill reachable from several hubs is listed under each; counts below are per-hub routing
 fan-out, not disjoint partitions. ``science-hub`` is the top-level router.
 
@@ -120,12 +120,12 @@ Meta-orchestrator for JAX scientific computing.
 
 - ``jax-mastery`` — JIT, vmap, grad, pmap, functional transformations
 - ``jax-core-programming`` — Pytrees, custom primitives, XLA operations, device memory
-- ``jax-optimization-pro`` — Optax, custom schedules, NLSQ, convergence diagnostics
+- ``jax-optimization-pro`` — Optax, custom schedules, Optimistix least squares, convergence diagnostics
 - ``jax-bayesian-pro`` — JAX-specific NumPyro integration and GPU-accelerated sampling
 - ``jax-diffeq-pro`` — Diffrax solvers, neural ODEs, stiff systems, adjoint methods
 - ``jax-physics-applications`` — JAX-MD, JAX-CFD, PINNs, differentiable physics
 
-Hub: julia-language (23 sub-skills)
+Hub: julia-language (24 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for Julia language and ecosystem.
@@ -139,6 +139,7 @@ Routes to sub-hub: ``julia-mastery``
 - ``performance-tuning`` — @btime, memory allocation, SIMD, threading, type stability
 - ``julia-testing-patterns`` — Test.jl, Aqua.jl, JET.jl static analysis
 - ``ci-cd-patterns`` — GitHub Actions for Julia: test matrix, coverage, releases
+- ``julia-scientific-data`` — CSV, Arrow, DataFrames, HDF5, Zarr, FFT/DSP and long-memory series in Float64
 - ``visualization-patterns`` — Makie.jl, Plots.jl, interactive and publication-quality figures
 - ``web-development-julia`` — Genie.jl, HTTP.jl, REST APIs
 - ``julia-hpc-distributed`` — Distributed.jl, MPI.jl, SLURM, multi-node parallelism
@@ -185,7 +186,7 @@ Routes to hubs: ``nonlinear-dynamics``, ``parallel-computing``
 - ``ci-cd-patterns`` — GitHub Actions for Julia: test matrix, coverage, releases
 - ``compiler-patterns`` — PackageCompiler.jl, system images, standalone executables
 
-Hub: julia-ml-and-dl (9 sub-skills)
+Hub: julia-ml-and-dl (10 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for Julia ML and deep learning.
@@ -196,11 +197,12 @@ Meta-orchestrator for Julia ML and deep learning.
 - ``julia-ad-backends`` — Zygote.jl, Enzyme.jl, ForwardDiff.jl, DifferentiationInterface.jl
 - ``julia-gpu-kernels`` — CUDA.jl, KernelAbstractions.jl, custom GPU kernels
 - ``julia-graph-neural-networks`` — GraphNeuralNetworks.jl: GCN, GAT, message passing
+- ``julia-neural-operators`` — Fourier neural operators and DeepONets with NeuralOperators.jl
 - ``julia-reinforcement-learning`` — ReinforcementLearning.jl: DQN, PPO, environments
 - ``julia-ml-pipelines`` — MLJ.jl: data pipelines, cross-validation, tuning
 - ``julia-model-deployment`` — ONNX export, HTTP.jl serving, PackageCompiler sysimages
 
-Hub: sciml-and-diffeq (12 sub-skills)
+Hub: sciml-and-diffeq (13 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for Scientific Machine Learning and differential equations in Julia.
@@ -212,10 +214,11 @@ Meta-orchestrator for Scientific Machine Learning and differential equations in 
 - ``optimization-patterns`` — Optimization.jl for parameter estimation and inverse problems
 - ``neural-pde`` — NeuralPDE.jl: PINNs with ModelingToolkit
 - ``bayesian-pinn`` — BNNODE / BayesianPINN (extracted from neural-pde for budget management) *(new in v3.1.4)*
+- ``julia-nonlinear-linear-solvers`` — NonlinearSolve.jl, LinearSolve.jl, Krylov methods, boundary-value problems
 - ``catalyst-reactions`` — Chemical reaction networks, deterministic and stochastic simulations
 - ``jump-optimization`` — JuMP.jl: LP, QP, NLP, MIP with HiGHS, Ipopt
 - ``equation-discovery`` — SINDy, DataDrivenDiffEq.jl, PySINDy, sparse regression
-- ``bifurcation-analysis`` — Numerical continuation, codim-1/2 bifurcations, normal forms; AUTO-07p engine (BifurcationKit.jl blocked on Julia 1.12)
+- ``bifurcation-analysis`` — Numerical continuation, codim-1/2 bifurcations, normal forms; BifurcationKit.jl engine, AUTO-07p as the alternative
 - ``bayesian-ude-workflow`` — Turing + DiffEq + Lux staged pipeline for Bayesian Universal Differential Equations *(new in v3.1.4)*
 
 Hub: nonlinear-dynamics (8 sub-skills)
@@ -223,7 +226,7 @@ Hub: nonlinear-dynamics (8 sub-skills)
 
 Meta-orchestrator for nonlinear dynamics analysis.
 
-- ``bifurcation-analysis`` — Numerical continuation, codim-1/2 bifurcations, normal forms; AUTO-07p engine (BifurcationKit.jl blocked on Julia 1.12)
+- ``bifurcation-analysis`` — Numerical continuation, codim-1/2 bifurcations, normal forms; BifurcationKit.jl engine, AUTO-07p as the alternative
 - ``chaos-attractors`` — Lyapunov exponents, attractor reconstruction, fractal dimension, recurrence
 - ``network-coupled-dynamics`` — Kuramoto synchronization, master stability, chimera states, epidemic models
 - ``pattern-formation`` — Turing instability, dispersion relations, spiral waves, amplitude equations
@@ -325,7 +328,8 @@ Meta-orchestrator for Bayesian inference and probabilistic programming.
 
 - ``numpyro-core-mastery`` — NumPyro: NUTS/HMC, SVI, hierarchical models, GPU inference
 - ``turing-model-design`` — Turing.jl: probabilistic models, Julia-native Bayesian workflows
-- ``consensus-mcmc-pigeons`` — Scott-2016 divide-and-conquer Consensus MC and Pigeons.jl non-reversible parallel tempering *(new in v3.1.4)*
+- ``consensus-mcmc-pigeons`` — Pigeons.jl non-reversible parallel tempering for multimodal posteriors *(new in v3.1.4)*
+- ``consensus-monte-carlo`` — Data-parallel divide-and-conquer NumPyro inference (Scott 2016)
 - ``bayesian-ude-workflow`` — Turing + DiffEq + Lux staged pipeline for Bayesian Universal Differential Equations *(new in v3.1.4)*
 - ``bayesian-sindy-workflow`` — Horseshoe-prior Bayesian SINDy with 5-stage Lorenz-63 worked example (NumPyro + NUTS + ArviZ PSIS-LOO), prior-sensitivity analysis, and Turing UQ-SINDy sidebar *(new in v3.1.7 — extracted from equation-discovery to resolve 88% budget pressure)*
 - ``bayesian-ude-jax`` — Python/JAX counterpart to Bayesian UDE via Diffrax + Equinox + NumPyro *(new in v3.1.4)*
@@ -333,7 +337,6 @@ Meta-orchestrator for Bayesian inference and probabilistic programming.
 - ``point-processes`` — Hawkes processes, HSGP, Julia PointProcesses.jl, non-parametric Hawkes EM *(new in v3.1.4)*
 - ``variational-inference-patterns`` — ELBO, mean-field, normalizing flows, amortized inference
 - ``mcmc-diagnostics`` — R-hat, ESS, BFMI, trace plots, ArviZ convergence diagnostics
-- ``neural-pde`` — NeuralPDE.jl: PINNs with ModelingToolkit
 - ``relaxation-spectrum-inference`` — Relaxation spectra and kinetic rates from G(t), G*(ω), J(t) or conversion curves: representation, regulariser as prior, mode count, what to report
 - ``parameter-identifiability`` — Profile likelihood, Fisher information and prior contraction: whether the data determine the parameters
 
@@ -385,7 +388,6 @@ Routes to hubs: ``machine-learning``
 - ``data-wrangling-communication`` — Data cleaning, transformation, stakeholder communication
 - ``statistical-analysis-fundamentals`` — Distributions, hypothesis tests, confidence intervals
 - ``scientific-visualization`` — Matplotlib, seaborn, plotly, domain-specific plots
-- ``nlsq-core-mastery`` — JAX-accelerated non-linear least squares curve fitting
 - ``experiment-tracking`` — MLflow, Weights & Biases, DVC
 - ``zarr-cloud-arrays`` — Zarr chunk design, parallel writes, NetCDF/HDF5 migration (Python and Julia)
 - ``parameter-identifiability`` — Profile likelihood, Fisher information and prior contraction for fits of relaxation and kinetics data
@@ -432,7 +434,7 @@ Master modern Python systems engineering for scientific computing.
 - ``robust-testing`` — Property-based, metamorphic, and tolerance-aware testing for scientific code
 - ``python-packaging-advanced`` — uv workspaces, monorepos, reproducible builds
 
-Hub: research-and-domains (14 sub-skills)
+Hub: research-and-domains (15 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Specialized scientific domains, scientific Python systems, and AI-research methods not covered by the other hubs.
@@ -446,6 +448,7 @@ Routes to sub-hub: ``python-development``
 - ``rust-extensions`` — PyO3/maturin high-performance Python extensions
 - ``type-driven-design`` — Protocols, Generics, static analysis with pyright/mypy
 - ``modern-concurrency`` — asyncio TaskGroups, threading, multiprocessing
+- ``pyside6-scientific-gui`` — PySide6 + PyQtGraph front ends for numerical code
 - ``robust-testing`` — Property-based, metamorphic, and tolerance-aware testing for scientific code
 - ``quantum-computing`` — Qiskit, PennyLane, VQE/QAOA
 - ``bioinformatics`` — Genomics, proteomics, BioPython

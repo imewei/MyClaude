@@ -10,6 +10,8 @@ import time
 import jax
 import jax.numpy as jnp
 
+jax.config.update("jax_enable_x64", True)  # float64; the default is float32
+
 
 def example_quick_prototyping():
     """Complete example of quick JAX prototyping workflow"""
@@ -144,7 +146,7 @@ def example_quick_prototyping():
     for step in range(10):
         grads = fast_grad_fn(params, X[:32], y[:32])
         # SGD update
-        params = jax.tree_map(lambda p, g: p - learning_rate * g, params, grads)
+        params = jax.tree.map(lambda p, g: p - learning_rate * g, params, grads)
 
         if step % 3 == 0:
             loss = batch_loss_fn(params, X[:32], y[:32])

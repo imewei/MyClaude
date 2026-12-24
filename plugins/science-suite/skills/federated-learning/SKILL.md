@@ -43,6 +43,8 @@ import flwr as fl
 import torch
 from collections import OrderedDict
 
+torch.set_default_dtype(torch.float64)
+
 class FederatedClient(fl.client.NumPyClient):
     def __init__(self, model, trainloader, testloader):
         self.model = model

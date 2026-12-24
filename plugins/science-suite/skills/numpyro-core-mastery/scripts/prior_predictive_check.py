@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Prior predictive checks for model validation."""
 
+import numpyro
 from jax import random
 from numpyro.infer import Predictive
+
+numpyro.enable_x64()  # float64; the default is float32
 
 
 def prior_predictive_check(model, x_data, y_data=None, num_samples=1000, rng_seed=0):

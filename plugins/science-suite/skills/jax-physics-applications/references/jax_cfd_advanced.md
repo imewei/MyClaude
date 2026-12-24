@@ -5,7 +5,10 @@
 Implement compressible Navier-Stokes equations with shock capturing:
 
 ```python
+import jax
 from jax_cfd import grids, equations
+
+jax.config.update("jax_enable_x64", True)
 
 def compressible_euler_step(rho, momentum, energy, grid, gamma=1.4):
     """
@@ -83,7 +86,10 @@ def two_phase_step(alpha, velocity, rho1, rho2, mu1, mu2):
 ## Adaptive Mesh Refinement (AMR)
 
 ```python
+import jax
 from jax_cfd import grids
+
+jax.config.update("jax_enable_x64", True)
 
 def amr_refine(grid, solution, refinement_criterion):
     """
@@ -218,7 +224,10 @@ def moving_boundary_step(velocity, boundary_points, boundary_velocity):
 
 ```python
 # Use spectral methods for periodic domains
+import jax
 from jax_cfd import spectral
+
+jax.config.update("jax_enable_x64", True)
 
 @jax.jit
 def spectral_poisson_solve(rhs, grid):

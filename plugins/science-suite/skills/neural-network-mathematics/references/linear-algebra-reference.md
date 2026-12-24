@@ -1,5 +1,7 @@
 # Linear Algebra for Neural Networks - Complete Reference
 
+> **Precision.** Call `torch.set_default_dtype(torch.float64)` before building modules or tensors. Fragments without imports assume it.
+
 Comprehensive reference for linear algebra concepts essential to understanding and implementing neural networks.
 
 ---
@@ -477,6 +479,8 @@ sequence = torch.randn(16, 100, 512)
 **Notation:**
 ```python
 import torch
+
+torch.set_default_dtype(torch.float64)
 
 # Matrix multiplication: C_ij = Σₖ A_ik * B_kj
 C = torch.einsum('ik,kj->ij', A, B)

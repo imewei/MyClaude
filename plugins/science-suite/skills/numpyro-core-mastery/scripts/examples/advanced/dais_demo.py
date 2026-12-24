@@ -37,8 +37,9 @@ import numpyro.distributions as dist
 import seaborn as sns
 from jax import random
 from numpyro.infer import MCMC, NUTS, SVI, Trace_ELBO, autoguide
-from numpyro.util import enable_x64
 from scipy.special import expit
+
+numpyro.enable_x64()  # float64; the default is float32
 
 matplotlib.use("Agg")
 
@@ -158,16 +159,14 @@ def main(args):
 
 
 if __name__ == "__main__":
-    assert numpyro.__version__.startswith("0.19.0")
     parser = argparse.ArgumentParser("Usage example for AutoDAIS guide.")
     parser.add_argument("--num-svi-steps", type=int, default=80 * 1000)
     parser.add_argument("--num-warmup", type=int, default=2000)
     parser.add_argument("--num-samples", type=int, default=10 * 1000)
-    parser.add_argument("--device", default="cpu", type=str, choices=["cpu", "gpu"])
+    parser.add_argument("--device", default="cpu", type=str, choices=["cpu", "cuda"])
 
     args = parser.parse_args()
 
-    enable_x64()
     numpyro.set_platform(args.device)
 
     main(args)

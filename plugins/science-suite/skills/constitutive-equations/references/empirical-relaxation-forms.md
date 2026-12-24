@@ -41,17 +41,33 @@ for tmax in (100.0, 6.0):                                              # window 
 
 Output: `tmax 100: tau_K 1.95 beta 0.603+-0.009 corr 0.46 <tau> 2.92 [2.84, 3.01]`; `tmax 6: tau_K 2.03 beta 0.607+-0.009 corr 0.31 <tau> 3.00 [2.91, 3.10]`; true ⟨τ⟩ = 3.01. These intervals are conditional on the form being exactly right and the noise model being correct; here both hold by construction. On real data fit a two-mode alternative and compare predictive scores before trusting ⟨τ⟩.
 
-The same fit in NLSQ (signature from `science-suite:nlsq-core-mastery`, `references/api_reference.md`):
+The same fit in JAX with Optimistix. Fit `ln G0` and `ln tau_K`, and map an unbounded variable into the range of `beta`:
 
 ```python
-# illustrative, not run
+import jax
 import jax.numpy as jnp
-from nlsq import fit
+import numpy as np
+import optimistix as optx
 
-def kww(t, G0, ltau, beta):                    # f(x, *params) in jax.numpy; ltau = ln tau_K
-    return G0 * jnp.exp(-(t / jnp.exp(ltau)) ** beta)
+jax.config.update("jax_enable_x64", True)
 
-popt, pcov = fit(kww, t, G, p0=[G[0], 0.0, 0.7], bounds=([0.0, -14.0, 0.2], [1e9, 14.0, 1.0]))
+rng = np.random.default_rng(5)
+t = jnp.asarray(np.logspace(-2, 2, 60))
+G = 1e4 * jnp.exp(-(t / 2.0) ** 0.6) + jnp.asarray(rng.normal(0, 1e2, 60))
+sig = 1e2
+
+def unpack(u):                                   # ln G0, ln tau_K, beta in (0.2, 1.0)
+    return jnp.stack([u[0], u[1], 0.2 + 0.8 * jax.nn.sigmoid(u[2])])
+
+def residuals(p, args):
+    ln_G0, ltau, beta = p
+    return (G - jnp.exp(ln_G0 - (t / jnp.exp(ltau)) ** beta)) / sig
+
+sol = optx.least_squares(lambda u, a: residuals(unpack(u), a), optx.LevenbergMarquardt(rtol=1e-10, atol=1e-10),
+                         jnp.array([jnp.log(G[0]), 0.0, 0.5]), max_steps=500)
+popt = unpack(sol.value)
+J = jax.jacfwd(residuals)(popt, None)
+pcov = jnp.linalg.inv(J.T @ J)                   # for (ln G0, ln tau_K, beta); sd(G0) = G0 * sd(ln G0)
 ```
 
 ## 2. Havriliak–Negami (and Cole–Cole, Cole–Davidson)
