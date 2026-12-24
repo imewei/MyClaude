@@ -75,3 +75,10 @@ def test_fallback_hub_claims_only_what_each_target_does():
     entry = next(line for line in text.splitlines() if line.startswith("- [Research & Domains]"))
     assert "control" not in entry and "signal" not in entry
 
+
+
+def test_delegated_serialization_has_a_branch_in_the_owning_hub():
+    """machine-learning hands serialization to ml-deployment, which has to route it on."""
+    text = (ROOT / "plugins/science-suite/skills/ml-deployment/SKILL.md").read_text()
+    tree = text[text.index("## Routing Decision Tree") :].split("```")[1]
+    assert re.search(r"(?i)serializ[^\n]*\n[| ]*--> science-suite:ml-engineering-production", tree)

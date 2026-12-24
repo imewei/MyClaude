@@ -52,7 +52,7 @@ What is the ML deployment task?
 +-- Reduce model size / latency for inference?
 |   --> science-suite:model-optimization-deployment
 |
-+-- Production ML code quality / monitoring / drift?
++-- Model serialization, production ML code quality / monitoring / drift?
 |   --> science-suite:ml-engineering-production
 |
 +-- Automate training / retraining pipelines?
@@ -76,7 +76,7 @@ What is the ML deployment task?
 |------|-------|
 | REST/gRPC serving, Triton | `science-suite:model-deployment-serving` |
 | Quantization, ONNX, TensorRT | `science-suite:model-optimization-deployment` |
-| ML code quality, drift, monitoring | `science-suite:ml-engineering-production` |
+| Serialization, ML code quality, drift, monitoring | `science-suite:ml-engineering-production` |
 | Airflow, Prefect, retraining | `science-suite:ml-pipeline-workflow` |
 | Docker, K8s, GPU cloud | `science-suite:devops-ml-infrastructure` |
 | FedAvg, differential privacy | `science-suite:federated-learning` |
