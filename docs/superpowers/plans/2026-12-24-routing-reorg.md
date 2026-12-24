@@ -194,7 +194,7 @@ Same file shape as the existing cases: `schema_version: "1.1"`, `runs: 3`, `max_
 
 - [ ] **Step 5: Add the agent and negative cases**
 
-Agent cases are named `agent-<agent>`, use `timeout_seconds: 360`, AGENTS = that agent only, and prompts of the form `Hand this to the best specialist agent: <task>`.
+Agent cases are named `agent-<agent>`, use `timeout_seconds: 360`, AGENTS = that agent only, and prompts of the form `Delegate this to the best specialist agent and report its answer. Do not work on it yourself or ask me for files first: <task>`. (A trial run showed that a plain hand-off request makes the model search for files and not dispatch.)
 
 | Agent | Task |
 |---|---|
@@ -214,7 +214,7 @@ Agent cases are named `agent-<agent>`, use `timeout_seconds: 360`, AGENTS = that
 | research-expert (research) | do a power analysis for a two-factor gel experiment before we collect data. |
 | research-spark-orchestrator (research) | take my sparse notes on physical learning through to a literature-informed concept note. |
 
-Negative cases use two graders, both `min: 0, max: 0`: `tool: Skill` with `input_match: '"skill"'`, and `tool: Agent` with `input_match: '"subagent_type"'`.
+Negative cases use three graders, all `min: 0, max: 0`: `tool: Skill` with `input_match: '"skill"'`, and `tool: Agent` and `tool: Task` with `input_match: '"subagent_type"'`.
 
 | Name | Prompt |
 |---|---|

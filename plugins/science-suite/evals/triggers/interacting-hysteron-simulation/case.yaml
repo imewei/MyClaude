@@ -9,4 +9,4 @@ graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:statistical-physics(?:-hub)?|nonlinear-dynamics)"|Read","input":\{[^\n]*?/(?:interacting-hysteron-simulation)/SKILL\.md|(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:nonlinear-dynamics-expert)")'
+    pattern: '"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:statistical-physics(?:-hub)?|nonlinear-dynamics)"|Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/(?:interacting-hysteron-simulation)/SKILL\.md"|(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:[\w-]+:)?(?:nonlinear-dynamics-expert)")'

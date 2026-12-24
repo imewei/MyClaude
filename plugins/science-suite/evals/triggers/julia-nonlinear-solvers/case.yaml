@@ -9,4 +9,4 @@ graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:sciml-and-diffeq|julia-language)")'
+    pattern: '"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:sciml-and-diffeq|julia-language)")'

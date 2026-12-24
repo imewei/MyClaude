@@ -9,4 +9,4 @@ graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:Skill","input":\{[^\n]*?"skill":"(?:[\w-]+:)?(?:analyze-data|ml-and-data-science)"|Read","input":\{[^\n]*?/(?:statistical-analysis-fundamentals|data-analysis)/SKILL\.md)'
+    pattern: '"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:[\w-]+:)?(?:analyze-data|ml-and-data-science)"|Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/(?:statistical-analysis-fundamentals|data-analysis)/SKILL\.md")'

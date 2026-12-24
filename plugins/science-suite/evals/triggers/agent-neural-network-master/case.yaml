@@ -2,11 +2,11 @@ schema_version: "1.1"
 name: agent-neural-network-master
 runs: 3
 execution:
-  prompt: "Hand this to the best specialist agent: decide why my network's loss landscape is so sharp and how the architecture should change."
+  prompt: "Delegate this to the best specialist agent and report its answer. Do not work on it yourself or ask me for files first: decide why my network's loss landscape is so sharp and how the architecture should change."
   max_turns: 6
   timeout_seconds: 360
 graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:neural-network-master)")'
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:[\w-]+:)?(?:neural-network-master)")'

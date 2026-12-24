@@ -18,3 +18,9 @@ graders:
     input_match: '"subagent_type"'
     min: 0
     max: 0
+  - name: no-task
+    type: tool_used
+    tool: Task
+    input_match: '"subagent_type"'
+    min: 0
+    max: 0

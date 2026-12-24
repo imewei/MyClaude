@@ -75,4 +75,20 @@ def test_negative_cases_forbid_any_skill_or_agent(suite):
     assert len(negative) >= MIN_NEGATIVES[suite]
     for case in negative:
         forbidden = {g["tool"] for g in case["graders"] if g.get("max") == 0}
-        assert forbidden >= {"Skill", "Agent"}, case["name"]
+        assert forbidden >= {"Skill", "Agent", "Task"}, case["name"]
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_graders_read_one_field_of_one_tool_call(suite):
+    """A backup file, or a path named after a different Read call, is not a read of the skill."""
+    skills = [p.name for p in (ROOT / "plugins" / suite / "skills").iterdir()]
+    loose = []
+    for case in cases(suite):
+        for g in (g for g in case["graders"] if g["type"] == "regex"):
+            for skill in skills:
+                path = f"/p/skills/{skill}/SKILL.md"
+                backup = f'"name":"Read","input":{{"file_path":"{path}.bak"}}'
+                later = f'"name":"Read","input":{{"file_path":"/p/a.md"}},"x":{{"file_path":"{path}"}}'
+                if re.search(g["pattern"], backup) or re.search(g["pattern"], later):
+                    loose.append((case["name"], skill))
+    assert loose == []

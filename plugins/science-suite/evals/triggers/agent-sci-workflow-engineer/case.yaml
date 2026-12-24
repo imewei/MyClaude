@@ -2,11 +2,11 @@ schema_version: "1.1"
 name: agent-sci-workflow-engineer
 runs: 3
 execution:
-  prompt: "Hand this to the best specialist agent: template a reproducible LLM-assisted pipeline for an XPCS beamtime campaign."
+  prompt: "Delegate this to the best specialist agent and report its answer. Do not work on it yourself or ask me for files first: template a reproducible LLM-assisted pipeline for an XPCS beamtime campaign."
   max_turns: 6
   timeout_seconds: 360
 graders:
   - name: routed
     type: regex
     target: trace
-    pattern: '"name":"(?:(?:Agent|Task)","input":\{[^\n]*?"subagent_type":"(?:[\w-]+:)?(?:sci-workflow-engineer)")'
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:[\w-]+:)?(?:sci-workflow-engineer)")'
