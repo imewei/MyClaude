@@ -146,6 +146,8 @@ class TestUserPromptSubmit:
             ("check the convergence order of my scheme", "simulation-and-hpc"),
             ("tune a PID control loop", "simulation-and-hpc"),
             ("compute the RDF from my simulation trajectory", "advanced-simulations"),
+            ("use MDAnalysis to compute the radial distribution function", "advanced-simulations"),
+            ("unwrap the coordinates in traj.xtc", "advanced-simulations"),
             ("is this model structurally identifiable", "bayesian-inference"),
             ("check the parameter identifiability of this fit", "bayesian-inference"),
         ],

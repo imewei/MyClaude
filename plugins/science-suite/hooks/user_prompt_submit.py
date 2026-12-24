@@ -22,7 +22,7 @@ HUBS = {
     "ml-deployment": r"torchserve|model serving|\bonnx\b|quantiz|mlops|triton",
     "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillators?\b|pattern formation|dynamical system|\bsindy\b",
     "statistical-physics": r"statistical (mechanics|physics)|partition function|phase transition|monte carlo sampl|wang[-–]landau|langevin|fokker|fluctuation|correlation function|active matter|non-?equilibrium|brownian|soft matter|mechanophore|liquid crystal(line)? elastomer|self-oscillating|\bbz gel|autonomous (soft )?material",
-    "advanced-simulations": r"molecular dynamics|\bmd\b|gromacs|openmm|lammps|hoomd|bead[- ]spring|force field|simulation trajector",
+    "advanced-simulations": r"molecular dynamics|\bmd\b|gromacs|openmm|lammps|hoomd|bead[- ]spring|force field|simulation trajector|mdanalysis|mdtraj|\.(?:xtc|dcd)\b|radial distribution",
     "simulation-and-hpc": r"monte carlo|\bhpc\b|finite[- ]difference|convergence order|signal processing|\blqr\b|model predictive control|\bcontrol theory|\bpid control",
     "continuum-mechanics-and-rheology": r"finite element|\bfem\b|\bfea\b|constitutive|viscoelastic|rheolog|\bdma\b|hyperelastic|vitrimer|nanocomposite|polymer network|gel point|flory[- ]stockmayer|dynamic (covalent )?bond|covalent adaptable|raft polymer|graft density|dielectric|permittivity|havriliak",
     "llm-and-ai": r"\bllms?\b|\brag\b|langchain|embedding|retrieval|\bnlp\b",
