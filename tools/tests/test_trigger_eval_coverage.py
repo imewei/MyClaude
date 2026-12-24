@@ -17,7 +17,7 @@ LEAF_ONLY = {
     "reach-msd": ("trajectory-analysis", "advanced-simulations"),
     "reach-physical-learning": ("physical-learning-systems", "statistical-physics"),
     "reach-quantize": ("model-optimization-deployment", "ml-deployment"),
-    "reach-two-time": ("correlation-experimental-data", "science-hub"),
+    "reach-two-time": ("correlation-computational-methods", "science-hub"),
     "rheo-xpcs": ("rheo-xpcs", "science-hub"),
 }
 
