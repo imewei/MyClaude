@@ -170,9 +170,27 @@ validate: ## Validate plugin.json, command file structure, doc cross-links, skil
 
 ##@ Testing
 
+# The real engine for the daily-research-journal self-check, at the commit named in that skill's
+# references/obsidian-contract.md. Fetched once; set DRJ_TEST_ENGINE to use another checkout.
+DRJ_ENGINE_SHA := c4caf861f34bb53a6ee427b3722775e9a6122334
+DRJ_ENGINE_DIR := $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/myclaude/claude-obsidian-$(DRJ_ENGINE_SHA)
+
+$(DRJ_ENGINE_DIR):
+	@git init -q "$@.tmp"
+	@git -C "$@.tmp" fetch -q --depth 1 https://github.com/AgriciDaniel/claude-obsidian $(DRJ_ENGINE_SHA)
+	@git -C "$@.tmp" checkout -q FETCH_HEAD
+	@mv "$@.tmp" "$@"
+
 test: ## Run tests with pytest
 	@echo "Running tests..."
-	@if command -v uv >/dev/null 2>&1; then \
+	@if [ -z "$$DRJ_TEST_ENGINE" ]; then \
+		if $(MAKE) --no-print-directory "$(DRJ_ENGINE_DIR)"; then \
+			export DRJ_TEST_ENGINE="$(DRJ_ENGINE_DIR)"; \
+		else \
+			echo "claude-obsidian could not be fetched: its real-engine test will be skipped"; \
+		fi; \
+	fi; \
+	if command -v uv >/dev/null 2>&1; then \
 		uv run pytest tools/tests/ -v && \
 		uv run python agent-standards/scripts/validate_templates.py && \
 		uv run pytest agent-standards/tests --ignore=agent-standards/tests/jax -q; \
