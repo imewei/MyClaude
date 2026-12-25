@@ -1,6 +1,17 @@
 Changelog
 =========
 
+v4.1.5 (2026-12-25)
+-------------------
+
+**science-suite: triggering**
+
+- ``deep-learning`` and ``julia-language`` now load for short questions that look easy to answer directly, such as "CNN or vision transformer?" or "how do I make this type-stable?". Before, such questions were often answered without the skill.
+
+**Repository: tests**
+
+- ``make test`` and ``make verify`` run the ``daily-research-journal`` check against the real ``claude-obsidian`` engine, which was skipped before. They download one pinned commit on first use and skip the check, with a message, when the download fails.
+
 v4.1.4 (2026-12-25)
 -------------------
 
