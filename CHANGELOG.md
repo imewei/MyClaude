@@ -1,6 +1,6 @@
 # Changelog
 
-## v4.2.0 (2026-12-24)
+## v4.1.2 (2026-12-24)
 ### Routing reorganisation
 - Removed `/science-suite:deep-learning-hub` and `/science-suite:statistical-physics-hub`; use `deep-learning` and `statistical-physics`, which now cover both (science-suite: 23 → 21 registered, 144 → 145 sub-skills).
 - Each shared sub-skill has one owning hub; other hubs point to it.
@@ -10,8 +10,6 @@
 - Computing XPCS g2 or two-time maps from detector frames goes to `correlation-computational-methods`; fitting computed maps goes to `correlation-experimental-data`.
 - Routing trees corrected where one request matched two sub-skills or named the wrong one: parameter identifiability for any model, interacting hysterons, Kovacs memory, XPCS under shear, custom VJPs, PackageCompiler, classical-model training and beamtime logs.
 - `make eval-triggers` lets the runner read the suite's own skill files. Earlier runs denied every sub-skill read, so results from before this change are not comparable.
-
-## v4.1.2 (2026-12-23)
 ### science-suite: JAX and Julia skill refresh
 - Five new sub-skills, one removed (140 → 144): new are `consensus-monte-carlo`, `julia-neural-operators`, `julia-nonlinear-linear-solvers`, `julia-scientific-data` and `pyside6-scientific-gui`.
 - Removed `nlsq-core-mastery`, because NLSQ is deprecated. Use Optimistix and Optax.
