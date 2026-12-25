@@ -267,7 +267,7 @@ Report the pass count, the failing cases, what each failing run called instead, 
 
 ---
 
-### Task 3: Merge `deep-learning-hub` into `deep-learning`
+### Task 3: Merge the deep-learning hub into `deep-learning`
 
 **Files:**
 - Create: `tools/tests/test_hub_ownership.py`
@@ -320,7 +320,7 @@ Expected: PASS.
 
 ---
 
-### Task 4: Merge `statistical-physics-hub` into `statistical-physics`
+### Task 4: Merge the statistical-physics hub into `statistical-physics`
 
 **Files:**
 - Create: `plugins/science-suite/skills/equilibrium-statistical-mechanics/SKILL.md`
