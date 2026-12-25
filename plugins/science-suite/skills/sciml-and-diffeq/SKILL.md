@@ -9,6 +9,8 @@ description: "Use when solving or fitting differential equations in Julia: ODE, 
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # SciML and Differential Equations
 
 Orchestrator for Scientific Machine Learning (SciML) and differential equations in Julia. Routes problems to the appropriate specialized skill.

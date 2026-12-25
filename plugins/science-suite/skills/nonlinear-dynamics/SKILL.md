@@ -9,6 +9,8 @@ description: "Use when analysing a dynamical system: bifurcation diagrams, perio
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** Where the tree names one of this hub's own `references/`, read that first.
+
 # Nonlinear Dynamics
 
 Orchestrator for nonlinear dynamics analysis across JAX and Julia ecosystems. Routes problems to the appropriate specialized skill based on the analysis type and computational requirements.
@@ -63,7 +65,10 @@ Memory is state: exponential-sum kernels, Erlang delays and structure parameters
 ```
 What is the analysis goal?
 |
-+-- History dependence / memory (hysteresis, aging, delay, relaxation spectra)?
++-- Simulate interacting hysterons (return-point violation, state-transition graph)?
+|   --> science-suite:interacting-hysteron-simulation
+|
++-- History dependence / memory (hysteresis, aging, delay; bistability in a parameter sweep: bifurcation branch)?
 |   --> references/history-dependent-models.md (pick the model class),
 |       then science-suite:memory-variable-dynamics (first-order ODE form, Kovacs and stiffness checks,
 |       identifying protocols), equation-discovery (identify it) and bayesian-inference (parameters with uncertainty)

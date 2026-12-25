@@ -34,7 +34,7 @@ These suites hold the detail; reach a sibling suite through its hub, not by path
 | Relaxation spectra, stretched-exponential fits, uncertainty on relaxation times, Mullins softening, bond-lifetime to modulus | `science-suite:continuum-mechanics-and-rheology`, then constitutive-equations |
 | SAOS, LAOS, DMA, time-temperature superposition | `science-suite:continuum-mechanics-and-rheology`, then dma-rheology |
 | Vitrimers, associative networks, bond exchange, sticky Rouse | `science-suite:continuum-mechanics-and-rheology`, then transient-networks-and-can |
-| Aging, rejuvenation, Kovacs | `science-suite:statistical-physics`, then glass-and-collective-dynamics |
+| Aging, rejuvenation (Kovacs memory: physical-learning-systems) | `science-suite:statistical-physics`, then glass-and-collective-dynamics |
 | Memory formation, coupled learning | `science-suite:statistical-physics`, then physical-learning-systems |
-| XPCS two-time correlation, in situ scattering analysis | `science-suite:science-hub`, then correlation-analysis (which routes to correlation-experimental-data) |
+| XPCS two-time correlation, in situ scattering analysis | `science-suite:science-hub`, then correlation-analysis (which routes to correlation-computational-methods to compute the maps, correlation-experimental-data to fit them) |
 | NumPyro models, ArviZ and MCMC diagnostics | `science-suite:bayesian-inference` |

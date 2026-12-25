@@ -10,6 +10,8 @@ description: Meta-orchestrator for correlation function analysis. Routes to math
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # Correlation Analysis
 
 Orchestrator for correlation function analysis across statistical physics, condensed matter, and experimental data. Routes problems to the appropriate specialized skill.
@@ -50,6 +52,12 @@ XPCS under shear or flow: which q sees advection, the beam-profile envelope on g
 ```
 What is the correlation analysis task?
 |
++-- XPCS while the sample is sheared or flowing (advective decay, stroboscopic or start-up two-time maps)?
+|   --> science-suite:rheo-xpcs (g2 fits of a sample at rest: correlation-experimental-data)
+|
++-- Compute g2 or two-time maps from detector frames or a speckle stack, baseline or normalization drift included?
+|   --> science-suite:correlation-computational-methods
+|
 +-- Derive or understand correlation formalism?
 |   --> science-suite:correlation-math-foundations
 |
@@ -63,24 +71,18 @@ What is the correlation analysis task?
 |   --> science-suite:saxs-waxs-reduction
 |
 +-- Analyze reduced SANS curves (raw neutron detector reduction is not covered), time-resolved scattering
-|   series, XPCS, DLS, FCS or microscopy (particle-tracking) data?
+|   series, already computed XPCS g2 or two-time maps, DLS, FCS or microscopy (particle-tracking) data?
 |   --> science-suite:correlation-experimental-data
 |       (network and filled-gel models, in situ kinetics, XPCS g2 and two-time fits)
 |
 +-- Model or fit a grazing-incidence (GISAXS) pattern: Born versus DWBA, Yoneda band, BornAgain?
 |   --> science-suite:gisaxs-dwba-fitting (grazing-incidence pixel mapping: correlation-experimental-data)
 |
-+-- XPCS while the sample is sheared or flowing (advective decay, stroboscopic or start-up two-time maps)?
-|   --> science-suite:rheo-xpcs (g2 fits: correlation-experimental-data)
-|
 +-- Dielectric spectra (permittivity, loss peaks)?
 |   --> science-suite:dielectric-spectroscopy
 |
 +-- X-ray absorption or emission spectra (XANES, EXAFS, XES)?
 |   --> science-suite:xas-xes-spectroscopy
-|
-+-- Compute g2 or two-time maps from detector frames?
-|   --> science-suite:correlation-computational-methods (references/xpcs-correlators.md)
 |
 +-- Why g2 = 1 + beta|g1|^2, speckle or photon-count statistics?
 |   --> science-suite:correlation-math-foundations (references/intensity-correlations.md)

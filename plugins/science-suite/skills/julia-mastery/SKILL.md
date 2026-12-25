@@ -88,7 +88,7 @@ Calling Python and R from Julia.
 GitHub Actions for Julia packages.
 
 ### [Compiler Patterns](../compiler-patterns/SKILL.md)
-PackageCompiler.jl and system images.
+PackageCompiler: system images, standalone executables, app bundles, and Docker images.
 
 ### [Parallel Computing](../parallel-computing/SKILL.md)
 Multi-threading and distributed computing patterns.
@@ -161,7 +161,7 @@ What is the primary Julia task?
 +-- GitHub Actions for Julia packages?
 |   --> science-suite:julia-language (package-engineering hub; routes to ci-cd-patterns)
 |
-+-- PackageCompiler.jl or system images?
++-- System image, standalone executable or Docker image (PackageCompiler)?
 |   --> science-suite:compiler-patterns
 |
 +-- Multi-threading or distributed computing patterns?

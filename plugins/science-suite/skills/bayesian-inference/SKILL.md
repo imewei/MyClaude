@@ -9,6 +9,8 @@ description: "Use when a task needs Bayesian inference or asks whether fitted pa
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** Where the tree names one of this hub's own `references/`, read that first.
+
 # Bayesian Inference
 
 Orchestrator for Bayesian inference and probabilistic programming. Routes problems to the appropriate specialized skill.
@@ -99,12 +101,15 @@ What is the Bayesian inference task?
 +-- Bayesian PINN (BPINN / BNNODE)?
 |   --> science-suite:bayesian-pinn (internal AdvancedHMC, not Turing)
 |
++-- Are the fitted parameters determined by the data, for any model (huge covariance, correlated
+|   parameters, profile likelihood, Fisher information)?
+|   --> science-suite:parameter-identifiability
+|
 +-- Relaxation / kinetics parameters (positive time constants, stretched-exponential
 |   vs multi-mode, label switching, XPCS g2 or DMA fits)?
 |   --> references/relaxation-kinetics-inference.md in this skill, then science-suite:jax-optimization-pro
 |       (point fit), numpyro-core-mastery (or turing-model-design) and mcmc-diagnostics;
-|       spectrum or mode count --> science-suite:relaxation-spectrum-inference;
-|       are the parameters determined at all --> science-suite:parameter-identifiability
+|       spectrum or mode count --> science-suite:relaxation-spectrum-inference
 |
 +-- Event-time / self-exciting / Hawkes data?
 |   --> science-suite:point-processes

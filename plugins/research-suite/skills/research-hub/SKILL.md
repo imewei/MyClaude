@@ -10,6 +10,8 @@ description: "Use when a research methodology question has no dedicated skill: d
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # Research Suite (research-hub)
 
 Meta-router. Identifies the user's research task and delegates to the correct specialist skill.

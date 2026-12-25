@@ -9,6 +9,8 @@ description: "Use when modelling how a material deforms or relaxes: fitting visc
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # Continuum Mechanics & Rheology Hub
 
 Orchestrator for continuum-scale materials engineering. Routes problems to the appropriate specialized skill.
@@ -101,10 +103,10 @@ What is the continuum-mechanics task?
 +-- Filler-matrix composite / effective modulus / percolation threshold for properties?
 |   --> science-suite:nanocomposites-and-adaptive-materials
 |
-+-- Glassy aging, rejuvenation, jamming, Kovacs or return-point memory?
++-- Glassy aging, rejuvenation, jamming?
 |   --> science-suite:statistical-physics (glass-and-collective-dynamics)
 |
-+-- Memory formation by training protocol / coupled or physical learning?
++-- Memory formation by training protocol / Kovacs or return-point memory / coupled or physical learning?
 |   --> science-suite:statistical-physics (physical-learning-systems)
 |
 +-- XPCS two-time correlation, in situ SAXS/DLS correlation functions?
@@ -134,8 +136,8 @@ Typical chain for an associative network or vitrimer: amplitude sweep and LAOS (
 | Broadband dielectric spectroscopy | `science-suite:dielectric-spectroscopy` |
 | Halpin-Tsai, Mori-Tanaka, percolation | `science-suite:nanocomposites-and-adaptive-materials` |
 | Mesh-connectivity graph representations, spectral graph theory | `science-suite:graph-theory` |
-| Aging, rejuvenation, jamming, Kovacs | `science-suite:statistical-physics` -> `glass-and-collective-dynamics` |
-| Memory formation, physical or coupled learning | `science-suite:statistical-physics` -> `physical-learning-systems` |
+| Aging, rejuvenation, jamming | `science-suite:statistical-physics` -> `glass-and-collective-dynamics` |
+| Memory formation, Kovacs or return-point memory, physical or coupled learning | `science-suite:statistical-physics` -> `physical-learning-systems` |
 | XPCS two-time correlation, DLS/SAXS correlation analysis | `science-suite:science-hub` -> `correlation-experimental-data` |
 
 ## Checklist

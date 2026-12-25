@@ -1,7 +1,7 @@
 ---
 name: glass-and-collective-dynamics
 disable-model-invocation: true
-description: Glass physics, jamming, and collective phenomena in disordered soft matter — aging and rejuvenation, waiting-time dependence and broken time-translation invariance, how relaxation evolves with age, dynamic heterogeneity (χ₄), cooperative rearrangements, trap models, and percolation. Use for "aging and rejuvenation", "waiting-time dependence", "dynamic heterogeneity", jamming, or percolation in filler networks. Computing g₂ or two-time maps from XPCS data goes to correlation-experimental-data; writing and reading memory goes to physical-learning-systems.
+description: Glass physics, jamming, and collective phenomena in disordered soft matter — aging and rejuvenation, waiting-time dependence and broken time-translation invariance, how relaxation evolves with age, dynamic heterogeneity (χ₄), cooperative rearrangements, trap models, and percolation. Use for "aging and rejuvenation", "waiting-time dependence", "dynamic heterogeneity", jamming, or percolation in filler networks. Computing g₂ or two-time maps from XPCS data goes to correlation-computational-methods; writing and reading memory goes to physical-learning-systems.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -84,6 +84,6 @@ Dynamics in dense/disordered systems are often dominated by cooperative rearrang
 
 ## Delegation
 
-Computing g₂ or two-time maps from detector data: `science-suite:correlation-experimental-data`. Memory write/read protocols and Kovacs: `science-suite:physical-learning-systems`. Applying a percolation threshold to nanocomposite property prediction: `science-suite:nanocomposites-and-adaptive-materials`. Fluctuation theorems and FDT derivations: `science-suite:non-equilibrium-theory`. Active-matter collective phenomena (self-propelled particles, flocking): `science-suite:active-matter`, a driven, non-equilibrium mechanism distinct from the quenched-disorder mechanisms here.
+Computing g₂ or two-time maps from detector data: `science-suite:correlation-computational-methods`. Memory write/read protocols and Kovacs: `science-suite:physical-learning-systems`. Applying a percolation threshold to nanocomposite property prediction: `science-suite:nanocomposites-and-adaptive-materials`. Fluctuation theorems and FDT derivations: `science-suite:non-equilibrium-theory`. Active-matter collective phenomena (self-propelled particles, flocking): `science-suite:active-matter`, a driven, non-equilibrium mechanism distinct from the quenched-disorder mechanisms here.
 
 See also: [parameter-identifiability](../parameter-identifiability/SKILL.md) (profile likelihood and Fisher information: whether the data determine the parameters); [interacting-hysteron-simulation](../interacting-hysteron-simulation/SKILL.md) (interacting-hysteron ensembles, return-point-memory tests and state-transition graphs).

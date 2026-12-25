@@ -58,13 +58,13 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 What is the primary task?
 |
 +-- Adaptive soft matter (test first; these words collide with later branches)
-|   +-- Memory formation / training or annealing protocol / aging and rejuvenation / physical learning ("train a polymer network to remember a strain")?
+|   +-- Memory formation / training or annealing protocol / aging and rejuvenation / physical learning ("train a polymer network to remember a strain")? (fitting measured XPCS or SAXS: branches below)
 |   |   --> science-suite:statistical-physics (physical-learning-systems; glass-and-collective-dynamics for aging)
-|   |       a hysteron, return-point-memory or Kovacs model to simulate or fit as dynamics, or a bistability read as a bifurcation --> nonlinear-dynamics
+|   |       interacting hysterons to simulate stay there (interacting-hysteron-simulation); a Preisach, single-hysteron or Kovacs model fitted as dynamics, or a bistability read as a bifurcation --> nonlinear-dynamics
 |   +-- GISAXS Yoneda or DWBA fitting? --> science-suite:gisaxs-dwba-fitting
 |   +-- XPCS under shear or flow? --> science-suite:rheo-xpcs
 |   +-- Measured scattering: XPCS g2 / two-time map / waiting time, in situ SAXS-WAXS-GISAXS series?
-|   |   --> science-suite:correlation-analysis (saxs-waxs-reduction to plan and reduce; correlation-experimental-data to model); physics of the aging --> statistical-physics
+|   |   --> science-suite:correlation-analysis (saxs-waxs-reduction to plan and reduce; correlation-computational-methods to compute g2 or two-time maps from frames; correlation-experimental-data to model); physics of the aging --> statistical-physics
 |   +-- X-ray absorption or emission (XANES, EXAFS, XES)?
 |   |   --> science-suite:research-and-domains (xas-xes-spectroscopy)
 |   +-- Network synthesis or design (which dynamic bond, gel point, graft density) or dielectric spectra?
@@ -91,7 +91,7 @@ What is the primary task?
 +-- DiffEq.jl, ModelingToolkit, UDEs, SciML?
 |   --> science-suite:sciml-and-diffeq
 |
-+-- Correlation functions (MSD, VACFs, g(r), DLS, DDM, SAXS, XPCS, scattering, spectroscopy)?
++-- Correlation functions (MSD, VACFs, g(r), DLS, SAXS, XPCS, scattering, spectroscopy)?
 |   --> science-suite:correlation-analysis
 |
 +-- Phase transitions / Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau) / Langevin / Fokker-Planck / stochastic dynamics / non-equilibrium / active matter / rare events / extreme value statistics / soft matter?
@@ -141,7 +141,7 @@ What is the primary task?
 | Julia basics, dispatch, type stability, packaging, Pkg, Makie, Plots.jl, visualization, Julia CI/CD, Julia testing, Julia HPC, MPI.jl, Distributed.jl, PyCall, interop, Genie.jl | science-suite:julia-language |
 | Lux, Flux.jl, MLJ, CUDA.jl, GNNLux, Julia neural network, Enzyme, Zygote, KernelAbstractions, Julia RL, Julia model export, ONNX Julia | science-suite:julia-ml-and-dl |
 | DiffEq.jl, MTK, ModelingToolkit, UDE, SciML, NeuralPDE, PINN, Catalyst.jl, JuMP, DataDrivenDiffEq, SINDy Julia, bifurcation Julia | science-suite:sciml-and-diffeq |
-| correlation function, MSD, VACF, g(r), DLS, DDM, SAXS, XPCS, two-time correlation, in situ SAXS/WAXS/GISAXS, scattering, structure factor, spectroscopy, microrheology, Green's function, FDT | science-suite:correlation-analysis |
+| correlation function, MSD, VACF, g(r), DLS, SAXS, XPCS, two-time correlation, in situ SAXS/WAXS/GISAXS, scattering, structure factor, spectroscopy, microrheology, Green's function, FDT | science-suite:correlation-analysis |
 | phase transition, Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau), Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche, memory formation, return-point memory, hysteron, Kovacs, aging and rejuvenation, physical learning, coupled learning, mechanophore, liquid crystal elastomer, self-oscillating gel, autonomous soft material | science-suite:statistical-physics |
 | Transformer, CNN, GNN, neural architecture, training diagnostics, backpropagation, loss divergence, gradient explosion, gradient vanishing, ablation, hyperparameter search, distributed training, multi-GPU (software networks only) | science-suite:deep-learning |
 | scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, least squares, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B (fitting step only; a relaxation fit starts at its domain hub) | science-suite:ml-and-data-science |

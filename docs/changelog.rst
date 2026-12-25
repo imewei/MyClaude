@@ -1,19 +1,19 @@
 Changelog
 =========
 
-Unreleased
-----------
+v4.1.2 (2026-12-24)
+-------------------
 
 **Routing reorganisation**
 
 - Removed ``/science-suite:deep-learning-hub`` and ``/science-suite:statistical-physics-hub``; use ``deep-learning`` and ``statistical-physics``, which now cover both (science-suite: 23 → 21 registered, 144 → 145 sub-skills).
 - Each shared sub-skill has one owning hub; other hubs point to it.
 - Skill and agent descriptions say when to use them instead of how they route, and the listed descriptions are shorter. Prompt hints send molecular-dynamics, cluster and measured-scattering requests to their new owners.
-- ``science-hub``, ``ml-deployment``, ``advanced-simulations`` and ``simulation-and-hpc`` tell the model to read the selected sub-skill before answering.
 - Trigger evals grade the first skill picked as well as the skill reached.
-
-v4.1.2 (2026-12-23)
--------------------
+- Every routing hub, plus ``correlation-analysis`` and ``research-practice``, tells the model to read the selected sub-skill before answering. A test enforces it.
+- Computing XPCS g2 or two-time maps from detector frames goes to ``correlation-computational-methods``; fitting computed maps goes to ``correlation-experimental-data``.
+- Routing trees corrected where one request matched two sub-skills or named the wrong one: parameter identifiability for any model, interacting hysterons, Kovacs memory, XPCS under shear, custom VJPs, PackageCompiler, classical-model training and beamtime logs.
+- ``make eval-triggers`` lets the runner read the suite's own skill files. Earlier runs denied every sub-skill read, so results from before this change are not comparable.
 
 **science-suite: JAX and Julia skill refresh**
 
