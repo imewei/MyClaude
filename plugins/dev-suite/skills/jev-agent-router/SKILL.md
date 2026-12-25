@@ -56,7 +56,7 @@ It needs network access to `api.typesafe.ai`; where a sandbox blocks that host, 
  "agent_tools": "Read, Grep, Glob, Bash, Write, Edit", "agent_model": "opus",
  "reason": "confident_match", "source": "jev", "requests": 2, "latency_ms": 540,
  "needs_skill": 0.91, "needs_review": 0.08,
- "candidates": [{"id": "dev-suite:quality-specialist", "fit": 0.88, "probability": 0.84, "tools": "Read, Grep, Glob, Bash, Write, Edit", "model": "opus"}]}
+ "candidates": [{"id": "dev-suite:quality-specialist", "fit": 0.88, "probability": 0.84, "tools": "Read, Grep, Glob, Bash", "model": "opus"}]}
 ```
 
 `needs_skill` is the engine's name for "is a specialist warranted"; here it means a subagent.
@@ -90,7 +90,7 @@ Keep four things straight:
 When the user asked for routing, report it in one line:
 
 ```text
-[jev-agent-router] ROUTE dev-suite:quality-specialist (fit 0.88, tools Read/Grep/Glob/Bash/Write/Edit, 2 requests, 540 ms)
+[jev-agent-router] ROUTE dev-suite:quality-specialist (fit 0.88, tools Read/Grep/Glob/Bash, 2 requests, 540 ms)
 ```
 
 ## What is in the catalogue

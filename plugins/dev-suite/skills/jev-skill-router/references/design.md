@@ -112,6 +112,8 @@ Re-measured on 2026-12-24, after science-suite folded its two duplicate hubs int
 
 Measured once more the same day, after the dev-suite hub, `review-pr`, `test-generate` and `git-branch` descriptions were rewritten; the three `calibration-raw*.jsonl` files hold this run. Same catalogue size, model and thresholds: 32 of 35 on the tuning half, 29 of 35 on the held-out half, 24 of 25 on the fresh set and 18 of 22 on the science set, with no wrong or needless `ROUTE` and an acceptable skill on every shortlist. One or two intents per set moved between `ROUTE` and `REVIEW`, in both directions: no measurable change.
 
+Checked against the released 4.1.3 on 2026-12-25 (replies not recorded): 61 of 70, 24 of 25 and 18 of 22, the same totals (62 of 70 with the label change below). "Debug a JAX function that returns NaN" is a near tie between `jax-computing` and `dev-workflows`, three of six runs each. Both descriptions cover it, so the label now accepts both.
+
 Limits: one catalogue, one model version, 60 intents (70 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 
 ```bash
