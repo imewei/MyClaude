@@ -1,6 +1,6 @@
 # Agent Reference
 
-**27 Agents** across 3 suites | **Version:** 4.1.3
+**27 Agents** across 3 suites | **Version:** 4.1.4
 
 Agents are specialized AI personas with defined model tiers, tool access, and domain expertise. Each agent runs at a model tier (`opus` = Opus 5.5, `sonnet` = Sonnet 5.5, `haiku` = Haiku 5.5) with an `effort` matched to its role. Opus is the architect, Sonnet is the contractor: **opus** (effort `high`) for research, planning, review/audit, theory, and subsystem explanation; **sonnet** (`medium`, or `high` for numerics-critical agents) for code edits, bug fixes, and implementation; **haiku** (`low`) for mechanical doc generation. Fable 5.2 is reserved for the advisor role and is not pinned to any agent.
 
@@ -101,4 +101,4 @@ See the [Integration Map](../integration-map.rst) for full delegation patterns a
 - [Integration Map](../integration-map.rst) — Suite dependencies and skill coverage
 - [Glossary](../glossary.rst) — Key terms (Hub Skill, Sub-Skill)
 
-*Generated from v4.1.3 validated marketplace data.*
+*Generated from v4.1.4 validated marketplace data.*

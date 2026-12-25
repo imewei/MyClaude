@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v4.1.4 (2026-12-25)
 ### All suites: consistency
 - Prompt hints ignore background task notifications (dev-suite and science-suite).
 - When `research-spark-orchestrator` stops with a missing stage artifact or an invalid `stages_completed`, the `SubagentStop` hook now sends it back once to fix that. Before, only the user saw the message.

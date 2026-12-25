@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+v4.1.4 (2026-12-25)
+-------------------
 
 **All suites: consistency**
 
