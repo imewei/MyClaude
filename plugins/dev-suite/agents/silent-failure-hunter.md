@@ -1,10 +1,9 @@
 ---
 name: silent-failure-hunter
-description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, hunting for silent failures, swallowed errors, and bad fallbacks. Typical triggers include empty catch blocks, `.catch(() => [])`-style fallbacks that hide real failure, and error paths that drop context or stack traces. See "When to invoke" in the agent body for worked scenarios.
+description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, for swallowed errors, silent failures and bad fallbacks in a PR diff.
 model: sonnet
 color: yellow
 effort: medium
-memory: project
 maxTurns: 15
 background: true
 tools: Read, Grep, Glob, Bash

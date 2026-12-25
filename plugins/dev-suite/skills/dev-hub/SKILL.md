@@ -1,7 +1,6 @@
 ---
 name: dev-hub
-description: >-
-  Top-level router for software development lifecycle topics, with a dedicated track for scientific-computing code quality. Use for: FastAPI/asyncio backend services; full-stack web/mobile app development; system architecture (microservices/containers/cloud/CLI tools/Terraform/K8s); test automation/TDD/E2E/coverage/code review; numerical-precision and reproducibility validation for JAX/Julia scientific codebases; GitHub Actions/GitLab CI/deployment pipelines/security scanning/CI errors; Prometheus/Grafana/distributed tracing/SLOs/monitoring/observability/incident response; database schema/SQL optimization/caching/search/authentication/secrets management; Git workflow/technical documentation/Airflow data pipelines/scientific-computing debugging; multi-agent work in Herdr GUI or Herdr TUI with Codex as the default second agent and agy or OMP only when the user names them: the herdr-plan, herdr-build and herdr-review skills (herdr-tui-* under the TUI) for a reviewed spec and plan, a task-by-task build with review after each task, and review, verification, debugging and cross-analysis (second opinion, ask codex, cross-check).
+description: Use when a software-development request spans several areas or no more specific dev-suite skill clearly fits. The fallback router for backend APIs, architecture and containers, tests and code review, CI/CD, observability and incidents, databases, caching, auth and secrets, Git workflow, documentation, debugging, Airflow, and web or mobile app UI. When one hub, /docs, eng-feature-dev or a herdr-* skill clearly fits, use that directly.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -9,6 +8,8 @@ description: >-
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Open the target the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the target. Invoke the hub or skill it names with the Skill tool, then follow that hub's own tree.
 
 # Dev Suite (dev-hub)
 
@@ -41,24 +42,26 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [herdr-tui-build](../herdr-tui-build/SKILL.md) — the same as herdr-build under the Herdr TUI on supercomputers
 - [herdr-tui-review](../herdr-tui-review/SKILL.md) — the same as herdr-review under the Herdr TUI on supercomputers
 
+Herdr GUI means `HC_TERMINAL_ID` is set and `HERDR_ENV` is not; Herdr TUI means `HERDR_ENV=1`.
+
 ## Routing Decision Tree
 
 ```
 What is the primary concern?
 |
-+-- Server-side API / async service / messaging?
++-- Server-side REST or GraphQL API (FastAPI) / async service / message queue / error handling?
 |   --> dev-suite:backend-patterns
 |
-+-- System design / infra / cloud / containers?
++-- System design / microservices / monorepo / CLI tool / containers / K8s / Terraform?
 |   --> dev-suite:architecture-and-infra
 |
-+-- Tests / quality gates / coverage / PR review / pre-release validation?
++-- Tests (pytest, Playwright, Cypress) / quality gates / coverage / code or PR review / pre-release validation?
 |   --> dev-suite:testing-and-quality
 |
 +-- Build pipelines / deployment automation / SAST / security scanning / CI failure / flaky CI test?
 |   --> dev-suite:ci-cd-pipelines
 |
-+-- Metrics / alerting / SLOs / incidents?
++-- Metrics / dashboards / tracing / alerting / SLOs / incidents / on-call?
 |   --> dev-suite:observability-and-sre
 |
 +-- Database / SQL / caching / search / secrets / auth?
@@ -101,28 +104,6 @@ What is the primary concern?
     --> Delegate to software-architect for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger | Hub skill |
-|---|---|
-| REST/GraphQL API design (FastAPI services included), message queues, error handling | dev-suite:backend-patterns |
-| Microservices, Terraform, K8s, clean arch | dev-suite:architecture-and-infra |
-| TDD, pytest, Playwright, Cypress, coverage, PR review, code review, pre-release validation | dev-suite:testing-and-quality |
-| GitHub Actions, GitLab CI, deploy pipeline, SAST, Snyk, Trivy, SBOM, secrets scan, CI failure, flaky CI test, build error | dev-suite:ci-cd-pipelines |
-| Prometheus, Grafana, tracing, SLOs, oncall | dev-suite:observability-and-sre |
-| SQL, database design, migrations, Redis, caching, Elasticsearch, secrets, JWT, OAuth, RBAC, Vault | dev-suite:data-and-security |
-| Git branching, documentation standards, debugging, Airflow, config cleanup | dev-suite:dev-workflows |
-| Generate or update docs for a module or project | dev-suite:docs |
-| Plan or build a scientific-computing feature | dev-suite:eng-feature-dev |
-| Which skill fits, route this to a skill, suggest a skill, Jev skill routing | dev-suite:jev-skill-router |
-| Which agent or subagent should handle this, route this to an agent, pick a subagent, delegate a subtask, Jev agent routing | dev-suite:jev-agent-router |
-| Herdr plan, write the spec and plan with codex review, brainstorm and plan, review until ready to implement (Herdr GUI) | dev-suite:herdr-plan |
-| Herdr build, implement the plan task by task, review each task, debug and fix until confirmed, draft PR (Herdr GUI) | dev-suite:herdr-build |
-| Herdr review, second opinion, ask codex, ask agy, ask omp, cross-check, use all three, review or verify or debug this change, adversarial verification, cross-analysis (Herdr GUI, `HC_TERMINAL_ID` set and `HERDR_ENV` unset) | dev-suite:herdr-review |
-| Herdr TUI plan, spec and plan with codex review on a cluster (Herdr TUI, `HERDR_ENV=1`) | dev-suite:herdr-tui-plan |
-| Herdr TUI build, implement the plan task by task with review after each task on a cluster (Herdr TUI) | dev-suite:herdr-tui-build |
-| Herdr TUI review, second opinion, ask codex, ask omp, ask agy, cross-check, use all three, review or verify or debug this change, adversarial verification, cross-analysis (Herdr TUI, `HERDR_ENV=1`) | dev-suite:herdr-tui-review |
 
 ## Workflow Commands
 

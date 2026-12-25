@@ -11,9 +11,14 @@ description: Master REST and GraphQL API design including resource-oriented arch
 For API contract design, REST/GraphQL strategy, and backend architecture, delegate to:
 
 - **`software-architect`**: Designs scalable backend systems, microservices, and high-performance APIs (REST/GraphQL/gRPC).
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 REST and GraphQL API design for intuitive, scalable, and maintainable APIs.
+
+- [rest-best-practices.md](references/rest-best-practices.md): read when designing REST endpoints (status codes, pagination, rate limits, caching, CORS).
+- [graphql-schema-design.md](references/graphql-schema-design.md): read when writing a GraphQL schema or its query depth and cost limits.
+- [rest-api-template.py](assets/rest-api-template.py): read when starting a new FastAPI service.
+- [api-design-checklist.md](assets/api-design-checklist.md): read when reviewing an API before implementation or release.
 
 ## Paradigm Selection
 
@@ -55,7 +60,7 @@ POST   /api/getUserById
 ### Offset-Based
 ```python
 @app.get("/api/users")
-async def list_users(page: int = 1, page_size: int = 20):
+async def list_users(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
     offset = (page - 1) * page_size
     users = await fetch_users(limit=page_size, offset=offset)
     total = await count_users()
@@ -145,8 +150,9 @@ class UserLoader(DataLoader):
 
 # In resolver
 @user_type.field("orders")
-async def resolve_orders(user: dict, info):
-    return await info.context["loaders"]["orders_by_user"].load(user["id"])
+async def resolve_orders(user: dict, info, first: int = 20, after: str | None = None):
+    orders = await info.context["loaders"]["orders_by_user"].load(user["id"])
+    return to_connection(orders, first, after)  # your helper: builds edges and pageInfo
 ```
 
 ## API Versioning
@@ -154,7 +160,7 @@ async def resolve_orders(user: dict, info):
 | Strategy | Example | Pros/Cons |
 |----------|---------|-----------|
 | URL Path | `/api/v1/users` | Clear, cacheable |
-| Header | `Accept: application/vnd.api+json; version=1` | Clean URLs |
+| Header | `Accept: application/vnd.example.v1+json` | Clean URLs |
 | Query Param | `/api/users?version=1` | Easy testing |
 
 ## Best Practices

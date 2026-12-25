@@ -1,8 +1,8 @@
 ---
 name: test-generate
-description: Generate scientific test suites — numerical precision, property-based mathematical invariants, JAX vmap/jit correctness, Julia @inferred type-stability. For general TDD workflow, use superpowers:test-driven-development. Use --scientific flag for domain-specific tests.
-argument-hint: <source> [--coverage] [--property-based] [--benchmarks] [--scientific]
-allowed-tools: [Read, Write, Bash, Task]
+description: Use when numerical or scientific code needs tests, such as precision against an analytic solution, property-based mathematical invariants, JAX jit/vmap/grad correctness, or Julia @inferred type stability. For ordinary unit tests use the testing-and-quality skill; to fix a failing suite use /run-all-tests.
+argument-hint: <source> [--coverage] [--property-based] [--benchmarks]
+allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 ---
 
 # Scientific Test Generation
@@ -24,11 +24,11 @@ $ARGUMENTS
 
 | Mode | Time | Scope | Types | Coverage | Output |
 |------|------|-------|-------|----------|--------|
-| Quick | 30min-1h | Single module | Unit only | Basic | ~50-100 tests |
-| Standard | 2-4h | Package/feature | Unit+integration, property-based | >80% | ~200-500 tests |
-| Enterprise | 1-2d | Entire project | Unit+int+E2E+mutation | >90% | ~1,000+ tests |
+| Quick | 30min-1h | Single module | Unit only | Basic | the module's behaviors and edge cases |
+| Standard | 2-4h | Package/feature | Unit+integration, property-based | >80% | every public function |
+| Enterprise | 1-2d | Entire project | Unit+int+E2E+mutation | >90% | critical paths first, then the rest |
 
-Options: `--coverage`, `--property-based`, `--benchmarks`, `--scientific`
+Options: `--coverage`, `--property-based`, `--benchmarks`. Scientific tests are always included (`--scientific` is accepted and changes nothing).
 
 ## Process
 
@@ -52,7 +52,7 @@ Options: `--coverage`, `--property-based`, `--benchmarks`, `--scientific`
    - **Error Handling**: Invalid input, exceptions
    - **Parametrized**: Multiple scenarios via parametrize/each
 
-4. **Scientific Tests** (if `--scientific`):
+4. **Scientific Tests** (float64, complex128 and int64 throughout; in JAX enable x64 before creating any array):
    - **Numerical**: Analytical solution comparison, tolerance assertions (`assert_allclose(result, expected,
      rtol=1e-12)`), edge values (empty, zeros, large/small), no inf/nan
    - **JAX**: JIT equivalence (`allclose(jit(fn)(x), fn(x))` with a dtype-justified tolerance, not `==`), gradient correctness (analytical vs finite diff), vmap
@@ -75,6 +75,9 @@ pytest --cov=src --cov-report=html --cov-report=term-missing
 npm test -- --coverage
 # read the term-missing / lcov report for the uncovered lines
 ```
+
+Write the fewest tests that would each catch a different bug, not a target count. Run them before reporting: a new test that
+fails has found a bug or is wrong, so say which.
 
 ## Test Organization
 

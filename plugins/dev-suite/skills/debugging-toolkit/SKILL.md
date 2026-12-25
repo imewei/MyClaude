@@ -19,7 +19,7 @@ description: Scientific computing debugging patterns — JAX TracerBoolConversio
 | Failure Type | Agent |
 |---|---|
 | NaN/inf, JAX JIT errors, Julia dispatch, MCMC divergence | `dev-suite:quality-specialist` (entry point: `/smart-debug` command) |
-| Distributed system, microservice, K8s, production incident | `mattpocock-skills:diagnosing-bugs` |
+| Distributed system, microservice, K8s, production incident | `mattpocock-skills:diagnosing-bugs` (a skill, not an agent) |
 
 ---
 
@@ -30,10 +30,11 @@ description: Scientific computing debugging patterns — JAX TracerBoolConversio
 | Error | Cause | Fix |
 |-------|-------|-----|
 | `TracerBoolConversionError` | Python bool inside `jit` | `jax.lax.cond` / `jnp.where` |
-| `ConcretizationTypeError` | Dynamic index inside `jit` | `jnp.take` or static_argnums |
-| `UnexpectedTracerError` | Tracer leaked out of `jit` | Check closures, use `jax.closure_convert` |
+| `ConcretizationTypeError` | `int()`/`float()` on a traced value | Keep it in `jnp`, or static_argnums |
+| `IndexError` (static start/stop/step) | Traced slice bounds inside `jit` | `jax.lax.dynamic_slice_in_dim` |
+| `UnexpectedTracerError` | Tracer leaked out of `jit` | Return the value instead of storing it outside; locate with `jax.checking_leaks()` |
 | Silent NaN gradient | Exploding activations | Add `jax.debug.print` checkpoints |
-| JIT recompilation | Dynamic shapes per call | Static shapes or `static_argnums` |
+| JIT recompilation | New shapes or new `static_argnums` values per call | Pad to fixed shapes; keep varying values traced |
 
 ```python
 # Instrument forward pass for NaN detection
@@ -73,7 +74,7 @@ using Debugger; @enter f(x)
 
 # Catch type instability in test suite
 @inferred f(x)        # fails if return type is not inferred
-@test_nowarn f(x)     # fails if dispatch warning emitted
+using JET; @test_opt f(x)   # fails on runtime dispatch
 ```
 
 ---
@@ -101,7 +102,7 @@ key, subkey = jax.random.split(key)   # never reuse a key
 import numpy as np
 result_a = run_experiment(seed=0)
 result_b = run_experiment(seed=0)
-np.testing.assert_allclose(result_a, result_b, rtol=1e-5)
+np.testing.assert_array_equal(result_a, result_b)  # same seed and hardware; across hardware use rtol=1e-12
 ```
 
 ---

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: reach-slo
+runs: 3
+execution:
+  prompt: "Define a 99.9% availability SLO for our checkout service and the burn-rate alerts we should page on."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: sub-skill-read
+    type: regex
+    target: trace
+    pattern: '"name":"Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/slo-implementation/SKILL\.md"'

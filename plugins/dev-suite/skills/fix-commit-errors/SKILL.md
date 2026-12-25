@@ -107,7 +107,8 @@ Implemented in `engine.py`:
   tracked files have uncommitted changes (after its first commit, an unstaged knowledge base file that still holds exactly what the engine last saved is exempt). The check runs before fixes are applied, so do not edit the tree while the engine runs: a concurrent edit would be committed with its fixes.
 - **Dispatch on the current branch** — the rerun uses `gh workflow run --ref <branch>`; the workflow must declare
   `workflow_dispatch`, and the local branch must push to the same-named branch of `--repo` (otherwise no run carries
-  the pushed SHA and the engine stops at the wait). A detached HEAD is refused before any fix is applied.
+  the pushed SHA and the engine stops at the wait). The engine checks the push
+  destination with a dry run, and refuses a mismatch or a detached HEAD before any fix is applied.
 - **Confidence threshold** — errors below `AUTO_APPLY_CONFIDENCE` are not dispatched.
 - **Suppression opt-in** — failure-silencing strategies require `--allow-suppression`.
 - **No automated dependency removal** — an npm 404 is reported, never uninstalled,

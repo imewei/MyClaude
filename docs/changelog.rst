@@ -1,6 +1,22 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+**dev-suite: review and routing**
+
+- ``/git-branch``: ``rollback`` refuses to reset over uncommitted, untracked or ignored files and can revert a range with merges; ``clean`` judges a remote branch by its own tip; ``finish --all`` visits each branch, a failed PR lookup no longer counts as "no PR", ``--no-delete`` keeps the remote branch, and commits already on the branch are reviewed before a direct merge.
+- ``herdr-flow.sh status`` writes nothing, so looking at a run no longer takes it over or restarts its wait clock; ``next`` and ``status`` still report a failed test run.
+- ``/fix-commit-errors`` checks with a dry-run push that its fixes will reach the dispatched branch of ``--repo`` before it changes anything.
+- ``/run-all-tests`` edits only when fixing was asked for; ``/modernize`` never picks a big-bang migration by itself; ``/docs`` preview flags stop before writing; ``/code-review`` includes untracked files; ``/review-pr --focus`` runs one agent.
+- The Stop hook blocks only the session that leads the Herdr run, not every session in the repository.
+- Removed the ``SubagentStop`` and ``StopFailure`` hooks: the first only labelled every subagent, and Claude Code ignores the output of the second. Prompt hints no longer fire on words inside other words ("rest of the data", "aging", "beam energy").
+- Review agents have no write access. Agents list only tools a subagent can use, and hand work back to the caller instead of a delegation they cannot make.
+- Hubs have one routing tree each (the duplicate tables are gone) and say to open the selected target first. ``architecture-and-infra``, ``backend-patterns``, ``data-and-security`` and ``dev-hub`` descriptions say when to use them; ``dev-hub`` is the fallback.
+- Corrected examples in the sub-skills that failed or gave wrong results when run.
+- Seven trigger evals check that a hub leads to the right sub-skill.
+
 v4.1.2 (2026-12-24)
 -------------------
 

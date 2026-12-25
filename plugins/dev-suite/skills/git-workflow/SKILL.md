@@ -11,7 +11,7 @@ description: Master advanced Git workflows for collaborative development. Covers
 For Git branching strategies, history management, and collaborative workflows, delegate to:
 
 - **`automation-engineer`**: Enforces branching strategies (trunk-based, GitFlow) and optimizes Git collaboration.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/automation-engineer.md`
+  - *Location*: `../../agents/automation-engineer.md`
 
 Expert guide for maintaining a clean, navigable code history and optimizing collaboration.
 
@@ -37,6 +37,16 @@ Expert guide for maintaining a clean, navigable code history and optimizing coll
 
 - **Parallel Operations**: Use `git fetch --jobs=n` and `git submodule update --jobs=n` for large repositories.
 - **LFS**: Use Git Large File Storage for binary assets to keep the repository size manageable.
+
+## 5. Resolving Merge Conflicts
+
+1. **Inspect**: `git status` lists the conflicted files; `git diff` shows the conflicting hunks.
+2. **Understand both sides**: `git log --merge -p -- <file>` shows the commits that touched the file on each side. During a rebase, "ours" is the branch you are rebasing onto and "theirs" is your own commit.
+3. **Resolve**: edit each hunk so both intents survive. Never take one side wholesale (`--ours`, `--theirs`, `-X ours`); if the intents contradict, ask the user.
+4. **Check**: `git diff --check` finds leftover markers; then run the tests.
+5. **Stage by name**: `git add <file>` for each resolved file, not `git add -A`.
+6. **Continue**: `git merge --continue`, `git rebase --continue` or `git cherry-pick --continue`.
+7. **Abort**: the same command with `--abort` returns to the state before it started.
 
 ## Commands Backed by This Skill
 

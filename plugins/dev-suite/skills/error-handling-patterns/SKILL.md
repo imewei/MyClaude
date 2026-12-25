@@ -11,7 +11,7 @@ description: Master error handling patterns including exception hierarchies, Res
 For fault-tolerant system design, resilience patterns, and structured error responses, delegate to:
 
 - **`software-architect`**: Designs resilient distributed systems with circuit breakers, retries, and graceful degradation.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 Build resilient applications with robust error handling strategies.
 
@@ -140,6 +140,7 @@ class CircuitBreaker:
         self.timeout = timedelta(seconds=timeout)
         self.success_threshold = success_threshold
         self.failure_count = 0
+        self.success_count = 0
         self.state = "CLOSED"  # CLOSED, OPEN, HALF_OPEN
         self.last_failure_time = None
 
@@ -147,6 +148,7 @@ class CircuitBreaker:
         if self.state == "OPEN":
             if datetime.now() - self.last_failure_time > self.timeout:
                 self.state = "HALF_OPEN"
+                self.success_count = 0
             else:
                 raise Exception("Circuit breaker is OPEN")
         try:
@@ -167,7 +169,7 @@ class CircuitBreaker:
     def _on_failure(self):
         self.failure_count += 1
         self.last_failure_time = datetime.now()
-        if self.failure_count >= self.failure_threshold:
+        if self.state == "HALF_OPEN" or self.failure_count >= self.failure_threshold:
             self.state = "OPEN"
 ```
 

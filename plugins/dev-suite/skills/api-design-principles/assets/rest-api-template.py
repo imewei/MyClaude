@@ -8,8 +8,10 @@ from enum import Enum
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Path, Query, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 app = FastAPI(title="API Template", version="1.0.0", docs_url="/api/docs")
 
@@ -42,8 +44,7 @@ class User(UserBase):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Pagination
@@ -73,7 +74,7 @@ class ErrorResponse(BaseModel):
     details: list[ErrorDetail] | None = None
 
 
-@app.exception_handler(HTTPException)
+@app.exception_handler(StarletteHTTPException)  # also covers unknown routes
 async def http_exception_handler(request, exc):
     return JSONResponse(
         status_code=exc.status_code,
@@ -85,7 +86,27 @@ async def http_exception_handler(request, exc):
                 else exc.detail.get("message", "Error")
             ),
             details=exc.detail.get("details") if isinstance(exc.detail, dict) else None,
-        ).dict(),
+        ).model_dump(),
+        headers=exc.headers,
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request, exc):
+    return JSONResponse(
+        status_code=422,
+        content=ErrorResponse(
+            error="ValidationError",
+            message="Request validation failed",
+            details=[
+                ErrorDetail(
+                    field=".".join(map(str, err["loc"])),
+                    message=err["msg"],
+                    code=err["type"],
+                )
+                for err in exc.errors()
+            ],
+        ).model_dump(),
     )
 
 
@@ -108,7 +129,7 @@ async def list_users(
             status=UserStatus.ACTIVE,
             created_at=datetime.now(UTC),
             updated_at=datetime.now(UTC),
-        ).dict()
+        ).model_dump()
         for i in range((page - 1) * page_size, min(page * page_size, total))
     ]
 
@@ -147,7 +168,10 @@ async def get_user(user_id: str = Path(..., description="User ID")):
     if user_id == "999":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail={"message": "User not found", "details": {"id": user_id}},
+            detail={
+                "message": "User not found",
+                "details": [{"field": "user_id", "message": f"No user {user_id}", "code": "not_found"}],
+            },
         )
 
     return User(
@@ -167,7 +191,7 @@ async def update_user(user_id: str, update: UserUpdate):
     existing = await get_user(user_id)
 
     # Apply updates
-    update_data = update.dict(exclude_unset=True)
+    update_data = update.model_dump(exclude_unset=True, exclude_none=True)
     for field, value in update_data.items():
         setattr(existing, field, value)
 

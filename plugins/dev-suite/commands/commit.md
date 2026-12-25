@@ -3,7 +3,7 @@ name: commit
 disable-model-invocation: true
 description: Intelligent git commit with automated analysis, quality validation, and atomic commit enforcement
 argument-hint: "[commit-message] [--quick] [--split] [--amend] [--no-verify]"
-allowed-tools: [Bash, Read, Grep]
+allowed-tools: [Bash, Read, Grep, Task]
 ---
 
 # Smart Commit Command
@@ -14,7 +14,7 @@ Expert Git commit assistant for creating high-quality, atomic commits with conve
 
 $ARGUMENTS
 
-Routes to `quality-specialist` via `dev-suite:data-and-security` → `secrets-management` when staged files match `*.env`, `secrets`, `credentials`, or `keys` — a security pass before the commit is created, not after. That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/secrets-management/SKILL.md`.
+Routes to `quality-specialist` via `dev-suite:data-and-security` → `secrets-management` when a staged path matches `.env*`, `*.env`, `*secret*`, `*credential*`, `*.pem`, `*.key` or `id_rsa*` — a security pass before the commit is created, not after. That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/secrets-management/SKILL.md`.
 
 This is a narrow filename-pattern gate at commit time, not a review. For a full content-level pass over the diff (security, quality, tests, types), use `/review-pr` (multi-agent fan-out, PR-scoped, report-only) or `/code-review` (single-pass, local diffs + PRs, can publish via `gh pr review`).
 
@@ -42,6 +42,9 @@ git status --porcelain=v2 && echo "---STATS---" && git diff --cached --numstat &
 ```
 
 Extract: staged files, change stats (additions/deletions), recent commit style, branch name.
+
+**Nothing staged?** With `--amend` that is fine: only the message changes, so stage nothing. Otherwise do not run `git add -A`. If every change plainly belongs to one task, stage those files by name and say which; otherwise
+list the changes and ask what to commit. With no changes at all, say so and stop.
 
 ### Phase 2: Type & Scope Detection
 

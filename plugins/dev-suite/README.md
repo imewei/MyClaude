@@ -100,17 +100,16 @@ Covers the complete SDLC:
 - **Agent routing**: `jev-agent-router` (asks TypeSafe Jev which installed subagent should take a task or
   subtask, if any; imports the skill router's engine, same key)
 
-## Hooks (7 events)
+## Hooks (6 events)
 
 | Event | Purpose |
 |-------|---------|
 | SessionStart | Auto-detect project stack (language, framework, test runner) |
 | UserPromptSubmit | Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts) |
 | PostToolUse | Auto-lint suggestions after Write/Edit (Python, JS/TS) |
-| SubagentStop | Collect results from quality-specialist |
 | TaskCompleted | Trigger validation checks and suggest git commit |
 | SessionEnd | Persist structured progress summary for next session |
-| StopFailure | Capture context when /stop fails mid-operation |
+| Stop | Block one premature stop while this session leads a Herdr run that owes a move |
 
 (`ExecutionError` was removed in v3.4.0 — not supported by the CC v2.1.126 CLI event schema.)
 

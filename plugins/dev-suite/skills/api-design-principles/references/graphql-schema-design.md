@@ -4,6 +4,10 @@
 
 ### Modular Schema Structure
 ```graphql
+# schema.graphql (base types that the modules extend)
+type Query
+type Mutation
+
 # user.graphql
 type User {
   id: ID!
@@ -372,11 +376,10 @@ type User {
   email: String! @deprecated(reason: "Use emails field instead")
   emails: [String!]!
 
-  # Conditional inclusion
-  privateData: PrivateData @include(if: $isOwner)
+  privateData: PrivateData  # authorize in the resolver
 }
 
-# Query
+# Conditional inclusion in a query. It only trims the response: the client sets $isOwner
 query GetUser($isOwner: Boolean!) {
   user(id: "123") {
     name
@@ -481,7 +484,7 @@ from aiodataloader import DataLoader
 
 class PostLoader(DataLoader):
     async def batch_load_fn(self, post_ids):
-        posts = await db.posts.find({"id": {"$in": post_ids}})
+        posts = await db.posts.find({"id": {"$in": post_ids}}).to_list(None)
         post_map = {post["id"]: post for post in posts}
         return [post_map.get(pid) for pid in post_ids]
 
@@ -494,29 +497,41 @@ async def resolve_posts(user, info):
 
 ### Query Depth Limiting
 ```python
-from graphql import GraphQLError
+from graphql import ASTValidationRule, FieldNode, FragmentSpreadNode, GraphQLError
 
-def depth_limit_validator(max_depth: int):
-    def validate(context, node, ancestors):
-        depth = len(ancestors)
-        if depth > max_depth:
-            raise GraphQLError(
-                f"Query depth {depth} exceeds maximum {max_depth}"
-            )
-    return validate
+def depth_limit_rule(max_depth: int):  # pass in validation_rules=[...]
+    class DepthLimit(ASTValidationRule):
+        def enter_operation_definition(self, node, *_):
+            if self._too_deep(node.selection_set, 0, {}):
+                self.report_error(GraphQLError(f"Query exceeds maximum depth {max_depth}", node))
+
+        def _too_deep(self, selection_set, depth, entered):  # entered: deepest visit per fragment, so no exponential blow-up
+            for sel in selection_set.selections if selection_set else ():
+                if isinstance(sel, FragmentSpreadNode):
+                    name = sel.name.value
+                    frag = self.context.get_fragment(name)
+                    if frag and entered.get(name, -1) < depth:
+                        entered[name] = depth
+                        if self._too_deep(frag.selection_set, depth, entered):
+                            return True
+                else:
+                    d = depth + isinstance(sel, FieldNode)  # inline fragments add no depth
+                    if d > max_depth or self._too_deep(sel.selection_set, d, entered):
+                        return True
+            return False
+    return DepthLimit
 ```
 
 ### Query Complexity Analysis
 ```python
-def complexity_limit_validator(max_complexity: int):
-    def calculate_complexity(node):
-        # Each field = 1, lists multiply
-        complexity = 1
-        if is_list_field(node):
-            complexity *= get_list_size_arg(node)
-        return complexity
+from ariadne.asgi import GraphQL
+from ariadne.validation import cost_validator
 
-    return validate_complexity
+# Each field = 1 (default_cost is 0, which never rejects); lists multiply by their size argument
+cost_map = {"Query": {"users": {"complexity": 1, "multipliers": ["first"]}}}
+app = GraphQL(schema, validation_rules=[
+    cost_validator(maximum_cost=1000, default_cost=1, cost_map=cost_map)
+])
 ```
 
 ## Schema Versioning

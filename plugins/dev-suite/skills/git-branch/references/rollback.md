@@ -27,20 +27,25 @@ Safely roll a branch back to a prior version, interactively when arguments are o
 
    Default to `revert` unless `--mode reset` is explicit.
 5. **Final confirmation:** show the exact command sequence. Wait unless `--yes`.
-6. **Execute:**
+6. **Check the tree:** `git status --porcelain` must show no tracked changes, in either mode. `reset --hard` destroys them and
+   the reflog cannot bring them back, so stop and ask the user to commit or stash them first, even with `--yes`.
+7. **Execute:** if step 1 left the branch behind or diverged from its remote, say so and ask before going on.
    ```bash
    # reset mode
-   git switch <branch>
-   git reset --hard <target>
+   git switch --no-track --no-overwrite-ignore -C <branch> <target>   # switches and resets; refuses to overwrite untracked or ignored files
 
    # revert mode
-   git switch <branch>
-   git revert --no-edit <target>..HEAD
+   git switch --no-overwrite-ignore <branch>
+   git revert --no-edit <target>..HEAD      # undoes everything after <target>, not <target> itself
    ```
+   If the reset aborts because files would be overwritten, show them and ask the user to move them; `git reset --hard` would destroy them.
+
+   Plain `git revert` stops at a merge commit. If `git rev-list --merges <target>..HEAD` prints anything, revert along the first parent instead:
+   `git revert --no-edit -m 1 $(git rev-list --first-parent <target>..HEAD)`. Afterwards `git diff <target>` must be empty.
 
 ## Safety Guardrails
 
-1. **Automatic backup** — the pre-rollback HEAD lands in reflog automatically; note its hash in the report for `git reset --hard <hash>` recovery.
+1. **Automatic backup** — the old tip stays in the reflog of `<branch>`; note its hash in the report for `git reset --hard <hash>` recovery. This covers commits only, never uncommitted changes.
 2. **Protected branches** — `main`/`master`/`production` (same set Clean implicitly protects) require explicit extra confirmation, even with `--yes`.
 3. **`--dry-run` by default.**
 4. **No `--force`** — force-pushing after `reset` mode needs a manual, deliberate command.

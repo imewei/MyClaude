@@ -59,3 +59,5 @@ python3 <skill router>/scripts/calibrate.py compare --set references/calibration
 ## Re-check, 2026-12-24
 
 Both sets were run again with the shipped thresholds on the 30 agents then installed, read from the repository working tree after the science-suite and research-suite agent descriptions were reworded: 40 of 43 and 23 of 24 correct, the same as above, with no wrong or needless route and an acceptable agent on every shortlist. The four misses are correct choices stopped by the `need` gate (0.28 to 0.51). Nothing was changed, and the recorded replies are still those of 2026-12-18.
+
+Run once more the same day, after the dev-suite agents lost their unusable tools and six descriptions were shortened: 39 of 43 and 22 of 24, one intent fewer on each set, still with no wrong or needless route and an acceptable agent on every shortlist. All six misses are correct choices that ended in `REVIEW`. These replies are not recorded either.

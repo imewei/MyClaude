@@ -11,7 +11,7 @@ description: Configure Prometheus for metric collection, alerting, and monitorin
 For Prometheus metric collection, alert rules, and monitoring infrastructure, delegate to:
 
 - **`sre-expert`**: Configures observability stacks with Prometheus, alerting rules, and service discovery.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/sre-expert.md`
+  - *Location*: `../../agents/sre-expert.md`
 
 Metric collection, alerting, and monitoring infrastructure setup.
 
@@ -96,7 +96,7 @@ scrape_configs:
     - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
       action: keep
       regex: true
-    - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_port]
+    - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
       action: replace
       regex: ([^:]+)(?::\d+)?;(\d+)
       replacement: $1:$2

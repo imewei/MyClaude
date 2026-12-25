@@ -9,6 +9,8 @@ description: Use when configuring Prometheus scrape or alert rules, building Gra
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Open the target the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the target. Read each sub-skill by its path.
+
 # Observability and SRE
 
 Orchestrator for observability instrumentation and SRE practice implementation. Routes to the appropriate specialized skill based on the signal type, tooling, or reliability concern.
@@ -22,7 +24,7 @@ Orchestrator for observability instrumentation and SRE practice implementation. 
 ## Core Skills
 
 ### [Observability & SRE Practices](../observability-sre-practices/SKILL.md)
-Observability pillars (metrics, logs, traces), on-call runbooks, and error budget policy.
+Observability pillars (metrics, logs, traces), on-call runbooks, incident response, and postmortems.
 
 ### [Prometheus Configuration](../prometheus-configuration/SKILL.md)
 Scrape configs, recording rules, alerting rules, and remote write setup.
@@ -41,35 +43,25 @@ SLI definition, error budget calculation, burn rate alerts, and SLO reporting.
 ```
 What is the observability concern?
 |
-+-- Overall strategy / incident response / postmortems / runbooks / error-budget policy?
++-- Overall strategy / on-call / incident response / postmortems / runbooks?
 |   --> dev-suite:observability-sre-practices
 |
-+-- Prometheus scrape / rules / alertmanager?
++-- Prometheus scrape / PromQL / rules / alertmanager?
 |   --> dev-suite:prometheus-configuration
 |
 +-- Grafana panels / dashboards / alerts?
 |   --> dev-suite:grafana-dashboards
 |
-+-- Request tracing / spans / context propagation?
++-- Request tracing (OpenTelemetry, Jaeger, Tempo) / spans / context propagation?
 |   --> dev-suite:distributed-tracing
 |
-+-- SLI definition / burn rate / error-budget calculation?
++-- SLO or SLI definition / availability target / burn-rate alerts / error budget and its policy?
 |   --> dev-suite:slo-implementation
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to sre-expert for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger                                   | Sub-skill                    |
-|-------------------------------------------|------------------------------|
-| Incident, postmortem, runbook, on-call, error budget policy | dev-suite:observability-sre-practices  |
-| prometheus.yml, scrape, PromQL, rules     | dev-suite:prometheus-configuration     |
-| Grafana, dashboard, panel, variables      | dev-suite:grafana-dashboards           |
-| OpenTelemetry, spans, Jaeger, Tempo       | dev-suite:distributed-tracing          |
-| SLO, SLI, burn rate, availability target | dev-suite:slo-implementation           |
 
 ## Checklist
 

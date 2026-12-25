@@ -270,14 +270,13 @@ six ``herdr-*`` hubs.
 Hooks
 -----
 
-7 hook events:
+6 hook events:
 
 - ``SessionStart`` — Auto-detect project stack (language, framework, test runner)
 - ``UserPromptSubmit`` — Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts)
 - ``PostToolUse`` — Auto-lint after Write/Edit (ruff for Python, eslint for JS/TS)
-- ``SubagentStop`` — Collect subagent results for orchestrated workflows
 - ``TaskCompleted`` — Trigger validation checks on task completion
 - ``SessionEnd`` — Persist structured progress summary for next session
-- ``StopFailure`` — Capture context when /stop fails mid-operation
+- ``Stop`` — Block one premature stop while this session leads a Herdr run that owes a move
 
 (``ExecutionError`` was removed in v3.4.0 — not supported by the CC v2.1.113 CLI event schema.)

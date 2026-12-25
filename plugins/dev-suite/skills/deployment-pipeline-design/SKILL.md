@@ -11,7 +11,7 @@ description: Design multi-stage CI/CD pipelines with approval gates, security ch
 For multi-stage CI/CD pipeline architecture, progressive delivery, and deployment strategies, delegate to:
 
 - **`automation-engineer`**: Designs efficient CI/CD pipelines with approval gates, caching, and release automation.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/automation-engineer.md`
+  - *Location*: `../../agents/automation-engineer.md`
 
 Multi-stage CI/CD architecture with approval gates and deployment strategies.
 
@@ -100,10 +100,12 @@ kubectl patch service my-app -p '{"spec":{"selector":{"app":"my-app","version":"
 ```yaml
 deploy-production:
   needs: staging
+  runs-on: ubuntu-latest
   environment:
-    name: production
+    name: production   # no gate until an admin adds required reviewers (Free/Pro/Team: public repos only)
     url: https://app.example.com
   steps:
+    - uses: actions/checkout@v7
     - run: kubectl apply -f k8s/production/
 ```
 
@@ -111,10 +113,12 @@ deploy-production:
 
 ```yaml
 deploy:production:
-  allow_failure: false  # a manual job is optional by default; this makes the pipeline wait for it
-  when: manual          # a `when: delayed` job runs automatically when the timer expires; it is not an approval
+  script: kubectl apply -f k8s/production/
   environment: production   # protect this environment to restrict who may run the job
-  only: [main]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual          # a `when: delayed` job runs automatically when the timer expires; it is not an approval
+      allow_failure: false  # makes the pipeline wait for the manual job
 ```
 
 ### Azure Multi-Approver
@@ -126,10 +130,13 @@ deploy:production:
   strategy:
     runOnce:
       preDeploy:
+        pool: server   # ManualValidation runs only on the server pool
         steps:
-        - task: ManualValidation@0
+        - task: ManualValidation@1
           inputs:
-            notifyUsers: 'team-leads@example.com'
+            notifyUsers: 'team-leads@example.com'   # mail only
+            approvers: '[MyProject]\Team Leads'     # if unset, anyone who can queue the build may approve
+            allowApproversToApproveTheirOwnRuns: false
 ```
 
 ---
@@ -146,7 +153,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # illustrative: docker login to your registry first and use the registry-qualified image name (here and below), or the push fails
       - run: docker build -t myapp:${{ github.sha }} .
       - run: docker push myapp:${{ github.sha }}
@@ -155,7 +162,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: make test
       # first pull the image the build job pushed and install Trivy (or use aquasecurity/trivy-action)
       - run: trivy image myapp:${{ github.sha }}
@@ -165,18 +172,22 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # authenticate to the staging cluster and set the kube context here
       - run: kubectl apply -f k8s/staging/
+      - run: kubectl set image deployment/my-app my-app=myapp:${{ github.sha }}
+      - run: kubectl rollout status deployment/my-app --timeout=5m
 
   deploy-production:
     needs: deploy-staging
     runs-on: ubuntu-latest
-    environment: production
+    environment: production   # add required reviewers to this environment, or nothing waits for approval
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # authenticate to the production cluster and set the kube context here
       - run: kubectl apply -f k8s/production/
+      - run: kubectl set image deployment/my-app my-app=myapp:${{ github.sha }}
+      - run: kubectl rollout status deployment/my-app --timeout=5m
 
   verify:
     needs: deploy-production

@@ -11,7 +11,7 @@ description: Master database design patterns including ORM usage (SQLAlchemy, Pr
 For database design, schema modeling, and query optimization, delegate to:
 
 - **`software-architect`**: Designs data models, schema strategies, and ORM integration patterns.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 
 ## Schema Design Principles
@@ -66,7 +66,7 @@ class Order(Base):
 alembic init migrations
 alembic revision --autogenerate -m "add_users_table"
 alembic upgrade head
-alembic downgrade -1
+# Rollback only, can drop tables or columns with their data: alembic downgrade -1
 ```
 
 ### Migration Safety Checklist
@@ -101,7 +101,7 @@ for user in users:
 |---------------|-----------|---------|
 | Equality lookup | B-Tree | `WHERE status = 'active'` |
 | Range scan | B-Tree | `WHERE created_at > '2024-01-01'` |
-| Full-text search | GIN/GiST | `WHERE body @@ to_tsquery('search')` |
+| Full-text search | GIN/GiST | `WHERE to_tsvector('english', body) @@ to_tsquery('english', 'search')` |
 | JSONB containment | GIN | `WHERE metadata @> '{"key": "val"}'` |
 | JSON field equality | B-Tree expression index on `((metadata->>'key'))` | `WHERE metadata->>'key' = 'val'` |
 | Partial match | Partial index | `WHERE status = 'active'` on subset |
@@ -110,11 +110,11 @@ for user in users:
 
 ```sql
 EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
-SELECT u.name, COUNT(o.id)
+SELECT u.id, u.name, COUNT(o.id)
 FROM users u
 JOIN orders o ON o.user_id = u.id
 WHERE u.created_at > '2024-01-01'
-GROUP BY u.name;
+GROUP BY u.id, u.name;
 ```
 
 Watch for: `Seq Scan` on large tables, `Nested Loop` with high row counts, `Sort` without index.

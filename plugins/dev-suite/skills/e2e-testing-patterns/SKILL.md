@@ -11,7 +11,7 @@ description: Build reliable E2E tests with Playwright and Cypress for web testin
 For end-to-end test automation, browser testing, and CI/CD integration, delegate to:
 
 - **`quality-specialist`**: Reviews E2E test strategy for Playwright and Cypress, including Page Object patterns (it reviews and flags; the caller writes the tests).
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/quality-specialist.md`
+  - *Location*: `../../agents/quality-specialist.md`
 
 Reliable end-to-end testing with Playwright and Cypress.
 
@@ -115,13 +115,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v2
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6  # reads packageManager from package.json
+      - uses: actions/setup-node@v7
         with: { node-version: 20, cache: 'pnpm' }
       - run: pnpm install && pnpm playwright install --with-deps
       - run: pnpm playwright test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-report, path: playwright-report/ }
 ```
@@ -135,8 +135,10 @@ jobs:
 // Pause for debugging:
 await page.pause();
 
-// playwright.config.ts - trace on failure
+// playwright.config.ts - trace on first retry, HTML report for the CI artifact
 export default {
+  retries: process.env.CI ? 2 : 0,  // on-first-retry records nothing without retries
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     trace: 'on-first-retry',
     video: 'on-first-retry',

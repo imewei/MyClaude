@@ -95,6 +95,17 @@ def test_a_nested_data_file_is_hashed(repo):
     assert vi.check(path, repo) == ["data-dir changed: data (sub/n.csv)"]
 
 
+def test_bytecode_in_a_recorded_directory_is_not_an_input(repo):
+    (repo / "tests").mkdir()
+    (repo / "tests/test_a.py").write_text("pass\n")
+    before = vi.listing(repo / "tests")
+    (repo / "tests/__pycache__").mkdir()
+    (repo / "tests/__pycache__/test_a.pyc").write_bytes(b"x")
+    assert vi.listing(repo / "tests") == before
+    (repo / "tests/conftest.py").write_text("pass\n")
+    assert vi.listing(repo / "tests") != before
+
+
 def test_a_deleted_data_directory_is_stale(repo):
     path = validation(repo)
     for f in sorted((repo / "data").rglob("*"), reverse=True):

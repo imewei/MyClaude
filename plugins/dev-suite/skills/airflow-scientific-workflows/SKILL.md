@@ -11,7 +11,7 @@ description: Design Apache Airflow DAGs for scientific data pipelines, batch com
 For scientific pipeline orchestration, DAG design, and batch computation workflows, delegate to:
 
 - **`automation-engineer`**: Designs efficient pipeline architectures with scheduling, parallelization, and orchestration.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/automation-engineer.md`
+  - *Location*: `../../agents/automation-engineer.md`
 
 Apache Airflow patterns for scientific data pipelines and computation orchestration.
 
@@ -21,20 +21,21 @@ Apache Airflow patterns for scientific data pipelines and computation orchestrat
 
 | Pattern | Use Case | Airflow Features |
 |---------|----------|------------------|
-| ETL Pipeline | Experimental data processing | PythonOperator, PostgresOperator |
+| ETL Pipeline | Experimental data processing | PythonOperator, SQLExecuteQueryOperator |
 | Distributed Compute | Parallel simulations | TaskGroup, dynamic tasks |
 | Time-Series | Sensor data ingestion | TimescaleDB, continuous aggregates |
 | Array Processing | Multi-dimensional data | PostgreSQL bytea, JAX |
-| Data Quality | Validation gates | BranchOperator, Sensors |
-| Batch ML | Model training | SubDagOperator, KubeOperator |
+| Data Quality | Validation gates | BranchPythonOperator, Sensors |
+| Batch ML | Model training | TaskGroup, KubernetesPodOperator |
 
 ---
 
 ## Time-Series Pipeline
 
 ```python
-from airflow import DAG
-from airflow.operators.python import PythonOperator
+import pandas as pd
+from airflow.sdk import DAG
+from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 from datetime import datetime, timedelta
 
@@ -49,16 +50,18 @@ with DAG('timeseries_pipeline', default_args=default_args,
          catchup=False) as dag:
 
     def extract(**context):
-        data = pd.read_csv('/data/experiments/latest.csv')
-        context['ti'].xcom_push(key='raw_data', value=data.to_json())
+        path = f"/data/staging/{context['run_id']}_raw.parquet"
+        pd.read_csv('/data/experiments/latest.csv').to_parquet(path)
+        return path  # XCom carries the path; Parquet keeps float64 and timestamps exact
 
     def process(**context):
-        raw = pd.read_json(context['ti'].xcom_pull(key='raw_data'))
-        processed = apply_scientific_processing(raw)
-        context['ti'].xcom_push(key='processed', value=processed.to_json())
+        raw = pd.read_parquet(context['ti'].xcom_pull(task_ids='extract'))
+        path = f"/data/staging/{context['run_id']}_processed.parquet"
+        apply_scientific_processing(raw).to_parquet(path)
+        return path
 
     def store(**context):
-        data = pd.read_json(context['ti'].xcom_pull(key='processed'))
+        data = pd.read_parquet(context['ti'].xcom_pull(task_ids='process'))
         hook = PostgresHook(postgres_conn_id='scientific_db')
         # Shortcut: append is not idempotent, so a rerun/retry duplicates rows; for production, scope input to the data interval and upsert on (experiment_id, timestamp)
         data.to_sql('timeseries_data', hook.get_sqlalchemy_engine(), if_exists='append', index=False)
@@ -75,7 +78,7 @@ with DAG('timeseries_pipeline', default_args=default_args,
 ## Distributed Simulations
 
 ```python
-from airflow.utils.task_group import TaskGroup
+from airflow.sdk import TaskGroup
 
 with DAG('distributed_simulations', ...) as dag:
     with TaskGroup('parallel_simulations') as sim_group:
@@ -99,7 +102,9 @@ with DAG('distributed_simulations', ...) as dag:
 ## Data Quality Validation
 
 ```python
-from airflow.operators.python import BranchPythonOperator
+from airflow.sdk import task
+from airflow.providers.smtp.operators.smtp import EmailOperator
+from airflow.providers.standard.operators.python import BranchPythonOperator
 
 @task
 def validate_data(data_path):
@@ -119,7 +124,7 @@ with DAG('data_quality_pipeline', ...) as dag:
     branch = BranchPythonOperator(task_id='check', python_callable=branch_on_validation)
     process = PythonOperator(task_id='process_data', python_callable=process_valid_data)
     alert = EmailOperator(task_id='alert_team', to=['team@example.com'],
-                          subject='Data Quality Alert')
+                          subject='Data Quality Alert', html_content='Validation failed')
 
     validate >> branch >> [process, alert]
 ```
@@ -137,7 +142,7 @@ SELECT create_hypertable('timeseries_data', 'timestamp');
 CREATE INDEX idx_experiment_time ON timeseries_data (experiment_id, timestamp DESC);
 
 -- Performance settings
-ALTER SYSTEM SET shared_buffers = '4GB';
+ALTER SYSTEM SET shared_buffers = '4GB';  -- takes effect after a server restart
 ALTER SYSTEM SET work_mem = '256MB';
 ```
 
@@ -146,7 +151,7 @@ ALTER SYSTEM SET work_mem = '256MB';
 def optimize_scientific_db():
     hook = PostgresHook(postgres_conn_id='scientific_db')
     hook.run("ANALYZE timeseries_data;")
-    hook.run("VACUUM ANALYZE;")
+    hook.run("VACUUM ANALYZE;", autocommit=True)  # VACUUM cannot run in a transaction
 ```
 
 ---
@@ -154,24 +159,28 @@ def optimize_scientific_db():
 ## Array Data Storage
 
 ```python
-from airflow.decorators import task
-from sqlalchemy import create_engine, text
+from airflow.sdk import task
+from airflow.providers.postgres.hooks.postgres import PostgresHook
+from sqlalchemy import text
 import numpy as np
 
 @task
-def process_array_data():
+def process_array_data(run_id=None):  # Airflow passes run_id
     data_3d = np.load('/data/experiment_3d.npy')
-    magnitude = np.abs(np.fft.fftn(data_3d))
-    return magnitude.tobytes(), magnitude.shape
+    data_3d = data_3d.astype(np.result_type(data_3d, np.float64))  # float64/complex128
+    path = f'/data/experiment_3d_magnitude_{run_id}.npy'  # one file per run; /data must be shared by all workers
+    np.save(path, np.abs(np.fft.fftn(data_3d)))
+    return path
 
 @task
-def store_array(array_bytes, shape):
-    engine = create_engine('postgresql://user:pass@localhost/db')
+def store_array(path):
+    arr = np.load(path)
+    engine = PostgresHook(postgres_conn_id='scientific_db').get_sqlalchemy_engine()
     with engine.begin() as conn:  # begin() commits on success
         conn.execute(text("""
             INSERT INTO array_data (experiment_id, data, shape, dtype)
             VALUES (:exp, :data, :shape, :dtype)
-        """), {'exp': 'exp_001', 'data': array_bytes, 'shape': shape, 'dtype': 'float64'})
+        """), {'exp': 'exp_001', 'data': arr.tobytes(), 'shape': list(arr.shape), 'dtype': str(arr.dtype)})
 ```
 
 ---
@@ -206,7 +215,7 @@ def store_array(array_bytes, shape):
 | No retry logic | Set retries in default_args |
 | Sequential when parallel OK | Use TaskGroup |
 | Missing dependencies | Use proper task ordering |
-| No data validation | Add BranchOperator gates |
+| No data validation | Add BranchPythonOperator gates |
 
 ---
 

@@ -11,7 +11,7 @@ description: Reference patterns for multi-dimensional validation including OWASP
 For multi-dimensional validation, security scanning, and deployment readiness checks, delegate to:
 
 - **`quality-specialist`**: Enforces coding standards, security audits (OWASP Top 10), and comprehensive quality gates.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/quality-specialist.md`
+  - *Location*: `../../agents/quality-specialist.md`
 
 Systematic validation across 10 critical dimensions before production deployment.
 
@@ -52,7 +52,7 @@ pip-audit
 # SAST
 bandit -r src/        # or: semgrep --config auto
 # Secret detection
-gitleaks detect --redact  # scans git history; add --no-git for the working tree only
+gitleaks git --redact  # scans git history; use `gitleaks dir . --redact` for the working tree only
 ```
 
 ### Test Runner
@@ -166,8 +166,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: pip install -e . ruff mypy pytest pytest-cov
       - run: ruff check . && mypy . && pytest --cov --cov-fail-under=80

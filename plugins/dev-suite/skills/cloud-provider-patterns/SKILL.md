@@ -9,7 +9,7 @@ description: Design cloud-native architectures with a cross-cloud service compar
 ## Expert Agent
 
 No dev-suite agent specializes in cloud architecture directly. For general cloud/IaC and
-Kubernetes patterns, defer to `ecc:kubernetes-patterns`; `software-architect` can review
+Kubernetes patterns, defer to `ecc:kubernetes-patterns` (external ECC plugin, if installed); `software-architect` can review
 cross-cutting infrastructure design for scientific-computing workloads.
 
 
@@ -20,12 +20,12 @@ cross-cutting infrastructure design for scientific-computing workloads.
 | Compute (serverless) | Lambda | Cloud Functions | Azure Functions |
 | Container orchestration | EKS / Fargate | GKE / Cloud Run | AKS / Container Apps |
 | Object storage | S3 | Cloud Storage | Blob Storage |
-| Relational DB | RDS / Aurora | Cloud SQL / AlloyDB | Azure SQL / Cosmos DB |
+| Relational DB | RDS / Aurora | Cloud SQL / AlloyDB | Azure SQL / Azure Database for PostgreSQL |
 | NoSQL | DynamoDB | Firestore / Bigtable | Cosmos DB |
 | Message queue | SQS / SNS | Pub/Sub | Service Bus |
-| Cache | ElastiCache | Memorystore | Azure Cache for Redis |
-| CDN | CloudFront | Cloud CDN | Azure CDN / Front Door |
-| IaC native | CloudFormation | Deployment Manager | ARM / Bicep |
+| Cache | ElastiCache | Memorystore | Azure Managed Redis |
+| CDN | CloudFront | Cloud CDN | Azure Front Door |
+| IaC native | CloudFormation | Infrastructure Manager (Terraform) | ARM / Bicep |
 
 
 ## Serverless Patterns
@@ -42,7 +42,7 @@ logger.setLevel(logging.INFO)
 def handler(event, context):
     """Process API Gateway event."""
     try:
-        body = json.loads(event.get("body", "{}"))
+        body = json.loads(event.get("body") or "{}")
         result = process_request(body)
         return {
             "statusCode": 200,
@@ -120,7 +120,7 @@ resource "aws_lambda_function" "api" {
 
 ### Terraform Best Practices
 
-- [ ] Use remote state (S3 + DynamoDB lock)
+- [ ] Use remote state (S3 with `use_lockfile = true`)
 - [ ] Pin provider versions
 - [ ] Use modules for reusable components
 - [ ] Tag all resources with project, environment, owner

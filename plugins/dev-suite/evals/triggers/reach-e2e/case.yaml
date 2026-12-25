@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: reach-e2e
+runs: 3
+execution:
+  prompt: "Write Playwright end-to-end tests for a login and checkout flow that do not go flaky."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: sub-skill-read
+    type: regex
+    target: trace
+    pattern: '"name":"Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/e2e-testing-patterns/SKILL\.md"'

@@ -11,13 +11,13 @@ REPEAT_AFTER prompts. Prompts that start with "/" (explicit commands) are left a
 SUITE = "dev-suite"
 FALLBACK = "dev-hub"
 HUBS = {
-    "architecture-and-infra": r"architect|microservice|monorepo|system design|docker|kubernetes|k8s|terraform|helm|container|infrastructure|\bcli\b",
-    "backend-patterns": r"\bapi\b|\brest(ful)?\b|graphql|websocket|node(\.js)?\b|express|fastapi|asyncio|\basync\b|message queue|kafka|rabbitmq|backend",
-    "ci-cd-pipelines": r"ci/?cd|github actions|gitlab[- ]ci|\bpipelines?\b|workflow file|\bdeploy|release process|canary|blue-green",
-    "data-and-security": r"database|\bsql\b|postgres|mysql|schema|redis|\bcach(e|ing)\b|elasticsearch|auth(entication|orization)?\b|oauth|\bjwt\b|secrets?\b|vulnerab|owasp|encrypt|security",
-    "dev-workflows": r"\bgit\b|branch|commit|rebase|merge|pull request|\bprs?\b|changelog|airflow|\bdag\b|documentation|readme|debug|stack ?trace|\bbugs?\b",
-    "observability-and-sre": r"prometheus|grafana|tracing|opentelemetry|\botel\b|\bslo\b|\bsli\b|observab|incident|postmortem|alerting|\balerts?\b|latency|on-?call|metrics",
-    "testing-and-quality": r"\btests?\b|pytest|unit test|\be2e\b|playwright|cypress|coverage|\btdd\b|flaky|code review|\blint|\bmocks?\b",
+    "architecture-and-infra": r"(?:software|system|service|application) architect|microservice|monorepo|system design|docker|kubernetes|\bk8s\b|terraform|\bhelm\b|\bcontaineri[sz]|\bcontainer (?:image|build|exit|crash|fail)|\bcli\b",
+    "backend-patterns": r"\brest(?:ful)? api|\brestful\b|\bapi (?:design|endpoint|version)|graphql|websocket|\bnode\.?js\b|\bexpress\.?js\b|fastapi|asyncio|message queue|kafka|rabbitmq|\bbackend (?:api|service|server)",
+    "ci-cd-pipelines": r"\bci/?cd\b|\bci (?:run|job|fail|build|log|pipeline)|github actions|gitlab[- ]ci|(?:build|deploy(?:ment)?|release) pipeline|workflow file|\bdeploy|release process|\bcanary\b|blue-green",
+    "data-and-security": r"\bdatabase|\bschema (?:for|design|migration)|\bsql\b|postgres|mysql|\bredis\b|\bcach(?:e|ing)\b|elasticsearch|\bauth(?:entication|orization)?\b|oauth|\bjwt\b|\bsecrets?\b|vulnerabilit|owasp|encrypt|\bsecurity\b",
+    "dev-workflows": r"\bgit\b|(?:feature|release|topic) branch|branching|merge (?:this|the|my) branch|\brebase|merge conflict|pull request|\bprs?\b|changelog|airflow|\bdag\b|docstring|\breadme\b|\bdebug|stack ?trace|\bnans?\b|\btracer ?(?:error|leak|bool|array)|ConcretizationTypeError|code_warntype|type[- ](?:instability|unstable)",
+    "observability-and-sre": r"prometheus|grafana|distributed tracing|opentelemetry|\botel\b|\bslos?\b|\bslis?\b|observability|incident (?:response|report|review)|postmortem|\balert(?:ing|s| rule| (?:for|when|on)\b)|\bp9[59]\b|on-?call",
+    "testing-and-quality": r"(?:unit|integration|regression)[- ]tests?|test (?:suite|coverage|strategy)|(?:write|add|run|fix|failing|flaky) (?:the |a |all |some |more )?tests?\b|tests? (?:are |is |keep )?(?:fail|pass|broken|flaky)|pytest|\be2e\b|end-to-end test|playwright|cypress|code coverage|\btdd\b|(?:code|pr) review|review (?:this|my|the) (?:pr\b|pull|code|diff|change)|\blint",
 }
 
 import json

@@ -9,6 +9,8 @@ description: Use when a GitHub Actions or GitLab CI run fails and its log needs 
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Open the target the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the target. Read each sub-skill by its path.
+
 # CI/CD Pipelines
 
 Orchestrator for continuous integration and delivery pipeline design. Routes to the appropriate specialized skill based on the platform, pipeline stage, or failure mode.
@@ -44,37 +46,26 @@ What is the CI/CD concern?
 +-- Julia package CI?
 |   --> Delegate to the julia-implementer agent (science-suite)
 |
-+-- GitHub Actions workflow / composite action?
++-- GitHub Actions workflow / matrix / composite action?
 |   --> dev-suite:github-actions-templates
 |
-+-- GitLab CI YAML / DAG / runner config?
++-- GitLab CI YAML / stages / needs (DAG) / runner config?
 |   --> dev-suite:gitlab-ci-patterns
 |
-+-- Deployment strategy / rollback / promotion?
++-- Deployment strategy (canary, blue-green) / rollback / promotion?
 |   --> dev-suite:deployment-pipeline-design
 |
-+-- SAST / dependency scan / secrets detection?
++-- SAST / dependency scan (Snyk, Trivy) / SBOM / secrets detection?
 |   --> dev-suite:security-ci-template
 |
-+-- Pipeline failure / flaky test / build error?
-|   --> GitHub Actions: read ../fix-commit-errors/references/error-patterns.md (the /fix-commit-errors workflow itself is user-invoked)
++-- Pipeline failure / flaky CI test / build error / timeout?
+|   --> GitHub Actions: Read ${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/references/error-patterns.md only (not that folder's SKILL.md: /fix-commit-errors is user-invoked)
 |   --> GitLab CI: read the job log and delegate to automation-engineer (gitlab-ci-patterns is configuration only, no triage; the GitHub reference's fixes edit workflow files)
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to automation-engineer for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger                               | Sub-skill                      |
-|---------------------------------------|--------------------------------|
-| Julia package CI                      | julia-implementer agent (science-suite)  |
-| .github/workflows, actions, matrix    | dev-suite:github-actions-templates       |
-| .gitlab-ci.yml, stages, needs, DAG    | dev-suite:gitlab-ci-patterns             |
-| Blue/green, canary, rollback, deploy  | dev-suite:deployment-pipeline-design     |
-| SAST, Snyk, Trivy, SBOM, secrets scan | dev-suite:security-ci-template           |
-| CI pipeline error, flaky CI, timeout  | GitHub Actions: Read `${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/references/error-patterns.md` only (not a sub-skill; do not load that folder's SKILL.md). GitLab CI: delegate to automation-engineer (gitlab-ci-patterns is configuration only) |
 
 ## Workflow Commands
 

@@ -70,11 +70,18 @@ def owes_move(kind: object, seconds: float) -> bool:
     return kind == "ACT" or (kind == "WAIT" and seconds > WAIT_SECONDS)
 
 
+def another_session(owner: object) -> bool:
+    """True when a run names its lead and that is not this session. All sessions in a repository share
+    these files, so without this one session's run would block the others. No owner (older state): unknown.
+    shortcut: bare pane IDs can repeat on two cluster nodes; that only blocks one extra stop."""
+    return bool(owner) and owner != (os.environ.get("HC_TERMINAL_ID") or os.environ.get("HERDR_PANE_ID"))
+
+
 def mid_loop(state: dict, seconds: float) -> bool:
     """True when the lead owes the next move. herdr-flow.sh stores that move as state["next"].
     A run from before that field existed has no stored move and never blocks."""
     nxt = state.get("next")
-    return isinstance(nxt, dict) and owes_move(nxt.get("kind"), seconds)
+    return isinstance(nxt, dict) and not another_session(state.get("owner")) and owes_move(nxt.get("kind"), seconds)
 
 
 def review_run(f: Path) -> list[str]:
@@ -85,9 +92,9 @@ def review_run(f: Path) -> list[str]:
         seconds = age(f)
         if seconds > FRESH_SECONDS:
             return []
-        for line in f.read_text(encoding="utf-8").splitlines():
-            if line.startswith("next:"):
-                return ["review"] if owes_move((line[5:].split() or [""])[0], seconds) else []
+        state = dict(re.findall(r"^(owner|next):[ \t]*(\S*)", f.read_text(encoding="utf-8"), re.MULTILINE))
+        if owes_move(state.get("next"), seconds) and not another_session(state.get("owner")):
+            return ["review"]
     except (OSError, ValueError):
         pass
     return []

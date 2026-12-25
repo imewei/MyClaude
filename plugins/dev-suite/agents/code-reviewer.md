@@ -1,10 +1,9 @@
 ---
 name: code-reviewer
-description: Use this agent only as one of /review-pr's six fan-out passes (code-reviewer, comment-analyzer, pr-test-analyzer, silent-failure-hunter, type-design-analyzer, code-simplifier), never standalone — dev-suite's general-purpose review/audit agent is quality-specialist. Typical triggers include a PR diff needing a full CRITICAL-to-LOW security/quality checklist pass, hardcoded secrets or injection risk, and React/Next.js or Node/backend anti-patterns. See "When to invoke" in the agent body for worked scenarios.
+description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, for the CRITICAL-to-LOW security and quality checklist on a PR diff. For any other review or audit use quality-specialist.
 model: sonnet
 color: yellow
 effort: medium
-memory: project
 maxTurns: 15
 background: true
 tools: Read, Grep, Glob, Bash

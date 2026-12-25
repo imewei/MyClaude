@@ -11,7 +11,7 @@ description: Design microservices with proper service boundaries, event-driven c
 For microservice architecture, infrastructure design, and cloud platform strategy, delegate to:
 
 - **`software-architect`**: Defines service boundaries, API contracts, and distributed system architecture.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 Service boundaries, communication, data management, and resilience patterns.
 
@@ -49,8 +49,8 @@ class EventBus:
             key=event.aggregate_id.encode()
         )
 
-    async def subscribe(self, topic: str, handler: callable):
-        async for message in self.consumer:
+    async def subscribe(self, handler: Callable):
+        async for message in self.consumer:  # consumer is already subscribed to its topics
             await handler(json.loads(message.value))
 ```
 
@@ -58,9 +58,15 @@ class EventBus:
 
 ```python
 class APIGateway:
-    @circuit(failure_threshold=5, recovery_timeout=30)
+    def __init__(self, http_client):
+        self.http_client = http_client
+        self.breakers = defaultdict(CircuitBreaker)  # one per service (class below), so one outage does not block the rest
+
     async def call_service(self, service_url: str, path: str, **kwargs):
-        response = await self.http_client.request("GET", f"{service_url}{path}", **kwargs)
+        return await self.breakers[service_url].call(self._get, f"{service_url}{path}", **kwargs)
+
+    async def _get(self, url: str, **kwargs):
+        response = await self.http_client.request("GET", url, **kwargs)
         response.raise_for_status()
         return response.json()
 
@@ -160,14 +166,18 @@ class CircuitBreaker:
 ## Service Client with Retry
 
 ```python
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
+
+def is_transient(exc):  # a 4xx is permanent: do not retry it
+    return isinstance(exc, httpx.TransportError) or (
+        isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code >= 500)
 
 class ServiceClient:
     def __init__(self, base_url: str):
         self.base_url = base_url
         self.client = httpx.AsyncClient(timeout=5.0)
 
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=2, max=10))
+    @retry(retry=retry_if_exception(is_transient), stop=stop_after_attempt(3), wait=wait_exponential(min=2, max=10), reraise=True)
     async def get(self, path: str, **kwargs):
         response = await self.client.get(f"{self.base_url}{path}", **kwargs)
         response.raise_for_status()

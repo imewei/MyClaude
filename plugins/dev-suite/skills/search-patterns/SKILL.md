@@ -11,14 +11,14 @@ description: Implement search infrastructure with Elasticsearch, OpenSearch, and
 For search architecture, index design, and relevance optimization, delegate to:
 
 - **`software-architect`**: Designs search infrastructure with index strategies and service integration.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 
 ## Technology Selection
 
 | Feature | Elasticsearch | OpenSearch | Typesense |
 |---------|--------------|------------|-----------|
-| License | Elastic License | Apache 2.0 | GPL-3.0 |
+| License | AGPLv3, SSPL or Elastic License 2.0 | Apache 2.0 | GPL-3.0 |
 | Managed | Elastic Cloud | AWS OpenSearch | Typesense Cloud |
 | Query DSL | Full JSON DSL | Full JSON DSL | Simple API |
 | Complexity | High | High | Low |
@@ -59,6 +59,12 @@ For search architecture, index design, and relevance optimization, delegate to:
       },
       "tags": {
         "type": "keyword"
+      },
+      "in_stock": {
+        "type": "boolean"
+      },
+      "featured": {
+        "type": "boolean"
       },
       "created_at": {
         "type": "date"

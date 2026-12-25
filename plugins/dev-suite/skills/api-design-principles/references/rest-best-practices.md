@@ -149,7 +149,7 @@ Cons: Multiple URLs for same resource
 ### Header Versioning
 ```
 GET /api/users
-Accept: application/vnd.api+json; version=2
+Accept: application/vnd.example.v2+json
 
 Pros: Clean URLs
 Cons: Less visible, harder to test
@@ -331,7 +331,7 @@ app.add_middleware(
 ## Documentation with OpenAPI
 
 ```python
-from fastapi import FastAPI
+from fastapi import FastAPI, Path
 
 app = FastAPI(
     title="My API",

@@ -124,7 +124,9 @@ ok "ship closes its own terminals" '[ -z "$(ls $FAKE | grep "^term\.hf-.*-t9$")"
 mkdir -p "$T/in"; echo "# plan" > "$T/in/plan.md"
 SL=b; R=$HERDR_FLOW_ROOT/b
 echo "# spec" > "$T/in/spec.md"; f init b --mode build --plan "$T/in/plan.md" --request "$T/in/spec.md" "$T/repo"; ok "build init copies the plan" '[ $rc = 0 ] && cmp -s $T/in/plan.md $R/plan.md && [ "$(state ".roster|join(\",\")" b)" = codex ]'
-ok "init leaves the next move: worktree" 'grep -q "NEXT: ACT herdr-flow.sh worktree b" $T/err && [ "$(state .next.kind b)" = ACT ]'
+ok "init leaves the next move: worktree" 'grep -q "NEXT: ACT herdr-flow.sh worktree b" $T/err && [ "$(state .next.kind b)" = ACT ] && [ "$(state .owner b)" = t9 ]'
+touch -t 202001010000 "$HERDR_FLOW_ROOT/b/state.json"; HC_TERMINAL_ID=t8 f status b
+ok "status from another session writes nothing" '[ $rc = 0 ] && [ "$(state .owner b)" = t9 ] && [ $HERDR_FLOW_ROOT/b/state.json -ot $T/err ] && grep -q "NEXT: ACT" $T/err'
 ok "a plan from outside is disclosed" 'state ".events[]|select(.disclose)|.msg" b | grep -q "reviewed outside this run"'
 f worktree b; W=$T/repo/.claude/worktrees/build-b
 f round b plan; ok "a build run takes task or final rounds" '[ $rc = 1 ]'
@@ -161,7 +163,7 @@ f dispatch b; reply codex finalr1; f collect b codex; f rule b clean
 ok "a clean final round does not start another task" '[ "$(state .task_n b)" = 3 ]'
 echo "## Summary" > "$R/pr-body.md"
 f ship b "feat: x"; ok "ship refuses without a test run" '[ $rc = 1 ]'
-f tested b false; ok "a failing test run is recorded as failing and stored as an ACT" '[ $rc = 1 ] && state .next.text b | grep -q "^ACT the tests failed" && grep -q "NEXT: ACT the tests failed" $T/err'; f ship b "feat: x"; ok "ship refuses failing tests" '[ $rc = 1 ]'
+f tested b false; ok "a failing test run is recorded as failing and stored as an ACT" '[ $rc = 1 ] && state .next.text b | grep -q "^ACT the tests failed" && grep -q "NEXT: ACT the tests failed" $T/err'; f next b; ok "next still says the tests failed" 'grep -q "^NEXT: ACT the tests failed" $T/out'; f ship b "feat: x"; ok "ship refuses failing tests" '[ $rc = 1 ]'
 echo dirty > "$W/z.py"; f tested b true; ok "tested refuses files that are not in the commit" '[ $rc = 1 ] && grep -q "uncommitted or untracked" $T/err'; rm "$W/z.py"
 f tested b test "a b" = "a b"; ok "tested keeps argument boundaries" '[ $rc = 0 ]'
 f tested b true; f tested b "git commit -q --allow-empty -m sneak"; ok "a test run that moves HEAD is not recorded" '[ $rc = 1 ] && [ "$(state .tested b)" = null ]'; (cd "$W" && git reset -q --hard HEAD~1)

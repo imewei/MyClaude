@@ -11,7 +11,7 @@ description: Expert guide for implementing automated testing across the pyramid 
 For test strategy design, CI/CD quality gates, and automated test suite architecture, delegate to:
 
 - **`quality-specialist`**: Designs comprehensive test strategies (Unit, Integration, E2E) and enforces quality standards.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/quality-specialist.md`
+  - *Location*: `../../agents/quality-specialist.md`
 
 Comprehensive strategy for building reliable, maintainable automated test suites.
 
@@ -45,7 +45,7 @@ Isolate frontend tests from backend instability by mocking network responses.
 ## 3. Automation Best Practices
 
 - **Stable Selectors**: Prefer `data-testid` over CSS classes or XPath.
-- **No Hard Waits**: Use assertions and signal-based waits (e.g., `waitForSelector`).
+- **No Hard Waits**: Use assertions and signal-based waits (e.g., `await expect(locator).toBeVisible()`).
 - **Parallel Execution**: Shard tests across runners to minimize CI time.
 - **Flakiness Management**: Identify and fix flaky tests; avoid over-reliance on retries.
 

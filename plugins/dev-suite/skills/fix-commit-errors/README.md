@@ -397,7 +397,7 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Auto-fix errors
         run: |
           python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/engine.py \

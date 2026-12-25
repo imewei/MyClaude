@@ -11,7 +11,7 @@ description: Master SQL optimization with EXPLAIN analysis, indexing strategies 
 For database schema design, query optimization, and data architecture, delegate to:
 
 - **`software-architect`**: Designs data models, reviews schemas, and optimizes database performance at the architecture level.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 Transform slow queries into lightning-fast operations.
 
@@ -146,15 +146,16 @@ CREATE TABLE orders_2024_q1 PARTITION OF orders
 
 ```sql
 -- Slow queries
-SELECT query, calls, mean_time FROM pg_stat_statements
-ORDER BY mean_time DESC LIMIT 10;
+SELECT query, calls, mean_exec_time FROM pg_stat_statements
+ORDER BY mean_exec_time DESC LIMIT 10;
 
 -- Missing indexes (high seq_scan)
-SELECT tablename, seq_scan, idx_scan
-FROM pg_stat_user_tables WHERE seq_scan > idx_scan;
+SELECT relname, seq_scan, idx_scan
+FROM pg_stat_user_tables WHERE seq_scan > COALESCE(idx_scan, 0);
 
--- Unused indexes
-SELECT indexname, idx_scan FROM pg_stat_user_indexes WHERE idx_scan = 0;
+-- Unused indexes (unique indexes enforce constraints, so leave them out)
+SELECT indexrelname, idx_scan FROM pg_stat_user_indexes
+JOIN pg_index USING (indexrelid) WHERE idx_scan = 0 AND NOT indisunique;
 ```
 
 ## Best Practices

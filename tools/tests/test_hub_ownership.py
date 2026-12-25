@@ -117,7 +117,9 @@ READ_FIRST = "before looking for inputs or answering.**"
 
 def routers():
     """Registered hubs, and the slash-only sub-hubs they hand off to, whose tree selects a slash-only sub-skill."""
-    for suite, sub_hubs in {"science-suite": ["correlation-analysis"], "research-suite": ["research-practice"]}.items():
+    for suite, sub_hubs in {
+        "science-suite": ["correlation-analysis"], "research-suite": ["research-practice"], "dev-suite": [],
+    }.items():
         base = ROOT / "plugins" / suite
         manifest = json.loads((base / ".claude-plugin/plugin.json").read_text())
         slash_only = {
@@ -132,5 +134,5 @@ def routers():
 
 def test_every_router_says_to_read_the_selected_sub_skill_first():
     paths = list(routers())
-    assert len(paths) >= 19
+    assert len(paths) >= 29
     assert [p.parent.name for p in paths if READ_FIRST not in p.read_text()] == []

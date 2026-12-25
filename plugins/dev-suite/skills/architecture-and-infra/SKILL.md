@@ -1,6 +1,6 @@
 ---
 name: architecture-and-infra
-description: Meta-orchestrator for software architecture and infrastructure. Routes to clean architecture, microservices, monorepo, systems/CLI, containers, and cloud patterns. Use when designing system architecture, implementing microservices, managing monorepos, building CLI tools, containerizing services, deploying to cloud, or modernizing and migrating legacy code.
+description: Use when designing system architecture or service boundaries, splitting a monolith into microservices, managing a monorepo (Nx, Turborepo), building a CLI tool, writing a Dockerfile, Kubernetes manifest or Helm chart, provisioning cloud infrastructure with Terraform, or planning a legacy migration. To carry out a migration on a codebase use /modernize.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -8,6 +8,8 @@ description: Meta-orchestrator for software architecture and infrastructure. Rou
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Open the target the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the target. Read each sub-skill by its path.
 
 # Architecture and Infrastructure
 
@@ -47,22 +49,22 @@ Strangler Fig, framework migration playbooks, and database schema evolution.
 ```
 What is the architectural concern?
 |
-+-- Layering, boundaries, DDD, CQRS?
++-- Layering, boundaries, ports and adapters, DDD, CQRS?
 |   --> dev-suite:architecture-patterns
 |
-+-- Service decomposition / distributed transactions?
++-- Service decomposition / sagas / distributed transactions / circuit breakers between services?
 |   --> dev-suite:microservices-patterns
 |
-+-- Multi-package repo / build caching / workspaces?
++-- Multi-package repo / build caching / workspaces (Nx, Turborepo, pnpm)?
 |   --> dev-suite:monorepo-management
 |
-+-- CLI tools / systems programming / concurrency?
++-- CLI tools / systems programming / concurrency / memory (C, C++, Rust, Go)?
 |   --> dev-suite:systems-cli-engineering
 |
-+-- Docker / compose / image builds / Kubernetes manifests / Helm charts?
++-- Dockerfile / compose / image builds / Kubernetes manifests / Helm charts?
 |   --> dev-suite:containerization-patterns
 |
-+-- Cloud IaC / managed services / multi-region?
++-- Terraform / cloud IaC / managed services / multi-region?
 |   --> dev-suite:cloud-provider-patterns
 |
 +-- Legacy modernization / Strangler Fig / framework migration?
@@ -72,18 +74,6 @@ What is the architectural concern?
     --> Delegate to software-architect for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger                              | Sub-skill                    |
-|--------------------------------------|------------------------------|
-| Layers, ports/adapters, DDD, CQRS    | dev-suite:architecture-patterns        |
-| Services, sagas, circuit breaker     | dev-suite:microservices-patterns       |
-| Nx, Turborepo, pnpm workspaces       | dev-suite:monorepo-management          |
-| CLI tools, concurrency, memory (C, C++, Rust, Go) | dev-suite:systems-cli-engineering      |
-| Dockerfile, compose, OCI images, Kubernetes, Helm | dev-suite:containerization-patterns    |
-| Terraform, IaC (CloudFormation: comparison only) | dev-suite:cloud-provider-patterns      |
-| Strangler Fig, legacy migration, 2to3 | dev-suite:modernization-migration     |
 
 ## Workflow Commands
 

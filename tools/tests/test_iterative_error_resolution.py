@@ -4,6 +4,7 @@ Focused on the negative space: the mutations that must NOT happen.
 """
 
 import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -531,6 +532,7 @@ def _drive_one_iteration(
     monkeypatch.setattr(eng, "apply_fix", apply)
     monkeypatch.setattr(eng, "_tracked_changes", lambda **_: "")
     monkeypatch.setattr(eng, "_detached_head", lambda: False)
+    monkeypatch.setattr(eng, "_push_problem", lambda: None)
     monkeypatch.setattr(eng, "commit_fixes", lambda fixes, it: True)
     monkeypatch.setattr(eng, "trigger_workflow", lambda: "999")
     monkeypatch.setattr(eng, "wait_for_completion", lambda run_id, timeout=600: True)
@@ -669,6 +671,55 @@ class TestDirtyTreeIsNotCommitted:
         monkeypatch.setattr(eng, "apply_fix", lambda e: applied.append(e))
         assert eng.run("123") is False
         assert applied == []
+
+    def test_a_push_that_misses_the_repo_aborts_before_any_fix(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        eng = make_engine(auto_commit=True, max_iterations=1)
+        _drive_one_iteration(monkeypatch, eng, "success", suppress=False)
+        monkeypatch.setattr(eng, "_push_problem", lambda: "wrong place.")
+        applied: list[Any] = []
+        monkeypatch.setattr(eng, "apply_fix", lambda e: applied.append(e))
+        assert eng.run("123") is False
+        assert applied == []
+
+    def test_push_destination_is_read_from_git(
+        self, repo: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        for var in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM"):
+            monkeypatch.setenv(var, "/dev/null")
+
+        def git(*args: str, cwd: Path = repo) -> None:
+            subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+
+        for name in ("o/r.git", "fork/r.git"):
+            git("init", "-q", "--bare", str(repo / name))
+        git("init", "-q", "-b", "feat")
+        git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "a")
+        eng = make_engine()
+        assert "would fail" in (eng._push_problem() or "")  # no remote
+        git("remote", "add", "origin", str(repo / "o/r.git"))
+        git("push", "-q", "-u", "origin", "feat")
+        hook = repo / ".git/hooks/pre-push"  # often runs the very tests that are failing
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        assert eng._push_problem() is None
+        hook.unlink()
+        git("push", "-q", "origin", "feat:other")
+        git("branch", "-u", "origin/other")
+        git("config", "push.default", "upstream")
+        assert "would not update feat" in (eng._push_problem() or "")  # another branch
+        git("remote", "add", "fork", str(repo / "fork/r.git"))
+        git("config", "push.default", "simple")
+        git("branch", "-q", "-u", "origin/feat")
+        git("branch", "other")
+        git("config", "remote.origin.push", "refs/heads/other:refs/heads/feat")
+        assert "would not update feat" in (eng._push_problem() or "")  # other commits
+        git("config", "--unset", "remote.origin.push")
+        assert eng._push_problem() is None
+        git("push", "-q", "-u", "fork", "feat")
+        assert "would not update feat in o/r" in (eng._push_problem() or "")  # another repository
 
     def test_knowledge_base_edit_on_disk_is_not_overwritten(self, repo: Path) -> None:
         eng = make_engine()

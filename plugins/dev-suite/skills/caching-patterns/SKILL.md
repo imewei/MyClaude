@@ -11,7 +11,7 @@ description: Design caching strategies with Redis, Memcached, and CDN layers inc
 For caching architecture, distributed cache design, and performance optimization, delegate to:
 
 - **`software-architect`**: Designs caching layers, invalidation strategies, and distributed cache topologies.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 
 ## Caching Strategy Comparison
@@ -20,7 +20,7 @@ For caching architecture, distributed cache design, and performance optimization
 |---------|-------------|-------------|----------|
 | Cache-Aside | App reads/writes cache explicitly | Eventual | General purpose, read-heavy |
 | Read-Through | Cache loads on miss automatically | Eventual | ORM integration |
-| Write-Through | Cache writes to DB synchronously | Strong | Write-heavy, consistency critical |
+| Write-Through | Cache writes to DB synchronously | Strong | Read-heavy, consistency critical |
 | Write-Behind | Cache writes to DB asynchronously | Eventual | High write throughput |
 | Refresh-Ahead | Cache refreshes before expiry | Eventual | Predictable access patterns |
 
@@ -67,7 +67,7 @@ def update_score(user_id: str, score: float) -> None:
     client.zadd("leaderboard", {user_id: score})
 
 def get_top_players(count: int = 10) -> list:
-    return client.zrevrange("leaderboard", 0, count - 1, withscores=True)
+    return client.zrange("leaderboard", 0, count - 1, desc=True, withscores=True)
 
 def get_rank(user_id: str) -> int:
     rank = client.zrevrank("leaderboard", user_id)
@@ -126,8 +126,8 @@ def get_with_stale(key: str, fetch_fn, ttl: int = 3600, stale_ttl: int = 300):
 
     # Hard expiry is ttl + stale_ttl: data is fresh for ttl, then served stale for stale_ttl
     if cached:
-        if remaining_ttl <= stale_ttl:
-            # Stale: serve it, refresh in background (must write with ttl + stale_ttl)
+        if remaining_ttl <= stale_ttl and client.set(f"refresh:{key}", 1, nx=True, ex=30):
+            # Stale: serve it; one caller refreshes in background (must write with ttl + stale_ttl)
             refresh_in_background(key, fetch_fn, ttl + stale_ttl)
         return json.loads(cached)
 

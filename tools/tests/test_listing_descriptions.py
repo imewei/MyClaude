@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-BASELINE_CHARS = {"science-suite": 15538, "research-suite": 4911}
+BASELINE_CHARS = {"science-suite": 15538, "research-suite": 4911, "dev-suite": 13608}
 
 
 def frontmatter(path):
@@ -33,16 +33,20 @@ def test_listing_does_not_grow(suite):
 @pytest.mark.parametrize("suite", BASELINE_CHARS)
 def test_descriptions_say_when_not_how(suite):
     for path in registered(suite):
+        if frontmatter(path).get("disable-model-invocation") is True:
+            continue  # user-invoked: never listed, so never matched
         description = frontmatter(path)["description"]
         assert not re.search("Meta-orchestrator|Routes to", description), path.parent.name
         if path.parent.name != "daily-research-journal":
-            assert description.startswith("Use when"), path.parent.name
+            # the herdr and jev skills use plugin-dev's third-person form
+            assert description.startswith(("Use when", "This skill should be used")), path.parent.name
 
 
 @pytest.mark.parametrize("suite", BASELINE_CHARS)
 def test_agent_descriptions_say_when(suite):
     for path in (ROOT / "plugins" / suite / "agents").glob("*.md"):
-        assert frontmatter(path)["description"].startswith("Use this agent when"), path.stem
+        # /review-pr's own passes say "only as one of ...": they must not be picked for anything else
+        assert frontmatter(path)["description"].startswith(("Use this agent when", "Use this agent only as")), path.stem
 
 
 def test_science_hub_presents_itself_as_the_fallback():

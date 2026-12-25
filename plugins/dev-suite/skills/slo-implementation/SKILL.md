@@ -11,7 +11,7 @@ description: Reference patterns for SLI/SLO definitions, error budget policies, 
 For SLI/SLO definition, error budget policies, and reliability target management, delegate to:
 
 - **`sre-expert`**: Defines and tracks SLIs, SLOs, and error budgets; leads incident response and post-mortems.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/sre-expert.md`
+  - *Location*: `../../agents/sre-expert.md`
 
 Service Level Objectives with error budgets and burn rate alerting.
 
@@ -72,6 +72,7 @@ error_budget_policy:
 ## SLO Recording Rules
 
 ```yaml
+# the 28d range needs --storage.tsdb.retention.time of at least 28d (default 15d)
 groups:
   - name: sli_rules
     rules:
@@ -141,7 +142,7 @@ Budget-consumed figures assume a 30-day SLO window (burn rate = fraction consume
 │ SLO Compliance: 99.95%          │
 │ (Target: 99.9%) ✓               │
 ├─────────────────────────────────┤
-│ Error Budget: ████████░░ 65%    │
+│ Error Budget: █████░░░░░ 50%    │
 ├─────────────────────────────────┤
 │ SLI Trend (28 days)             │
 ├─────────────────────────────────┤

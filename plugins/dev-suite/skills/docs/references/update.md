@@ -16,7 +16,7 @@ Update existing documentation using AST-based code analysis to find gaps.
 - `--sphinx` - Update Sphinx docs only
 - `--readme` - Update README only
 - `--api` - Update API docs only
-- `--dry-run` - Preview changes without applying
+- `--dry-run` - Do steps 1 to 3, print the gap report and the edits you would make, and stop. Write nothing.
 
 ## Process
 

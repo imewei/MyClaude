@@ -12,8 +12,8 @@ Synchronize CLAUDE.md with recent git changes.
 
 ## Flags
 
-- `--force` - Complete rebuild analyzing entire git history
-- `--summary` - Only show summary without updating
+- `--force` - Re-derive every section from the whole repository and its history. Text the repository cannot confirm (preferences, warnings, conventions) was written by a person: keep it. Show the diff and get a yes before writing.
+- `--summary` - Do steps 1 and 2, print the summary and stop. Write nothing.
 
 ## Process
 

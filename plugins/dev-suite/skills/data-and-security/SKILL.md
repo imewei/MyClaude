@@ -1,6 +1,6 @@
 ---
 name: data-and-security
-description: Meta-orchestrator for data layer and security patterns. Routes to database, SQL, caching, search, authentication, and secrets management skills. Use when designing database schemas, optimizing SQL queries, implementing caching, building search, adding authentication, or managing secrets.
+description: Use when designing a database schema or migration, speeding up a slow SQL query, adding a cache (Redis, TTL, invalidation), building search (Elasticsearch), adding authentication or authorization (OAuth, JWT, RBAC), or storing and rotating secrets.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -8,6 +8,8 @@ description: Meta-orchestrator for data layer and security patterns. Routes to d
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Open the target the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the target. Read each sub-skill by its path.
 
 # Data and Security
 
@@ -44,39 +46,28 @@ Vault, AWS Secrets Manager, environment injection, and secret rotation strategie
 ```
 What is the data or security concern?
 |
-+-- Schema design / migrations / connection pools?
++-- Schema design / ORM / migrations / connection pools?
 |   --> dev-suite:database-patterns
 |
-+-- Slow queries / index tuning / N+1?
++-- Slow queries / EXPLAIN / index tuning / N+1 / partitioning?
 |   --> dev-suite:sql-optimization-patterns
 |
-+-- Cache invalidation / TTL / Redis config?
++-- Cache-aside / invalidation / TTL / Redis config?
 |   --> dev-suite:caching-patterns
 |
-+-- Full-text search / facets / autocomplete / relevance?
++-- Full-text search (Elasticsearch, OpenSearch) / facets / autocomplete / relevance?
 |   --> dev-suite:search-patterns
 |
-+-- Login / OAuth2 / JWT / RBAC?
++-- Login / sessions / OAuth2 / OIDC / JWT / RBAC?
 |   --> dev-suite:auth-implementation-patterns
 |
-+-- Secrets injection / rotation / Vault?
++-- Secrets injection / rotation / Vault / .env files?
 |   --> dev-suite:secrets-management
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to software-architect for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger                                  | Sub-skill                      |
-|------------------------------------------|--------------------------------|
-| ORM, migrations, indexes, pooling        | dev-suite:database-patterns              |
-| EXPLAIN, slow query, N+1, partition      | dev-suite:sql-optimization-patterns      |
-| Redis, TTL, cache-aside, invalidation    | dev-suite:caching-patterns               |
-| Elasticsearch, OpenSearch, full-text, DSL | dev-suite:search-patterns                |
-| OAuth2, OIDC, JWT, RBAC, session         | dev-suite:auth-implementation-patterns   |
-| Vault, AWS SM, .env, secret rotation     | dev-suite:secrets-management             |
 
 ## Checklist
 

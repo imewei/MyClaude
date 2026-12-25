@@ -11,7 +11,7 @@ description: Implement message queue architectures with Kafka, RabbitMQ, and SQS
 For event-driven architecture, message queue design, and async communication patterns, delegate to:
 
 - **`software-architect`**: Designs event-driven systems with service boundaries and integration patterns.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 
 ## Queue vs Topic Comparison
@@ -28,9 +28,9 @@ For event-driven architecture, message queue design, and async communication pat
 
 | Requirement | Kafka | RabbitMQ | SQS |
 |-------------|-------|----------|-----|
-| Throughput | Millions/sec | Thousands/sec | Thousands/sec |
+| Throughput | Millions/sec | Thousands/sec | Nearly unlimited (standard); FIFO is limited |
 | Ordering | Per-partition | Per-queue | FIFO queues |
-| Replay | Yes (retention) | No | No |
+| Replay | Yes (retention) | Streams only | No |
 | Managed option | MSK, Confluent | CloudAMQP | Native AWS |
 | Complexity | High | Medium | Low |
 
@@ -116,10 +116,7 @@ Main Queue --> Consumer --> Success
 
 ```json
 {
-  "RedrivePolicy": {
-    "deadLetterTargetArn": "arn:aws:sqs:us-east-1:123456789:orders-dlq",
-    "maxReceiveCount": 3
-  }
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:us-east-1:123456789012:orders-dlq\",\"maxReceiveCount\":\"3\"}"
 }
 ```
 
