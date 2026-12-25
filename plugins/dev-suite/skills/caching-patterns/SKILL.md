@@ -20,9 +20,14 @@ For caching architecture, distributed cache design, and performance optimization
 |---------|-------------|-------------|----------|
 | Cache-Aside | App reads/writes cache explicitly | Eventual | General purpose, read-heavy |
 | Read-Through | Cache loads on miss automatically | Eventual | ORM integration |
-| Write-Through | Cache writes to DB synchronously | Strong | Read-heavy, consistency critical |
+| Write-Through | Database and cache written in the request | Read-your-writes; brief window between the two | Read-heavy, freshness matters |
 | Write-Behind | Cache writes to DB asynchronously | Eventual | High write throughput |
 | Refresh-Ahead | Cache refreshes before expiry | Eventual | Predictable access patterns |
+
+- [write-through-write-behind.md](references/write-through-write-behind.md): read when writes go through
+  the cache, especially before choosing write-behind (it can lose acknowledged writes).
+- [memcached.md](references/memcached.md): read when using Memcached or choosing between it and Redis.
+- [cdn.md](references/cdn.md): read when setting `Cache-Control`, `Vary` or purge rules for a CDN or proxy.
 
 
 ## Cache-Aside Pattern (Redis + Python)
@@ -94,7 +99,7 @@ def get_rank(user_id: str) -> int:
 import time
 import uuid
 
-def get_with_mutex(key: str, fetch_fn, ttl: int = 3600) -> dict:
+def get_with_mutex(key: str, fetch_fn, ttl: int = 3600, wait: float = 5.0) -> dict:
     cached = client.get(key)
     if cached:
         return json.loads(cached)
@@ -112,9 +117,10 @@ def get_with_mutex(key: str, fetch_fn, ttl: int = 3600) -> dict:
             client.eval(
                 "if redis.call('get',KEYS[1])==ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end",
                 1, lock_key, token)
-    else:
-        time.sleep(0.1)
-        return get_with_mutex(key, fetch_fn, ttl)
+    if wait <= 0:
+        raise TimeoutError(f"cache fill for {key} is still running")  # or call fetch_fn, if the source can take the load
+    time.sleep(0.1)
+    return get_with_mutex(key, fetch_fn, ttl, wait - 0.1)
 ```
 
 ### Stale-While-Revalidate
@@ -154,7 +160,7 @@ def get_with_stale(key: str, fetch_fn, ttl: int = 3600, stale_ttl: int = 300):
 | TTL expiry | Automatic timeout | Eventual |
 | Explicit delete | Delete on write | Eventual (a concurrent miss can re-cache old data) |
 | Event-driven | Pub/sub on data change | Near real-time |
-| Version tags | Cache key includes version | Strong |
+| Version tags | Cache key includes version | Strong only if the version is read from the source of truth |
 
 ### Event-Driven Invalidation
 

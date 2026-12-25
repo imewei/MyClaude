@@ -15,11 +15,14 @@ For multi-stage CI/CD pipeline architecture, progressive delivery, and deploymen
 
 Multi-stage CI/CD architecture with approval gates and deployment strategies.
 
+- [gitops.md](references/gitops.md): read when implementing GitOps with Argo CD or Flux, or when the cluster is reconciled from Git (rollback and hotfix rules change).
+- [environment-promotion.md](references/environment-promotion.md): read when promoting one image digest through dev, staging and production, or gating what may reach production.
+
 ---
 
 ## Pipeline Stages
 
-```
+```text
 Build → Test → Staging → Approve → Production → Verify
 ```
 
@@ -143,6 +146,8 @@ deploy:production:
 
 ## Complete Pipeline Example
 
+A minimal push pipeline that deploys by tag. To deploy by digest, follow [environment-promotion.md](references/environment-promotion.md).
+
 ```yaml
 name: Production Pipeline
 on:
@@ -199,6 +204,8 @@ jobs:
 ---
 
 ## Rollback
+
+The `kubectl` commands below apply to push-based pipelines. Under GitOps the controller reverts them; see [gitops.md](references/gitops.md).
 
 ### Automated
 

@@ -15,6 +15,9 @@ For GitLab CI/CD pipeline design, multi-stage workflows, and runner configuratio
 
 Production-ready GitLab CI/CD pipeline patterns and automation.
 
+- [runners.md](references/runners.md): read when registering or configuring runners, choosing an executor, autoscaling, caching across runners, or building images without privileged mode.
+- [gitops-agent.md](references/gitops-agent.md): read when deploying to Kubernetes through the GitLab agent, with Flux or from CI jobs.
+
 ---
 
 ## Pipeline Stages
@@ -84,6 +87,8 @@ test:matrix:
 
 ## Docker Build
 
+Docker-in-Docker needs a privileged runner; see [runners.md](references/runners.md) for the risk and rootless alternatives.
+
 ```yaml
 build-docker:
   stage: build
@@ -102,9 +107,11 @@ build-docker:
 
 ## Multi-Environment Deployment
 
+This template needs a long-lived cluster token in CI variables. Prefer the agent for Kubernetes: [gitops-agent.md](references/gitops-agent.md).
+
 ```yaml
 .deploy_template: &deploy_template
-  image: { name: "bitnami/kubectl:latest", entrypoint: [""] }  # its kubectl entrypoint would swallow the script
+  image: { name: "alpine/kubectl:1.38.0", entrypoint: [""] }  # its kubectl entrypoint would swallow the script
   before_script:
     - kubectl config set-cluster k8s --server="$KUBE_URL"
     - kubectl config set-credentials admin --token="$KUBE_TOKEN"
@@ -176,7 +183,7 @@ variables:
 trivy-scan:
   stage: test
   image:
-    name: aquasec/trivy:latest
+    name: aquasec/trivy:0.77.0
     entrypoint: [""]  # the image's trivy entrypoint would swallow the script
   variables: { TRIVY_USERNAME: $CI_REGISTRY_USER, TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD }
   script: trivy image --exit-code 1 --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
@@ -225,7 +232,7 @@ trigger-child:
 
 | Practice | Implementation |
 |----------|----------------|
-| Specific image tags | `node:20` not `node:latest` |
+| Specific image tags | `node:24` not `node:latest` |
 | Cache dependencies | Reduce install time |
 | Artifacts for builds | Pass between stages |
 | Manual production gates | `when: manual` |

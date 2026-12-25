@@ -236,19 +236,15 @@ X-API-Key: your-api-key-here
 ### Consistent Structure
 ```json
 {
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Request validation failed",
-    "details": [
-      {
-        "field": "email",
-        "message": "Invalid email format",
-        "value": "not-an-email"
-      }
-    ],
-    "timestamp": "2025-10-16T12:00:00Z",
-    "path": "/api/users"
-  }
+  "error": "ValidationError",
+  "message": "Request validation failed",
+  "details": [
+    {
+      "field": "body.email",
+      "message": "Invalid email format",
+      "code": "value_error"
+    }
+  ]
 }
 ```
 

@@ -22,10 +22,13 @@ Reliable end-to-end testing with Playwright and Cypress.
 | Feature | Playwright | Cypress |
 |---------|------------|---------|
 | Multi-browser | Chrome, Firefox, Safari, WebKit | Chrome, Firefox, Edge |
-| Parallel execution | Built-in | Paid feature |
+| Parallel execution | Workers and shards | `--workers`, `--shard` (16.7+); Cloud balances by duration |
 | API testing | Full support | Limited |
 | Mobile testing | Device emulation | Viewport only |
 | Language | JS/TS/Python/Java | JS/TS |
+
+- [cypress.md](references/cypress.md): read when choosing Cypress or Playwright, or writing Cypress config, custom commands, `cy.session` login, `cy.intercept`, or fixing flaky Cypress tests (Cypress 16 removed `cy.exec` and `Cypress.env`).
+- [cypress-component-ci.md](references/cypress-component-ci.md): read when writing Cypress component tests or running Cypress in CI with artifacts.
 
 ---
 
@@ -66,42 +69,11 @@ test('successful login', async ({ page }) => {
 
 ---
 
-## API Mocking
+## API Mocking, Visual Regression, Accessibility
 
-```typescript
-await page.route('**/api/users/me', (route) => {
-  route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ id: 1, name: 'Test User' })
-  });
-});
-```
-
----
-
-## Visual Regression
-
-```typescript
-await expect(page).toHaveScreenshot('homepage.png', {
-  fullPage: true,
-  maxDiffPixels: 100
-});
-```
-
----
-
-## Accessibility Testing
-
-```typescript
-import AxeBuilder from '@axe-core/playwright';
-
-test('no a11y violations', async ({ page }) => {
-  await page.goto('/');
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
-});
-```
+- [playwright-api-mocking.md](references/playwright-api-mocking.md): read when stubbing or patching network calls, or waiting on real requests in Playwright (includes the config and login fixture the two files below use).
+- [playwright-visual-regression.md](references/playwright-visual-regression.md): read when adding screenshot assertions or a baseline fails in CI but not locally.
+- [playwright-accessibility.md](references/playwright-accessibility.md): read when adding axe scans or keyboard tests.
 
 ---
 
@@ -118,7 +90,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6  # reads packageManager from package.json
       - uses: actions/setup-node@v7
-        with: { node-version: 20, cache: 'pnpm' }
+        with: { node-version: 24, cache: 'pnpm' }
       - run: pnpm install && pnpm playwright install --with-deps
       - run: pnpm playwright test
       - uses: actions/upload-artifact@v7

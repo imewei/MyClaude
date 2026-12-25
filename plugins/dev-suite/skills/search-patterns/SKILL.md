@@ -24,6 +24,13 @@ For search architecture, index design, and relevance optimization, delegate to:
 | Complexity | High | High | Low |
 | Best for | Complex search, analytics | AWS-native, log analytics | Simple search, typo tolerance |
 
+- [opensearch.md](references/opensearch.md): read when using OpenSearch or porting Elasticsearch code to it;
+  the clients, security defaults, lifecycle and vector search differ.
+- [typesense.md](references/typesense.md): read when using Typesense, including synonyms and alias-swap
+  reindexing.
+
+The mapping and query examples below are Elasticsearch JSON.
+
 
 ## Index Design
 
@@ -164,11 +171,14 @@ For search architecture, index design, and relevance optimization, delegate to:
 
 ## Index Lifecycle Management
 
+Elasticsearch ILM phases; OpenSearch uses Index State Management instead (see opensearch.md).
+
 | Phase | Age | Action |
 |-------|-----|--------|
 | Hot | 0-7 days | Full indexing, primary search |
 | Warm | 7-30 days | Read-only, reduced replicas |
-| Cold | 30-90 days | Frozen, minimal resources |
+| Cold | 30-60 days | Rarely searched, cheaper nodes |
+| Frozen | 60-90 days | Searchable snapshots, slow queries (paid licence) |
 | Delete | 90+ days | Remove index |
 
 

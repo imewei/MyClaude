@@ -15,6 +15,8 @@ For security scanning integration in CI/CD pipelines and supply chain security, 
 
 Security scanning and lock file validation for CI/CD pipelines.
 
+- [dast-zap.md](references/dast-zap.md): read when scanning a running web app or API (DAST) with OWASP ZAP, including authenticated scans and gating the build on findings.
+
 ---
 
 ## Security Tool Selection
@@ -49,7 +51,7 @@ jobs:
           rc=0  # run every scanner, then fail if any found something
           pip-audit -r requirements.txt || rc=1
           bandit -r . -f json -o bandit-report.json || rc=1
-          semgrep scan --config auto --error . || rc=1
+          semgrep scan --metrics=off --config p/default --error . || rc=1
           exit $rc
 
       - uses: actions/upload-artifact@v7

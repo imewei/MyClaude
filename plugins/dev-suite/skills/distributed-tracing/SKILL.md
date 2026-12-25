@@ -15,6 +15,9 @@ For distributed tracing implementation, request flow analysis, and latency debug
 
 Track requests across distributed systems for latency and dependency analysis.
 
+- [grafana-tempo.md](references/grafana-tempo.md): read when deploying Grafana Tempo (3.x), sending spans to it through the OpenTelemetry Collector, setting retention or object storage, or choosing between Tempo and Jaeger.
+- [traceql-and-grafana.md](references/traceql-and-grafana.md): read when querying traces with TraceQL or linking traces to logs and metrics in Grafana.
+
 ---
 
 ## Core Concepts
@@ -146,9 +149,9 @@ Deploy Jaeger v2 with the OpenTelemetry Operator, as an `OpenTelemetryCollector`
 
 | Strategy | Config | Use Case |
 |----------|--------|----------|
-| Probabilistic | `param: 0.01` | Sample 1% |
-| Rate Limiting | `param: 100` | Max 100/sec |
-| Adaptive | `target_samples_per_second` | Auto-tuned per service/endpoint |
+| Head, by ratio | SDK `TraceIdRatioBased(0.01)` | Keep 1%, decided at the root |
+| Tail | Collector `tail_sampling` processor | Keep errors and slow traces; needs every span of a trace on one collector |
+| Remote | `jaeger_remote` sampler | Rates served centrally, per service or endpoint |
 | Parent-based | `ParentBased(root=...)` | Follow parent decision |
 
 ```python
@@ -160,17 +163,7 @@ provider = TracerProvider(sampler=ParentBased(TraceIdRatioBased(0.01)))  # 1% of
 
 ## Trace Analysis
 
-### Finding Slow Requests (TraceQL)
-
-```
-{ resource.service.name = "my-service" && span:duration > 1s }
-```
-
-### Finding Errors (TraceQL)
-
-```
-{ resource.service.name = "my-service" && status = error && span.http.status_code >= 500 }
-```
+TraceQL queries for slow spans, errors by service and structural search: [traceql-and-grafana.md](references/traceql-and-grafana.md).
 
 ---
 

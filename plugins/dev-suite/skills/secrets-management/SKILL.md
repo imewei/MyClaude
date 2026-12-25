@@ -14,6 +14,9 @@ concerns for scientific-computing codebases.
 
 Secure credential storage with rotation and access control.
 
+- [azure-key-vault.md](references/azure-key-vault.md): read when storing or reading secrets in Azure Key Vault (access model, Python, GitHub OIDC, rotation).
+- [tls-certificates.md](references/tls-certificates.md): read when issuing, renewing, reloading or monitoring TLS certificates (cert-manager, Vault PKI).
+
 ---
 
 ## Tool Selection
@@ -22,7 +25,7 @@ Secure credential storage with rotation and access control.
 |------|----------|----------|
 | HashiCorp Vault | Multi-cloud, dynamic secrets | Rotation, audit, fine-grained access |
 | AWS Secrets Manager | AWS-native | RDS integration, auto-rotation |
-| Azure Key Vault | Azure-native | HSM-backed, RBAC |
+| Azure Key Vault | Azure-native | RBAC; HSM-protected keys in the Premium tier |
 | GitHub Secrets | GitHub Actions | Environment scopes |
 | GitLab CI Variables | GitLab CI | Masked, protected |
 
@@ -33,11 +36,13 @@ Secure credential storage with rotation and access control.
 ### GitHub Actions Integration
 
 ```yaml
+# the job needs `permissions: id-token: write`; no long-lived VAULT_TOKEN to store or leak
 - name: Import Secrets from Vault
   uses: hashicorp/vault-action@v4
   with:
     url: https://vault.example.com:8200
-    token: ${{ secrets.VAULT_TOKEN }}
+    method: jwt          # Vault JWT auth, bound to this repository and branch
+    role: my-app-ci
     secrets: |
       secret/data/database username | DB_USERNAME ;
       secret/data/database password | DB_PASSWORD
@@ -184,7 +189,7 @@ fi
 ```yaml
 secret-scan:
   image:
-    name: trufflesecurity/trufflehog:latest
+    name: trufflesecurity/trufflehog:3.101.0
     entrypoint: [""]  # the image's own entrypoint would swallow the script
   script: trufflehog filesystem . --fail
   allow_failure: false

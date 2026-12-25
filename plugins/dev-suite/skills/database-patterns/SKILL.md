@@ -34,6 +34,9 @@ For database design, schema modeling, and query optimization, delegate to:
 
 ## ORM Patterns
 
+- [prisma.md](references/prisma.md): read when writing or upgrading Prisma code; 7 and 8 differ completely.
+- [typeorm.md](references/typeorm.md): read when working with TypeORM entities, its migrations or `synchronize`.
+
 ### SQLAlchemy (Python)
 
 ```python
@@ -60,6 +63,9 @@ class Order(Base):
 
 ## Migration Strategies
 
+- [flyway.md](references/flyway.md): read when using plain-SQL migrations, adopting an existing database, or
+  renaming or dropping a column without downtime (expand-contract).
+
 ### Alembic (Python/SQLAlchemy)
 
 ```bash
@@ -72,7 +78,7 @@ alembic upgrade head
 ### Migration Safety Checklist
 
 - [ ] Migration is backward-compatible with current app version
-- [ ] Large table ALTERs use `pt-online-schema-change` or equivalent
+- [ ] Large table ALTERs do not hold a long lock (PostgreSQL: set `lock_timeout`, add constraints `NOT VALID`, then `VALIDATE`; MySQL: `gh-ost` or `pt-online-schema-change`)
 - [ ] New columns have defaults or are nullable
 - [ ] Index creation uses `CONCURRENTLY` (PostgreSQL)
 - [ ] Data migrations are separate from schema migrations

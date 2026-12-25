@@ -15,6 +15,10 @@ For microservice architecture, infrastructure design, and cloud platform strateg
 
 Service boundaries, communication, data management, and resilience patterns.
 
+- [service-discovery.md](references/service-discovery.md): read when services have to find each other (Kubernetes Services, gRPC balancing, stale endpoints, Consul).
+- [bulkheads.md](references/bulkheads.md): read when one slow dependency must not take the service down, or when combining timeout, retry and circuit breaker.
+- [tracing-across-services.md](references/tracing-across-services.md): read when a trace must survive an HTTP or message broker hop. Tracing setup itself belongs to `distributed-tracing`.
+
 ## Decomposition Strategies
 
 | Strategy | Approach | Example |
@@ -63,12 +67,15 @@ class APIGateway:
         self.breakers = defaultdict(CircuitBreaker)  # one per service (class below), so one outage does not block the rest
 
     async def call_service(self, service_url: str, path: str, **kwargs):
-        return await self.breakers[service_url].call(self._get, f"{service_url}{path}", **kwargs)
+        response = await self.breakers[service_url].call(self._get, f"{service_url}{path}", **kwargs)
+        response.raise_for_status()  # a 4xx is the caller's error: raised outside the breaker
+        return response.json()
 
     async def _get(self, url: str, **kwargs):
         response = await self.http_client.request("GET", url, **kwargs)
-        response.raise_for_status()
-        return response.json()
+        if response.is_server_error:
+            response.raise_for_status()  # counts against the breaker
+        return response
 
     async def aggregate(self, order_id: str):
         """Aggregate from multiple services"""
@@ -128,39 +135,45 @@ class OrderFulfillmentSaga:
 ## Circuit Breaker
 
 ```python
+import asyncio
+import time
+
+
+class CircuitOpen(Exception):
+    """Rejected locally; the dependency was not called."""
+
+
 class CircuitBreaker:
     def __init__(self, failure_threshold=5, recovery_timeout=30):
         self.failure_threshold = failure_threshold
         self.recovery_timeout = recovery_timeout
         self.failure_count = 0
         self.state = "CLOSED"
-        self.opened_at = None
+        self.opened_at = 0.0
 
     async def call(self, func, *args, **kwargs):
-        if self.state == "OPEN":
-            if datetime.now() - self.opened_at > timedelta(seconds=self.recovery_timeout):
-                self.state = "HALF_OPEN"
-            else:
-                raise Exception("Circuit breaker OPEN")
-
+        probe = self.state != "CLOSED"
+        if probe:  # one probe at a time: a recovering service must not get the full load at once
+            if self.state == "HALF_OPEN" or time.monotonic() - self.opened_at < self.recovery_timeout:
+                raise CircuitOpen
+            self.state = "HALF_OPEN"
         try:
             result = await func(*args, **kwargs)
-            self._on_success()
-            return result
-        except Exception:
-            self._on_failure()
+        except asyncio.CancelledError:
+            if probe:
+                self.state = "OPEN"  # no verdict: the next caller probes
             raise
-
-    def _on_success(self):
-        self.failure_count = 0
-        if self.state == "HALF_OPEN":
+        except Exception:
+            self.failure_count += 1
+            if probe or self.failure_count >= self.failure_threshold:
+                self.state = "OPEN"
+                self.opened_at = time.monotonic()
+            raise
+        if probe:
             self.state = "CLOSED"
-
-    def _on_failure(self):
-        self.failure_count += 1
-        if self.failure_count >= self.failure_threshold:
-            self.state = "OPEN"
-            self.opened_at = datetime.now()
+        if self.state == "CLOSED":
+            self.failure_count = 0
+        return result
 ```
 
 ## Service Client with Retry
@@ -183,6 +196,8 @@ class ServiceClient:
         response.raise_for_status()
         return response.json()
 ```
+
+To add a per-dependency concurrency limit and a total deadline, and to nest them in the right order, see [bulkheads.md](references/bulkheads.md).
 
 ## Data Management
 
@@ -219,7 +234,7 @@ Distribute work to worker pool and collect results.
 | API contracts | Versioned, backward compatible |
 | Async when possible | Events over direct calls |
 | Circuit breakers | Fail fast on service failures |
-| Distributed tracing | Track requests across services |
+| Distributed tracing | [Propagate context on every hop](references/tracing-across-services.md) |
 | Health checks | Liveness and readiness probes |
 
 ## Common Pitfalls

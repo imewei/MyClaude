@@ -79,6 +79,15 @@ using JET; @test_opt f(x)   # fails on runtime dispatch
 
 ---
 
+## Memory Profiling
+
+Out-of-memory errors, growth over iterations or high GC time:
+
+- [memory-profiling-jax.md](references/memory-profiling-jax.md): read when JAX runs out of memory, grows per step, or `nvidia-smi` figures look wrong (preallocation, `pprof` profiles, compiled memory analysis, donated buffers).
+- [memory-profiling-julia.md](references/memory-profiling-julia.md): read when Julia allocates too much or retains memory (allocation profiler, `--track-allocation`, heap snapshots, CUDA pool).
+
+---
+
 ## NaN / Inf Hunting
 
 | Strategy | How |
@@ -95,7 +104,8 @@ using JET; @test_opt f(x)   # fails on runtime dispatch
 
 ```python
 # JAX: explicit seeds, always split
-key = jax.random.PRNGKey(42)
+jax.config.update("jax_enable_x64", True)  # before any array is created
+key = jax.random.key(42)
 key, subkey = jax.random.split(key)   # never reuse a key
 
 # Verify reproducibility

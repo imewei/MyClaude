@@ -34,12 +34,20 @@ For event-driven architecture, message queue design, and async communication pat
 | Managed option | MSK, Confluent | CloudAMQP | Native AWS |
 | Complexity | High | Medium | Low |
 
+- [rabbitmq.md](references/rabbitmq.md): read when using RabbitMQ (quorum queues, confirms, dead-lettering,
+  redelivery limits).
+- [exactly-once.md](references/exactly-once.md): read when duplicates or lost events matter: Kafka
+  transactions, the transactional outbox.
+- [event-sourcing.md](references/event-sourcing.md): read when events are to be the source of truth.
+
 
 ## Kafka Patterns
 
 ### Producer
 
 ```python
+import logging
+
 from confluent_kafka import Producer
 
 config = {
@@ -74,6 +82,8 @@ def delivery_report(err, msg):
 ### Consumer Group
 
 ```python
+import logging
+
 from confluent_kafka import Consumer
 
 config = {
@@ -134,11 +144,12 @@ Main Queue --> Consumer --> Success
 ### Idempotent Consumer Pattern
 
 ```python
-import hashlib
+import logging
+
 from sqlalchemy.exc import IntegrityError
 
 def process_message(msg: dict, db_session) -> None:
-    idempotency_key = msg.get("idempotency_key") or compute_key(msg)
+    idempotency_key = msg["idempotency_key"]  # set by the producer; a content hash would drop two genuine, identical messages
 
     # ProcessedMessage.key needs a UNIQUE constraint: the insert is the atomic claim,
     # so concurrent deliveries cannot both pass it.
@@ -158,9 +169,6 @@ def process_message(msg: dict, db_session) -> None:
     except Exception:
         db_session.rollback()
         raise
-
-def compute_key(msg: dict) -> str:
-    return hashlib.sha256(json.dumps(msg, sort_keys=True).encode()).hexdigest()
 ```
 
 

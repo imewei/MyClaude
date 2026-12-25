@@ -19,6 +19,7 @@ REST and GraphQL API design for intuitive, scalable, and maintainable APIs.
 - [graphql-schema-design.md](references/graphql-schema-design.md): read when writing a GraphQL schema or its query depth and cost limits.
 - [rest-api-template.py](assets/rest-api-template.py): read when starting a new FastAPI service.
 - [api-design-checklist.md](assets/api-design-checklist.md): read when reviewing an API before implementation or release.
+- [hypermedia.md](references/hypermedia.md): read when responses should carry links to the actions valid in the current state (HATEOAS, HAL, JSON:API links).
 
 ## Paradigm Selection
 
@@ -103,15 +104,21 @@ type PageInfo {
 
 ### Consistent Error Response
 ```python
+class ErrorDetail(BaseModel):
+    field: str | None = None
+    message: str
+    code: str       # machine-readable
+
 class ErrorResponse(BaseModel):
-    error: str      # Error type
-    message: str    # Human-readable message
-    details: dict   # Additional context
+    error: str      # error type
+    message: str    # human-readable
+    details: list[ErrorDetail] | None = None
 
 def raise_not_found(resource: str, id: str):
     raise HTTPException(
         status_code=404,
-        detail={"error": "NotFound", "message": f"{resource} not found", "details": {"id": id}}
+        detail={"error": "NotFound", "message": f"{resource} not found",
+                "details": [{"field": "id", "message": f"No {resource} {id}", "code": "not_found"}]}
     )
 
 # FastAPI wraps `detail` as {"detail": ...} by default; register an HTTPException handler to emit the

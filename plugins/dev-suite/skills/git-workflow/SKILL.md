@@ -29,6 +29,8 @@ Expert guide for maintaining a clean, navigable code history and optimizing coll
 
 ## 3. Pull Request Best Practices
 
+- [pull-requests.md](references/pull-requests.md): read when bringing a PR branch up to date or splitting work into stacked PRs.
+
 - **Code Review**: Focus on logic, architecture, and maintainability. Use automated linting for style.
 - **PR Structure**: Include a clear summary, test plan, and link to relevant issues.
 - **Force Push**: Rewriting remote history needs the user's explicit authorization; never force-push on your own. When the user asks to update a rebased PR, use `git push --force-with-lease` to avoid overwriting others' work.
@@ -40,9 +42,11 @@ Expert guide for maintaining a clean, navigable code history and optimizing coll
 
 ## 5. Resolving Merge Conflicts
 
+- [merge-conflicts.md](references/merge-conflicts.md): read when a conflict is not obvious, involves a lockfile, generated file, rename or binary file, returns on every rebase, or when checking or preventing one.
+
 1. **Inspect**: `git status` lists the conflicted files; `git diff` shows the conflicting hunks.
-2. **Understand both sides**: `git log --merge -p -- <file>` shows the commits that touched the file on each side. During a rebase, "ours" is the branch you are rebasing onto and "theirs" is your own commit.
-3. **Resolve**: edit each hunk so both intents survive. Never take one side wholesale (`--ours`, `--theirs`, `-X ours`); if the intents contradict, ask the user.
+2. **Understand both sides**: `git log --merge -p -- <file>` shows the commits that touched the file on each side (during a rebase this needs Git 2.45+). During a rebase, "ours" is the branch you are rebasing onto and "theirs" is your own commit.
+3. **Resolve**: edit each hunk so both intents survive. Never take one side wholesale (`--ours`, `--theirs`, `-X ours`); if the intents contradict, ask the user. Lockfiles, generated and binary files are the exception: see the reference.
 4. **Check**: `git diff --check` finds leftover markers; then run the tests.
 5. **Stage by name**: `git add <file>` for each resolved file, not `git add -A`.
 6. **Continue**: `git merge --continue`, `git rebase --continue` or `git cherry-pick --continue`.
@@ -65,4 +69,4 @@ Expert guide for maintaining a clean, navigable code history and optimizing coll
 - [ ] Check that `.gitignore` excludes build artifacts, secrets, and IDE-specific files
 - [ ] Validate PR description includes summary, test plan, and linked issues
 - [ ] Run `git bisect` to locate regression commits before applying fixes
-- [ ] Ensure LFS is configured for binary assets exceeding 100KB
+- [ ] Track large or frequently changed binaries with LFS (GitHub warns at 50 MB and rejects files over 100 MB)

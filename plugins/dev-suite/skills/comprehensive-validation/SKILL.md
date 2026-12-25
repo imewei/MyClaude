@@ -46,11 +46,13 @@ ruff check . && ruff format --check . && mypy .
 
 ### Security Scanner
 
+- [owasp-top-10.md](references/owasp-top-10.md): read when a review or scan must cover the OWASP Top 10 (2025), with the check or manual question per category.
+
 ```bash
 # Dependency vulnerabilities (npm audit / cargo audit for other stacks)
 pip-audit
 # SAST
-bandit -r src/        # or: semgrep --config auto
+bandit -r src/        # or: semgrep scan --metrics=off --config p/default --error
 # Secret detection
 gitleaks git --redact  # scans git history; use `gitleaks dir . --redact` for the working tree only
 ```
@@ -186,7 +188,7 @@ pytest || { echo "Validation failed"; exit 1; }
 
 ## Reference Topics
 
-No bundled reference files; use the checklists above and the project's own docs.
+OWASP is covered in [owasp-top-10.md](references/owasp-top-10.md). For the other topics use the checklists above and the project's own docs.
 
 | Topic | When to Consult |
 |-------|-----------------|

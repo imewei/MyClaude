@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [22.x, 24.x]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -205,7 +205,7 @@ jobs:
   call-test:
     uses: ./.github/workflows/reusable-test.yml
     with:
-      node-version: '20.x'
+      node-version: '24.x'
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 ```
