@@ -9,6 +9,8 @@
 - Every routing hub, plus `correlation-analysis` and `research-practice`, tells the model to read the selected sub-skill before answering. A test enforces it.
 - Computing XPCS g2 or two-time maps from detector frames goes to `correlation-computational-methods`; fitting computed maps goes to `correlation-experimental-data`.
 - Routing trees corrected where one request matched two sub-skills or named the wrong one: parameter identifiability for any model, interacting hysterons, Kovacs memory, XPCS under shear, custom VJPs, PackageCompiler, classical-model training and beamtime logs.
+- `jev-skill-router` re-measured on the current 113-skill catalogue: no wrong route, and an acceptable skill on every shortlist. New `calibration-set-science.json` covers the reorganised hubs. `jev-agent-router` re-checked on 30 agents with unchanged results.
+- `statistical-physics` names tail fits, memory formation and physical learning within the first 300 characters of its description, which is all the router ranks on.
 - `make eval-triggers` lets the runner read the suite's own skill files. Earlier runs denied every sub-skill read, so results from before this change are not comparable.
 ### science-suite: JAX and Julia skill refresh
 - Five new sub-skills, one removed (140 → 144): new are `consensus-monte-carlo`, `julia-neural-operators`, `julia-nonlinear-linear-solvers`, `julia-scientific-data` and `pyside6-scientific-gui`.

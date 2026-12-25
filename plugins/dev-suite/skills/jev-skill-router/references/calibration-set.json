@@ -143,7 +143,6 @@
   "intent": "Set up a GROMACS molecular dynamics simulation of a solvated protein.",
   "expect": "ROUTE",
   "accept": [
-   "science-suite:simulation-and-hpc",
    "science-suite:advanced-simulations",
    "science-suite:md-sim"
   ],
@@ -210,8 +209,7 @@
   "intent": "Parallelize this simulation loop with MPI and submit it through SLURM.",
   "expect": "ROUTE",
   "accept": [
-   "science-suite:parallel-computing",
-   "science-suite:simulation-and-hpc"
+   "science-suite:parallel-computing"
   ],
   "split": "tune"
  },
