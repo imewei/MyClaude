@@ -97,7 +97,7 @@ When the user asked for routing, report it in one line:
 
 Agents Claude Code can start here: those of enabled plugins (as `plugin:name`, which is the `subagent_type`), `.claude/agents` of the project and `~/.claude/agents` (bare names). Two kinds are left out on purpose:
 
-- an agent whose description says it runs "never standalone" (the six `/review-pr` passes) or is "used exclusively by" a skill (`alexandria-teacher`): it is a step of a fixed workflow, not a choice;
+- an agent whose description says it runs "never standalone" (five of the six `/review-pr` passes; `code-simplifier` also works alone, so it is ranked) or is "used exclusively by" a skill (`alexandria-teacher`): it is a step of a fixed workflow, not a choice;
 - the built-in agents (`Explore`, `Plan`, `general-purpose` and the like): they are not files, so they cannot be ranked. `NO_AGENT` or `REVIEW` is where they come in: pick one yourself when the task is search or planning rather than a specialty.
 
 ```bash

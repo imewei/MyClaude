@@ -1,0 +1,178 @@
+[
+ {
+  "intent": "Derive the Fokker-Planck equation for an overdamped particle and its memory-kernel generalization.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Simulate self-propelled particles and explain motility-induced phase separation.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Quantify aging and rejuvenation in a colloidal glass from waiting-time-dependent relaxation.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Fit a generalized Pareto distribution to the tail of these measured extreme strains.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Estimate entropy production of a driven colloid from its trajectories.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Design a training protocol so that a polymer network remembers a strain.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Compute XPCS two-time correlation maps from a stack of speckle frames.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:science-hub"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Reduce GISAXS detector images from an in situ annealing run.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:science-hub"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Compute the static structure factor and mean squared displacement from a LAMMPS trajectory.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:advanced-simulations"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Set up a bead-spring polymer network simulation with bond swapping under oscillatory shear.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:advanced-simulations"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Decide whether my fitted stretched-exponential parameters are determined by the data using profile likelihood.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:bayesian-inference"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Fit a self-exciting Hawkes process to event timestamps.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:bayesian-inference"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Predict the gel point of a dynamic covalent polymer network and read its dielectric spectra.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:continuum-mechanics-and-rheology"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Write a SLURM job script that launches a hybrid MPI and OpenMP code.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:parallel-computing"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Export a trained classifier to ONNX and quantize it to INT8.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:ml-deployment"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Implement a finite-difference heat equation solver and check its order of convergence.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:simulation-and-hpc"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Estimate the return level of rare large avalanches from block maxima with a GEV fit.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Implement coupled learning in an elastic network so it adapts its stiffness to a target response.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Compute the bond-exchange rate of a rare event with forward flux sampling theory.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Explain the oscillation mechanism of a self-oscillating BZ gel.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Test whether my disordered solid shows return-point memory after cyclic training.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ },
+ {
+  "intent": "Compute the critical exponents of the 3D Ising model with finite-size scaling.",
+  "expect": "ROUTE",
+  "accept": [
+   "science-suite:statistical-physics"
+  ],
+  "split": "new"
+ }
+]

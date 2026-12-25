@@ -102,6 +102,14 @@ Out-of-sample check on 2026-12-18, run to see whether any threshold change was w
 - **No candidate met the rule.** `confidence` 0.60, `review` 0.70 and 0.85, and `need` 0.40 each changed nothing on the fresh set; `need` 0.25 gained one. On the 70 earlier intents `need` 0.25 gained two and `need` 0.25 with `review` 0.85 gained three, but those intents were read in earlier sweeps, so they cannot test a change. The defaults stay.
 - **The agent router measured the same gates on agents** (`jev-agent-router/references/calibration.md`) and moved only `review`, to 0.85, for that skill; `need` 0.25 showed the same small gain there and was held back for the same reason.
 
+Re-measured on 2026-12-24, after science-suite folded its two duplicate hubs into `deep-learning` and `statistical-physics` and the registered descriptions of science-suite and research-suite were rewritten. `calibration-raw.jsonl` and `calibration-raw-fresh.jsonl` now hold this run: 113 skills from the repository working tree, model `jev-1.14.0`, thresholds unchanged. The run before it is in git history.
+
+- **Result:** 31 of 35 correct on the tuning half, 30 of 35 on the held-out half and 23 of 25 on the fresh set, with no wrong or needless `ROUTE`. Shortlist recall is 68 of 68.
+- **New set.** `calibration-set-science.json` holds 22 science intents on topics whose owning hub changed or that sit late in a long description. All 22 reach the shortlist, 18 route correctly and none route wrongly; the other four end in `REVIEW`.
+- **One description was reordered because of it.** `statistical-physics` named tail fits, memory formation and physical learning after character 300, so stage 1 never saw them and four of the 22 intents missed the shortlist. The first 16 intents and the last six were each written before their first reply, but the wording was adjusted after seeing them, so this set is a regression check, not an independent test.
+- **Three labels tightened.** The GROMACS, LAMMPS and SLURM intents no longer accept `simulation-and-hpc` (nor, for LAMMPS, `science-hub`), because its description now sends that work elsewhere. All three already chose the owner.
+- The sets in `experiments/` are records of 2026-12-18 and still name the two merged hubs.
+
 Limits: one catalogue, one model version, 60 intents (70 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 
 ```bash

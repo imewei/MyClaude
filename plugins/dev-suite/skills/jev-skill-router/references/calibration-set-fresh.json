@@ -76,9 +76,7 @@
     "intent": "Set up a LAMMPS simulation of a polymer melt and analyse the trajectory.",
     "expect": "ROUTE",
     "accept": [
-      "science-suite:simulation-and-hpc",
-      "science-suite:advanced-simulations",
-      "science-suite:science-hub"
+      "science-suite:advanced-simulations"
     ],
     "split": "fresh"
   },
