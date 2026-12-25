@@ -440,12 +440,10 @@ Routes to sub-hub: ``python-development``
 Hooks
 -----
 
-5 hook events with Python script implementations (``hooks/hooks.json``):
+3 hook events with Python script implementations (``hooks/hooks.json``):
 
 - ``SessionStart`` — Detect JAX devices, GPU availability, Julia env
 - ``UserPromptSubmit`` — Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts)
 - ``PostToolUse`` — NaN/Inf check on compute job output (numerical integrity)
-- ``SessionEnd`` — Persist structured progress summary for next session
-- ``SubagentStop`` — Collect results from parallel science agents
 
 (``ExecutionError`` was removed in v3.4.0 — not supported by the CC v2.1.113 CLI event schema. ``PreToolUse`` is not wired in ``hooks.json``.)

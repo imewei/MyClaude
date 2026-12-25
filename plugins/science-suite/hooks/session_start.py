@@ -5,20 +5,12 @@ Detects computation environment: JAX, GPU, Julia env.
 """
 
 import json
-import os
 import shutil
 import subprocess
 import sys
-from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
-from _hook_io import get_field, read_payload, untrusted, untrusted_block, wrap_context
+from _hook_io import read_payload, untrusted, wrap_context
 
-PROGRESS_RELPATH = Path(".claude") / "progress" / "science-suite.md"
-PROGRESS_MAX_CHARS = 500
-PROGRESS_MAX_AGE = timedelta(hours=24)
-TIMESTAMP_PREFIX = "## Session ended: "
-TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M UTC"
 # Both probes must fit inside the hook's own 10s budget declared in hooks.json.
 PROBE_TIMEOUT = 3
 JAX_PROBE = "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('jax') else 1)"
@@ -65,34 +57,10 @@ def detect_compute_env() -> dict:
     return env
 
 
-def read_progress_file(cwd: str) -> str:
-    """Read prior session progress if it exists and is less than a day old."""
-    progress_path = Path(cwd) / PROGRESS_RELPATH
-    try:
-        text = progress_path.read_text(encoding="utf-8").strip()
-    except OSError:
-        return ""
-
-    first_line = text.split("\n", 1)[0]
-    if not first_line.startswith(TIMESTAMP_PREFIX):
-        return ""
-    try:
-        saved_at = datetime.strptime(first_line[len(TIMESTAMP_PREFIX) :].strip(), TIMESTAMP_FORMAT).replace(tzinfo=UTC)
-    except ValueError:
-        return ""
-    if datetime.now(UTC) - saved_at > PROGRESS_MAX_AGE:
-        return ""
-
-    # Truncate from the head so the timestamp line always survives.
-    if len(text) > PROGRESS_MAX_CHARS:
-        text = text[:PROGRESS_MAX_CHARS].rsplit("\n", 1)[0] + "\n... (truncated)"
-    return text
-
-
 def main() -> None:
-    """Detect compute environment and read prior session progress."""
+    """Detect the compute environment."""
     try:
-        payload = read_payload()
+        read_payload()
         env = detect_compute_env()
 
         parts = []
@@ -105,17 +73,7 @@ def main() -> None:
             parts.append(f"Julia {untrusted(version, limit=40)}")
 
         context = ". ".join(parts) if parts else "No scientific compute stack detected"
-        sections = [f"Science compute env: {context}"]
-
-        cwd = get_field(payload, "cwd", env_fallback="PWD", default=os.getcwd())
-        progress = read_progress_file(cwd)
-        if progress:
-            sections.append(
-                "Prior science-suite session summary (from "
-                f"{PROGRESS_RELPATH.as_posix()}, may be stale):\n" + untrusted_block(progress)
-            )
-
-        ctx = "\n\n".join(sections)
+        ctx = f"Science compute env: {context}"
         result = wrap_context("SessionStart", ctx)
         json.dump(result, sys.stdout)
     except Exception as e:

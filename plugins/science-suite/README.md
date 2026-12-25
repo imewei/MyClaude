@@ -97,15 +97,13 @@ Organized by domain:
 - **Other Domains**: Computer vision, NLP, bioinformatics, time series, control theory, symbolic math, quantum
   computing, federated learning, reinforcement learning
 
-## Hooks (5 events)
+## Hooks (3 events)
 
 | Event | Purpose |
 |-------|---------|
 | SessionStart | Detect JAX devices, GPU availability, Julia env |
 | UserPromptSubmit | Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts) |
 | PostToolUse | NaN/Inf check on compute job output (numerical integrity) |
-| SessionEnd | Persist structured progress summary for next session |
-| SubagentStop | Collect results from parallel science agents |
 
 (`ExecutionError` was removed in v3.4.0 — not supported by the CC v2.1.126 CLI event schema.)
 

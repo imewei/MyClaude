@@ -48,9 +48,9 @@ plugin.json → hub skill → routing decision tree → sub-skill
 | Agents | 13 | 4 opus, 9 sonnet |
 | Commands | 2 registered | `/analyze-data`, `/run-experiment` |
 | Skills | 21 registered → 145 sub | md-sim (`/md-sim`), benchmark (`/benchmark`), science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, time-series-analysis |
-| Hooks | 5 events | SessionStart, UserPromptSubmit, PostToolUse, SessionEnd, SubagentStop |
+| Hooks | 3 events | SessionStart, UserPromptSubmit, PostToolUse |
 
-**Total hook events across all suites:** 16
+**Total hook events across all suites:** 13
 
 ---
 

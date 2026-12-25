@@ -66,18 +66,20 @@ def _stage_map(state_path: Path) -> dict[int, list[str]]:
     return STAGE_ARTIFACTS if _SCHEMA_2_RE.search(text) else LEGACY_STAGE_ARTIFACTS
 
 
-def check_artifacts(cwd: str) -> str | None:
-    """Real filesystem check replacing self-attestation.
+def check_artifacts(cwd: str) -> tuple[str | None, bool]:
+    """Real filesystem check replacing self-attestation; returns (report, all artifacts in place).
 
     Reads the actual stages_completed from each _state.yaml found under cwd
     and stats the canonical artifact path directly, instead of asking the
     model to eyeball its own transcript for a stage-completion marker.
     """
     lines = []
+    ok = True
     for state_path in _hook_io.find_state_files(cwd):
         stage_map = _stage_map(state_path)
         completed, invalid = _hook_io.read_stages_completed_checked(state_path, max(stage_map))
         if invalid:
+            ok = False
             lines.append(
                 f"{_hook_io.untrusted(state_path.parent.name or str(state_path.parent))}: _state.yaml "
                 f"stages_completed is invalid ({_hook_io.untrusted(invalid)}); fix it to a list of "
@@ -93,6 +95,7 @@ def check_artifacts(cwd: str) -> str | None:
         missing = [name for name in stage_map[stage] if not (artifacts_dir / name).is_file()]
         project = state_path.parent.name or str(state_path.parent)
         if missing:
+            ok = False
             lines.append(
                 f"{_hook_io.untrusted(project)}: _state.yaml lists stage {stage} as completed but "
                 f"{', '.join(_hook_io.untrusted(m) for m in missing)} not found in {_hook_io.untrusted(str(artifacts_dir))}/ — "
@@ -100,7 +103,7 @@ def check_artifacts(cwd: str) -> str | None:
             )
         else:
             lines.append(f"{_hook_io.untrusted(project)}: stage {stage} artifact(s) verified present on disk.")
-    return "\n".join(lines) if lines else None
+    return ("\n".join(lines) if lines else None), ok
 
 
 def main() -> None:
@@ -120,8 +123,11 @@ def main() -> None:
             sys.exit(0)
 
         cwd = _hook_io.get_field(payload, "cwd", default="")
-        ctx = check_artifacts(cwd) if cwd else None
-        if ctx:
+        ctx, ok = check_artifacts(cwd) if cwd else (None, True)
+        if ctx and not ok and not payload.get("stop_hook_active"):
+            # Only a block reaches the agent; systemMessage is shown to the user alone.
+            json.dump({"decision": "block", "reason": f"For the project you worked on, fix this before you stop; ignore the others.\n{ctx}"}, sys.stdout)
+        elif ctx:
             result = _hook_io.wrap_context("SubagentStop", ctx)
             json.dump(result, sys.stdout)
         else:

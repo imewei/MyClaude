@@ -15,8 +15,8 @@ from _hook_io import read_payload, wrap_context
 # "grep -rn nan src/", lines that look like a search-command invocation are
 # skipped entirely rather than requiring nan/inf to sit next to punctuation.
 SEARCH_CMD_RE = re.compile(r"\b(grep|rg|ripgrep|ag|ack|fd|find)\b", re.IGNORECASE)
-NAN_TOKEN = re.compile(r"(?<![\w.])-?nan\b", re.IGNORECASE)
-INF_TOKEN = re.compile(r"(?<![\w.])-?inf(?:inity)?\b", re.IGNORECASE)
+NAN_TOKEN = re.compile(r"(?<![\w.])(?<!\w-)-?nan\b(?!-\w)", re.IGNORECASE)
+INF_TOKEN = re.compile(r"(?<![\w.])(?<!\w-)-?inf(?:inity)?\b(?!-\w)", re.IGNORECASE)
 NUMERIC_BOUNDARY_CHARS = set("[](){}=:,.")
 
 
