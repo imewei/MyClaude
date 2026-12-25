@@ -1,7 +1,7 @@
 # Graph Report - MyClaude  (2026-12-25)
 
 ## Corpus Check
-- 900 files · ~843,240 words
+- 901 files · ~861,956 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 6, .jsonl 6, .gz 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 8,877,156 input · 75,877 output
 
 ## Graph Freshness
-- Built from commit: `68282751`
+- Built from commit: `33b2914a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -4581,15 +4581,15 @@ Nodes (24): NumPyro effect handlers (trace, condition, substitute, block, scale)
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `zarr-cloud-arrays skill (cloud-native Zarr arrays)` connect `zarr-cloud-arrays skill (cloud-native Zarr arrays)` to `jax-pro.md`, `h5_to_zarr.py`, `numpy`, `julia.md`, `hdf5.md`, `Zarr in Python`, `research-focus.md`, `julia-pro.md`, `correlation-analysis/SKILL.md`, `NeXus-style layout mapped to Zarr groups`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `main()` (e.g. with `guide()` and `model()`) actually correct?**
   _`main()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Gillespie Algorithm (Master Equation)`, `Langevin Dynamics`, `Non-Equilibrium Systems` to the rest of the system?**
   _1881 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `interacting-hysteron-simulation/SKILL.md` be split into smaller, more focused modules?**
   _Cohesion score 0.08547008547008547 - nodes in this community are weakly interconnected._
-- **Why does `Quality Specialist` connect `Quality Specialist` to `jax-pro.md`, `code-reviewer.md`, `automation-engineer.md`, `Quality Specialist`, `review-pr.md`, `Secrets Management`, `Workflow`, `Code Modernization`, `Test Automation`, `SLO Implementation`, `Testing and Quality`, `app-developer.md`, `documentation-expert.md`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Why does `main()` connect `main` to `capture_recapture.py`, `vqe_hydrogen.py`, `argparse`, `numpy`, `pure-log-prob-models.py`, `debug_jax.py`, `numpyro`, `bayesian_workflow_template.py`, `formalism_code_reconcile.py`, `numpyro_distributions`, `stochastic_volatility.py`, `pinn_heat_equation.py`, `hierarchical_model_template.py`, `artifact_diff.py`, `dedupe_refs.py`, `style_lint.py`, `concept_extractor.py`, `dais_demo.py`, `julia-pro.md`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

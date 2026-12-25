@@ -56,6 +56,7 @@ PYTHONPATH=. python3 tools/validation/metadata_validator.py plugins/dev-suite/
 ## Testing
 
 - Tests live in `tools/tests/`, not the repo root. Always use `uv run pytest` or `make test` — bare `pytest` misses `testpaths` unless run from a context that respects `pyproject.toml`.
+- `make test` and `make verify` download a pinned `claude-obsidian` commit into `~/.cache/myclaude/` on first use, for the `daily-research-journal` real-engine test. Offline, or with plain `uv run pytest`, that test is skipped unless `DRJ_TEST_ENGINE` names a checkout.
 
 ## Code Style
 

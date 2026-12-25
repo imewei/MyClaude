@@ -1,6 +1,6 @@
 ---
 name: julia-language
-description: "Use when writing or fixing Julia code: type instability and allocations, multiple dispatch, metaprogramming, creating, testing and documenting packages (Project.toml, Documenter, precompilation, JET), CI, profiling, plotting, reading HDF5, Zarr, Arrow or CSV data, or calling Python and back. For differential equations use sciml-and-diffeq; for Lux or GPU training use julia-ml-and-dl."
+description: "Use when writing or fixing Julia code: type instability and allocations, multiple dispatch, metaprogramming, creating, testing and documenting packages (Project.toml, Documenter, precompilation, JET), CI, profiling, plotting, reading HDF5, Zarr, Arrow or CSV data, or calling Python and back. Invoke before answering, even when the question is short and the fix looks obvious. For differential equations use sciml-and-diffeq; for Lux or GPU training use julia-ml-and-dl."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
