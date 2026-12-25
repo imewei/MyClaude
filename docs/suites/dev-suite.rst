@@ -3,7 +3,7 @@ Dev Suite
 
 Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 21 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
-**Version:** 4.1.4 | **12 Agents** | **9 Registered Commands** | **21 Registered Skills → 34 Sub-skills** | **7 Hook Events**
+**Version:** 4.1.4 | **12 Agents** | **9 Registered Commands** | **21 Registered Skills → 34 Sub-skills** | **6 Hook Events**
 
 Agents
 ------
@@ -100,13 +100,13 @@ user-invoked only.
    :description: Comprehensive multi-agent PR review — 6-agent parallel fan-out, report-only.
 
 .. command:: /run-all-tests
-   :description: Iteratively run and fix all tests until zero failures with AI-driven RCA.
+   :description: Find the root cause of each test failure; with ``--fix``, repair and rerun up to a capped number of iterations.
 
 .. command:: /smart-debug
-   :description: Intelligent debugging with multi-mode execution and automated RCA.
+   :description: Debug numerical and scientific code: NaN/inf, JAX tracer errors, Julia type instability, unstable solvers.
 
 .. command:: /test-generate
-   :description: Generate comprehensive test suites with scientific computing support.
+   :description: Write tests for numerical code: analytic-solution precision, invariants, JAX transforms, Julia type stability.
 
 .. command:: /workflow-automate
    :description: Automated CI/CD workflow generation for GitHub Actions and GitLab CI.
@@ -119,11 +119,12 @@ Skills use a hub architecture: 21 registered skills (hubs and workflow skills) r
 Hub: dev-hub (top-level router)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Entry-point router for the whole suite. Dispatches to the 12 domain hubs below
+Entry-point router for the whole suite. Dispatches to the registered skills below
 (``architecture-and-infra``, ``backend-patterns``, ``ci-cd-pipelines``,
 ``data-and-security``, ``dev-workflows``, ``observability-and-sre``,
 ``testing-and-quality``, ``herdr-plan``, ``herdr-build``, ``herdr-review``, ``herdr-tui-plan``,
-``herdr-tui-build``, ``herdr-tui-review``, ``jev-skill-router``, ``jev-agent-router``).
+``herdr-tui-build``, ``herdr-tui-review``, ``jev-skill-router``, ``jev-agent-router``) and to
+``/docs`` and ``/eng-feature-dev``.
 
 Hub: herdr-plan (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -255,11 +256,11 @@ Databases, SQL, caching, search, authentication, and secrets.
 - ``auth-implementation-patterns`` — JWT, OAuth2, RBAC, session management
 - ``secrets-management`` — Vault, AWS Secrets Manager, Azure Key Vault
 
-Hub: dev-workflows (5 sub-skills + 4 hubs)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: dev-workflows (5 sub-skills + 7 hubs)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Git, documentation, Airflow pipelines, and debugging. Also routes to the
-six ``herdr-*`` hubs.
+six ``herdr-*`` hubs and ``ci-cd-pipelines``.
 
 - ``git-workflow`` — Branch strategies, commit conventions, conflict resolution
 - ``documentation-standards`` — README structure, API docs, ADRs
@@ -274,9 +275,9 @@ Hooks
 
 - ``SessionStart`` — Auto-detect project stack (language, framework, test runner)
 - ``UserPromptSubmit`` — Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts)
-- ``PostToolUse`` — Auto-lint after Write/Edit (ruff for Python, eslint for JS/TS)
-- ``TaskCompleted`` — Trigger validation checks on task completion
+- ``PostToolUse`` — Suggest a linter after Write/Edit (ruff for Python, eslint for JS/TS)
+- ``TaskCompleted`` — Remind to validate, and suggest a commit when changes are uncommitted
 - ``SessionEnd`` — Persist structured progress summary for next session
 - ``Stop`` — Block one premature stop while this session leads a Herdr run that owes a move
 
-(``ExecutionError`` was removed in v3.4.0 — not supported by the CC v2.1.113 CLI event schema.)
+(``ExecutionError`` was removed in v3.4.0 — not supported by the CC v2.1.126 CLI event schema.)

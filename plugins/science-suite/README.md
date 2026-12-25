@@ -1,8 +1,8 @@
 # Science Suite
 
 Domain-specific scientific computing suite for high-performance computing, Julia ML/DL/HPC, specialized
-physics/chemistry simulations, and data science workflows. Agents primarily collaborate within the suite with only 2
-outward delegation edges. Multi-tier model routing: opus for theory and analysis specialists (architect), sonnet for
+physics/chemistry simulations, and data science workflows. Agents mostly hand work to each other
+within the suite. Multi-tier model routing: opus for theory and analysis specialists (architect), sonnet for
 agents that write and debug code (contractor).
 
 ## Overview
@@ -11,7 +11,7 @@ Science Suite provides 13 specialized agents (4 opus, 9 sonnet) covering JAX, Ju
 mechanics, and nonlinear dynamics. Its 19 hub skills (plus the `md-sim` and `benchmark` workflow skills) route to 145 sub-skills spanning nonlinear dynamics, Bayesian
 inference, statistical physics, simulation, and more. Opus agents handle deep reasoning (statistical physics,
 bifurcation theory, DL architecture, constitutive modeling) while sonnet agents handle implementation (JAX kernels, Julia
-code, PINN construction, classical ML, Python systems, MD/HPC simulation). SessionStart hooks auto-detect JAX devices, GPU availability, and Julia environments. *(Research
+code, PINN construction, classical ML, Python systems, MD/HPC simulation). The SessionStart hook detects whether JAX, an NVIDIA GPU and Julia are present. *(Research
 methodology moved to `research-suite` in v3.4.0.)*
 
 ## Quick Start / Usage Examples
@@ -36,7 +36,7 @@ methodology moved to `research-suite` in v3.4.0.)*
   Optuna).
 - **Statistical Physics**: Equilibrium and non-equilibrium thermodynamics, active matter, and correlation analysis.
 - **Simulation**: Molecular dynamics (MD), computational fluid dynamics (CFD), and multiscale modeling.
-- **Research**: Systematic literature reviews, evidence synthesis, and publication-quality visualization.
+- **Visualization**: Publication-quality scientific figures.
 - **Deep Learning**: Architecture design (Transformers, CNNs), training diagnostics, and neural network mathematics.
 - **AI Engineering**: RAG systems, agentic workflows, and LLM application architecture.
 - **Julia ML/DL/HPC**: Neural networks (Lux.jl/Flux.jl), ML pipelines (MLJ.jl), GPU kernels (CUDA.jl), and distributed
@@ -63,8 +63,8 @@ methodology moved to `research-suite` in v3.4.0.)*
 ## Commands
 
 This suite has **2 slash commands** and **2 workflow skills** typed the same way: `/md-sim` (molecular dynamics
-simulation setup, skill), `/benchmark` (performance benchmarking, skill), `/run-experiment` (reproducible experiment design and execution), and `/analyze-data` (experimental
-correlation-data analysis). The latter two were previously shipped as unregistered templates; they are now first-class
+simulation setup, skill), `/benchmark` (performance benchmarking, skill), `/run-experiment` (reproducible experiment design and execution), and `/analyze-data` (statistical
+tests and figures for experimental data). The latter two were previously shipped as unregistered templates; they are now first-class
 commands, routing through `science-suite:ml-and-data-science`. `/paper-review` was removed in v3.4.0;
 use `scientific-review` in `research-suite` instead. `/adopt-code` was removed along with 14 other unregistered
 dev-suite commands; use `/modernize` for codebase adoption/migration.
@@ -83,8 +83,7 @@ Organized by domain:
   non-equilibrium theory (BAR/Jarzynski/MBAR), rare events / avalanche statistics, extreme-value statistics
 - **Simulation**: MD setup, ML force fields (equivariant GNNs, Julia ACE), multiscale modeling, trajectory analysis,
   freud physical correlations
-- **Research**: Methodology, evidence synthesis, scientific communication, visualization, robust testing, autonomous
-  self-improvement research (DSPy, RLAIF)
+- **AI research and testing**: Autonomous self-improvement research (DSPy, RLAIF), scientific visualization, robust testing
 - **Python**: Type-driven design, Rust extensions (PyO3), modern concurrency, packaging, PySide6 scientific GUIs
 - **Numerical Methods**: Solvers, parallel computing, GPU acceleration, signal processing
 - **Julia ML/DL/HPC**: Neural networks, AD backends, ML pipelines, GPU kernels, HPC distributed computing, model
@@ -101,7 +100,7 @@ Organized by domain:
 
 | Event | Purpose |
 |-------|---------|
-| SessionStart | Detect JAX devices, GPU availability, Julia env |
+| SessionStart | Detect whether JAX, an NVIDIA GPU and Julia are present |
 | UserPromptSubmit | Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts) |
 | PostToolUse | NaN/Inf check on compute job output (numerical integrity) |
 
@@ -109,9 +108,10 @@ Organized by domain:
 
 ## Integration / Workflow
 
-Science Suite agents primarily collaborate within the suite (e.g., `simulation-expert` delegates to `jax-pro` for JAX-MD
-kernels, `neural-network-master` delegates to `julia-ml-hpc` for Lux.jl implementations). Cross-suite, science-suite
-delegates *out* to `research-suite` for methodology (power analysis, IMRaD writing, peer review). See
+An agent cannot start another one; it names the next agent and the main session dispatches it. Most hand-offs stay in the
+suite (`neural-network-master` points to `julia-ml-hpc` for Lux.jl implementations, `statistical-physicist` to `jax-pro`
+for JAX code). Outside it, agents name `research-expert` (research-suite) for methodology, and `quality-specialist`,
+`automation-engineer` or `sre-expert` (dev-suite) for audits, CI and operations. See
 `docs/integration-map.rst` for the full delegation graph.
 
 ## Installation

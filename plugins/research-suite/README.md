@@ -226,9 +226,18 @@ After installation, restart Claude Code for changes to take effect.
   review / methodology / writing are *evaluative* research activities, whereas
   `science-suite` focuses on *computational* work (JAX, Julia, simulations, ML).
 
+## Hooks (4 events)
+
+| Event | Purpose |
+|-------|---------|
+| SessionStart | Report the research-spark stage from `_state.yaml` when a workspace is present |
+| PostToolUse | Completeness check on `scientific-review` deliverables (`reviews/*.md`, `*.docx`) after Write or Bash |
+| SubagentStop | Verify stage artifacts when `research-spark-orchestrator` stops, and send it back once if one is missing |
+| TaskCompleted | Log completed tasks to `.research-log.jsonl` inside a research-spark workspace |
+
 ## Integration / Workflow
 
-The `research-spark-orchestrator` delegates across suite boundaries at natural fan-out points: prototype-track JAX
+The `research-spark-orchestrator` names the specialist a track needs, and the main session dispatches it: prototype-track JAX
 implementation → `jax-pro` (science-suite); SciML/DifferentialEquations.jl → `julia-pro` (science-suite);
 bifurcation/chaos in the theory track → `nonlinear-dynamics-expert` (science-suite); correlation functions / Langevin /
 critical phenomena → `statistical-physicist` (science-suite); MD or Monte Carlo prototypes in the prototype track →

@@ -2,7 +2,7 @@
 
 **27 Agents** across 3 suites | **Version:** 4.1.4
 
-Agents are specialized AI personas with defined model tiers, tool access, and domain expertise. Each agent runs at a model tier (`opus` = Opus 5.5, `sonnet` = Sonnet 5.5, `haiku` = Haiku 5.5) with an `effort` matched to its role. Opus is the architect, Sonnet is the contractor: **opus** (effort `high`) for research, planning, review/audit, theory, and subsystem explanation; **sonnet** (`medium`, or `high` for numerics-critical agents) for code edits, bug fixes, and implementation; **haiku** (`low`) for mechanical doc generation. Fable 5.2 is reserved for the advisor role and is not pinned to any agent.
+Agents are specialized AI personas with defined model tiers, tool access, and domain expertise. Each agent runs at a model tier (`opus` = Opus 5.6, `sonnet` = Sonnet 5.6, `haiku` = Haiku 5.5) with an `effort` matched to its role. Opus is the architect, Sonnet is the contractor: **opus** (effort `high`) for research, planning, review/audit, theory, and subsystem explanation; **sonnet** (`medium`, or `high` for numerics-critical agents) for code edits, bug fixes, and implementation; **haiku** (`low`) for mechanical doc generation. Fable 5.2 is reserved for the advisor role and is not pinned to any agent.
 
 ---
 
@@ -19,7 +19,7 @@ Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging.
 | `sre-expert` | sonnet | System reliability, observability (monitoring, logging, tracing), and incident response |
 | `documentation-expert` | haiku | Technical documentation, manuals, and tutorials |
 
-**`/review-pr` fan-out agents** — adopted from `ecc` at byte parity; invoked only as one of `/review-pr`'s six parallel passes, never standalone. General-purpose review routes to `quality-specialist` instead.
+**`/review-pr` fan-out agents** — adapted from `ecc`; run as `/review-pr`'s six parallel passes, not standalone (except `code-simplifier`, also used by `/refactor-clean`). General-purpose review routes to `quality-specialist` instead.
 
 | Agent | Model | Description |
 |-------|-------|-------------|
@@ -81,7 +81,7 @@ An agent cannot start another one: it names the next agent in its reply and the 
 
 | From | To | Boundary |
 |------|----|----------|
-| `software-architect` | `sre-expert` | Architecture <-> Reliability/Infrastructure |
+| `sre-expert` | `software-architect` | Reliability/Infrastructure -> Architecture |
 | `julia-pro` | `julia-ml-hpc` | SciML/ODE <-> ML training/GPU/HPC |
 | `julia-pro` / `julia-ml-hpc` | `julia-implementer` | Modeling/ML code <-> package lifecycle (tests, docs, release) |
 | `jax-pro` / `julia-pro` / `julia-implementer` | `quality-specialist` (dev-suite) | Implementation <-> Independent audit of precision, JIT or type safety, reproducibility |
@@ -90,7 +90,7 @@ An agent cannot start another one: it names the next agent in its reply and the 
 | `statistical-physicist` | `jax-pro` | Theory <-> JAX implementation |
 | `code-reviewer` / `pr-test-analyzer` / `silent-failure-hunter` / `type-design-analyzer` / `code-simplifier` / `comment-analyzer` | `quality-specialist` | `/review-pr` narrow fan-out pass <-> general-purpose review/audit |
 
-See the [Integration Map](../integration-map.rst) for full delegation patterns and MCP server roles.
+See the [Integration Map](../integration-map.rst) for the other hand-offs and the MCP servers two skills use.
 
 ---
 

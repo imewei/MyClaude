@@ -24,6 +24,9 @@ model implementation with ``@research-expert`` (research-suite) for methodology.
 .. code-block:: python
 
    import jax
+
+   jax.config.update("jax_enable_x64", True)  # before any array is created
+
    import numpyro
    from numpyro.infer import MCMC, NUTS
 
@@ -40,7 +43,7 @@ model implementation with ``@research-expert`` (research-suite) for methodology.
        y_pred = model_predict({"a": a, "k": k}, x)
        numpyro.sample("obs", numpyro.distributions.Normal(y_pred, sigma), obs=y_obs)
 
-   # 3. Run MCMC
+   # 3. Run MCMC on your measured arrays x_data, y_data
    kernel = NUTS(bayesian_model)
    mcmc = MCMC(kernel, num_warmup=500, num_samples=2000, num_chains=4)
    mcmc.run(jax.random.PRNGKey(42), x_data, y_obs=y_data)
@@ -72,7 +75,7 @@ Peer Review of a Manuscript
 Producing a rigorous, journal-ready peer review is a distinct workflow from reproducing papers or assessing quality internally.
 
 1. Trigger ``scientific-review`` skill in ``research-suite`` with the paper (PDF/DOCX/text) and optionally the target journal name.
-2. The skill performs six-competency analysis (domain, methodology, critical thinking, communication, integrity, efficiency) and produces a ``.docx`` referee report with Confidential Comments to Editor.
+2. The skill performs six-lens analysis (domain, methodology, critical thinking, results and data presentation, writing quality, ethical integrity) and produces a ``.docx`` referee report with Confidential Comments to Editor.
 3. For internal scoring without the ``.docx`` deliverable, use ``research-quality-assessment`` instead.
 
 Research-Spark: Idea to Fundable Plan
@@ -90,7 +93,7 @@ Refining a rough research idea into a scoped, testable, fundable program. Users 
 9. Stage 9 — ``premortem-critique``: eight-perspective adversarial review with loop-back.
 Optional tracks, entered on request: ``theory-scaffold`` (stepwise derivation to a LaTeX formalism; delegates to ``nonlinear-dynamics-expert`` or ``statistical-physicist`` in science-suite when applicable) and ``numerical-prototype`` (JAX or Julia solver with three validation passes; delegates to ``jax-pro`` / ``julia-pro`` / ``simulation-expert``). The prototype needs the theory track's ``T2_formalism.tex``.
 A ``proposal_draft.md`` concept note is assembled only after ``workspace_check.py`` exits 0.
-The ``research-spark-orchestrator`` agent drives the pipeline, owns ``_state.yaml``, and fans out to parallel sub-agents at natural stage boundaries.
+The ``research-spark-orchestrator`` agent drives the pipeline, owns ``_state.yaml``, and asks the main session to dispatch fresh reviewers at Stage 4 Pass B, Stage 5 and Stage 9.
 
 Related
 -------

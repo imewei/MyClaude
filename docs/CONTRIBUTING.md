@@ -61,19 +61,19 @@ PYTHONPATH=. python3 tools/validation/metadata_validator.py plugins/dev-suite/
 
 - Lint: `uv run ruff check .` (config in `pyproject.toml` under `[tool.ruff]`).
 - Format: `make format` (black + `ruff --fix`).
-- Type-check: `uv run mypy tools/` (config in `pyproject.toml` under `[tool.mypy]`).
+- Type-check: `uv run mypy --ignore-missing-imports tools/ plugins/` (config in `pyproject.toml` under `[tool.mypy]`).
 - No pre-commit hook is configured in this repo; run `make verify-fast` before committing and `make verify` before pushing.
 
 ## Plugin Component Rules
 
 - Each suite under `plugins/<suite>/` follows the layout in `docs/suites/<suite>.rst`.
-- `plugin.json` registers only top-level hub skills — adding a sub-skill does not require a manifest edit. A new sub-skill needs `disable-model-invocation: true` (otherwise it joins the session skill listing; `routing_checker.py` fails) and a route from its hub. See `docs/guides/skill-routing.rst`.
-- Plugin version must stay in sync across `plugin.json`, `pyproject.toml`, and READMEs. `make validate` checks semver format per `plugin.json` and that `marketplace.json` entries match; `make verify` checks the three `plugin.json` versions agree with each other and with `pyproject.toml`. `Makefile`, `docs/conf.py`, and README/docs references are not checked — grep for the old version by hand.
+- `plugin.json` registers only hub skills and the approved workflow skills — adding a sub-skill does not require a manifest edit. A new sub-skill needs `disable-model-invocation: true` (otherwise it joins the session skill listing; `routing_checker.py` fails) and a route from its hub. See `docs/guides/skill-routing.rst`.
+- Plugin version must stay in sync across `plugin.json`, `pyproject.toml`, and READMEs. `make validate` checks semver format per `plugin.json` and that `marketplace.json` entries match; `make verify` checks the three `plugin.json` versions agree with each other and with `pyproject.toml`. `docs/conf.py` and README/docs references are not checked (`Makefile` reads `pyproject.toml`) — grep for the old version by hand.
 - Do not add `.. contents::` to RST docs — the Furo Sphinx theme auto-generates the sidebar TOC.
 
 ## PR Checklist
 
 - [ ] `make verify` passes locally
-- [ ] Plugin version bumped everywhere required if you touched a plugin (checked by hand — no tooling verifies this)
+- [ ] Plugin version bumped everywhere required if you touched a plugin (`make verify` checks the manifests and `pyproject.toml`; check README and docs by hand)
 - [ ] New sub-skills are *not* added to `plugin.json` (hub-skill routing only)
 - [ ] `CHANGELOG.md` updated for user-visible changes

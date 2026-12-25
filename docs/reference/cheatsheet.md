@@ -7,7 +7,7 @@
 
 ## The Hub Architecture
 
-MyClaude v4.1.4 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills. Only hubs are declared in `plugin.json`; sub-skills are discovered through hub routing trees.
+MyClaude v4.1.4 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills. Only hubs and workflow skills are declared in `plugin.json`; sub-skills are discovered through hub routing trees.
 
 ```
 plugin.json → hub skill → routing decision tree → sub-skill
@@ -59,7 +59,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 ### Engineering Feature Development
 1. `@software-architect` — design the system
 2. `/eng-feature-dev` — scientific-computing feature: `plan`, `build`, `deploy` or `full`
-3. `/test-generate` — create tests
+3. `/test-generate` — write tests for the numerical code
 4. `/double-check` — validate before submitting
 
 ### Scientific Simulation

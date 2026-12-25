@@ -3,7 +3,7 @@ Scientific Computing Suite
 
 High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 19 hubs routing to 145 sub-skills.
 
-**Version:** 4.1.4 | **13 Agents** | **2 Registered Commands** | **21 Registered Skills → 145 Sub-skills** | **5 Hook Events**
+**Version:** 4.1.4 | **13 Agents** | **2 Registered Commands** | **21 Registered Skills → 145 Sub-skills** | **3 Hook Events**
 
 .. note::
 
@@ -113,6 +113,19 @@ Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, `
 
 - ``correlation-analysis`` — Second-tier hub for correlation functions: math foundations, physical systems, computational methods, experimental data
 
+Sub-hub: correlation-analysis (under science-hub; 7 sub-skills)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Measured scattering and correlation data. ``science-hub`` also opens ``gisaxs-dwba-fitting`` and ``rheo-xpcs`` directly.
+
+- ``correlation-math-foundations`` — Two-point functions, cumulants, Fourier/Laplace transforms, Wiener-Khinchin
+- ``correlation-physical-systems`` — Condensed matter, soft matter, biological, non-equilibrium correlations
+- ``correlation-computational-methods`` — FFT-based autocorrelation, multi-tau correlators, JAX-accelerated GPU
+- ``correlation-experimental-data`` — DLS, SAXS/SANS, XPCS, FCS, rheology data interpretation
+- ``gisaxs-dwba-fitting`` — GISAXS Born versus DWBA modelling, Yoneda band, BornAgain set-up and fits
+- ``rheo-xpcs`` — XPCS under shear or flow: advective decorrelation envelope, oscillatory, start-up and step protocols
+- ``saxs-waxs-reduction`` — In situ SAXS/WAXS planning, reduction, anisotropy and orientation
+
 Hub: jax-computing (6 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -187,7 +200,7 @@ Routes to hubs: ``nonlinear-dynamics``, ``parallel-computing``
 - ``compiler-patterns`` — PackageCompiler.jl, system images, standalone executables
 
 Hub: julia-ml-and-dl (10 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for Julia ML and deep learning.
 
@@ -221,8 +234,8 @@ Meta-orchestrator for Scientific Machine Learning and differential equations in 
 - ``bifurcation-analysis`` — Numerical continuation, codim-1/2 bifurcations, normal forms; BifurcationKit.jl engine, AUTO-07p as the alternative
 - ``bayesian-ude-workflow`` — Turing + DiffEq + Lux staged pipeline for Bayesian Universal Differential Equations *(new in v3.1.4)*
 
-Hub: nonlinear-dynamics (8 sub-skills)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Hub: nonlinear-dynamics (10 sub-skills)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for nonlinear dynamics analysis.
 
@@ -234,8 +247,10 @@ Meta-orchestrator for nonlinear dynamics analysis.
 - ``jax-julia-interop`` — Bridge JAX and Julia SciML ecosystems via PythonCall.jl
 - ``bayesian-ude-workflow`` — Turing + DiffEq + Lux staged pipeline for Bayesian Universal Differential Equations *(new in v3.1.4)*
 - ``memory-variable-dynamics`` — Prony, internal-variable, fractional and hysteron memory models written as first-order ODEs; Kovacs and stiffness checks, identifying protocols
+- ``interacting-hysteron-simulation`` — Interacting two-state hysterons: avalanche update, return-point-memory tests, state-transition graph, multi-period cycles
+- ``physical-learning-systems`` — Coupled / contrastive Hebbian learning in physical networks, plasticity and memory in disordered materials
 
-Hub: statistical-physics (19 sub-skills)
+Hub: statistical-physics (12 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Statistical mechanics and soft matter: equilibrium and non-equilibrium theory, stochastic dynamics, active matter, aging and physical learning.
@@ -246,13 +261,6 @@ Routes to hubs: ``advanced-simulations``, ``science-hub``
 - ``non-equilibrium-theory`` — Fluctuation theorems, entropy production, linear response, BAR/Jarzynski/MBAR with pymbar worked example *(BAR example v3.1.7)*
 - ``active-matter`` — Self-propelled particles, flocking, MIPS, bio-inspired materials
 - ``correlation-analysis`` — Second-tier hub for correlation functions: math foundations, physical systems, computational methods, experimental data
-- ``correlation-math-foundations`` — Two-point functions, cumulants, Fourier/Laplace transforms, Wiener-Khinchin
-- ``correlation-physical-systems`` — Condensed matter, soft matter, biological, non-equilibrium correlations
-- ``correlation-computational-methods`` — FFT-based autocorrelation, multi-tau correlators, JAX-accelerated GPU
-- ``correlation-experimental-data`` — DLS, SAXS/SANS, XPCS, FCS, rheology data interpretation
-- ``gisaxs-dwba-fitting`` — GISAXS Born versus DWBA modelling, Yoneda band, BornAgain set-up and fits
-- ``rheo-xpcs`` — XPCS under shear or flow: advective decorrelation envelope, oscillatory, start-up and step protocols
-- ``saxs-waxs-reduction`` — In situ SAXS/WAXS planning, reduction, anisotropy and orientation
 - ``multiscale-modeling`` — Coarse-graining, DPD
 - ``rare-events-sampling`` — Large-deviation theory, cloning / importance splitting, SOC / sandpile / avalanche statistics *(new in v3.1.4)*
 - ``extreme-value-statistics`` — GEV/GPD/Hill/Pickands/POT, return levels, non-stationary EVT *(new in v3.1.4)*
@@ -262,7 +270,7 @@ Routes to hubs: ``advanced-simulations``, ``science-hub``
 - ``interacting-hysteron-simulation`` — Interacting two-state hysterons: avalanche update, return-point-memory tests, state-transition graph, multi-period cycles
 - ``equilibrium-statistical-mechanics`` — Ensembles, partition functions, phase transitions, finite-size scaling, Monte Carlo sampling
 
-Hub: advanced-simulations (5 sub-skills)
+Hub: advanced-simulations (8 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 MD setup, ML force fields, multiscale modeling, trajectory analysis, rare-event sampling, and non-equilibrium transport.
@@ -272,6 +280,9 @@ MD setup, ML force fields, multiscale modeling, trajectory analysis, rare-event 
 - ``multiscale-modeling`` — Coarse-graining, DPD
 - ``trajectory-analysis`` — MDAnalysis, RMSD, RDF, free energy, clustering
 - ``vitrimer-bond-swap-simulation`` — Choosing the exchange model for bond-swap and exchangeable-bond networks, what LAMMPS bond/swap does, pre-production checks
+- ``rare-events-sampling`` — Large-deviation theory, cloning / importance splitting, SOC / sandpile / avalanche statistics *(new in v3.1.4)*
+- ``non-equilibrium-theory`` — Fluctuation theorems, entropy production, linear response, BAR/Jarzynski/MBAR with pymbar worked example *(BAR example v3.1.7)*
+- ``stochastic-dynamics`` — Master equations, Fokker-Planck direct PDE methods, Langevin, Green-Kubo, jump-diffusion SDEs *(Fokker-Planck v3.1.5)*
 
 Hub: simulation-and-hpc (8 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -289,7 +300,7 @@ Routes to hubs: ``parallel-computing``, ``time-series-analysis``
 - ``advanced-optimization`` — Genetic algorithms, simulated annealing, basin hopping
 - ``control-theory`` — PID, LQR, MPC, stability analysis
 
-Hub: parallel-computing (3 sub-skills)
+Hub: parallel-computing (5 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Implement high-performance parallel computing across CPUs and GPUs using Python (CUDA/CuPy) and Julia (CUDA.jl/Distributed.jl).
@@ -297,6 +308,8 @@ Implement high-performance parallel computing across CPUs and GPUs using Python 
 - ``ecosystem-selection`` — Choosing optimal Julia packages for a domain
 - ``gpu-acceleration`` — CUDA, ROCm, JAX pmap, GPU-optimized algorithms
 - ``numerical-methods-implementation`` — Finite difference/element, spectral methods, iterative solvers
+- ``julia-hpc-distributed`` — Distributed.jl, MPI.jl, SLURM, multi-node parallelism
+- ``julia-gpu-kernels`` — CUDA.jl, KernelAbstractions.jl, custom GPU kernels
 
 Hub: continuum-mechanics-and-rheology (9 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -313,7 +326,7 @@ Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheol
 - ``polymer-network-synthesis`` — Exchange chemistry, gel point, synthesis routes, characterization
 - ``dielectric-spectroscopy`` — Broadband dielectric spectroscopy, Havriliak-Negami analysis
 
-Hub: bayesian-inference (13 sub-skills)
+Hub: bayesian-inference (14 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for Bayesian inference and probabilistic programming.
@@ -330,6 +343,7 @@ Meta-orchestrator for Bayesian inference and probabilistic programming.
 - ``variational-inference-patterns`` — ELBO, mean-field, normalizing flows, amortized inference
 - ``mcmc-diagnostics`` — R-hat, ESS, BFMI, trace plots, ArviZ convergence diagnostics
 - ``relaxation-spectrum-inference`` — Relaxation spectra and kinetic rates from G(t), G*(ω), J(t) or conversion curves: representation, regulariser as prior, mode count, what to report
+- ``jax-optimization-pro`` — Optax, custom schedules, Optimistix least squares, convergence diagnostics
 - ``parameter-identifiability`` — Profile likelihood, Fisher information and prior contraction: whether the data determine the parameters
 
 Hub: deep-learning (6 sub-skills)
@@ -371,6 +385,7 @@ Routes to hubs: ``machine-learning``
 - ``experiment-tracking`` — MLflow, Weights & Biases, DVC
 - ``zarr-cloud-arrays`` — Zarr chunk design, parallel writes, NetCDF/HDF5 migration (Python and Julia)
 - ``parameter-identifiability`` — Profile likelihood, Fisher information and prior contraction for fits of relaxation and kinetics data
+- ``jax-optimization-pro`` — Optax, custom schedules, Optimistix least squares, convergence diagnostics
 
 Hub: time-series-analysis (2 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -442,8 +457,8 @@ Hooks
 
 3 hook events with Python script implementations (``hooks/hooks.json``):
 
-- ``SessionStart`` — Detect JAX devices, GPU availability, Julia env
+- ``SessionStart`` — Detect whether JAX, an NVIDIA GPU and Julia are present
 - ``UserPromptSubmit`` — Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts)
 - ``PostToolUse`` — NaN/Inf check on compute job output (numerical integrity)
 
-(``ExecutionError`` was removed in v3.4.0 — not supported by the CC v2.1.113 CLI event schema. ``PreToolUse`` is not wired in ``hooks.json``.)
+(``ExecutionError`` was removed in v3.4.0 — not supported by the CC v2.1.126 CLI event schema. ``PreToolUse`` is not wired in ``hooks.json``.)

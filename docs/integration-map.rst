@@ -13,25 +13,31 @@ Suite Dependencies
    * - Suite
      - Integrates With
    * - **dev-suite**
-     - Internal: the 6 original agents hand work to each other through the main session; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run only as that command's parallel passes, not standalone, and defer to ``quality-specialist`` for general-purpose review. MCP: GitHub.
+     - Internal: the 6 original agents hand work to each other through the main session; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run as that command's parallel passes, not standalone (except ``code-simplifier``, also used by ``/refactor-clean``), and defer to ``quality-specialist`` for general-purpose review.
    * - **research-suite**
-     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 5 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``) route to 15 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, the ``_research-commons`` resource hub, and ``beamtime-experiment-log``). MCP: Context7 for journal guideline lookups.
+     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 5 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``) route to 15 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, the ``_research-commons`` resource hub, and ``beamtime-experiment-log``). MCP: see below.
    * - **science-suite**
-     - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 21 registered skills route to 145 sub-skills. MCP: Context7.
+     - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 21 registered skills route to 145 sub-skills.
 
 MCP Server Roles
 ----------------
+
+No suite ships an MCP server, and the agents' tool lists contain no MCP tools. Two research-suite skills use one that you
+install yourself:
 
 .. list-table::
    :header-rows: 1
    :widths: 20 30 50
 
    * - Server
-     - Command
+     - Needed
      - Used By
+   * - **netnewswire-mcp**
+     - Required
+     - ``daily-research-journal``, to read RSS feeds
    * - **Context7**
-     - --
-     - All agents for up-to-date library documentation
+     - Optional
+     - ``scientific-review``, as an alternative to web search for journal guidelines
 
 Intra-Suite Delegation Patterns
 -------------------------------
@@ -40,13 +46,13 @@ An agent cannot start another one. It names the next agent in its reply and the 
 
 **dev-suite** (12 agents): The 6 original agents name each other for hand-off, plus a separate fan-out cluster:
 
-- software-architect <-> sre-expert (architecture <-> reliability/infrastructure)
+- sre-expert -> software-architect (reliability/infrastructure -> architecture)
 - quality-specialist <-> software-architect (validation <-> design)
 - automation-engineer <-> sre-expert (CI/CD <-> deployment and monitoring)
-- documentation-expert <-> software-architect (docs <-> interface design)
+- documentation-expert -> software-architect (docs -> interface design)
 - ``/review-pr`` -> code-reviewer, comment-analyzer, pr-test-analyzer, silent-failure-hunter, type-design-analyzer, code-simplifier: one-way fan-out dispatch, no cross-delegation between the six; each points back to quality-specialist for anything outside its narrow pass
 
-**research-suite** (2 agents): Pipeline-gated with optional cross-suite fan-out.
+**research-suite** (2 agents): Pipeline-gated, with optional hand-offs to science-suite.
 
 - research-spark-orchestrator → research-expert: Off-pipeline methodology questions
 - research-spark-orchestrator → jax-pro / julia-pro / simulation-expert (science-suite): optional prototype track (numerical prototype) implementation

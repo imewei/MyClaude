@@ -9,6 +9,7 @@
 - Every router has one routing tree; the distinctive terms of the removed tables moved into the trees.
 - `dev-hub`, `science-hub` and `research-hub` say where work goes when it leaves their suite, and what to do when the other suite is not installed.
 - The marketplace and each `plugin.json` describe a suite in the same words. Cross-suite tests now include research-suite and check these rules.
+- Documentation checked against the code: model names, skill and hook counts, command descriptions, hub contents and MCP use corrected.
 
 ## v4.1.3 (2026-12-25)
 ### dev-suite review and routing

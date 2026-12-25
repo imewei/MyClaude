@@ -9,11 +9,12 @@ suite for zero-friction cross-concern agent delegation.
 Dev Suite covers the complete software development lifecycle with 12 specialized agents
 (2 opus, 8 sonnet, 2 haiku), 9 registered slash commands, and 21 registered skills (hubs and workflow skills) routing to
 34 sub-skills. From architecture design through CI/CD to production debugging, every
-engineering workflow is covered. Agents delegate across specializations automatically —
-software-architect delegates to quality-specialist for security audits, sre-expert hands
-off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-reviewer`,
+engineering workflow is covered. An agent names the next agent and the main session dispatches it:
+software-architect points to quality-specialist for security audits, sre-expert to
+automation-engineer for pipeline fixes. Six of the twelve agents (`code-reviewer`,
 `comment-analyzer`, `pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer`,
-`code-simplifier`) run only as `/review-pr`'s parallel fan-out passes, not standalone.
+`code-simplifier`) run as `/review-pr`'s parallel fan-out passes, not standalone (except `code-simplifier`, also used by
+`/refactor-clean`).
 
 ## Quick Start / Usage Examples
 
@@ -21,8 +22,8 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 # Scientific feature development with guided phases
 /eng-feature-dev build neural-ode-parameter-estimation --framework jax
 
-# Run all tests and auto-fix failures
-/run-all-tests
+# Run all tests and fix failures (without --fix it only reports)
+/run-all-tests --fix
 
 # Validate before shipping (10-dimension check)
 /double-check --deep --security
@@ -65,13 +66,13 @@ off to automation-engineer for pipeline fixes. Six of the twelve agents (`code-r
 | Command | Description |
 |---------|-------------|
 | `/commit` | Analyzed, quality-scored, atomic git commits |
-| `/double-check` | Multi-dimensional validation (security, perf, a11y) |
+| `/double-check` | Final check of finished work: lint, types, tests, security scan |
 | `/modernize` | Legacy modernization and migration planning |
 | `/refactor-clean` | Refactor code toward SOLID principles and reduced code smell |
 | `/review-pr` | Multi-agent PR review: 6-agent parallel fan-out, report-only |
-| `/run-all-tests` | Iterative test-and-fix until green |
-| `/smart-debug` | Intelligent debugging with multi-mode RCA |
-| `/test-generate` | Generate comprehensive test suites |
+| `/run-all-tests` | Diagnose test failures; with `--fix`, repair and rerun until green or capped |
+| `/smart-debug` | Debug numerical and scientific code (NaN, JAX tracing, Julia type stability) |
+| `/test-generate` | Write tests for numerical and scientific code |
 | `/workflow-automate` | Automate repeatable engineering workflows |
 
 ## Skills (21 registered → 34 sub-skills)
@@ -107,7 +108,7 @@ Covers the complete SDLC:
 | SessionStart | Auto-detect project stack (language, framework, test runner) |
 | UserPromptSubmit | Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts) |
 | PostToolUse | Auto-lint suggestions after Write/Edit (Python, JS/TS) |
-| TaskCompleted | Trigger validation checks and suggest git commit |
+| TaskCompleted | Remind to validate, and suggest a commit when changes are uncommitted |
 | SessionEnd | Persist structured progress summary for next session |
 | Stop | Block one premature stop while this session leads a Herdr run that owes a move |
 
@@ -115,10 +116,10 @@ Covers the complete SDLC:
 
 ## Integration / Workflow
 
-Dev Suite agents delegate across specializations automatically: `software-architect` delegates
-to `quality-specialist` for security audits, `sre-expert` hands off to `automation-engineer` for
-pipeline fixes, `quality-specialist` coordinates with `documentation-expert` on documentation quality.
-Cross-suite, dev-suite delegates *out* to `science-suite` when ML/DL/physics expertise is needed.
+An agent cannot start another one; it names the next agent and the main session dispatches it. `software-architect`
+points to `quality-specialist` for security audits, `sre-expert` to `automation-engineer` for pipeline fixes, and
+`quality-specialist` to `documentation-expert` for documentation. Outside the suite, `app-developer` and
+`software-architect` name `ml-expert` (science-suite), and `quality-specialist` names `research-expert` (research-suite).
 See `docs/integration-map.rst` for the full delegation graph.
 
 ## Installation

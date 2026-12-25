@@ -27,13 +27,13 @@ Two slash commands (``paper-implement``, ``replicate``) and one workflow skill (
 all typed the same way:
 
 .. command:: lit-review
-   :description: Systematic literature review with PRISMA-compliant search, evidence synthesis, and gap analysis.
+   :description: Literature review of a topic: search, claim extraction, synthesis and gaps. PRISMA flow and GRADE only with ``--scope broad``.
 
 .. command:: paper-implement
-   :description: Reproduce a research paper end-to-end — theory parsing, code implementation, and validation against published results.
+   :description: Implement a paper's core method in JAX or Julia, and by default a minimal experiment.
 
 .. command:: replicate
-   :description: Computational replication of published experiments with statistical deviation analysis and reproducibility report.
+   :description: Replicate a paper's reported numbers: each claim passes or fails within ``--tolerance``, ending in a report.
 
 The legacy ``/paper-review`` command was removed in v3.4.0 because ``scientific-review`` produces a strictly better ``.docx`` deliverable (journal-adapted Six-Lens analysis with Confidential Comments to Editor).
 
@@ -47,7 +47,7 @@ Top-level skills that are complete workflows, not hubs or stage specialists:
 Skill: scientific-review
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Peer review of a single manuscript (PDF / DOCX / pasted text) with six competencies: domain expertise, methodological rigor, critical thinking, constructive communication, ethical integrity, and time-efficient delivery. Produces a downloadable ``.docx`` referee report (markdown fallback if ``python-docx`` is unavailable). If the user names a target journal, performs a live web search for that journal's reviewer guidelines before structuring the output.
+Peer review of a single manuscript (PDF / DOCX / pasted text) through six lenses: domain expertise, methodological rigor, critical thinking, results and data presentation, writing quality, and ethical integrity. Produces a downloadable ``.docx`` referee report (markdown fallback if ``python-docx`` is unavailable). If the user names a target journal, performs a live web search for that journal's reviewer guidelines before structuring the output.
 
 Skill: daily-research-journal
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -136,7 +136,7 @@ Every emitted markdown artifact passes ``_research-commons/scripts/style_lint.py
 Cross-suite delegation
 ----------------------
 
-The ``research-spark-orchestrator`` delegates across suite boundaries at natural fan-out points:
+The ``research-spark-orchestrator`` names the science-suite specialist a track needs, and the main session dispatches it:
 
 +-------------------------------+--------------------------------------------------------------------+
 | Delegate to (suite)           | When                                                               |
@@ -162,7 +162,7 @@ Hooks
 
 - ``SessionStart`` — Report the research-spark stage from ``_state.yaml`` and resume at the latest completed stage
 - ``PostToolUse`` — Completeness check on ``scientific-review`` deliverables (``reviews/*.md`` / ``*.docx``) after Write or Bash
-- ``SubagentStop`` — Verify stage artifacts when ``research-spark-orchestrator`` stops; silent for other agents
+- ``SubagentStop`` — Verify stage artifacts when ``research-spark-orchestrator`` stops and send it back once if one is missing; silent for other agents
 - ``TaskCompleted`` — Log research tasks to ``.research-log.jsonl`` (audit trail) and prompt stage-artifact commit before advancing
 
 Beyond these, adversarial patterns and style linting remain enforced inside skill workflows (``_research-commons/scripts/style_lint.py``), so they run deterministically without depending on CLI event schemas.
