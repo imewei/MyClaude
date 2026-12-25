@@ -1,9 +1,8 @@
 ---
 name: comment-analyzer
-description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, for comment accuracy and rot risk on a PR diff. Typical triggers include comments that no longer match refactored code, TODO/FIXME debt surfaced during /review-pr's aggregate pass, and comments that merely restate the code. See "When to invoke" in the agent body for worked scenarios.
+description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, for comment accuracy and rot risk on a PR diff.
 model: haiku
 color: yellow
-memory: project
 maxTurns: 15
 background: true
 tools: Read, Grep, Glob

@@ -38,27 +38,40 @@ git remote get-url origin 2>/dev/null && git rev-parse --abbrev-ref HEAD && git 
 ### 2. Determine Scope
 
 - **Default:** the current branch only.
-- **`--all`:** every local branch except main/master. Process each branch through steps 3-7 in turn; a failure on one branch (conflict, CI-blocked merge, etc.) is reported and skipped, not fatal to the sweep.
+- **`--all`:** every local branch except main/master. Start with the current branch, because uncommitted changes belong to it; if that is main, skip it, and stop
+  if it has tracked changes, because they belong to no branch in the sweep. Before
+  each later branch, go to it: if `git worktree list --porcelain` shows it checked out elsewhere, run steps 3a to 5 and
+  the rebase in that worktree (`git -C <path>`), and skip the branch if that worktree has uncommitted changes, even under `--force`:
+  they may be another session's work. Otherwise require a clean tree (`git status --porcelain` shows no tracked changes) and `git switch <branch>`. If the
+  tree is dirty, stop the sweep. With `--dry-run`, switch nothing and inspect `git log`/`git diff <main>...<branch>` instead.
+  Process each branch through steps 3-7 in turn; a failure on one branch (conflict, CI-blocked merge, etc.) is reported and skipped, not fatal to the sweep.
+
+Below, `main` means the default branch detected in step 1, which may be `master`. Merge into it and sync it (5a.4, 5a.5, 6) from the
+checkout that has it checked out, which `git worktree list --porcelain` shows; Git refuses to check it out in a second one.
 
 ### 3. Classify Each Branch: PR/MR or Direct
 
 For each branch in scope, if a platform was detected:
 ```bash
 # GitHub
-gh pr view <branch> --json number,state,mergeable,isDraft,mergeStateStatus 2>/dev/null
+gh pr list --head <branch> --state open --json number,mergeable,isDraft,mergeStateStatus,headRefOid,baseRefName,isCrossRepository
 # GitLab
-glab mr view <branch> --output json 2>/dev/null
+glab api "projects/:id/merge_requests?state=opened&source_branch=<branch>"
 ```
 
-- No result, or `state` is not open → **direct path** (step 5a).
+On GitLab read `iid`, `draft` and `sha` in place of `number`, `isDraft` and `headRefOid`; an MR whose `source_project_id` differs from its
+`target_project_id` comes from a fork.
+
+- Ignore an entry from a fork (`isCrossRepository: true`): its branch only happens to have the same name.
+- The command succeeds and no entry is left → **direct path** (step 5a).
+- The command fails (network, login, rate limit) → the answer is unknown, not "no PR": report the error and skip this branch.
 - Open result → **PR/MR path** (step 5b).
 - `isDraft: true` → warn and ask before proceeding down the PR/MR path, even under `--force`; a draft signals the author doesn't consider it ready.
-- **`gh`/`glab` not installed**: the command above fails outright rather than returning "no result" — check for the binary first (`command -v gh` / `command -v glab`); if missing, treat platform detection as skipped (every branch takes the direct path) and say so, same as an undetected platform. Don't let a missing CLI masquerade as "no PR/MR open".
-- `glab`'s exact JSON flag varies by version (`--output json` vs `-F json` across releases) — if the command above errors on flag parsing rather than returning no data, retry with `-F json` before falling back to "platform detection skipped".
+- **`gh`/`glab` not installed** (`command -v gh` / `command -v glab`): say that open PRs/MRs cannot be seen, and ask before taking the direct path, even under `--force`.
 
 ### 3a. Review Gate — Direct Path Only (skip if `--no-review`)
 
-The PR/MR path already gets a review at step 5b.1 via `/review-pr`. Branches with no open PR/MR get no review otherwise, since they never pass through a PR — so run `/code-review` here, before anything is committed, pushed, or merged. `/code-review` covers uncommitted local changes directly (no PR needed), so it fits this path where `/review-pr` (PR-only) cannot.
+The PR/MR path already gets a review at step 5b.1 via `/review-pr`. Branches with no open PR/MR get no review otherwise, since they never pass through a PR — so run `/code-review` here, before anything is committed, pushed, or merged. `/code-review` needs no PR, so it fits this path where `/review-pr` (PR-only) cannot. By itself it reviews uncommitted changes; tell it to cover the commits in `main..<branch>` as well, since both are about to reach main.
 
 Surface Critical/Important findings. On any Critical finding, stop this branch and ask whether to proceed anyway (default: no) — `--force` does not silently override a Critical finding.
 
@@ -91,7 +104,7 @@ Push runs for the direct path too, not just PR/MR branches: it's a remote backup
 3. Confirm unless `--force`: AskUserQuestion "Merge `<branch>` into main?" with options "Proceed", "Abort", "Show details".
 4. Execute:
    ```bash
-   git checkout main
+   git checkout main && git pull --ff-only origin main
    git merge <branch> --no-ff -m "Merge branch '<branch>'"
    ```
    On conflict: ask the user to resolve, skip this branch, or abort the whole run. Track the result.
@@ -99,22 +112,24 @@ Push runs for the direct path too, not just PR/MR branches: it's a remote backup
 
 ### 5b. PR/MR Path — Review, Rebase, Platform Merge
 
-1. **Review gate** (skip if `--no-review`): invoke `/review-pr <PR-or-MR-number>`. Surface Critical/Important findings. On any Critical finding, stop this branch and ask whether to proceed anyway (default: no) — `--force` does not silently override a Critical finding.
+1. **Review gate** (skip if `--no-review`): on GitHub invoke `/review-pr <PR-number>`. That command is GitHub-only, so for a GitLab MR get the patch with `glab mr diff <number>` and run `/code-review` on the branch as in step 3a. Surface Critical/Important findings. On any Critical finding, stop this branch and ask whether to proceed anyway (default: no) — `--force` does not silently override a Critical finding.
 2. **Rebase check:**
    ```bash
-   git fetch origin main && git rev-list --left-right --count HEAD...origin/main
+   git fetch origin <base> && git rev-list --left-right --count HEAD...origin/<base>   # <base>: the PR/MR's own target, baseRefName or target_branch
    ```
-   If behind main: `git rebase origin/main`. On conflict, ask the user to resolve or abort — never auto-resolve. If any conflict required a manual, non-mechanical resolution (not just a clean replay), re-run the review gate on the rebased result before merging — the review in step 1 covered the pre-rebase diff, and conflict resolution can change code the review never saw. A clean rebase (no conflicts) doesn't change the diff, so the original review still stands. After a successful rebase, force-push with lease:
+   If behind: `git rebase origin/<base>`. On conflict, ask the user to resolve or abort — never auto-resolve. If any conflict required a manual, non-mechanical resolution (not just a clean replay), push first (below), then re-run the review gate on the updated PR/MR before merging — the review in step 1 covered the pre-rebase diff, and conflict resolution can change code the review never saw. A clean rebase usually leaves the patch alone, but it drops edits made inside a merge commit. Compare `git diff origin/<base>...HEAD | git patch-id --stable` from before and after the rebase: if the first field is equal, the original review still stands; if not, re-run the review gate the same way. After a successful rebase, force-push with lease:
    ```bash
    git push --force-with-lease origin <branch>
    ```
+   If a permission rule blocks the force-push, do not look for another way to push: skip this branch and give the user the command.
 3. **Merge via platform CLI.** `--squash` below is the default, not a fixed invariant — prefer the repo's configured default merge method when detectable (branch protection / `mergeStateStatus`); if the method is ambiguous and `--force` was not given, ask before proceeding instead of assuming squash:
    ```bash
    # GitHub
-   gh pr merge <number> --squash --delete-branch
+   gh pr merge <number> --squash --match-head-commit <reviewed-sha> --delete-branch
    # GitLab
-   glab mr merge <number> --squash --remove-source-branch
+   glab mr merge <number> --squash --sha <reviewed-sha> --remove-source-branch
    ```
+   With `--no-delete`, leave out `--delete-branch` / `--remove-source-branch`. `<reviewed-sha>` is the branch tip the last review covered, or that tip after a clean rebase, so a push made since then stops the merge. With `--no-review`, it is the tip after step 2.
 4. `--dry-run` for this path: stop after step 1 (review) and report what steps 2-3 would do, without rebasing or merging.
 
 ### 6. Sync Main
@@ -164,8 +179,8 @@ Next steps: none | manual conflict resolution needed on <branch>
 
 ## Rollback (Finish)
 
-- **Direct-path merge:** `git reset --hard HEAD~1` only undoes the single most recent merge and discards any uncommitted work — after a multi-branch `--all` run, find the commit `main` was at before this run via `git reflog show main` and `git reset --hard <that-hash>` instead.
-- **PR/MR-path merge:** already pushed to the remote default branch; a local reset does not undo it. Use `/git-branch rollback --mode revert --target <merge-commit>` (see `references/rollback.md`; or `git revert -m 1 <merge-commit>` directly for a squash/no-ff merge) and push the revert.
+- **Direct-path merge:** step 5a.5 has already pushed it, so revert it and push the revert: `git revert -m 1 --no-edit <merge>`. Only a merge that was not pushed can be undone with `git reset --hard <hash of main before it>` (`git reflog show main`), on a clean tree.
+- **PR/MR-path merge:** already pushed to the remote default branch; a local reset does not undo it. Revert that one commit and push the revert: `git revert --no-edit <hash>` for a squash merge, `git revert -m 1 --no-edit <hash>` for a merge commit. `/git-branch rollback --target <hash>` is not the tool here: it undoes everything after `<hash>` and keeps `<hash>`.
 - **Restore a deleted branch:** `git checkout -b <name> <hash>` (find the hash via `git reflog`).
 - **Abort a merge still in conflict:** `git merge --abort`.
 - **Abort a rebase still in conflict:** `git rebase --abort`.

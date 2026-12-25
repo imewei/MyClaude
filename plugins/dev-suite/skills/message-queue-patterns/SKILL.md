@@ -11,7 +11,7 @@ description: Implement message queue architectures with Kafka, RabbitMQ, and SQS
 For event-driven architecture, message queue design, and async communication patterns, delegate to:
 
 - **`software-architect`**: Designs event-driven systems with service boundaries and integration patterns.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 
 ## Queue vs Topic Comparison
@@ -28,11 +28,17 @@ For event-driven architecture, message queue design, and async communication pat
 
 | Requirement | Kafka | RabbitMQ | SQS |
 |-------------|-------|----------|-----|
-| Throughput | Millions/sec | Thousands/sec | Thousands/sec |
+| Throughput | Millions/sec | Thousands/sec | Nearly unlimited (standard); FIFO is limited |
 | Ordering | Per-partition | Per-queue | FIFO queues |
-| Replay | Yes (retention) | No | No |
+| Replay | Yes (retention) | Streams only | No |
 | Managed option | MSK, Confluent | CloudAMQP | Native AWS |
 | Complexity | High | Medium | Low |
+
+- [rabbitmq.md](references/rabbitmq.md): read when using RabbitMQ (quorum queues, confirms, dead-lettering,
+  redelivery limits).
+- [exactly-once.md](references/exactly-once.md): read when duplicates or lost events matter: Kafka
+  transactions, the transactional outbox.
+- [event-sourcing.md](references/event-sourcing.md): read when events are to be the source of truth.
 
 
 ## Kafka Patterns
@@ -40,6 +46,8 @@ For event-driven architecture, message queue design, and async communication pat
 ### Producer
 
 ```python
+import logging
+
 from confluent_kafka import Producer
 
 config = {
@@ -74,6 +82,8 @@ def delivery_report(err, msg):
 ### Consumer Group
 
 ```python
+import logging
+
 from confluent_kafka import Consumer
 
 config = {
@@ -116,10 +126,7 @@ Main Queue --> Consumer --> Success
 
 ```json
 {
-  "RedrivePolicy": {
-    "deadLetterTargetArn": "arn:aws:sqs:us-east-1:123456789:orders-dlq",
-    "maxReceiveCount": 3
-  }
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:us-east-1:123456789012:orders-dlq\",\"maxReceiveCount\":\"3\"}"
 }
 ```
 
@@ -137,11 +144,12 @@ Main Queue --> Consumer --> Success
 ### Idempotent Consumer Pattern
 
 ```python
-import hashlib
+import logging
+
 from sqlalchemy.exc import IntegrityError
 
 def process_message(msg: dict, db_session) -> None:
-    idempotency_key = msg.get("idempotency_key") or compute_key(msg)
+    idempotency_key = msg["idempotency_key"]  # set by the producer; a content hash would drop two genuine, identical messages
 
     # ProcessedMessage.key needs a UNIQUE constraint: the insert is the atomic claim,
     # so concurrent deliveries cannot both pass it.
@@ -161,9 +169,6 @@ def process_message(msg: dict, db_session) -> None:
     except Exception:
         db_session.rollback()
         raise
-
-def compute_key(msg: dict) -> str:
-    return hashlib.sha256(json.dumps(msg, sort_keys=True).encode()).hexdigest()
 ```
 
 

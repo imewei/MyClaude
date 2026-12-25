@@ -6,7 +6,7 @@ orphan: true
 
 **Audited against:** Claude Code v2.1.126 (full settings schema)
 **Audit method:** Gemini changelog search (4 tool uses) + Codex file audit (1 tool use) + settings schema inspection
-**Plugin suite version:** 4.1.2
+**Plugin suite version:** 4.1.3
 **Date:** 2026-05-04 (version references re-verified 2026-07-31)
 
 ---
@@ -16,9 +16,9 @@ orphan: true
 | # | Item | Status | Notes |
 |---|------|--------|-------|
 | 1 | Hook events — deprecated events absent from hooks.json | ✅ Compliant | PreSubagentUse, ExecutionError, PermissionPrompt, ContextOverflow, CostThreshold only appear in README docs, never in hooks.json |
-| 2 | Hook events — all active events are valid | ✅ Compliant | All 13 events in use (SessionStart/End, UserPromptSubmit, PreToolUse, PostToolUse, PreCompact, PostCompact, SubagentStart/Stop, PermissionDenied, TaskCreated, TaskCompleted, StopFailure) are confirmed valid in schema |
+| 2 | Hook events — all active events are valid | ✅ Compliant | All 7 events in use (PostToolUse, SessionEnd, SessionStart, Stop, TaskCompleted, UserPromptSubmit, SubagentStop) are confirmed valid in schema |
 | 3 | plugin.json required fields present | ✅ Compliant | name, version, description, author, homepage, repository, license, category, keywords present in all 3 manifests |
-| 4 | Version consistency across all plugin.json | ✅ Compliant | All at 4.1.2 |
+| 4 | Version consistency across all plugin.json | ✅ Compliant | All at 4.1.3 |
 | 5 | Agent frontmatter — only valid fields used | ✅ Compliant | All fields confirmed valid by Codex audit; no unknown fields |
 | 6 | SKILL.md frontmatter — required fields only | ✅ Compliant | All skills use only name + description; no unknown fields |
 | 7 | Command frontmatter — core fields valid | ✅ Compliant | Standard fields valid; extra fields (category, purpose, tags, external-docs) are unrecognized but benign |
@@ -26,7 +26,7 @@ orphan: true
 | 9 | README version references | ✅ Fixed | Updated v2.1.113 → v2.1.126 in dev-suite, science-suite READMEs (2026-05-02) |
 | 10 | v2.1.113→v2.1.126 delta | ✅ Compliant | Zero breaking changes. No new required fields. Three additive capabilities (see below). |
 | 11 | skillListingMaxDescChars compliance (default 1536) | ✅ Compliant | Longest skill description: <1200 chars. Longest agent description: 865 chars (research-expert). Zero truncation risk. |
-| 12 | Hook event coverage vs full schema | ✅ Compliant | Using 12/28 valid events — 16 unused events are optional capabilities, not compliance issues |
+| 12 | Hook event coverage vs full schema | ✅ Compliant | Using 7/28 valid events — 21 unused events are optional capabilities, not compliance issues |
 
 **Overall: 12/12 compliant. Zero action items required.**
 
@@ -40,17 +40,17 @@ Currently used events marked ✅. Unused but available marked ○.
 |-------|--------|-------|
 | `SessionStart` | ✅ Used | |
 | `SessionEnd` | ✅ Used | |
-| `PreToolUse` | ✅ Used | Supports `if` conditional filter, `permissionDecision` output |
+| `PreToolUse` | ○ Available | Supports `if` conditional filter, `permissionDecision` output |
 | `PostToolUse` | ✅ Used | `hookSpecificOutput.updatedToolOutput` now works for ALL tools (v2.1.121) |
-| `StopFailure` | ✅ Used | |
-| `SubagentStart` | ✅ Used | |
+| `StopFailure` | ○ Available | output is ignored by Claude Code, so a context hook here does nothing |
+| `SubagentStart` | ○ Available | |
 | `SubagentStop` | ✅ Used | |
-| `PreCompact` | ✅ Used | |
-| `PostCompact` | ✅ Used | |
-| `PermissionDenied` | ✅ Used | |
-| `TaskCreated` | ✅ Used | |
+| `PreCompact` | ○ Available | |
+| `PostCompact` | ○ Available | |
+| `PermissionDenied` | ○ Available | |
+| `TaskCreated` | ○ Available | |
 | `TaskCompleted` | ✅ Used | |
-| `Stop` | ○ Available | Fires when Claude stops (including /clear, /compact) |
+| `Stop` | ✅ Used | Fires when Claude stops (including /clear, /compact) |
 | `PostToolUseFailure` | ○ Available | Fires when a tool call fails — useful for logging/recovery |
 | `PostToolBatch` | ○ Available | Fires after a batch of parallel tool calls completes |
 | `UserPromptSubmit` | ✅ Used | dev-suite and science-suite inject a one-line hub-skill routing hint only when the prompt matches a hub's domain (at most once per 12 prompts per hub) |

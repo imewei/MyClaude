@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: reach-caching
+runs: 3
+execution:
+  prompt: "Our product API hits Postgres on every request. Design a Redis cache-aside layer for it, with invalidation and protection against a cache stampede."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: sub-skill-read
+    type: regex
+    target: trace
+    pattern: '"name":"Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/caching-patterns/SKILL\.md"'

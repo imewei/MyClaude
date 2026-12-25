@@ -351,7 +351,7 @@ cmd_tested() {
   [ -z "$(tree_state "$wt")" ] || { upd '.tested=null'; die "the test run changed or left files in $wt: the result belongs to no commit" "make the tests leave the tree alone, or add their output to .gitignore"; }
   upd --argjson rc "$rc" --arg h "$h0" --arg c "$*" '.tested={rc:$rc, head:$h, cmd:$c}'
   tail -n 5 "$RUN/test.log"; log "tests exited $rc (full log: $RUN/test.log)"
-  if [ "$rc" = 0 ]; then nextlog; else nextlog "ACT the tests failed: read $RUN/test.log, fix the cause (superpowers:systematic-debugging), commit, rerun herdr-flow.sh tested $SLUG <test command>. Not a stop."; fi
+  nextlog
   return "$rc"
 }
 
@@ -468,6 +468,7 @@ next_line() {
     else echo "ACT check every finding, write the rulings to $RUN/verdicts.md, then herdr-flow.sh rule $SLUG clean|blocking."; fi
     return
   fi
+  [ "$(st '.tested.rc // 0')" = 0 ] || { echo "ACT the tests failed: read $RUN/test.log, fix the cause (superpowers:systematic-debugging), commit, rerun herdr-flow.sh tested $SLUG <test command>. Not a stop."; return; }
   last=$(st '.rulings|last|.verdict // empty')
   case $last in
     "") if [ "$mode" = plan ]; then echo "ACT finish the spec and the plan (Stages 2 and 3), commit them, then herdr-flow.sh round $SLUG plan"
@@ -486,12 +487,12 @@ next_line() {
 }
 nextlog() { local t=${1:-}; [ -n "$t" ] || t=$(next_line)   # an exit path passes its own line, so state.next matches what was printed
   case ${t%% *} in ACT|WAIT|STOP-USER) ;; *) die "bad NEXT kind '${t%% *}'";; esac
-  log "NEXT: $t"; upd --arg t "$t" '.next={kind:($t|split(" ")[0]), text:$t}'; }
+  log "NEXT: $t"; upd --arg t "$t" --arg o "${HC_TERMINAL_ID:-${HERDR_PANE_ID:-}}" '.owner=$o | .next={kind:($t|split(" ")[0]), text:$t}'; }
 cmd_next() { load "${1:-}"; echo "NEXT: $(next_line)"; }
 
-cmd_status() {
+cmd_status() {   # writes nothing: a look must not take the run over or restart the Stop hook's WAIT clock
   load "${1:-}"
-  nextlog
+  log "NEXT: $(next_line)"
   jq -r '"run \(.slug)  repo \(.repo)\nmode \(.mode)  roster \(.roster|join(", "))\nworktree \(.worktree) (\(.branch) from \(.base))\nscope \(.scope)  rounds \(.rounds|tostring)  next task \(.task_n)  open: \(.open) \(.reviewers|tostring)\nbackends: " + ([.backends|to_entries[]|"\(.key)=\(.value.state) [\(.value.detail)]"]|join("; ")) +
     "\nrulings: " + ([.rulings[]|"\(.scope)r\(.round)=\(.verdict)"]|join(" ")) + "\ntasks signed off: " + ([.tasks[]|"\(.n) \(.title)"]|join("; ")) + "\ntested: \(.tested|tostring)\npr: \(.pr)\nevents:\n" + ([.events[]|"  \(.t) \(.msg)"]|join("\n"))' "$S"
 }

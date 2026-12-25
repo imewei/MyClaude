@@ -17,9 +17,9 @@ argument-hint: "[pr-number | pr-url | blank for local review]"
 
 ## Mode Selection
 
-Mode selection applies when this skill is run as `/code-review`, by the user or by `/git-branch finish`: read exactly one reference file from this skill's directory and follow its phases.
+Mode selection applies whenever a change is to be reviewed: by the user, by `/git-branch finish`, or by a hub that invoked this skill for a review: read exactly one reference file from this skill's directory and follow its phases.
 
-A reader sent here only for the review process (an agent such as `quality-specialist`, or the `testing-and-quality` hub) uses the 6-step process and checklists below, opens no mode reference, and publishes nothing to GitHub.
+A reader sent here only for the review process (an agent such as `quality-specialist`, or the `testing-and-quality` hub answering a question about review standards) uses the 6-step process and checklists below, opens no mode reference, and publishes nothing to GitHub.
 
 | Input | Mode | Read |
 |-------|------|------|
@@ -68,7 +68,7 @@ A reader sent here only for the review process (an agent such as `quality-specia
 
 ## dev-suite Integration
 
-The two mode references are the upstream command (`ecc:code-review`) unmodified. The following is dev-suite-specific wiring.
+The two mode references are adapted from the upstream command (`ecc:code-review`). The following is dev-suite-specific wiring.
 
 - **Phase 2 (Local Review Mode)** and **Phase 3 (PR Review Mode)** — delegate to `quality-specialist` (applies the 6-step process above: Context → Architecture → Logic → Security & Perf → Tests → Feedback) instead of reviewing inline. The checklists above and the severity tiers in the mode reference still apply as `quality-specialist`'s scope.
 - **Phase 4 (VALIDATE, PR Review Mode)** — for Python projects, prefer `uv run pytest` and `uv run ruff check .` over bare `pytest` per this repo's tooling.

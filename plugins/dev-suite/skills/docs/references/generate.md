@@ -53,7 +53,7 @@ Create comprehensive documentation from scratch using AI-powered code analysis.
    - Deployment: Infrastructure layout
 
 5. **Sphinx** (Python with `--sphinx`):
-   - Generate conf.py with autodoc
+   - Keep an existing Sphinx layout. For a new one, generate conf.py with autodoc, next to index.rst
    - Create index.rst with toctree
    - Generate API reference with autosummary
    - Add examples and tutorials
@@ -74,7 +74,6 @@ docs/
 **Python with Sphinx:**
 ```text
 docs/
-├── source/ (index.rst, api/, examples/)
-├── conf.py
+├── source/ (conf.py, index.rst, api/, examples/)
 └── Makefile
 ```

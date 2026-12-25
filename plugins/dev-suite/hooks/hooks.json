@@ -40,19 +40,6 @@
         ]
       }
     ],
-    "SubagentStop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/subagent_stop.py\"",
-            "async": false,
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "TaskCompleted": [
       {
         "matcher": "",
@@ -74,19 +61,6 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session_end.py\"",
             "async": true,
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/stop_failure.py\"",
-            "async": false,
             "timeout": 10
           }
         ]

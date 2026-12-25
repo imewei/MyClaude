@@ -11,9 +11,12 @@ description: Implement distributed tracing with OpenTelemetry, Jaeger, and Tempo
 For distributed tracing implementation, request flow analysis, and latency debugging, delegate to:
 
 - **`sre-expert`**: Implements OpenTelemetry instrumentation, trace analysis, and cross-service debugging.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/sre-expert.md`
+  - *Location*: `../../agents/sre-expert.md`
 
 Track requests across distributed systems for latency and dependency analysis.
+
+- [grafana-tempo.md](references/grafana-tempo.md): read when deploying Grafana Tempo (3.x), sending spans to it through the OpenTelemetry Collector, setting retention or object storage, or choosing between Tempo and Jaeger.
+- [traceql-and-grafana.md](references/traceql-and-grafana.md): read when querying traces with TraceQL or linking traces to logs and metrics in Grafana.
 
 ---
 
@@ -61,11 +64,12 @@ Span (api-gateway) [80ms]
 from flask import Flask
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.instrumentation.flask import FlaskInstrumentor
 
-provider = TracerProvider()
+provider = TracerProvider(resource=Resource.create({"service.name": "my-service"}))
 # Jaeger ingests OTLP natively (4317 gRPC); the Jaeger Thrift exporter is retired
 provider.add_span_processor(BatchSpanProcessor(
     OTLPSpanExporter(endpoint="http://jaeger:4317", insecure=True)
@@ -86,22 +90,18 @@ def get_users():
 ### Node.js (Express)
 
 ```javascript
-const { NodeTracerProvider, BatchSpanProcessor } = require('@opentelemetry/sdk-trace-node');
+// Load this file before the application code
+const { NodeSDK } = require('@opentelemetry/sdk-node');
 const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http');
-const { registerInstrumentations } = require('@opentelemetry/instrumentation');
 const { HttpInstrumentation } = require('@opentelemetry/instrumentation-http');
 const { ExpressInstrumentation } = require('@opentelemetry/instrumentation-express');
 
-const provider = new NodeTracerProvider({
-  spanProcessors: [new BatchSpanProcessor(new OTLPTraceExporter({
-    url: 'http://jaeger:4318/v1/traces'
-  }))]
-});
-provider.register();
-
-registerInstrumentations({
+const sdk = new NodeSDK({
+  serviceName: 'my-service',
+  traceExporter: new OTLPTraceExporter({ url: 'http://jaeger:4318/v1/traces' }),
   instrumentations: [new HttpInstrumentation(), new ExpressInstrumentation()]
 });
+sdk.start();
 ```
 
 ---
@@ -130,7 +130,7 @@ response = requests.get('http://downstream/api', headers=headers)
 ```yaml
 services:
   jaeger:
-    image: jaegertracing/all-in-one:latest
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
     ports:
       - "16686:16686"  # UI
       - "4317:4317"  # OTLP gRPC
@@ -141,16 +141,7 @@ services:
 
 ### Kubernetes
 
-```yaml
-apiVersion: jaegertracing.io/v1
-kind: Jaeger
-metadata:
-  name: jaeger
-spec:
-  strategy: production
-  storage:
-    type: elasticsearch
-```
+Deploy Jaeger v2 with the OpenTelemetry Operator, as an `OpenTelemetryCollector` resource that runs the `jaegertracing/jaeger` image ([example manifest](https://github.com/jaegertracing/jaeger-operator#jaeger-v2-operator)).
 
 ---
 
@@ -158,30 +149,21 @@ spec:
 
 | Strategy | Config | Use Case |
 |----------|--------|----------|
-| Probabilistic | `param: 0.01` | Sample 1% |
-| Rate Limiting | `param: 100` | Max 100/sec |
-| Adaptive | Parent-based | Follow parent decision |
+| Head, by ratio | SDK `TraceIdRatioBased(0.01)` | Keep 1%, decided at the root |
+| Tail | Collector `tail_sampling` processor | Keep errors and slow traces; needs every span of a trace on one collector |
+| Remote | `jaeger_remote` sampler | Rates served centrally, per service or endpoint |
+| Parent-based | `ParentBased(root=...)` | Follow parent decision |
 
 ```python
-from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
-sampler = TraceIdRatioBased(0.01)  # 1% sampling
+from opentelemetry.sdk.trace.sampling import ParentBased, TraceIdRatioBased
+provider = TracerProvider(sampler=ParentBased(TraceIdRatioBased(0.01)))  # 1% of new traces
 ```
 
 ---
 
 ## Trace Analysis
 
-### Finding Slow Requests
-
-```
-service=my-service duration > 1s
-```
-
-### Finding Errors
-
-```
-service=my-service error=true tags.http.status_code >= 500
-```
+TraceQL queries for slow spans, errors by service and structural search: [traceql-and-grafana.md](references/traceql-and-grafana.md).
 
 ---
 
@@ -190,6 +172,8 @@ service=my-service error=true tags.http.status_code >= 500
 ```python
 import logging
 from opentelemetry import trace
+
+logger = logging.getLogger(__name__)
 
 def process_request():
     span = trace.get_current_span()

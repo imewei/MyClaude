@@ -11,7 +11,7 @@ description: Master Clean Architecture, Hexagonal Architecture, and DDD patterns
 For Clean Architecture, DDD, and scalable backend system design, delegate to:
 
 - **`software-architect`**: Designs end-to-end system architecture with service boundaries and API contracts.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 Clean Architecture, Hexagonal Architecture, and Domain-Driven Design for maintainable systems.
 
@@ -117,25 +117,34 @@ class OrderService:
         self.payments = payment
 
     async def place_order(self, order: Order) -> OrderResult:
-        payment = await self.payments.charge(order.total, order.customer_id)
+        await self.orders.save(order)  # persist first, so a failed save never leaves a charge without an order
+        payment = await self.payments.charge(order)
         if not payment.success:
             return OrderResult(success=False)
+        order.status = OrderStatus.PAID
         await self.orders.save(order)
         return OrderResult(success=True)
 
 # Ports (interfaces)
 class PaymentGatewayPort(ABC):
     @abstractmethod
-    async def charge(self, amount: Money, customer: str) -> PaymentResult: pass
+    async def charge(self, order: Order) -> PaymentResult: pass
 
 # Adapters (implementations)
 class StripePaymentAdapter(PaymentGatewayPort):
-    async def charge(self, amount: Money, customer: str) -> PaymentResult:
-        charge = stripe.Charge.create(amount=amount.cents, customer=customer)
-        return PaymentResult(success=True, transaction_id=charge.id)
+    async def charge(self, order: Order) -> PaymentResult:
+        try:
+            intent = await stripe.PaymentIntent.create_async(
+                amount=order.total.amount, currency=order.total.currency.lower(),
+                customer=order.customer_id, payment_method=order.payment_method_id,
+                confirm=True, off_session=True,
+                idempotency_key=f"{order.id}-{order.payment_method_id}")  # a retry must not charge twice
+        except stripe.CardError:
+            return PaymentResult(success=False, transaction_id=None)
+        return PaymentResult(success=intent.status == "succeeded", transaction_id=intent.id)
 
 class MockPaymentAdapter(PaymentGatewayPort):
-    async def charge(self, amount: Money, customer: str) -> PaymentResult:
+    async def charge(self, order: Order) -> PaymentResult:
         return PaymentResult(success=True, transaction_id="mock-123")
 ```
 
@@ -156,11 +165,17 @@ class Money:
 
 # Entity (with identity)
 class Order:
-    def __init__(self, id: str, customer: Customer):
+    def __init__(self, id: str, customer: Customer, payment_method_id: str):
         self.id = id
+        self.customer_id = customer.id
+        self.payment_method_id = payment_method_id
         self.items: List[OrderItem] = []
         self.status = OrderStatus.PENDING
         self._events: List[DomainEvent] = []
+
+    @property
+    def total(self) -> Money:
+        return reduce(Money.add, (item.price for item in self.items))  # functools.reduce
 
     def submit(self):
         if not self.items:

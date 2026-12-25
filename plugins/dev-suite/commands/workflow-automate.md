@@ -1,8 +1,8 @@
 ---
 name: workflow-automate
 description: Use when asked to set up or extend CI/CD for a repo. Scans existing workflows and manual steps, then generates GitHub Actions or GitLab CI files (test, release, security scan). For a failing GitHub Actions run, tell the user to run /fix-commit-errors; for a failing GitLab job use the ci-cd-pipelines skill.
-argument-hint: "[--mode=quick-start|standard|enterprise] [--platform=github|gitlab|both]"
-allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, CronCreate, ScheduleWakeup]
+argument-hint: "[--mode=quick-start|standard|enterprise] [--platform=github|gitlab|both] [--environment=dev,staging,prod] [--security-level=basic|standard|high] [--compliance=none|soc2|hipaa|pci]"
+allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 ---
 
 # Workflow Automation
@@ -12,6 +12,10 @@ Both sub-skills are slash-only, so the Skill tool will not load them: read `${CL
 for GitHub, `${CLAUDE_PLUGIN_ROOT}/skills/gitlab-ci-patterns/SKILL.md` for GitLab, and both when the target is both.
 
 $ARGUMENTS
+
+Defaults: `--platform` from the `origin` remote and the CI files already there; `--mode=quick-start`, or `standard` when the user asks for
+releases or security scans. Generate only what the project can use: a library with no server needs no deploy, monitoring or
+Terraform job. Extend an existing workflow instead of adding a second one that does the same.
 
 ## Mode Coverage
 
@@ -43,7 +47,7 @@ opportunities
 
 ## 3. Release Automation
 
-semantic-release: commit-analyzer, changelog, npm, GitHub releases. Branches: `main`, `beta`
+Use the release tool the repo already has. Otherwise match the ecosystem: semantic-release for npm, trusted publishing (OIDC) for PyPI, TagBot for Julia.
 
 ## 4. GitLab CI
 
@@ -74,6 +78,12 @@ Renovate: Auto-merge minor/patch, dev deps, `@types/*`. Vulnerability auto-merge
 
 Parallel (independent tasks), Sequential (deploy→tests), Retry (transient failures), Conditional (env-specific)
 
+## 10. Check before reporting
+
+Run `actionlint` on GitHub workflows, or `glab ci lint` on GitLab CI. If the tool is missing, parse the YAML and say it was not
+linted. Run each command the workflow calls locally where that is safe. List the secrets, variables and environments the user must
+create. Do not commit, push or deploy.
+
 ## Usage
 
 ```bash
@@ -93,4 +103,4 @@ Parallel (independent tasks), Sequential (deploy→tests), Retry (transient fail
 
 ## Success
 
-CI/CD runs on first commit, security blocks critical vulns, automated deployments, monitoring active, zero manual steps
+The files pass the linter, every command they call exists in the project, and the user has the list of secrets and settings to create. Whether the pipeline passes is known only after it runs: say so.

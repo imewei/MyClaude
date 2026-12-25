@@ -9,6 +9,8 @@ description: Use when asked to write unit tests or edge-case tests for a functio
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Open the target the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the target. Read each sub-skill by its path; `code-review` is registered, so invoke it with the Skill tool when a review is wanted.
+
 # Testing and Quality
 
 Orchestrator for testing strategy and code quality across the full development lifecycle. Routes to the appropriate specialized skill based on the test scope, validation type, or review need.
@@ -47,29 +49,22 @@ What is the quality concern?
 +-- Writing unit or edge-case tests / framework choice and config (pytest, Jest, Vitest) / fixtures / mocks?
 |   --> dev-suite:testing-patterns
 |
-+-- Browser / full-stack / API end-to-end tests?
++-- Browser (Playwright, Cypress) / full-stack / API end-to-end tests?
 |   --> dev-suite:e2e-testing-patterns
 |
 +-- Pre-release validation (security scan, coverage, accessibility, deploy readiness)?
 |   --> dev-suite:comprehensive-validation
 |
-+-- PR review / linting / feedback standards?
-|   --> dev-suite:code-review
++-- Review a change or a PR?
+|   --> dev-suite:code-review (invoke it with the Skill tool, passing the PR number or URL if there is one)
+|
++-- Review standards / linting / checklists / how to give feedback?
+|   --> dev-suite:code-review (read its SKILL.md for the checklists; run no review)
 |
 +-- None of the above / concern is ambiguous or spans multiple areas?
     --> Delegate to quality-specialist for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger                              | Sub-skill                    |
-|--------------------------------------|------------------------------|
-| Test strategy, pyramid, quality gates | dev-suite:test-automation              |
-| Unit and edge-case tests, pytest, Jest, Vitest config, fixtures, mocks | dev-suite:testing-patterns             |
-| Playwright, Cypress, E2E, browser    | dev-suite:e2e-testing-patterns         |
-| OWASP scan, coverage target, WCAG, deploy readiness | dev-suite:comprehensive-validation     |
-| PR review, lint, code standards      | dev-suite:code-review                  |
 
 ## Workflow Commands
 

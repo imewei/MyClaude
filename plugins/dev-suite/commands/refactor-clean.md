@@ -1,8 +1,8 @@
 ---
 name: refactor-clean
 description: Use when asked to refactor or clean up existing code at a path without changing behavior (code smells, long methods, duplication, SOLID violations). For a framework or language migration use /modernize.
-argument-hint: "<path-to-code>"
-allowed-tools: [Read, Edit, Bash, Grep, Glob]
+argument-hint: "<path-to-code> [--quick|--comprehensive]"
+allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 ---
 
 # Refactor and Clean Code
@@ -60,11 +60,11 @@ Routes to `code-simplifier` — standalone use on the target path, not the `/rev
 |-----|--------|
 | Magic numbers | Extract to named constants |
 | Poor naming | Rename to descriptive names |
-| Dead code | Delete unused imports, variables, functions |
+| Dead code | Delete unused imports and variables; delete a function only after a repository-wide search shows no caller, export or dynamic use |
 | Boolean expressions | Simplify `== True` → direct check |
 
 ### Method Extraction (Standard Mode)
-- Break 50+ line methods into focused methods
+- Split methods that do more than one thing (length over 20 lines is a prompt to look, not a reason to split)
 - Each method should do one thing
 - Clear, descriptive method names
 
@@ -105,8 +105,8 @@ Routes to `code-simplifier` — standalone use on the target path, not the `/rev
 ### Safety Checklist
 
 **Before:**
-- [ ] All tests pass
-- [ ] Git clean or changes committed
+- [ ] All tests pass (with no tests on the target, write characterization tests first, or say the change is unverified)
+- [ ] Existing uncommitted changes noted, so they are not mixed into the refactor
 - [ ] Code behavior understood
 
 **During:**
@@ -119,12 +119,7 @@ Routes to `code-simplifier` — standalone use on the target path, not the `/rev
 - [ ] No performance regression
 - [ ] Documentation updated
 
-```bash
-npm test              # Full tests
-npm run type-check    # Type safety
-npm run lint          # Linting
-npm run build         # Build verification
-```
+Run the project's own test, type-check, lint and build commands (from its CI file, `Makefile`, `package.json` or `pyproject.toml`).
 
 ---
 

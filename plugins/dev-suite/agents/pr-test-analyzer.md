@@ -1,10 +1,9 @@
 ---
 name: pr-test-analyzer
-description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, for PR test coverage quality and completeness. Typical triggers include new code paths shipped without behavioral tests, assertions that only check "doesn't throw" instead of the real outcome, and coverage gaps needing a critical/important/nice-to-have rating. See "When to invoke" in the agent body for worked scenarios.
+description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, for the quality and completeness of a PR's test coverage.
 model: sonnet
 color: yellow
 effort: medium
-memory: project
 maxTurns: 15
 background: true
 tools: Read, Grep, Glob, Bash

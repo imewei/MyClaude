@@ -11,7 +11,7 @@ description: Production observability, monitoring, SRE with OpenTelemetry, Prome
 For production observability, monitoring strategy, and SRE practices, delegate to:
 
 - **`sre-expert`**: Designs full-stack observability with OpenTelemetry, Prometheus, and Grafana; manages SLOs and incident response.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/sre-expert.md`
+  - *Location*: `../../agents/sre-expert.md`
 
 ## Tool Selection
 
@@ -31,13 +31,18 @@ from opentelemetry import trace, metrics
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from opentelemetry.sdk.resources import Resource
 
 def setup(service, env):
-    resource = Resource.create({"service.name":service,"service.environment":env})
+    resource = Resource.create({"service.name":service,"deployment.environment.name":env})
     tp = TracerProvider(resource=resource)
     tp.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint="http://otel:4317")))
     trace.set_tracer_provider(tp)
+    reader = PeriodicExportingMetricReader(OTLPMetricExporter(endpoint="http://otel:4317"))
+    metrics.set_meter_provider(MeterProvider(resource=resource, metric_readers=[reader]))
     return trace.get_tracer(__name__), metrics.get_meter(__name__)
 
 tracer, meter = setup("payment-service", "production")
@@ -73,7 +78,7 @@ def prom_metrics(method, endpoint):
 ## Alerts
 
 ```yaml
-# prometheus_alerts.yml
+# prometheus_alerts.yml ("service" must be a target label added by the scrape config)
 groups:
   - name: sre
     rules:

@@ -1,0 +1,142 @@
+# Starting document for an HTTP API. Copy, rename, delete what you do not use.
+# Error and pagination shapes match the api-design-principles FastAPI template.
+# Check: npx @redocly/cli@2 lint openapi.yaml   (also rejects 3.0 keywords such as `nullable`,
+#        which openapi-spec-validator accepts)
+openapi: 3.1.2
+info:
+  title: Example API
+  version: 1.0.0                # version of this API, not of OpenAPI
+  summary: One line on what the API does.
+  description: |
+    Who it is for, how to authenticate, rate limits, and how breaking changes are announced.
+  license:
+    name: Apache 2.0
+    identifier: Apache-2.0
+servers:
+  - url: https://api.example.com
+    description: Production
+security:
+  - bearerAuth: []              # applies to every operation; override with `security: []`
+tags:
+  - name: Users
+    description: Account management.
+
+paths:
+  /api/users:
+    get:
+      tags: [Users]
+      operationId: listUsers    # becomes the method name in generated clients; keep it stable
+      summary: List users
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        "200":
+          description: One page of users.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/UserPage"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+    post:
+      tags: [Users]
+      operationId: createUser
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/UserCreate"}
+            examples:
+              minimal:
+                value: {email: user@example.com, name: Example User}
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/User"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/ValidationFailed"}
+
+  /api/users/{user_id}:
+    parameters:
+      - {name: user_id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Users]
+      operationId: getUser
+      summary: Get one user
+      responses:
+        "200":
+          description: The user.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/User"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {$ref: "#/components/responses/NotFound"}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserCreate:
+      type: object
+      required: [email, name]
+      properties:
+        email: {type: string, format: email}
+        name: {type: string, minLength: 1, maxLength: 100}
+
+    User:
+      type: object
+      required: [id, email, name, created_at]
+      properties:
+        id: {type: string, examples: ["usr_123"]}   # schemas take `examples` (a list)
+        email: {type: string, format: email}
+        name: {type: string}
+        nickname: {type: [string, "null"]}           # 3.1 has no `nullable`
+        created_at: {type: string, format: date-time}
+
+    UserPage:
+      type: object
+      required: [items, total, page, page_size, pages]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/User"}}
+        total: {type: integer, minimum: 0}
+        page: {type: integer, minimum: 1}
+        page_size: {type: integer, minimum: 1}
+        pages: {type: integer, minimum: 0}
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: {type: string}
+        message: {type: string}
+        details:
+          type: [array, "null"]
+          items:
+            type: object
+            required: [message, code]
+            properties:
+              field: {type: [string, "null"]}
+              message: {type: string}
+              code: {type: string}
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid token.
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    NotFound:
+      description: No such resource.
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Conflict:
+      description: The request conflicts with the current state.
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    ValidationFailed:
+      description: The request failed validation.
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}

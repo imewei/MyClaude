@@ -3,7 +3,7 @@ Dev Suite
 
 Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 21 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
-**Version:** 4.1.2 | **12 Agents** | **9 Registered Commands** | **21 Registered Skills → 34 Sub-skills** | **7 Hook Events**
+**Version:** 4.1.3 | **12 Agents** | **9 Registered Commands** | **21 Registered Skills → 34 Sub-skills** | **7 Hook Events**
 
 Agents
 ------
@@ -11,62 +11,62 @@ Agents
 .. agent:: software-architect
    :description: Expert in designing scalable backend systems, microservices, and high-performance APIs (REST/GraphQL/gRPC).
    :model: opus
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: app-developer
    :description: Expert in building high-quality applications for Web, iOS, and Android. Masters React, Next.js, Flutter, and React Native.
    :model: sonnet
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: automation-engineer
    :description: Expert in automating software delivery pipelines and optimizing Git collaboration workflows.
    :model: sonnet
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: quality-specialist
    :description: Expert in ensuring software quality through rigorous code reviews, security audits, and test automation strategies.
    :model: opus
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: sre-expert
    :description: Reliability Consultant expert in system reliability, observability, and incident response.
    :model: sonnet
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: documentation-expert
    :description: Expert in creating clear, comprehensive, and accurate technical documentation and tutorials.
    :model: haiku
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: code-reviewer
    :description: /review-pr fan-out pass — full CRITICAL-to-LOW security/quality checklist over a diff. Not standalone; adopted from ecc.
    :model: sonnet
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: comment-analyzer
    :description: /review-pr fan-out pass — comment accuracy and rot risk. Not standalone; adopted from ecc.
    :model: haiku
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: pr-test-analyzer
    :description: /review-pr fan-out pass — PR test coverage quality and completeness. Not standalone; adopted from ecc.
    :model: sonnet
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: silent-failure-hunter
    :description: /review-pr fan-out pass — swallowed errors, empty catches, dangerous fallbacks. Not standalone; adopted from ecc.
    :model: sonnet
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: type-design-analyzer
    :description: /review-pr fan-out pass — whether types make illegal states harder to represent. Not standalone; adopted from ecc.
    :model: sonnet
-   :version: 4.1.2
+   :version: 4.1.3
 
 .. agent:: code-simplifier
    :description: /review-pr fan-out pass, or standalone via /refactor-clean — simplifies code without behavior change. Adopted from ecc.
    :model: sonnet
-   :version: 4.1.2
+   :version: 4.1.3
 
 Registered Commands
 -------------------
@@ -270,14 +270,13 @@ six ``herdr-*`` hubs.
 Hooks
 -----
 
-7 hook events:
+6 hook events:
 
 - ``SessionStart`` — Auto-detect project stack (language, framework, test runner)
 - ``UserPromptSubmit`` — Hint the matching hub skill when the prompt matches its domain (not on unrelated prompts)
 - ``PostToolUse`` — Auto-lint after Write/Edit (ruff for Python, eslint for JS/TS)
-- ``SubagentStop`` — Collect subagent results for orchestrated workflows
 - ``TaskCompleted`` — Trigger validation checks on task completion
 - ``SessionEnd`` — Persist structured progress summary for next session
-- ``StopFailure`` — Capture context when /stop fails mid-operation
+- ``Stop`` — Block one premature stop while this session leads a Herdr run that owes a move
 
 (``ExecutionError`` was removed in v3.4.0 — not supported by the CC v2.1.113 CLI event schema.)

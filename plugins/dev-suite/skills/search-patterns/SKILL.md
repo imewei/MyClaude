@@ -11,18 +11,25 @@ description: Implement search infrastructure with Elasticsearch, OpenSearch, and
 For search architecture, index design, and relevance optimization, delegate to:
 
 - **`software-architect`**: Designs search infrastructure with index strategies and service integration.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 
 ## Technology Selection
 
 | Feature | Elasticsearch | OpenSearch | Typesense |
 |---------|--------------|------------|-----------|
-| License | Elastic License | Apache 2.0 | GPL-3.0 |
+| License | AGPLv3, SSPL or Elastic License 2.0 | Apache 2.0 | GPL-3.0 |
 | Managed | Elastic Cloud | AWS OpenSearch | Typesense Cloud |
 | Query DSL | Full JSON DSL | Full JSON DSL | Simple API |
 | Complexity | High | High | Low |
 | Best for | Complex search, analytics | AWS-native, log analytics | Simple search, typo tolerance |
+
+- [opensearch.md](references/opensearch.md): read when using OpenSearch or porting Elasticsearch code to it;
+  the clients, security defaults, lifecycle and vector search differ.
+- [typesense.md](references/typesense.md): read when using Typesense, including synonyms and alias-swap
+  reindexing.
+
+The mapping and query examples below are Elasticsearch JSON.
 
 
 ## Index Design
@@ -59,6 +66,12 @@ For search architecture, index design, and relevance optimization, delegate to:
       },
       "tags": {
         "type": "keyword"
+      },
+      "in_stock": {
+        "type": "boolean"
+      },
+      "featured": {
+        "type": "boolean"
       },
       "created_at": {
         "type": "date"
@@ -158,11 +171,14 @@ For search architecture, index design, and relevance optimization, delegate to:
 
 ## Index Lifecycle Management
 
+Elasticsearch ILM phases; OpenSearch uses Index State Management instead (see opensearch.md).
+
 | Phase | Age | Action |
 |-------|-----|--------|
 | Hot | 0-7 days | Full indexing, primary search |
 | Warm | 7-30 days | Read-only, reduced replicas |
-| Cold | 30-90 days | Frozen, minimal resources |
+| Cold | 30-60 days | Rarely searched, cheaper nodes |
+| Frozen | 60-90 days | Searchable snapshots, slow queries (paid licence) |
 | Delete | 90+ days | Remove index |
 
 

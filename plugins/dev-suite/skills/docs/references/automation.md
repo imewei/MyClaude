@@ -5,14 +5,14 @@
 name: Generate Docs
 on:
   push:
-    paths: ['src/**', 'docs/**']  # layout from generate.md: conf.py in docs/, sources in docs/source/
+    paths: ['src/**', 'docs/**']  # layout from generate.md: conf.py and sources in docs/source/
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: pip install sphinx
-      - run: sphinx-build -b html -c docs docs/source docs/build
+      - run: sphinx-build -b html docs/source docs/build
 ```
 
 ## Pre-commit

@@ -54,6 +54,7 @@ def listing(directory: Path) -> list[str]:
     out: list[str] = []
     for dirpath, dirnames, filenames in os.walk(directory, onerror=_raise):
         here = Path(dirpath)
+        dirnames[:] = [d for d in dirnames if d != "__pycache__"]  # bytecode, rewritten by every run
         for d in dirnames:
             if (here / d).is_symlink():
                 raise ValueError(f"symlinked directory in data dir: {(here / d).relative_to(directory).as_posix()}")

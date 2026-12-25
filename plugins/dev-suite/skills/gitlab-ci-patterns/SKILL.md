@@ -11,9 +11,12 @@ description: Build GitLab CI/CD pipelines with multi-stage workflows, caching, D
 For GitLab CI/CD pipeline design, multi-stage workflows, and runner configuration, delegate to:
 
 - **`automation-engineer`**: Masters GitLab CI, GitHub Actions, and delivery pipeline optimization.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/automation-engineer.md`
+  - *Location*: `../../agents/automation-engineer.md`
 
 Production-ready GitLab CI/CD pipeline patterns and automation.
+
+- [runners.md](references/runners.md): read when registering or configuring runners, choosing an executor, autoscaling, caching across runners, or building images without privileged mode.
+- [gitops-agent.md](references/gitops-agent.md): read when deploying to Kubernetes through the GitLab agent, with Flux or from CI jobs.
 
 ---
 
@@ -39,12 +42,12 @@ build:
   stage: build
   image: node:20
   script:
-    - npm ci && npm run build
+    - npm ci --cache .npm && npm run build
   artifacts:
     paths: [dist/]
   cache:
     key: ${CI_COMMIT_REF_SLUG}
-    paths: [node_modules/]
+    paths: [.npm/]  # npm ci deletes node_modules, so cache the download cache
 
 test:
   stage: test
@@ -55,8 +58,9 @@ test:
 deploy:
   stage: deploy
   script: kubectl apply -f k8s/
-  only: [main]
-  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
   environment:
     name: production
     url: https://app.example.com
@@ -72,6 +76,7 @@ deploy:
 
 ```yaml
 test:matrix:
+  image: node:$NODE_VERSION
   script: npm test
   parallel:
     matrix:
@@ -82,26 +87,31 @@ test:matrix:
 
 ## Docker Build
 
+Docker-in-Docker needs a privileged runner; see [runners.md](references/runners.md) for the risk and rootless alternatives.
+
 ```yaml
 build-docker:
   stage: build
   image: docker:24
   services: [docker:24-dind]
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-  only: [main, tags]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_TAG
 ```
 
 ---
 
 ## Multi-Environment Deployment
 
+This template needs a long-lived cluster token in CI variables. Prefer the agent for Kubernetes: [gitops-agent.md](references/gitops-agent.md).
+
 ```yaml
 .deploy_template: &deploy_template
-  image: bitnami/kubectl:latest
+  image: { name: "alpine/kubectl:1.38.0", entrypoint: [""] }  # its kubectl entrypoint would swallow the script
   before_script:
     - kubectl config set-cluster k8s --server="$KUBE_URL"
     - kubectl config set-credentials admin --token="$KUBE_TOKEN"
@@ -113,15 +123,17 @@ deploy:staging:
   stage: deploy
   script: kubectl apply -f k8s/ -n staging
   environment: { name: staging }
-  only: [develop]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
 
 deploy:production:
   <<: *deploy_template
   stage: deploy
   script: kubectl apply -f k8s/ -n production
   environment: { name: production }
-  when: manual
-  only: [main]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
 ```
 
 ---
@@ -133,25 +145,26 @@ stages: [validate, plan, apply]
 
 validate:
   stage: validate
-  image: hashicorp/terraform:1.6
+  image: { name: "hashicorp/terraform:1.6", entrypoint: [""] }
   script:
     - terraform init -backend=false
     - terraform validate && terraform fmt -check
 
 plan:
   stage: plan
-  image: hashicorp/terraform:1.6
+  image: { name: "hashicorp/terraform:1.6", entrypoint: [""] }
   script: terraform init && terraform plan -out=tfplan
   artifacts:
     paths: [tfplan]
 
 apply:
   stage: apply
-  image: hashicorp/terraform:1.6
-  script: terraform apply -auto-approve tfplan
+  image: { name: "hashicorp/terraform:1.6", entrypoint: [""] }
+  script: terraform init -input=false && terraform apply -input=false tfplan
   dependencies: [plan]
-  when: manual
-  only: [main]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
 ```
 
 ---
@@ -164,11 +177,15 @@ include:
   - template: Security/Dependency-Scanning.gitlab-ci.yml
   - template: Security/Container-Scanning.gitlab-ci.yml
 
+variables:
+  CS_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA  # the image Container Scanning checks
+
 trivy-scan:
   stage: test
   image:
-    name: aquasec/trivy:latest
+    name: aquasec/trivy:0.77.0
     entrypoint: [""]  # the image's trivy entrypoint would swallow the script
+  variables: { TRIVY_USERNAME: $CI_REGISTRY_USER, TRIVY_PASSWORD: $CI_REGISTRY_PASSWORD }
   script: trivy image --exit-code 1 --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 ```
 
@@ -185,7 +202,7 @@ trivy-scan:
 ```yaml
 cache:
   key: ${CI_COMMIT_REF_SLUG}
-  paths: [node_modules/, .cache/]
+  paths: [.npm/, .cache/]
   policy: pull-push
 ```
 
@@ -215,7 +232,7 @@ trigger-child:
 
 | Practice | Implementation |
 |----------|----------------|
-| Specific image tags | `node:20` not `node:latest` |
+| Specific image tags | `node:24` not `node:latest` |
 | Cache dependencies | Reduce install time |
 | Artifacts for builds | Pass between stages |
 | Manual production gates | `when: manual` |

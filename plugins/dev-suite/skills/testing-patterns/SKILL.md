@@ -11,7 +11,7 @@ description: Cross-language testing strategy guide covering framework selection,
 For testing strategy and quality gates across Python and JS/TS ecosystems, delegate to:
 
 - **`quality-specialist`**: Designs comprehensive test strategies and enforces quality gates.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/quality-specialist.md`
+  - *Location*: `../../agents/quality-specialist.md`
 
 ## Framework Selection
 
@@ -45,7 +45,7 @@ For testing strategy and quality gates across Python and JS/TS ecosystems, deleg
 | Fixtures | `@pytest.fixture` + conftest.py | `beforeEach` + factory functions |
 | Mocking | `unittest.mock` / `pytest-mock` | `vi.mock` / `vi.fn()` |
 | Coverage | `pytest-cov` (80%+ critical paths) | `v8`/`istanbul` (80%+ critical paths) |
-| Parallel | `pytest -n auto` (pytest-xdist) | Vitest threads / Jest workers |
+| Parallel | `pytest -n auto` (pytest-xdist) | Vitest / Jest workers |
 
 ## Parallel Execution
 
@@ -57,7 +57,7 @@ For testing strategy and quality gates across Python and JS/TS ecosystems, deleg
 | Matrix | Tox / CI | Parallel environments |
 
 ### JavaScript/TypeScript
-- **Vitest**: Parallel threads by default (`poolOptions.threads`)
+- **Vitest**: Parallel forks by default (limit with `maxWorkers`; `pool: 'threads'` to switch)
 - **Jest**: `jest --maxWorkers=50%`
 - **Playwright**: `fullyParallel: true`
 
@@ -65,9 +65,9 @@ For testing strategy and quality gates across Python and JS/TS ecosystems, deleg
 
 ### Python
 ```yaml
-- run: uv pip install -e ".[dev]"
-- run: pytest --cov --cov-report=xml
-- uses: codecov/codecov-action@v3
+- run: uv sync --extra dev
+- run: uv run pytest --cov --cov-report=xml
+- uses: codecov/codecov-action@v7
 ```
 
 ### JavaScript/TypeScript

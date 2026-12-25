@@ -11,9 +11,11 @@ description: Security scanning and lock file validation templates for CI/CD pipe
 For security scanning integration in CI/CD pipelines and supply chain security, delegate to:
 
 - **`automation-engineer`**: Integrates SAST/DAST scanning, dependency checks, and security gates into pipelines.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/automation-engineer.md`
+  - *Location*: `../../agents/automation-engineer.md`
 
 Security scanning and lock file validation for CI/CD pipelines.
+
+- [dast-zap.md](references/dast-zap.md): read when scanning a running web app or API (DAST) with OWASP ZAP, including authenticated scans and gating the build on findings.
 
 ---
 
@@ -21,11 +23,11 @@ Security scanning and lock file validation for CI/CD pipelines.
 
 | Category | Tools | Use Case |
 |----------|-------|----------|
-| Dependency Scan | Safety, Snyk, npm audit | Vulnerability detection |
+| Dependency Scan | pip-audit, Snyk, npm audit | Vulnerability detection |
 | SAST | Bandit, Semgrep, CodeQL | Static code analysis |
 | Container | Trivy, Anchore | Image vulnerabilities |
 | Secrets | TruffleHog, GitGuardian | Credential detection |
-| IaC | Checkov, tfsec | Infrastructure security |
+| IaC | Checkov, Trivy (`trivy config`) | Infrastructure security |
 
 ---
 
@@ -41,16 +43,18 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Security Scan
         run: |
-          pip install safety bandit semgrep
-          safety check --json
-          bandit -r . -f json -o bandit-report.json
-          semgrep --config auto .
+          pip install pip-audit bandit semgrep
+          rc=0  # run every scanner, then fail if any found something
+          pip-audit -r requirements.txt || rc=1
+          bandit -r . -f json -o bandit-report.json || rc=1
+          semgrep scan --metrics=off --config p/default --error . || rc=1
+          exit $rc
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: security-reports
@@ -75,9 +79,8 @@ security_scan:
   stage: test
   image: python:3.12
   script:
-    - pip install safety bandit
-    - safety check --json
-    - bandit -r . -ll -f json -o bandit-report.json
+    - pip install pip-audit bandit
+    - rc=0; pip-audit -r requirements.txt || rc=1; bandit -r . -ll -f json -o bandit-report.json || rc=1; exit $rc
   artifacts:
     when: always
     paths: [bandit-report.json]  # Bandit JSON is not the GitLab SAST schema; use the Security/SAST template for reports: sast
@@ -101,8 +104,8 @@ security_scan:
 
 | Severity | Action | Configuration |
 |----------|--------|---------------|
-| CRITICAL | Block merge | `--fail-on critical` |
-| HIGH | Block merge | `--fail-on high` |
+| CRITICAL | Block merge | `trivy fs --severity CRITICAL --exit-code 1 .` |
+| HIGH | Block merge | `trivy fs --severity HIGH --exit-code 1 .` |
 | MEDIUM | Warn | `allow_failure: true` |
 | LOW | Log only | Informational |
 
@@ -146,7 +149,7 @@ security_scan:
 
 ## Checklist
 
-- [ ] Dependency scanning enabled (Safety/Snyk)
+- [ ] Dependency scanning enabled (pip-audit/Snyk)
 - [ ] SAST scanning configured (Bandit/Semgrep)
 - [ ] Lock file validation in CI
 - [ ] Severity thresholds set

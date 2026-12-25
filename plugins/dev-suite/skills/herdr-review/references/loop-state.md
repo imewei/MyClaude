@@ -7,6 +7,7 @@ The review skills have no state engine, so the loop's state lives in one file th
 Path: `$(git rev-parse --git-common-dir)/herdr-review-state.md`. It sits inside `.git`, so the reviewers' tree fingerprint never sees it change. Rewrite it after dispatch and after every step, one `key: value` per line:
 
 - `review`: the review worktree; `run`: `$RUN`; `base`: BASE; `mode`; `roster`; `round`.
+- `owner`: the value of `$HC_TERMINAL_ID`. The Stop hook then leaves other sessions in this repository alone.
 - `n`: the request number for each reviewer, and `sent`: what was already sent, so a send is never repeated after a compaction.
 - `next:` ACT (your move), WAIT (a reviewer is working and its background wait is in flight) or STOP-USER, followed by what to do.
 

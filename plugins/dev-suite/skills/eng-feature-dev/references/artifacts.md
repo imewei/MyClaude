@@ -40,11 +40,15 @@ progress: step 8 done  # from Step 8 on this line counts; plan.md's is frozen
   every file under it. Reports, CI files and docs are not inputs.
 
 ```bash
-python3 <skill-dir>/scripts/validation_inputs.py write [--data-dir data/fixtures ...] \
-    $(git ls-files -co --exclude-standard src tests) docs/features/<feature>/plan.md uv.lock \
+python3 <skill-dir>/scripts/validation_inputs.py write --data-dir tests [--data-dir data/fixtures ...] \
+    $(git ls-files -co --exclude-standard src) <entry point> pyproject.toml uv.lock \
+    docs/features/<feature>/plan.md \
     >> docs/features/<feature>/validation.md
 python3 <skill-dir>/scripts/validation_inputs.py check docs/features/<feature>/validation.md
 ```
+
+A file list cannot notice a file that did not exist yet. Pass the test directory, and any source directory whose files are loaded
+by discovery (plugins, `conftest.py`, Julia `include` globs), with `--data-dir` too, so that an added file makes the record stale.
 
 A rerun (Step 9 changes, a fix) appends a fresh block; the last one counts. `check` fails closed: it prints a problem
 and exits 1 for a status other than `pass`, an unreadable or malformed block, a block that lists no files, a recorded

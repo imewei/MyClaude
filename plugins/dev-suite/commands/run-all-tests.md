@@ -1,8 +1,8 @@
 ---
 name: run-all-tests
 description: Use when the test suite is failing and must be driven to green. Runs the tests, finds each root cause, fixes and reruns up to a capped number of iterations. To write scientific tests use /test-generate; for general tests use the testing-and-quality skill.
-argument-hint: "[test-path] [--fix] [--max-iterations=10] [--parallel] [--coverage]"
-allowed-tools: [Bash, Read, Edit, Task, ScheduleWakeup]
+argument-hint: "[test-path] [--fix] [--max-iterations=10] [--parallel] [--coverage] [--allow-suppression]"
+allowed-tools: [Bash, Read, Edit, Task]
 ---
 
 # Iterative Test Execution & Auto-Fix
@@ -30,12 +30,16 @@ Options: `--fix`, `--max-iterations=N`, `--parallel`, `--coverage`,
 `--allow-suppression` (required to rewrite assertions/snapshots — see
 Failure Analysis below)
 
+**Fix or report?** Edit only with `--fix`, or when the request itself asks for the tests to be fixed or made to pass.
+Otherwise run steps 1-3 once (and the coverage step with `--coverage`), report the failures and their causes, and stop: no edits, no loop.
+
 ## Framework Auto-Detection
 
 | Lang | Detection | Command |
 |------|-----------|---------|
 | JavaScript | package.json has jest/vitest | `npm test` |
-| Python | pytest installed | `pytest` |
+| Python | pytest installed | `uv run pytest` with a `uv.lock`, else `pytest` |
+| Julia | Project.toml with `test/` | `julia --project=. -e 'using Pkg; Pkg.test()'` |
 | Rust | Cargo.toml | `cargo test` |
 | Go | go.mod | `go test ./...` |
 | Java | pom.xml/build.gradle | `mvn test`/`./gradlew test` |
@@ -57,7 +61,7 @@ Failure Analysis below)
 
 3. **RCA** per failure: What testing? Where fail? What changed (git blame)? Dependencies? Flaky (run 10x)?
 
-4. **Iterative Fix Loop**:
+4. **Iterative Fix Loop** (only when fixing, see above):
 ```text
 WHILE iteration < max:   # always runs once, even on a green baseline; max is always finite — see Modes
   1. Run tests
@@ -68,6 +72,7 @@ WHILE iteration < max:   # always runs once, even on a green baseline; max is al
   6. Record which fixes were suppression-class; commit only if the user asked for commits (never install dependencies without asking)
   7. Repeat
 ```
+   After the last allowed fix, run the tests once more: the status comes from that run, never from the one before the fix.
 
 5. **Fix Priority**: Import → Setup/fixture → Assertions → Async → Complex logic
 
@@ -87,7 +92,7 @@ WHILE iteration < max:   # always runs once, even on a green baseline; max is al
 | All pass, suppression-class edits made, coverage gate met or unset | ✅ PASS (review diff) |
 | Max iterations | ⚠️ PARTIAL |
 | No progress (2 iterations) | ⏸️ PLATEAU |
-| Regression | ❌ STOP — revert manually (`git revert`/`git reset`); no auto-rollback |
+| Regression | ❌ STOP — report which fix caused it and offer to undo only that edit; no auto-rollback |
 
 ## Common Scenarios
 
@@ -125,7 +130,7 @@ accurate as-is; the qualifier only appears when it's true.
 
 ## Safety
 
-- ✅ Non-destructive without `--fix`: dry-run analysis only
+- ✅ Analysis only unless fixing was asked for (`--fix`, or the request says so)
 - ✅ Incremental commits per iteration, only when the user asked for commits
 - ✅ Suppression-class edits (assertion rewrites, snapshot updates) require
   explicit `--allow-suppression` and are never silently counted as fixes

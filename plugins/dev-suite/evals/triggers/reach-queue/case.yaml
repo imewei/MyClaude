@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: reach-queue
+runs: 3
+execution:
+  prompt: "Our RabbitMQ consumer sometimes processes an order twice. Show how to make it idempotent and add a dead-letter queue."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: sub-skill-read
+    type: regex
+    target: trace
+    pattern: '"name":"Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/message-queue-patterns/SKILL\.md"'

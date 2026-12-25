@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: reach-canary
+runs: 3
+execution:
+  prompt: "Design a canary rollout with automatic rollback for our service's deployment pipeline."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: sub-skill-read
+    type: regex
+    target: trace
+    pattern: '"name":"Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/deployment-pipeline-design/SKILL\.md"'

@@ -149,7 +149,7 @@ Cons: Multiple URLs for same resource
 ### Header Versioning
 ```
 GET /api/users
-Accept: application/vnd.api+json; version=2
+Accept: application/vnd.example.v2+json
 
 Pros: Clean URLs
 Cons: Less visible, harder to test
@@ -236,19 +236,15 @@ X-API-Key: your-api-key-here
 ### Consistent Structure
 ```json
 {
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Request validation failed",
-    "details": [
-      {
-        "field": "email",
-        "message": "Invalid email format",
-        "value": "not-an-email"
-      }
-    ],
-    "timestamp": "2025-10-16T12:00:00Z",
-    "path": "/api/users"
-  }
+  "error": "ValidationError",
+  "message": "Request validation failed",
+  "details": [
+    {
+      "field": "body.email",
+      "message": "Invalid email format",
+      "code": "value_error"
+    }
+  ]
 }
 ```
 
@@ -331,7 +327,7 @@ app.add_middleware(
 ## Documentation with OpenAPI
 
 ```python
-from fastapi import FastAPI
+from fastapi import FastAPI, Path
 
 app = FastAPI(
     title="My API",

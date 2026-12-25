@@ -9,10 +9,13 @@ description: Implement secrets management with HashiCorp Vault, AWS Secrets Mana
 ## Expert Agent
 
 No dev-suite agent specializes in secrets management directly. For general secrets/credential
-handling guidance, defer to `ecc:security-review`; `quality-specialist` covers security-audit
+handling guidance, defer to `ecc:security-review` (only if the ecc plugin is installed); `quality-specialist` covers security-audit
 concerns for scientific-computing codebases.
 
 Secure credential storage with rotation and access control.
+
+- [azure-key-vault.md](references/azure-key-vault.md): read when storing or reading secrets in Azure Key Vault (access model, Python, GitHub OIDC, rotation).
+- [tls-certificates.md](references/tls-certificates.md): read when issuing, renewing, reloading or monitoring TLS certificates (cert-manager, Vault PKI).
 
 ---
 
@@ -22,7 +25,7 @@ Secure credential storage with rotation and access control.
 |------|----------|----------|
 | HashiCorp Vault | Multi-cloud, dynamic secrets | Rotation, audit, fine-grained access |
 | AWS Secrets Manager | AWS-native | RDS integration, auto-rotation |
-| Azure Key Vault | Azure-native | HSM-backed, RBAC |
+| Azure Key Vault | Azure-native | RBAC; HSM-protected keys in the Premium tier |
 | GitHub Secrets | GitHub Actions | Environment scopes |
 | GitLab CI Variables | GitLab CI | Masked, protected |
 
@@ -33,11 +36,13 @@ Secure credential storage with rotation and access control.
 ### GitHub Actions Integration
 
 ```yaml
+# the job needs `permissions: id-token: write`; no long-lived VAULT_TOKEN to store or leak
 - name: Import Secrets from Vault
-  uses: hashicorp/vault-action@v2
+  uses: hashicorp/vault-action@v4
   with:
     url: https://vault.example.com:8200
-    token: ${{ secrets.VAULT_TOKEN }}
+    method: jwt          # Vault JWT auth, bound to this repository and branch
+    role: my-app-ci
     secrets: |
       secret/data/database username | DB_USERNAME ;
       secret/data/database password | DB_PASSWORD
@@ -48,7 +53,7 @@ Secure credential storage with rotation and access control.
 ### CLI Usage
 
 ```bash
-vault kv put secret/database username=admin password=secret
+printf %s "$DB_PASSWORD" | vault kv put secret/database username=admin password=-  # stdin keeps it out of shell history
 vault kv get -field=password secret/database
 ```
 
@@ -59,16 +64,16 @@ vault kv get -field=password secret/database
 ### GitHub Actions
 
 ```yaml
-- uses: aws-actions/configure-aws-credentials@v4
+- uses: aws-actions/configure-aws-credentials@v6  # OIDC: the job needs permissions id-token: write
   with:
-    aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-    aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    role-to-assume: arn:aws:iam::123456789012:role/github-deploy
+    aws-region: us-east-1
 
 - name: Get secret
   run: |
     SECRET=$(aws secretsmanager get-secret-value \
       --secret-id production/database \
-      --query SecretString --output text)
+      --query SecretString --output text | jq -r .password)
     echo "::add-mask::$SECRET"
     echo "DB_PASSWORD=$SECRET" >> $GITHUB_ENV
 ```
@@ -76,12 +81,8 @@ vault kv get -field=password secret/database
 ### Terraform
 
 ```hcl
-data "aws_secretsmanager_secret_version" "db" {
-  secret_id = "production/database"
-}
-
 resource "aws_db_instance" "main" {
-  password = jsondecode(data.aws_secretsmanager_secret_version.db.secret_string)["password"]
+  manage_master_user_password = true  # RDS keeps it in Secrets Manager; `password` would be stored in plain text in state
 }
 ```
 
@@ -121,7 +122,7 @@ deploy:
 ## External Secrets Operator (K8s)
 
 ```yaml
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: database-credentials
@@ -188,7 +189,7 @@ fi
 ```yaml
 secret-scan:
   image:
-    name: trufflesecurity/trufflehog:latest
+    name: trufflesecurity/trufflehog:3.101.0
     entrypoint: [""]  # the image's own entrypoint would swallow the script
   script: trufflehog filesystem . --fail
   allow_failure: false

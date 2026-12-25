@@ -9,7 +9,7 @@ description: Build and optimize Docker containers and Kubernetes deployments inc
 ## Expert Agent
 
 No dev-suite agent specializes in container orchestration directly. For general Kubernetes
-deployment and orchestration design, defer to `ecc:kubernetes-patterns`; `software-architect`
+deployment and orchestration design, defer to `ecc:kubernetes-patterns` (external ECC plugin, if installed); `software-architect`
 can review cross-cutting infrastructure design for scientific-computing workloads.
 
 
@@ -168,7 +168,7 @@ resources:
 |-------|---------|---------------|
 | Liveness | Is process alive? | Restart container |
 | Readiness | Can it serve traffic? | Remove from service |
-| Startup | Has it finished init? | Delay other probes |
+| Startup | Has it finished init? (holds off the other probes) | Restart container |
 
 
 ## Deployment Checklist

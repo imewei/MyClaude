@@ -6,7 +6,10 @@ Comprehensive security and quality review of uncommitted changes.
 
 ```bash
 git diff --name-only HEAD
+git ls-files --others --exclude-standard   # new files that git does not track yet
 ```
+
+Review both lists. Skip untracked files that are plainly not part of the change, and name them.
 
 If the tree is clean but the branch has commits its base does not, review those instead:
 `git diff --name-only origin/HEAD...HEAD` (use the default branch name if `origin/HEAD` is unset; an unresolved base is an error, not an empty review: stop and report it).
@@ -47,5 +50,7 @@ Generate report with:
 - Issue description
 - Suggested fix
 
-Block commit if CRITICAL or HIGH issues found.
+Report what is wrong in this change, not style it did not touch. The line counts above are prompts to look, not findings by themselves.
+
+Advise against committing if CRITICAL or HIGH issues are found.
 Never approve code with security vulnerabilities.

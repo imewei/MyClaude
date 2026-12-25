@@ -9,7 +9,7 @@ description: Design high-performance systems and production-grade CLI tools. Cov
 ## Expert Agent
 
 No dev-suite agent specializes in systems/CLI programming directly. For language-specific
-patterns and build fixes, defer to ecc's toolchain skills (e.g. `ecc:rust-patterns`,
+patterns and build fixes, defer to ecc's toolchain skills, if the ecc plugin is installed (e.g. `ecc:rust-patterns`,
 `ecc:golang-patterns`, `ecc:cpp-coding-standards`, `ecc:build-fix`).
 
 Expert guide for building low-level systems and developer-facing command-line tools.

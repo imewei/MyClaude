@@ -9,6 +9,8 @@ description: Use when asked to write docstrings, a README, a runbook or an ADR; 
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Open the target the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the target. Read each sub-skill by its path; invoke the `herdr-*` skills with the Skill tool.
+
 # Dev Workflows
 
 Orchestrator for day-to-day development workflows and tooling. Routes to the appropriate specialized skill based on the version control, documentation, pipeline orchestration, or debugging need.
@@ -33,35 +35,26 @@ Airflow DAG design, task dependencies, sensor patterns, and data pipeline orches
 ### [Debugging Toolkit](../debugging-toolkit/SKILL.md)
 Scientific-computing debugging: NaN/inf hunting, JAX tracer errors, Julia type instability, reproducibility isolation. General bugs go to `superpowers:systematic-debugging`.
 
+### Herdr skills
+Plan, build and review with Codex as the second agent, in the Herdr GUI ([herdr-plan](../herdr-plan/SKILL.md), [herdr-build](../herdr-build/SKILL.md), [herdr-review](../herdr-review/SKILL.md)) or the Herdr TUI ([herdr-tui-plan](../herdr-tui-plan/SKILL.md), [herdr-tui-build](../herdr-tui-build/SKILL.md), [herdr-tui-review](../herdr-tui-review/SKILL.md)).
 
-
-
-
-
-
-### [Herdr Plan](../herdr-plan/SKILL.md)
-Herdr GUI: a spec and plan written with `superpowers:brainstorming` and `superpowers:writing-plans` in a worktree, reviewed by Codex (plus agy or OMP when the prompt names them) until every agent calls them ready, then committed, pushed and opened as a PR or MR.
-### [Herdr Build](../herdr-build/SKILL.md)
-Herdr GUI: a plan implemented task by task with `superpowers:subagent-driven-development`; after each task the reviewers review it and the lead debugs and fixes until every agent confirms it, then a draft PR.
-### [Herdr Review](../herdr-review/SKILL.md)
-Herdr GUI: review, verification, debugging and cross-analysis of an existing change by Codex, plus agy or OMP when named, each reviewing the same frozen change independently.
-### [Herdr TUI Plan, Build and Review](../herdr-tui-plan/SKILL.md)
-The same three jobs under the Herdr TUI on supercomputers: [herdr-tui-plan](../herdr-tui-plan/SKILL.md), [herdr-tui-build](../herdr-tui-build/SKILL.md) and [herdr-tui-review](../herdr-tui-review/SKILL.md).
 ### [Config GC](../config-gc/SKILL.md)
 Human-in-the-loop garbage collection for `~/.claude` itself — stale skills, memory, hooks, permissions, MCP servers, and caches. Periodic maintenance of the Claude Code setup, not the project.
+
+Herdr GUI means `HC_TERMINAL_ID` is set and `HERDR_ENV` is not; Herdr TUI means `HERDR_ENV=1`.
 
 ## Routing Decision Tree
 
 ```
 What is the workflow concern?
 |
-+-- Branch strategy / commits / merge conflicts?
++-- Branch strategy / commits / rebase or merge / conflicts / tags?
 |   --> dev-suite:git-workflow
 |
 +-- README / docstrings / runbooks / API docs / ADRs / doc-as-code?
 |   --> dev-suite:documentation-standards
 |
-+-- Airflow DAG / task / sensor / pipeline?
++-- Airflow DAG / task / XCom / sensor / pipeline?
 |   --> dev-suite:airflow-scientific-workflows
 |
 +-- NaN/inf / JAX tracer error / Julia type instability?
@@ -81,20 +74,6 @@ What is the workflow concern?
     --> Delegate to software-architect for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger                                               | Sub-skill                       |
-|-------------------------------------------------------|---------------------------------|
-| Git branch, rebase, merge, conflict, tags             | dev-suite:git-workflow                    |
-| README, ADR, docstring, runbook                       | dev-suite:documentation-standards         |
-| Airflow, DAG, task, XCom, sensor                      | dev-suite:airflow-scientific-workflows    |
-| NaN/inf, JAX tracer error, Julia type instability    | dev-suite:debugging-toolkit               |
-| Any other bug or failing test (CI failures and flaky CI tests go to dev-suite:ci-cd-pipelines) | superpowers:systematic-debugging |
-| Clean up config, audit ~/.claude, too many skills     | dev-suite:config-gc                       |
-| Spec and plan with codex review until ready to implement (Herdr GUI / TUI) | dev-suite:herdr-plan / dev-suite:herdr-tui-plan |
-| Implement the plan task by task, review after each task (Herdr GUI / TUI) | dev-suite:herdr-build / dev-suite:herdr-tui-build |
-| Second opinion, ask codex, ask omp, ask agy, cross-check, all three, review, verify or debug an existing change (Herdr GUI / TUI) | dev-suite:herdr-review / dev-suite:herdr-tui-review |
 
 ## Workflow Commands
 

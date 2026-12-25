@@ -187,10 +187,12 @@ gh api "repos/{owner}/{repo}/pulls/<NUMBER>/comments" \
 
 Alternatively, post a single review with multiple inline comments at once:
 ```bash
-gh api "repos/{owner}/{repo}/pulls/<NUMBER>/reviews" \
-  -f event="COMMENT" \
-  -f body="<overall summary>" \
-  --input comments.json  # [{"path": "file", "line": N, "body": "comment"}, ...]
+# With --input, gh sends the file as the whole body and moves -f fields into the query string, so put everything in the file.
+cat > review.json <<'JSON'
+{"commit_id": "<the head SHA read when the patch was fetched>", "event": "COMMENT", "body": "<overall summary>",
+ "comments": [{"path": "<file>", "line": 1, "side": "RIGHT", "body": "<comment>"}]}
+JSON
+gh api "repos/{owner}/{repo}/pulls/<NUMBER>/reviews" --input review.json
 ```
 
 ## Phase 8 — OUTPUT

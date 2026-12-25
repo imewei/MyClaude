@@ -1,6 +1,6 @@
 ---
 name: backend-patterns
-description: Meta-orchestrator for backend development patterns. Routes to REST and GraphQL API design, message queue, and error-handling skills. Use when designing REST or GraphQL APIs for a backend service (FastAPI, Node.js), integrating message queues or event streams, or designing retries, circuit breakers, and error responses.
+description: Use when designing a REST or GraphQL API (FastAPI, Node.js), adding a message queue or event stream (RabbitMQ, Kafka, SQS) with idempotent consumers and dead-letter queues, or designing retries, circuit breakers and error responses.
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -8,6 +8,8 @@ description: Meta-orchestrator for backend development patterns. Routes to REST 
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Open the target the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the target. Read each sub-skill by its path.
 
 # Backend Patterns
 
@@ -35,10 +37,10 @@ Exception hierarchies, Result types, retry with exponential backoff, circuit bre
 ```
 What is the backend concern?
 |
-+-- REST or GraphQL API design / versioning / contract?
++-- REST or GraphQL API design / OpenAPI / versioning / contract?
 |   --> dev-suite:api-design-principles
 |
-+-- Async messaging / queues / events?
++-- Async messaging / queues / events (RabbitMQ, Kafka, SQS) / idempotent consumers / dead letters?
 |   --> dev-suite:message-queue-patterns
 |
 +-- Exception design / retry / circuit breaker / error responses?
@@ -48,14 +50,6 @@ What is the backend concern?
     --> Delegate to software-architect for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger                        | Sub-skill                    |
-|--------------------------------|------------------------------|
-| REST, GraphQL, OpenAPI, versioning | dev-suite:api-design-principles        |
-| RabbitMQ, Kafka, SQS, queues  | dev-suite:message-queue-patterns       |
-| try/except, retry, circuit breaker | dev-suite:error-handling-patterns  |
 
 ## Checklist
 

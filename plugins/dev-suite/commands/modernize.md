@@ -29,7 +29,7 @@ $ARGUMENTS
 
 ## Options
 
-- `--target <framework>`: react-hooks, python3, angular15, nextjs, vue3
+- `--target <framework>`: react-hooks, python3, angular, nextjs, vue3
 - `--strategy <pattern>`: strangler-fig (incremental), big-bang (full cutover), branch-by-abstraction
   (feature-by-feature)
 - `--mode <depth>`: quick (assessment only), standard (single component), deep (enterprise)
@@ -55,7 +55,6 @@ $ARGUMENTS
 | Criteria | Recommended Strategy |
 |----------|---------------------|
 | Complexity >7/10 | Strangler Fig (incremental, zero downtime) |
-| Timeline <2 weeks | Big Bang (fast, requires coordination) |
 | Otherwise | Branch by Abstraction (feature-by-feature) |
 
 | Strategy | Pros | Cons |
@@ -64,7 +63,9 @@ $ARGUMENTS
 | Big Bang | Fast, no dual system | High risk, hard rollback |
 | Branch by Abstraction | Continuous deploy, feature isolation | Abstraction overhead |
 
-**Quick mode:** Deliver assessment + strategy recommendation, exit
+Use Big Bang only when the user chose it (`--strategy big-bang`). You may name it as an option with its risks, never select it.
+
+**`assess` and `--mode quick` stop here:** deliver the assessment and the recommended strategy, and edit nothing.
 
 ## Phase 2: Test Coverage
 
@@ -79,17 +80,14 @@ $ARGUMENTS
 - For <40% coverage, generate characterization tests first
 - Create test harness for safe refactoring
 
-**Performance Baseline:**
-```bash
-npm run benchmark > baseline-performance.json
-```
+**Performance Baseline:** run the project's own benchmark and save the numbers. With none, time the critical paths and say so.
 Capture: p50/p95/p99 latency, throughput, memory, CPU
 
 ## Phase 3: Migration
 
 **Automated Codemods:**
 - React Class→Hooks: no official codemod exists; convert component by component (see Manual Migration)
-- Python 2→3: `2to3 -w src/`
+- Python 2→3: `2to3` and `lib2to3` were removed in Python 3.13. Run it with an older interpreter (`uv run --no-project --managed-python --python 3.11 2to3 -w src/`), then review the diff
 - Angular: `ng update`
 - Vue 2→3: add the `@vue/compat` migration build to the app and clear its warnings (it is a build alias, not a CLI)
 
@@ -115,11 +113,8 @@ Capture: p50/p95/p99 latency, throughput, memory, CPU
 
 ## Phase 4: Validation
 
-```bash
-npm test && npm run test:integration && npm run test:e2e
-npm run benchmark > migrated-performance.json
-diff baseline-performance.json migrated-performance.json
-```
+Run the project's own unit, integration and end-to-end suites, then the same benchmark as in Phase 2, and compare each
+metric with its baseline against the thresholds below (a text diff of two benchmark files always differs).
 
 **Acceptable Thresholds:**
 - Response time <110% of baseline
@@ -156,11 +151,11 @@ diff baseline-performance.json migrated-performance.json
 - DB query optimization with indexing
 - Target: 20-30% performance improvement
 
-**Legacy Decommissioning:**
+**Legacy Decommissioning** (skip with `--parallel-systems`; otherwise ask before removing anything):
 - Verify no dependencies via traffic analysis (30d at 0%)
 - Archive legacy code with functionality docs
 - Update CI/CD to remove legacy builds
-- Clean unused DB tables, remove deprecated APIs
+- List unused DB tables and deprecated APIs; drop a table only after a verified backup and the user's go-ahead
 
 **Documentation:**
 - Architecture diagrams (before/after)

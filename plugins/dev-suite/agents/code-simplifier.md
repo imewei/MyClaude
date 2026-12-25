@@ -1,6 +1,6 @@
 ---
 name: code-simplifier
-description: Use this agent when simplifying code for clarity is the goal, either as one of /review-pr's six fan-out passes, via /refactor-clean, or standalone on recently modified code. Typical triggers include deeply nested logic that could use early returns, duplicated logic worth consolidating, and a direct request to simplify or clean up recently changed code. See "When to invoke" in the agent body for worked scenarios.
+description: Use this agent when existing code should be made simpler or clearer without changing its behavior, such as nested logic that could return early, duplicated logic, or a request to clean up recently changed code. Also runs via /refactor-clean and as a /review-pr pass.
 model: sonnet
 color: yellow
 effort: medium

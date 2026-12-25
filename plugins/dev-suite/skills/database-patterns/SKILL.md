@@ -11,7 +11,7 @@ description: Master database design patterns including ORM usage (SQLAlchemy, Pr
 For database design, schema modeling, and query optimization, delegate to:
 
 - **`software-architect`**: Designs data models, schema strategies, and ORM integration patterns.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 
 ## Schema Design Principles
@@ -33,6 +33,9 @@ For database design, schema modeling, and query optimization, delegate to:
 
 
 ## ORM Patterns
+
+- [prisma.md](references/prisma.md): read when writing or upgrading Prisma code; 7 and 8 differ completely.
+- [typeorm.md](references/typeorm.md): read when working with TypeORM entities, its migrations or `synchronize`.
 
 ### SQLAlchemy (Python)
 
@@ -60,19 +63,22 @@ class Order(Base):
 
 ## Migration Strategies
 
+- [flyway.md](references/flyway.md): read when using plain-SQL migrations, adopting an existing database, or
+  renaming or dropping a column without downtime (expand-contract).
+
 ### Alembic (Python/SQLAlchemy)
 
 ```bash
 alembic init migrations
 alembic revision --autogenerate -m "add_users_table"
 alembic upgrade head
-alembic downgrade -1
+# Rollback only, can drop tables or columns with their data: alembic downgrade -1
 ```
 
 ### Migration Safety Checklist
 
 - [ ] Migration is backward-compatible with current app version
-- [ ] Large table ALTERs use `pt-online-schema-change` or equivalent
+- [ ] Large table ALTERs do not hold a long lock (PostgreSQL: set `lock_timeout`, add constraints `NOT VALID`, then `VALIDATE`; MySQL: `gh-ost` or `pt-online-schema-change`)
 - [ ] New columns have defaults or are nullable
 - [ ] Index creation uses `CONCURRENTLY` (PostgreSQL)
 - [ ] Data migrations are separate from schema migrations
@@ -101,7 +107,7 @@ for user in users:
 |---------------|-----------|---------|
 | Equality lookup | B-Tree | `WHERE status = 'active'` |
 | Range scan | B-Tree | `WHERE created_at > '2024-01-01'` |
-| Full-text search | GIN/GiST | `WHERE body @@ to_tsquery('search')` |
+| Full-text search | GIN/GiST | `WHERE to_tsvector('english', body) @@ to_tsquery('english', 'search')` |
 | JSONB containment | GIN | `WHERE metadata @> '{"key": "val"}'` |
 | JSON field equality | B-Tree expression index on `((metadata->>'key'))` | `WHERE metadata->>'key' = 'val'` |
 | Partial match | Partial index | `WHERE status = 'active'` on subset |
@@ -110,11 +116,11 @@ for user in users:
 
 ```sql
 EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
-SELECT u.name, COUNT(o.id)
+SELECT u.id, u.name, COUNT(o.id)
 FROM users u
 JOIN orders o ON o.user_id = u.id
 WHERE u.created_at > '2024-01-01'
-GROUP BY u.name;
+GROUP BY u.id, u.name;
 ```
 
 Watch for: `Seq Scan` on large tables, `Nested Loop` with high row counts, `Sort` without index.

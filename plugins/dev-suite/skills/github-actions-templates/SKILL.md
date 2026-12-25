@@ -11,7 +11,7 @@ description: Create production GitHub Actions workflows for testing, building, a
 For GitHub Actions workflow design, CI/CD pipeline optimization, and build automation, delegate to:
 
 - **`automation-engineer`**: Masters GitHub Actions, GitLab CI, and delivery pipeline architecture.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/automation-engineer.md`
+  - *Location*: `../../agents/automation-engineer.md`
 
 Production-ready workflow patterns for CI/CD automation.
 
@@ -54,20 +54,20 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [22.x, 24.x]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
       - run: npm test -- --coverage  # test runner must emit coverage/lcov.info (Jest default reporters include lcov)
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@v7
         with:
           files: ./coverage/lcov.info
-          # uploads coverage data to codecov.io; private repos also need token: ${{ secrets.CODECOV_TOKEN }}
+          # uploads coverage data to codecov.io; add token: ${{ secrets.CODECOV_TOKEN }} except for fork PRs or orgs that turned token auth off
 ```
 
 ---
@@ -92,20 +92,21 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/metadata-action@v5
+      - uses: docker/metadata-action@v6
         id: meta
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=semver,pattern={{version}}
             type=ref,event=branch
-      - uses: docker/build-push-action@v5
+      - uses: docker/setup-buildx-action@v4  # type=gha cache needs this builder
+      - uses: docker/build-push-action@v7
         with:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -126,12 +127,14 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # OIDC: short-lived credentials, no stored AWS keys
     steps:
-      - uses: actions/checkout@v4
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::123456789012:role/github-deploy
           aws-region: us-west-2
       - run: aws eks update-kubeconfig --name cluster --region us-west-2
       - run: |
@@ -154,8 +157,8 @@ jobs:
       contents: read
       security-events: write  # required to upload SARIF
     steps:
-      - uses: actions/checkout@v4
-      - uses: aquasecurity/trivy-action@master
+      - uses: actions/checkout@v7
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           scan-type: 'fs'
           format: 'sarif'
@@ -186,11 +189,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ inputs.node-version }}
+          registry-url: 'https://registry.npmjs.org'
       - run: npm ci && npm test
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 ```
 
 **Usage**:
@@ -199,7 +205,7 @@ jobs:
   call-test:
     uses: ./.github/workflows/reusable-test.yml
     with:
-      node-version: '20.x'
+      node-version: '24.x'
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 ```
@@ -218,12 +224,15 @@ jobs:
       name: production
       url: https://app.example.com
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: echo "Deploying..."
-      - uses: slackapi/slack-github-action@v1
+      - uses: slackapi/slack-github-action@v4
         if: success()
         with:
-          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
+          webhook: ${{ secrets.SLACK_WEBHOOK }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: "Deployed to production"
 ```
 
 ---
@@ -232,7 +241,7 @@ jobs:
 
 | Practice | Implementation |
 |----------|----------------|
-| Pin versions | Use @v4, not @latest |
+| Pin versions | Never @latest or @master; a full commit SHA is safest, since tags can be moved |
 | Cache dependencies | `cache: 'npm'` in setup actions |
 | Use secrets | Never hardcode credentials |
 | Set permissions | Minimal required permissions |

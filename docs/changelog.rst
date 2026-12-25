@@ -1,6 +1,24 @@
 Changelog
 =========
 
+v4.1.3 (2026-12-25)
+-------------------
+
+**dev-suite: review and routing**
+
+- ``/git-branch``: ``rollback`` refuses to reset over uncommitted, untracked or ignored files and can revert a range with merges; ``clean`` judges a remote branch by its own tip; ``finish --all`` visits each branch, a failed PR lookup no longer counts as "no PR", ``--no-delete`` keeps the remote branch, and commits already on the branch are reviewed before a direct merge.
+- ``herdr-flow.sh status`` writes nothing, so looking at a run no longer takes it over or restarts its wait clock; ``next`` and ``status`` still report a failed test run.
+- ``/fix-commit-errors`` checks with a dry-run push that its fixes will reach the dispatched branch of ``--repo`` before it changes anything.
+- ``/run-all-tests`` edits only when fixing was asked for; ``/modernize`` never picks a big-bang migration by itself; ``/docs`` preview flags stop before writing; ``/code-review`` includes untracked files; ``/review-pr --focus`` runs one agent.
+- The Stop hook blocks only the session that leads the Herdr run, not every session in the repository.
+- Removed the ``SubagentStop`` and ``StopFailure`` hooks: the first only labelled every subagent, and Claude Code ignores the output of the second. Prompt hints no longer fire on words inside other words ("rest of the data", "aging", "beam energy").
+- Review agents have no write access. Agents list only tools a subagent can use, and hand work back to the caller instead of a delegation they cannot make.
+- Hubs have one routing tree each (the duplicate tables are gone) and say to open the selected target first. ``architecture-and-infra``, ``backend-patterns``, ``data-and-security`` and ``dev-hub`` descriptions say when to use them; ``dev-hub`` is the fallback.
+- Corrected examples in the sub-skills that failed or gave wrong results when run.
+- Seven trigger evals check that a hub leads to the right sub-skill.
+- Sixteen sub-skills now cover what their descriptions promise, mostly as reference files opened when needed: HATEOAS; Memcached, CDN, write-through and write-behind; the OWASP Top 10 (2025); Prisma, TypeORM and Flyway; memory profiling for JAX and Julia; GitOps and environment promotion; Tempo and TraceQL; README, runbook, ADR and OpenAPI templates; Cypress; merge conflicts and stacked pull requests; GitLab runners and the Kubernetes agent; RabbitMQ, exactly-once and event sourcing; service discovery, bulkheads and trace propagation; OpenSearch and Typesense; Azure Key Vault and TLS certificates; DAST with ZAP.
+- The circuit breaker example admits one probe while half-open and ignores wall-clock changes, ``get_with_mutex`` stops waiting after a limit, and the API error examples share one shape. Examples no longer use end-of-life Node.js versions or ``latest`` scanner images.
+
 v4.1.2 (2026-12-24)
 -------------------
 

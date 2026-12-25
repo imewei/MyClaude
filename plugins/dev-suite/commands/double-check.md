@@ -1,7 +1,7 @@
 ---
 name: double-check
 description: Use when finished work needs a final check before it is called done or shipped. Verifies it against the original requirements, then runs lint, types, tests and a security scan, plus a manual review in standard and enterprise modes. To fix failing tests use /run-all-tests; to review a diff or PR use /code-review.
-argument-hint: "[work] [--deep] [--security] [--performance]"
+argument-hint: "[work] [--quick|--standard|--enterprise] [--deep] [--security] [--performance]"
 allowed-tools: [Bash, Read, Task, Grep]
 ---
 
@@ -20,7 +20,11 @@ $ARGUMENTS
 | Standard | 30-60min | 10 (+ coverage, security, a11y, perf, infra) |
 | Enterprise | 2-4h | 10 + deep analysis |
 
-Flags: `--deep`, `--security`, `--performance`
+Default: Quick for a small local change, Standard before a merge or release, Enterprise only when the user asks for it. State the
+mode you picked. A dimension that does not apply (no UI, no infrastructure, no benchmark suite) is **N/A** with the reason,
+never a pass; a tool that is not installed is **not run**, never a pass.
+
+Flags: `--deep`, `--security`, `--performance` add the checks under Advanced to any mode.
 
 ## Process
 

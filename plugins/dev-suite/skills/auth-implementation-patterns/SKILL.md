@@ -11,7 +11,7 @@ description: Master authentication patterns including JWT (access/refresh tokens
 For authentication system architecture, OAuth2/OIDC integration, and access control design, delegate to:
 
 - **`software-architect`**: Defines authentication/authorization boundaries and security architecture for distributed systems.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/software-architect.md`
+  - *Location*: `../../agents/software-architect.md`
 
 Secure, scalable authentication and authorization systems.
 
@@ -39,7 +39,7 @@ function generateTokens(userId: string, email: string, role: string) {
     const refreshToken = jwt.sign(
         { userId },
         process.env.JWT_REFRESH_SECRET!,
-        { expiresIn: '7d' }
+        { expiresIn: '7d', jwtid: crypto.randomUUID() }  // unique, so rotation always changes the token
     );
     return { accessToken, refreshToken };
 }
@@ -63,20 +63,29 @@ function authenticate(req: Request, res: Response, next: NextFunction) {
 
 ### Refresh Token Flow
 ```typescript
-async refreshAccessToken(refreshToken: string) {
-    const payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!);
+import { createHash } from 'node:crypto';
+const sha256 = (t: string) => createHash('sha256').update(t).digest('hex');  // deterministic, so it can be looked up
 
-    // Verify token exists in DB (revocation check)
-    const stored = await db.refreshTokens.findOne({
-        token: await hash(refreshToken),
+async function refreshTokens(refreshToken: string) {
+    const payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET!) as { userId: string };
+
+    // Revocation check and rotation: deleting the stored token makes it single-use
+    const stored = await db.refreshTokens.findOneAndDelete({
+        token: sha256(refreshToken),
         userId: payload.userId,
         expiresAt: { $gt: new Date() }
     });
     if (!stored) throw new Error('Token revoked');
 
     const user = await db.users.findById(payload.userId);
-    return jwt.sign({ userId: user.id, email: user.email, role: user.role },
-                    process.env.JWT_SECRET!, { expiresIn: '15m' });
+    if (!user) throw new Error('User not found');
+    const tokens = generateTokens(user.id, user.email, user.role);
+    await db.refreshTokens.create({  // do the same at login
+        token: sha256(tokens.refreshToken),
+        userId: user.id,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+    });
+    return tokens;
 }
 ```
 
@@ -85,7 +94,7 @@ async refreshAccessToken(refreshToken: string) {
 
 ```typescript
 import session from 'express-session';
-import RedisStore from 'connect-redis';
+import { RedisStore } from 'connect-redis';
 
 app.use(session({
     store: new RedisStore({ client: redisClient }),
@@ -96,7 +105,7 @@ app.use(session({
         secure: process.env.NODE_ENV === 'production',
         httpOnly: true,
         maxAge: 24 * 60 * 60 * 1000,
-        sameSite: 'strict'
+        sameSite: 'lax'  // 'strict' drops the session on the OAuth redirect back
     }
 }));
 ```
@@ -108,17 +117,22 @@ app.use(session({
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID!,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    callbackURL: '/api/auth/google/callback'
+    callbackURL: '/api/auth/google/callback',
+    state: true  // CSRF check; needs the session above
 }, async (accessToken, refreshToken, profile, done) => {
-    let user = await db.users.findOne({ googleId: profile.id });
-    if (!user) {
-        user = await db.users.create({
-            googleId: profile.id,
-            email: profile.emails?.[0]?.value,
-            name: profile.displayName
-        });
+    try {
+        let user = await db.users.findOne({ googleId: profile.id });
+        if (!user) {
+            user = await db.users.create({
+                googleId: profile.id,
+                email: profile.emails?.[0]?.value,
+                name: profile.displayName
+            });
+        }
+        return done(null, user);
+    } catch (err) {
+        return done(err as Error);
     }
-    return done(null, user);
 }));
 ```
 
@@ -153,6 +167,7 @@ const rolePermissions = {
 
 function requirePermission(...permissions: Permission[]) {
     return (req, res, next) => {
+        if (!req.user) return res.status(401).json({ error: 'Not authenticated' });
         const hasAll = permissions.every(p => rolePermissions[req.user.role]?.includes(p));
         if (!hasAll) return res.status(403).json({ error: 'Insufficient permissions' });
         next();
@@ -162,7 +177,7 @@ function requirePermission(...permissions: Permission[]) {
 
 ### Resource Ownership
 ```typescript
-async function requireOwnership(resourceType: string) {
+function requireOwnership(resourceType: string) {
     return async (req, res, next) => {
         if (req.user.role === 'admin') return next();
 
@@ -205,7 +220,7 @@ async function verifyPassword(password: string, hash: string) {
 ## Rate Limiting
 
 ```typescript
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,  // 15 minutes
@@ -223,7 +238,7 @@ app.post('/api/auth/login', loginLimiter, loginHandler);
 |----------|----------------|
 | Hash passwords | bcrypt (12 rounds) or argon2 |
 | Short access tokens | 15-30 minutes max |
-| Secure cookies | httpOnly, secure, sameSite=strict |
+| Secure cookies | httpOnly, secure, sameSite=lax (strict if no OAuth redirect) |
 | Rate limit auth | 5 attempts per 15 min |
 | HTTPS only | TLS for all traffic |
 | Rotate secrets | Regular key rotation |

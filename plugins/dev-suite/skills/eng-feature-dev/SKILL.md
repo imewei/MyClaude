@@ -171,7 +171,7 @@ first listed if tied) and the framework row reviews JIT-safety or type stability
 ## Phase 3: Validation
 
 ### Step 7: Test Suite
-Write tests in this session (`/test-generate <implementation path> --scientific --property-based`, without
+Write tests in this session (`/test-generate <implementation path> --property-based`, without
 `--property-based` in quick mode), with the references and tolerances from `plan.md` rather than the command's defaults,
 reusing any `tdd` tests; **dev-suite:quality-specialist** reviews them.
 

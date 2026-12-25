@@ -189,6 +189,9 @@ class IterativeFixEngine:
             if self._detached_head():
                 print("Detached HEAD: check out a branch first, nothing was modified.")
                 return False
+            if problem := self._push_problem():
+                print(f"{problem} Nothing was modified.")
+                return False
             if self._tracked_changes(ignore_kb=iteration > 1):
                 print(
                     "Working tree has uncommitted tracked changes. Commit or stash "
@@ -847,6 +850,40 @@ class IterativeFixEngine:
             )
         except (subprocess.CalledProcessError, OSError) as e:
             return f"git status failed: {e}"
+
+    def _push_problem(self) -> str | None:
+        """Why a plain `git push` would not update this branch in --repo, else None.
+
+        Asked of git itself (a dry run), because remotes, upstreams and
+        push.default all decide the destination. --no-verify: a pre-push hook
+        that runs the tests would fail here, on the tree that needs fixing.
+        """
+        try:
+            branch = subprocess.run(
+                ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            out = subprocess.run(
+                ["git", "push", "--porcelain", "--dry-run", "--no-verify"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+        except subprocess.CalledProcessError as e:
+            return f"`git push` would fail: {(e.stderr or '').strip() or e}."
+        except OSError as e:
+            return f"`git push` would fail: {e}."
+        slug = "/".join(self.repo.split("/")[-2:])
+        to_repo = re.search(
+            rf"^To .*[/:]{re.escape(slug)}(?:\.git)?/?$", out, re.MULTILINE | re.IGNORECASE
+        )
+        # The host is not compared: an SSH alias (git@work:owner/repo) hides it.
+        ref = re.escape(f"refs/heads/{branch}")
+        if to_repo and re.search(rf"\t(?:HEAD|{ref}):{ref}\t", out):
+            return None
+        return f"`git push` would not update {branch} in {self.repo}:\n{out.strip()}\n"
 
     def commit_fixes(self, fixes: list[str], iteration: int) -> bool:
         """Commit and push the applied fixes. Returns False on any git failure

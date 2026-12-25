@@ -11,7 +11,7 @@ description: Master monorepo management with Turborepo, Nx, and pnpm workspaces.
 For monorepo setup, workspace management, and multi-package build optimization, delegate to:
 
 - **`app-developer`**: Manages multi-platform application monorepos with Turborepo, Nx, and pnpm workspaces.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/app-developer.md`
+  - *Location*: `../../agents/app-developer.md`
 
 Scalable multi-package repositories with optimized builds and dependency management.
 
@@ -22,7 +22,7 @@ Scalable multi-package repositories with optimized builds and dependency managem
 | Turborepo | Most projects | Simple, fast, great caching |
 | Nx | Enterprise | Feature-rich, plugins, generators |
 | pnpm workspaces | Package manager | Efficient disk usage, strict |
-| Lerna | Legacy | Maintenance mode, migrate away |
+| Lerna | Versioning, publishing | Maintained by Nx |
 
 ## Turborepo Setup
 
@@ -49,7 +49,7 @@ my-monorepo/
 {
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": ["**/.env.*local"],
-  "pipeline": {
+  "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".next/**"]
@@ -77,9 +77,9 @@ my-monorepo/
     "lint": "turbo run lint"
   },
   "devDependencies": {
-    "turbo": "^1.10.0"
+    "turbo": "^2.0.0"
   },
-  "packageManager": "pnpm@8.0.0"
+  "packageManager": "pnpm@12.30.1"
 }
 ```
 
@@ -90,13 +90,8 @@ my-monorepo/
 packages:
   - 'apps/*'
   - 'packages/*'
-```
-
-```ini
-# .npmrc
-shamefully-hoist=true
-auto-install-peers=true
-strict-peer-dependencies=true
+autoInstallPeers: true
+strictPeerDependencies: true
 ```
 
 ### Common Commands
@@ -106,7 +101,7 @@ strict-peer-dependencies=true
 pnpm add react --filter @repo/ui
 
 # Install workspace dependency
-pnpm add @repo/ui --filter web
+pnpm add '@repo/ui@workspace:*' --filter web
 
 # Run in specific package
 pnpm --filter web dev
@@ -126,7 +121,7 @@ pnpm --filter "web..." build  # web + its dependencies ("...web" would select we
 
 | Feature | Implementation | Benefit |
 |---------|----------------|---------|
-| **Task Graph** | `turbo run build test --parallel` | Execute independent tasks concurrently |
+| **Task Graph** | `turbo run build test` | Execute independent tasks concurrently |
 | **Remote Cache** | Vercel/Nx Cloud | Share build artifacts across team |
 | **Partial Builds** | `nx affected:build` | Only build changed packages |
 | **Sharding** | CI matrix strategy | Split tests across machines |
@@ -139,6 +134,7 @@ pnpm --filter "web..." build  # web + its dependencies ("...web" would select we
   "name": "@repo/ui",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -152,8 +148,8 @@ pnpm --filter "web..." build  # web + its dependencies ("...web" would select we
     }
   },
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts",
-    "dev": "tsup src/index.ts --format esm,cjs --dts --watch"
+    "build": "tsup src/index.ts src/button.tsx --format esm --dts",
+    "dev": "tsup src/index.ts src/button.tsx --format esm --dts --watch"
   },
   "devDependencies": {
     "@repo/tsconfig": "workspace:*"
@@ -180,8 +176,8 @@ pnpm --filter "web..." build  # web + its dependencies ("...web" would select we
 
 // apps/web/tsconfig.json
 {
-  "extends": "@repo/tsconfig/react.json",
-  "compilerOptions": { "outDir": "dist", "rootDir": "src" },
+  "extends": "@repo/tsconfig/base.json",
+  "compilerOptions": { "jsx": "react-jsx", "outDir": "dist", "rootDir": "src" },
   "include": ["src"]
 }
 ```
@@ -189,14 +185,14 @@ pnpm --filter "web..." build  # web + its dependencies ("...web" would select we
 ### ESLint
 
 ```javascript
-// packages/config/eslint-preset.js
-module.exports = {
-  extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'prettier'],
-  parser: '@typescript-eslint/parser',
-};
+// packages/config/eslint-preset.mjs
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import prettier from 'eslint-config-prettier';
+export default [js.configs.recommended, ...tseslint.configs.recommended, prettier];
 
-// apps/web/.eslintrc.js
-module.exports = { extends: ['@repo/config/eslint-preset'] };
+// apps/web/eslint.config.mjs
+export { default } from '@repo/config/eslint-preset.mjs';
 ```
 
 ## Code Sharing Patterns
@@ -246,12 +242,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: pnpm/action-setup@v2
-        with: { version: 8 }
-      - uses: actions/setup-node@v3
-        with: { node-version: 18, cache: 'pnpm' }
+      - uses: pnpm/action-setup@v6  # version comes from packageManager
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: 'pnpm' }
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run build test lint
 ```
@@ -296,7 +291,7 @@ pnpm changeset publish
 ## Checklist
 
 - [ ] pnpm-workspace.yaml configured
-- [ ] turbo.json pipeline defined
+- [ ] turbo.json tasks defined
 - [ ] Shared tsconfig package created
 - [ ] Shared ESLint config created
 - [ ] Package exports properly configured

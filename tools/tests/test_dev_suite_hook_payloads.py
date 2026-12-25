@@ -27,10 +27,8 @@ ALL_HOOKS = [
     "session_start.py",
     "user_prompt_submit.py",
     "post_tool_use.py",
-    "subagent_stop.py",
     "task_completed.py",
     "session_end.py",
-    "stop_failure.py",
     "stop.py",
 ]
 
@@ -44,16 +42,6 @@ PAYLOAD_CASES = [
             "tool_input": {"file_path": "/repo/module.py"},
         },
         "/repo/module.py",
-    ),
-    (
-        "subagent_stop.py",
-        {"hook_event_name": "SubagentStop", "agent_name": "debugger-pro"},
-        "debugger-pro",
-    ),
-    (
-        "stop_failure.py",
-        {"hook_event_name": "StopFailure", "error_message": "rate limited"},
-        "rate limited",
     ),
 ]
 
@@ -319,30 +307,6 @@ def test_progress_file_without_head_line_degrades_gracefully(tmp_path):
     assert "Reason: clear" in hook_context(start)
 
 
-def test_subagent_stop_reads_documented_field_names():
-    """Claude Code's SubagentStop payload names the agent in `agent_type`; the hook
-    once read other keys only, so every completion reported as 'unknown'."""
-    import json
-    import subprocess
-
-    hook = HOOKS_DIR / "subagent_stop.py"
-    payload = {
-        "agent_type": "quality-specialist",
-        "agent_id": "a1",
-        "last_assistant_message": "done",
-    }
-    out = subprocess.run(
-        ["python3", str(hook)],
-        input=json.dumps(payload),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    ctx = hook_context(json.loads(out.stdout))
-    assert "quality-specialist" in ctx
-    assert "unknown" not in ctx
-
-
 def _flow_state(root, slug, **state):
     d = root / slug
     d.mkdir(parents=True)
@@ -479,3 +443,73 @@ def test_stop_finds_the_repo_flow_root_and_the_review_state_inside_dot_git(tmp_p
     (repo / ".git" / "herdr-review-state.md").write_text("next: ACT rule\n", encoding="utf-8")
     out = _run_stop(tmp_path, {"cwd": str(sub)}, monkeypatch, flow_root=False)
     assert out["decision"] == "block" and "review" in out["reason"]
+
+
+def test_stop_ignores_a_run_led_by_another_session(tmp_path, monkeypatch):
+    """Sessions in one repository share the state files; only the lead's own stop may be blocked."""
+    monkeypatch.delenv("HERDR_PANE_ID", raising=False)
+    monkeypatch.setenv("HC_TERMINAL_ID", "t1")
+    review = tmp_path / "review-state.md"
+    for owner, blocks in (("t1", True), ("t2", False)):
+        review.write_text(f"owner: {owner}\nnext: ACT rule\n", encoding="utf-8")
+        assert ("decision" in _run_stop(tmp_path, {}, monkeypatch)) is blocks
+    review.write_text("next: ACT rule\n", encoding="utf-8")  # written before owners were stored
+    assert "decision" in _run_stop(tmp_path, {}, monkeypatch)
+    review.unlink()
+    for state, blocks in (({"owner": "t1"}, True), ({"owner": "t2"}, False), ({"owner": ""}, True), ({}, True)):
+        path = _flow_state(tmp_path, "run", **_act(**state))
+        assert ("decision" in _run_stop(tmp_path, {}, monkeypatch)) is blocks, state
+        path.unlink()
+        path.parent.rmdir()
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Fit the rest of the relaxation data",
+        "The aging results are overwhelming, summarize them",
+        "How does stress redistribute after a bond breaks?",
+        "Set the incident beam energy to 12 keV",
+        "Express the modulus in terms of bond lifetime",
+        "Which neural network architecture suits this?",
+        "Follow the unstable branch past the fold",
+        "Run a t-test on these samples",
+        "edit this tree node",
+        "Report validation metrics for the regression model",
+        "My data reduction pipeline drops frames",
+        "Is the JAX backend using the GPU?",
+        "coverage of the 95% credible interval",
+        "the tracer diffusion coefficient",
+        "exp99 run shows drift",
+    ],
+)
+def test_the_routing_hint_stays_quiet_on_science_prompts(prompt, tmp_path, monkeypatch):
+    monkeypatch.setenv("MYCLAUDE_HINT_DIR", str(tmp_path))
+    assert run_hook("user_prompt_submit.py", {"prompt": prompt, "session_id": "s"}) == {}
+
+
+@pytest.mark.parametrize(
+    ("prompt", "hub"),
+    [
+        ("my gradients become NaN under jax.jit", "dev-workflows"),
+        ("ConcretizationTypeError when I jit this function", "dev-workflows"),
+        ("Review this pull request", "testing-and-quality"),
+        ("Write unit tests for this function", "testing-and-quality"),
+        ("Our CI run fails with ERESOLVE", "ci-cd-pipelines"),
+        ("Write a Dockerfile for this service", "architecture-and-infra"),
+        ("Design a REST API for orders", "backend-patterns"),
+        ("Add a Redis cache", "data-and-security"),
+        ("Define an SLO and alerts", "observability-and-sre"),
+        ("Our CI pipeline is broken", "ci-cd-pipelines"),
+        ("Add integration tests", "testing-and-quality"),
+        ("Run all tests", "testing-and-quality"),
+        ("The tests are failing", "testing-and-quality"),
+        ("Design the schema for the orders table", "data-and-security"),
+        ("Set up an alert for high error rate", "observability-and-sre"),
+        ("Merge this branch into main", "dev-workflows"),
+        ("Why does my container exit with code 137", "architecture-and-infra"),
+    ],
+)
+def test_the_routing_hint_names_the_owning_hub(prompt, hub, tmp_path, monkeypatch):
+    monkeypatch.setenv("MYCLAUDE_HINT_DIR", str(tmp_path))
+    assert f"dev-suite:{hub}" in hook_context(run_hook("user_prompt_submit.py", {"prompt": prompt, "session_id": "s"}))

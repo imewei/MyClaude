@@ -11,7 +11,7 @@ description: Reference patterns for multi-dimensional validation including OWASP
 For multi-dimensional validation, security scanning, and deployment readiness checks, delegate to:
 
 - **`quality-specialist`**: Enforces coding standards, security audits (OWASP Top 10), and comprehensive quality gates.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/quality-specialist.md`
+  - *Location*: `../../agents/quality-specialist.md`
 
 Systematic validation across 10 critical dimensions before production deployment.
 
@@ -46,13 +46,15 @@ ruff check . && ruff format --check . && mypy .
 
 ### Security Scanner
 
+- [owasp-top-10.md](references/owasp-top-10.md): read when a review or scan must cover the OWASP Top 10 (2025), with the check or manual question per category.
+
 ```bash
 # Dependency vulnerabilities (npm audit / cargo audit for other stacks)
 pip-audit
 # SAST
-bandit -r src/        # or: semgrep --config auto
+bandit -r src/        # or: semgrep scan --metrics=off --config p/default --error
 # Secret detection
-gitleaks detect --redact  # scans git history; add --no-git for the working tree only
+gitleaks git --redact  # scans git history; use `gitleaks dir . --redact` for the working tree only
 ```
 
 ### Test Runner
@@ -166,8 +168,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: pip install -e . ruff mypy pytest pytest-cov
       - run: ruff check . && mypy . && pytest --cov --cov-fail-under=80
@@ -186,7 +188,7 @@ pytest || { echo "Validation failed"; exit 1; }
 
 ## Reference Topics
 
-No bundled reference files; use the checklists above and the project's own docs.
+OWASP is covered in [owasp-top-10.md](references/owasp-top-10.md). For the other topics use the checklists above and the project's own docs.
 
 | Topic | When to Consult |
 |-------|-----------------|

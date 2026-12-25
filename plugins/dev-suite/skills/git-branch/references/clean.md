@@ -19,7 +19,11 @@ Identify and remove branches that are already merged or have gone stale, without
 2. **Identify candidates:**
    - Merged: fully merged into `--base` (`git branch --merged <base>`, excluding `--base` itself).
    - Stale (only if `--stale <days>` given): last commit older than N days.
-   - Exclude any branch matching the protected-branch list, regardless of merge/stale status.
+   - A stale branch that is not merged is listed as **unmerged** with its commit count, and is deleted only with `--force-unmerged`.
+   - With `--remote`, judge the remote ref by itself: it can hold commits the local branch lacks. It counts as merged only if
+     `git merge-base --is-ancestor origin/<branch> origin/<base>` succeeds.
+   - Exclude the current branch, any branch checked out in a worktree (`git worktree list`), and any branch matching the
+     protected-branch list, regardless of merge/stale status.
 3. **Report preview:**
    ```markdown
    ## Branches to delete
@@ -35,7 +39,9 @@ Identify and remove branches that are already merged or have gone stale, without
 5. **Execute:**
    ```bash
    git branch -d <branch>                    # local
-   git push origin --delete <branch>         # remote, if --remote
+   # remote, if --remote: only a merged tip (or --force-unmerged), and only if it still is the previewed commit
+   git ls-remote origin refs/heads/<branch>  # compare with the previewed SHA; skip the branch if it moved
+   git push origin --delete <branch>
    git branch -D <branch>                    # unmerged, if --force-unmerged
    ```
    Track and report any deletion failures.

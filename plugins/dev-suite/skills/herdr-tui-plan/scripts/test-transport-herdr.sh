@@ -53,6 +53,7 @@ REC=$T/repo/.git/herdr-flow-panes
 
 # --- runtime gate -------------------------------------------------------------------------------------------
 f init p --mode plan --reviewers codex,agy,omp "$T/repo"; R=$HERDR_FLOW_ROOT/p; f worktree p; W=$T/repo/.claude/worktrees/plan-p
+ok "the run records its lead pane for the Stop hook" '[ "$(state .owner p)" = lead1 ]'
 commit "$W" docs/superpowers/specs/x-design.md "spec" "docs: spec"; commit "$W" docs/superpowers/plans/x.md "plan" "docs: plan"
 f round p plan; ok "the TUI transport is picked up beside the engine" '[ $rc = 0 ] && [ "$(cat $T/out)" = "codex + agy + omp" ]'
 HC_TERMINAL_ID=t1 f dispatch p; ok "refuses when HC_TERMINAL_ID is set (that is the GUI)" '[ $rc = 1 ] && grep -q "not inside Herdr TUI" $T/err && [ ! -e $FAKE/herdr.args ]'

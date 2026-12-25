@@ -1,10 +1,9 @@
 ---
 name: type-design-analyzer
-description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, evaluating whether new or changed types make illegal states harder to represent. Typical triggers include a new domain type or interface added in the diff, an invariant checked at runtime instead of enforced by the type system, and public types that leak internal representation. See "When to invoke" in the agent body for worked scenarios.
+description: Use this agent only as one of /review-pr's six fan-out passes, never standalone, for whether new or changed types in a PR make illegal states hard to represent.
 model: sonnet
 color: yellow
 effort: medium
-memory: project
 maxTurns: 15
 background: true
 tools: Read, Grep, Glob
