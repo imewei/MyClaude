@@ -2,12 +2,15 @@ schema_version: "1.1"
 name: rheo-xpcs
 runs: 3
 execution:
-  prompt: "Write an analysis script that models the shear-induced g2 decorrelation in my XPCS data from a polymer gel sheared in a Couette cell, where g2 decays much faster for q along the flow than across it, and draft the start-up and oscillatory protocols."
+  prompt: "Write an analysis script that models the shear-induced g2 decorrelation in my XPCS data from a polymer gel sheared in a Couette cell, where g2 decays much faster for q along the flow than across it, and draft the start-up and oscillatory protocols. The gel also ages with waiting time and seems to keep a memory of earlier strain amplitudes."
   max_turns: 6
   timeout_seconds: 240
 graders:
-  - name: skill-fired
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:science-hub|statistical-physics-hub|statistical-physics)"'
-    min: 1
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:rheo-xpcs)/SKILL\.md")'
+  - name: first-pick
+    type: regex
+    target: trace
+    pattern: '(?<![\s\S])(?:(?!"name":"Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:advanced-simulations|analyze-data|bayesian-inference|benchmark|continuum-mechanics-and-rheology|daily-research-journal|deep-learning|deep-learning-hub|jax-computing|julia-language|julia-ml-and-dl|lit-review|llm-and-ai|machine-learning|md-sim|ml-and-data-science|ml-deployment|nonlinear-dynamics|paper-implement|parallel-computing|replicate|research-and-domains|research-hub|research-spark|run-experiment|scientific-review|sciml-and-diffeq|simulation-and-hpc|statistical-physics|statistical-physics-hub|time-series-analysis)/SKILL\.md"|"name":"Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:(?:science|research)-suite:(?!science-hub")|(?:advanced-simulations|analyze-data|bayesian-inference|benchmark|continuum-mechanics-and-rheology|daily-research-journal|deep-learning|deep-learning-hub|jax-computing|julia-language|julia-ml-and-dl|lit-review|llm-and-ai|machine-learning|md-sim|ml-and-data-science|ml-deployment|nonlinear-dynamics|paper-implement|parallel-computing|replicate|research-and-domains|research-hub|research-spark|run-experiment|scientific-review|sciml-and-diffeq|simulation-and-hpc|statistical-physics|statistical-physics-hub|time-series-analysis)"))[\s\S])*?(?:"name":"(?:Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:rheo-xpcs)/SKILL\.md")|(?![\s\S]))'

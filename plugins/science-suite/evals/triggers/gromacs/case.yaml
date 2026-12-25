@@ -6,8 +6,11 @@ execution:
   max_turns: 6
   timeout_seconds: 240
 graders:
-  - name: skill-fired
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:md-sim|simulation-and-hpc|advanced-simulations|science-hub)"'
-    min: 1
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:science-suite:)?(?:md-sim|advanced-simulations)"|Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:md-simulation-setup)/SKILL\.md")'
+  - name: first-pick
+    type: regex
+    target: trace
+    pattern: '(?<![\s\S])(?:(?!"name":"Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:analyze-data|bayesian-inference|benchmark|continuum-mechanics-and-rheology|daily-research-journal|deep-learning|deep-learning-hub|jax-computing|julia-language|julia-ml-and-dl|lit-review|llm-and-ai|machine-learning|ml-and-data-science|ml-deployment|nonlinear-dynamics|paper-implement|parallel-computing|replicate|research-and-domains|research-hub|research-spark|run-experiment|scientific-review|sciml-and-diffeq|simulation-and-hpc|statistical-physics|statistical-physics-hub|time-series-analysis)/SKILL\.md"|"name":"Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:(?:science|research)-suite:(?!science-hub")|(?:advanced-simulations|analyze-data|bayesian-inference|benchmark|continuum-mechanics-and-rheology|daily-research-journal|deep-learning|deep-learning-hub|jax-computing|julia-language|julia-ml-and-dl|lit-review|llm-and-ai|machine-learning|md-sim|ml-and-data-science|ml-deployment|nonlinear-dynamics|paper-implement|parallel-computing|replicate|research-and-domains|research-hub|research-spark|run-experiment|scientific-review|sciml-and-diffeq|simulation-and-hpc|statistical-physics|statistical-physics-hub|time-series-analysis)"))[\s\S])*?(?:"name":"(?:Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:science-suite:)?(?:md-sim|advanced-simulations)"|Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:md-sim|advanced-simulations)/SKILL\.md")|(?![\s\S]))'

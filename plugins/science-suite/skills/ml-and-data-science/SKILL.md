@@ -1,6 +1,6 @@
 ---
 name: ml-and-data-science
-description: Meta-orchestrator for machine learning and data science. Routes to classical ML, data analysis, wrangling, statistics, visualization, curve fitting, and experiment tracking skills. Use when analyzing experimental data, wrangling datasets, running statistical tests, creating scientific visualizations, or storing and converting large N-dimensional array data (Zarr, HDF5 or NetCDF to cloud-native Zarr, chunking and sharding). For tabular classical-model training use machine-learning; for production ML deployment and serving, see the ml-deployment hub.
+description: "Use when analysing data: comparing groups and picking a statistical test, uncertainty and confidence intervals, cleaning and reshaping datasets, curve fitting, scientific plots, experiment tracking, or storing and converting large arrays (HDF5 or NetCDF to Zarr, chunking and sharding). For training a tabular classifier or regressor use machine-learning; for serving use ml-deployment."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -38,11 +38,6 @@ Inferential statistics: distributions, hypothesis tests, confidence intervals, a
 ### [Scientific Visualization](../scientific-visualization/SKILL.md)
 Publication-quality plots: matplotlib, seaborn, plotly, and domain-specific visualization patterns.
 
-### [JAX Optimization Pro](../jax-optimization-pro/SKILL.md)
-Non-linear least squares with Optimistix: curve fitting, residual analysis, parameter uncertainty.
-
-### [Parameter Identifiability](../parameter-identifiability/SKILL.md)
-Whether fitted relaxation, creep, aging or g2 parameters are determined by the data: Fisher information, profile likelihood, reparameterisation, prior-dominated posteriors.
 ### [Experiment Tracking](../experiment-tracking/SKILL.md)
 MLflow, Weights & Biases, DVC: logging metrics, artifacts, and reproducible experiment management.
 

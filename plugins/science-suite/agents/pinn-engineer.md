@@ -1,6 +1,6 @@
 ---
 name: pinn-engineer
-description: Use this agent for physics-informed machine learning. Typical triggers include physics-informed fits of relaxation and constitutive laws, building a PINN with NeuralPDE.jl or DeepXDE, enforcing boundary or conservation constraints in a loss, training neural operators such as FNO or DeepONet, and inverse PDE or parameter-identification problems.
+description: Use this agent when the task involves physics-informed machine learning. Typical triggers include physics-informed fits of relaxation and constitutive laws, building a PINN with NeuralPDE.jl or DeepXDE, enforcing boundary or conservation constraints in a loss, training neural operators such as FNO or DeepONet, and inverse PDE or parameter-identification problems. For constitutive fitting without a neural network use continuum-mechanics-engineer.
 model: sonnet
 color: cyan
 effort: high
@@ -71,10 +71,10 @@ Architecture selection and training loop go to `neural-network-master` and `jax-
 | Skill | When to Consult |
 |---|---|
 | `sciml-and-diffeq` | NeuralPDE.jl, ModelingToolkit PDE DSL, BPINN/BNNODE |
-| `deep-learning-hub` | Architecture selection for physics-constrained models |
+| `deep-learning` | Architecture selection for physics-constrained models |
 | `simulation-and-hpc` | Simulation constraints, force fields as loss terms |
 
-Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `sciml-and-diffeq`, `deep-learning-hub`, `simulation-and-hpc`.
+Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `sciml-and-diffeq`, `deep-learning`, `simulation-and-hpc`.
 
 ## Output Format
 

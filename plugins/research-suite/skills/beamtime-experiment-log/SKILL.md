@@ -15,7 +15,7 @@ A log is reanalysable when someone who was not at the run can rebuild, from the 
 | Plan the run: dose budget, controls, analysis plan, fallbacks | [experiment-designer](../experiment-designer/SKILL.md) |
 | Design the study: replicates, order, power, precision | [research-methodology](../research-methodology/SKILL.md) |
 | Report the finished run | [scientific-communication](../scientific-communication/SKILL.md) |
-| Physics of the analysis (scattering, XPCS, rheology) | science-suite hubs: `science-suite:statistical-physics` (SAXS/WAXS frames to I(q): then correlation-analysis, saxs-waxs-reduction), `science-suite:continuum-mechanics-and-rheology` |
+| Physics of the analysis (scattering, XPCS, rheology) | science-suite hubs: `science-suite:science-hub` (SAXS/WAXS frames to I(q): then correlation-analysis, saxs-waxs-reduction), `science-suite:continuum-mechanics-and-rheology` |
 
 The `research-practice` hub routes here.
 

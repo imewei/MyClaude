@@ -1,6 +1,6 @@
 ---
 name: nonlinear-dynamics-expert
-description: Use this agent for nonlinear dynamical systems analysis. Typical triggers include bifurcation and stability analysis, hysteresis and multistability (hysteron models, return-point memory), learning dynamics of coupled elements, Lyapunov spectra or attractor reconstruction, SINDy equation discovery, self-oscillating gels and autonomous soft materials, and oscillator networks, synchronization, chimera states, or pattern formation.
+description: Use this agent when the task involves nonlinear dynamical systems analysis. Typical triggers include bifurcation and stability analysis, hysteresis and multistability (hysteron models, return-point memory), learning dynamics of coupled elements, Lyapunov spectra or attractor reconstruction, SINDy equation discovery, self-oscillating gels and autonomous soft materials, and oscillator networks, synchronization, chimera states, or pattern formation. For aging theory use statistical-physicist.
 model: opus
 color: red
 effort: high

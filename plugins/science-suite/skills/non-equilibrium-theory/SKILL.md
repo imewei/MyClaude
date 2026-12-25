@@ -186,7 +186,7 @@ gives nonlinear response; both must agree as γ̇, γ₀ → 0.
 ## Composition with neighboring skills
 
 - Langevin ensembles, SDE numerics → `stochastic-dynamics`
-- Equilibrium stat-mech (ensembles, phase transitions, MC) → `statistical-physics`
+- Equilibrium stat-mech (ensembles, phase transitions, MC) → `equilibrium-statistical-mechanics`
 - Rare-event samplers (WESTPA, OPS, milestoning) → `rare-events-sampling`; production MD engines → `advanced-simulations`
 - Power-law tail fitting, SOC exponents → `extreme-value-statistics`
 - Active-matter entropy production → `active-matter`

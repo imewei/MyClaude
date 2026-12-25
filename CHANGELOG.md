@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+### Routing reorganisation
+- Removed `/science-suite:deep-learning-hub` and `/science-suite:statistical-physics-hub`; use `deep-learning` and `statistical-physics`, which now cover both (science-suite: 23 → 21 registered, 144 → 145 sub-skills).
+- Each shared sub-skill has one owning hub; other hubs point to it.
+- Skill and agent descriptions say when to use them instead of how they route, and the listed descriptions are shorter. Prompt hints send molecular-dynamics, cluster and measured-scattering requests to their new owners.
+- `science-hub`, `ml-deployment`, `advanced-simulations` and `simulation-and-hpc` tell the model to read the selected sub-skill before answering.
+- Trigger evals grade the first skill picked as well as the skill reached.
+
 ## v4.1.2 (2026-12-23)
 ### science-suite: JAX and Julia skill refresh
 - Five new sub-skills, one removed (140 → 144): new are `consensus-monte-carlo`, `julia-neural-operators`, `julia-nonlinear-linear-solvers`, `julia-scientific-data` and `pyside6-scientific-gui`.

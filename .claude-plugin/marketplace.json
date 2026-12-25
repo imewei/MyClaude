@@ -129,7 +129,6 @@
         "./skills/bayesian-inference",
         "./skills/continuum-mechanics-and-rheology",
         "./skills/deep-learning",
-        "./skills/deep-learning-hub",
         "./skills/jax-computing",
         "./skills/julia-language",
         "./skills/julia-ml-and-dl",
@@ -143,7 +142,6 @@
         "./skills/sciml-and-diffeq",
         "./skills/simulation-and-hpc",
         "./skills/statistical-physics",
-        "./skills/statistical-physics-hub",
         "./skills/time-series-analysis",
         "./skills/md-sim",
         "./skills/benchmark"

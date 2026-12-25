@@ -1,6 +1,6 @@
 ---
 name: research-expert
-description: Use this agent for research methodology, evidence synthesis, and scientific figures, covering literature reviews, experimental design and power analysis, systematic reviews (PRISMA) and meta-analysis (GRADE), statistical-rigor audits (p-hacking, HARKing, effect sizes), IMRaD structuring, publication-quality plots, and designs for history-dependent soft-matter experiments and in situ scattering run plans. Executable paper reproduction goes to /paper-implement or /replicate, refining the user's own rough idea to `research-spark-orchestrator`, and peer review of others' manuscripts to the `scientific-review` skill.
+description: Use this agent when the task involves research methodology, evidence synthesis, and scientific figures, covering literature reviews, experimental design and power analysis, systematic reviews (PRISMA) and meta-analysis (GRADE), statistical-rigor audits (p-hacking, HARKing, effect sizes), IMRaD structuring, publication-quality plots, and designs for history-dependent soft-matter experiments and in situ scattering run plans. Executable paper reproduction goes to /paper-implement or /replicate, refining the user's own rough idea to `research-spark-orchestrator`, and peer review of others' manuscripts to the `scientific-review` skill.
 model: opus
 color: blue
 effort: high
@@ -34,7 +34,7 @@ The user's program is adaptive soft-matter networks: polymer networks and nanoco
 - **In situ runs** need a dose budget with a repeated-exposure test, log-spaced kinetics sampling, an analysis plan fixed before the run, fallbacks and data management; XPCS needs stationarity checks.
 - **Relaxation and rheology:** linear-regime check first, time-temperature superposition only if tested, relaxation times with profile-likelihood or Bayesian intervals, stretched exponential against multi-mode chosen in advance.
 - **Code:** JAX-first (Optimistix, NumPyro with ArviZ, Diffrax, optax) or Julia SciML and Turing, with explicit seeds.
-- **Depth:** design notes are in `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/references/`. Physics sits in the science-suite hubs `statistical-physics-hub`, `continuum-mechanics-and-rheology` (specimens: polymer-network-synthesis), `bayesian-inference` and `statistical-physics` (then correlation-analysis, saxs-waxs-reduction): ask the parent session to load one or to dispatch `statistical-physicist` or `continuum-mechanics-engineer`.
+- **Depth:** design notes are in `${CLAUDE_PLUGIN_ROOT}/skills/experiment-designer/references/`. Physics sits in the science-suite hubs `statistical-physics`, `continuum-mechanics-and-rheology` (specimens: polymer-network-synthesis), `bayesian-inference` and `science-hub` (then correlation-analysis, saxs-waxs-reduction): ask the parent session to load one or to dispatch `statistical-physicist` or `continuum-mechanics-engineer`.
 
 ## Worked scenarios
 

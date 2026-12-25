@@ -51,10 +51,10 @@ Molecular Dynamics Campaign
 For MD simulation campaigns, combine ``@simulation-expert`` with ``@jax-pro``
 for differentiable physics.
 
-1. Set up force fields and initial configurations (hub: ``simulation-and-hpc`` → sub: ``md-simulation-setup``).
-2. Run production simulations (hub: ``simulation-and-hpc`` → sub: ``advanced-simulations``).
-3. Analyze trajectories: RDF, MSD, viscosity (hub: ``simulation-and-hpc`` → sub: ``trajectory-analysis``).
-4. Compute correlation functions (hub: ``correlation-analysis`` → sub: ``correlation-computational-methods``).
+1. Set up force fields and initial configurations (hub: ``advanced-simulations`` → sub: ``md-simulation-setup``).
+2. Run production simulations (``md-sim`` for one GROMACS or OpenMM run from a structure file, or JAX-MD for simple systems such as Lennard-Jones; hub ``advanced-simulations`` for LAMMPS, polymer networks, driven protocols and campaign design).
+3. Analyze trajectories: RDF, MSD, viscosity (hub: ``advanced-simulations`` → sub: ``trajectory-analysis``).
+4. Compute correlation functions: F(q,t) and stress autocorrelation from the trajectory (hub: ``advanced-simulations`` → sub: ``trajectory-analysis``); to implement a correlator itself (hub: ``science-hub`` → sub: ``correlation-analysis`` → ``correlation-computational-methods``).
 
 Research Paper Implementation
 -----------------------------
@@ -96,5 +96,5 @@ Related
 -------
 
 - :doc:`/suites/research-suite` — Full research-suite reference (2 agents, 3 workflow tracks)
-- :doc:`/suites/science-suite` — Full science-suite reference (21 hubs → 144 sub-skills)
+- :doc:`/suites/science-suite` — Full science-suite reference (19 hubs → 145 sub-skills)
 - :doc:`/glossary` — Hub Skill, Sub-Skill, and Routing Decision Tree definitions

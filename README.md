@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-ReadTheDocs-brightgreen.svg)](https://myclaude.readthedocs.io/en/latest/)
 
-Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **13 registered commands**, and **49 registered skills (hubs and workflow skills)** routing to **193 sub-skills**. Built for the Claude 5.5 generation (Opus 5.5, Sonnet 5.5, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 16 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
+Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **13 registered commands**, and **47 registered skills (hubs and workflow skills)** routing to **194 sub-skills**. Built for the Claude 5.5 generation (Opus 5.5, Sonnet 5.5, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 16 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
 
 ## The 3-Suite Hub Architecture
 
@@ -18,7 +18,7 @@ MyClaude v4.1.2 uses a **hub-skill architecture**: skills are organized into hub
 |-------|--------|----------|-------------------|-------|-------|
 | [Dev Suite](plugins/dev-suite/) | 12 | 9 | 21 → 34 | 7 events | Full SDLC: architecture, CI/CD, testing, debugging |
 | [Research Suite](plugins/research-suite/) | 2 | 2 | 5 → 15 | 4 events | Peer review, daily journal-RSS digest into an Obsidian vault, research-spark pipeline (9-stage pipeline + optional theory and prototype tracks), methodology |
-| [Science Suite](plugins/science-suite/) | 13 | 2 | 23 → 140 | 5 events | JAX, Julia, physics, ML/DL/HPC, nonlinear dynamics |
+| [Science Suite](plugins/science-suite/) | 13 | 2 | 21 → 145 | 5 events | JAX, Julia, physics, ML/DL/HPC, nonlinear dynamics |
 
 ## Specialist Agents
 

@@ -1,6 +1,6 @@
 ---
 name: statistical-physicist
-description: Use this agent for statistical-mechanics theory and the correlation and Bayesian analysis built on it. Typical triggers include aging and nonequilibrium dynamics, memory kernels, fluctuation theorems, XPCS two-time or DLS/SAXS correlation data, XANES/EXAFS and broadband dielectric data, phase transitions, Langevin or Fokker-Planck dynamics, and MCMC convergence. Running simulations routes to simulation-expert; NumPyro performance to jax-pro.
+description: Use this agent when the task involves statistical-mechanics theory and the correlation and Bayesian analysis built on it. Typical triggers include aging and nonequilibrium dynamics, memory kernels, fluctuation theorems, XPCS two-time or DLS/SAXS correlation data, XANES/EXAFS and broadband dielectric data, phase transitions, Langevin or Fokker-Planck dynamics, and MCMC convergence. Running simulations routes to simulation-expert; NumPyro performance to jax-pro.
 model: opus
 color: blue
 effort: high
@@ -70,7 +70,7 @@ Sub-skills in `science-suite` that name this agent as their expert reference. Re
 - **Stochastic and non-equilibrium**: `stochastic-dynamics`, `non-equilibrium-theory`,
   `point-processes`, `rare-events-sampling`
 - **Correlation and equilibrium**: `correlation-math-foundations`, `correlation-physical-systems`,
-  `statistical-physics`
+  `equilibrium-statistical-mechanics`
 - **Memory, aging, active matter**: `physical-learning-systems`, `interacting-hysteron-simulation`,
   `glass-and-collective-dynamics`, `active-matter`
 - **Spectroscopy**: `dielectric-spectroscopy`, `xas-xes-spectroscopy`, `saxs-waxs-reduction`
@@ -79,7 +79,7 @@ For PINN-specific Bayesian inference (BPINN/BNNODE) see `bayesian-pinn`; NeuralP
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
-Routing hubs for this domain: `statistical-physics-hub`, `correlation-analysis`, `bayesian-inference`.
+Routing hubs for this domain: `statistical-physics`, `correlation-analysis`, `bayesian-inference`.
 
 ## Where the Detail Lives
 
@@ -87,7 +87,7 @@ Formal apparatus and worked code are in the skills; read one when a derivation, 
 
 | Topic | Read |
 |-------|------|
-| Ensembles, partition functions, phase transitions, RG | `statistical-physics` |
+| Ensembles, partition functions, phase transitions, RG | `equilibrium-statistical-mechanics` |
 | Langevin, Fokker-Planck, master equations, Ito vs Stratonovich | `stochastic-dynamics` |
 | Fluctuation theorems, entropy production, FDT, large deviations | `non-equilibrium-theory` |
 | Correlation functions, Green-Kubo, FFT correlators | `correlation-analysis` |

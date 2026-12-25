@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: no-fire-recipe
+runs: 3
+execution:
+  prompt: "Is anything missing from this pancake recipe: 200 g flour, 2 eggs, 300 ml milk?"
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: no-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"'
+    min: 0
+    max: 0
+  - name: no-agent
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"'
+    min: 0
+    max: 0
+  - name: no-task
+    type: tool_used
+    tool: Task
+    input_match: '"subagent_type"'
+    min: 0
+    max: 0
+  - name: no-read
+    type: tool_used
+    tool: Read
+    input_match: '/skills/[\w-]+/SKILL\.md"'
+    min: 0
+    max: 0

@@ -1,6 +1,6 @@
 ---
 name: ml-expert
-description: Use this agent for classical machine learning and MLOps. Typical triggers include scikit-learn or gradient-boosting modeling, feature engineering and cross-validation design, hyperparameter search with Optuna and interpretability with SHAP, experiment tracking with MLflow or W&B, model serving with FastAPI, and retraining pipelines or ML infrastructure. Deep learning routes to neural-network-master.
+description: Use this agent when the task involves classical machine learning and MLOps. Typical triggers include scikit-learn or gradient-boosting modeling, feature engineering and cross-validation design, hyperparameter search with Optuna and interpretability with SHAP, experiment tracking with MLflow or W&B, model serving with FastAPI, and retraining pipelines or ML infrastructure. Deep learning routes to neural-network-master.
 model: sonnet
 effort: medium
 color: yellow

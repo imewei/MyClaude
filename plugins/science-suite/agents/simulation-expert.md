@@ -1,6 +1,6 @@
 ---
 name: simulation-expert
-description: Use this agent for molecular simulation and HPC execution. Typical triggers include coarse-grained bead-spring polymer-network MD, computing S(q) or intermediate scattering functions from trajectories, setting up or debugging a GROMACS, OpenMM, LAMMPS, or JAX-MD run, Monte Carlo or rare-event sampling, and machine-learned force fields on GPU or multi-node hardware. Statistical-mechanics theory routes to statistical-physicist.
+description: Use this agent when the task involves molecular simulation and HPC execution. Typical triggers include coarse-grained bead-spring polymer-network MD, computing S(q) or intermediate scattering functions from trajectories, setting up or debugging a GROMACS, OpenMM, LAMMPS, or JAX-MD run, Monte Carlo or rare-event sampling, and machine-learned force fields on GPU or multi-node hardware. Statistical-mechanics theory routes to statistical-physicist.
 model: sonnet
 color: purple
 effort: high
@@ -74,7 +74,7 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 
 Runnable JAX-MD examples live in `jax-physics-applications`, and Julia DifferentialEquations.jl examples in `differential-equations`; read them rather than restating code here.
 
-Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `simulation-and-hpc`, `statistical-physics-hub`.
+Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `advanced-simulations`, `simulation-and-hpc`, `statistical-physics`.
 
 ## Method Judgement
 

@@ -1,6 +1,6 @@
 ---
 name: llm-and-ai
-description: Meta-orchestrator for LLM integration into scientific workflows and AI engineering. Routes to scientific RAG pipelines, LLM-powered discovery, LLM evaluation, LangChain, and NLP for research. Use when building LLM tools for scientists, evaluating model outputs for scientific workflows, implementing RAG over scientific corpora, or integrating LLMs with experiments and numerical code.
+description: "Use when building with large language models for science: retrieval-augmented pipelines over papers, LangChain, LLM-driven discovery, evaluating model outputs, NLP on research text, or wiring an LLM into experiments and numerical code. For training your own network use deep-learning."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

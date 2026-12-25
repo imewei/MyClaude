@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: agent-nonlinear-dynamics-expert
+runs: 3
+execution:
+  prompt: "Delegate this to the best specialist agent and report its answer. Do not work on it yourself or ask me for files first: compute the Lyapunov spectrum of a network of coupled oscillators."
+  max_turns: 6
+  timeout_seconds: 360
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:science-suite:)?(?:nonlinear-dynamics-expert)")'
+  - name: no-other-agent
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?(?:continuum-mechanics-engineer|jax-pro|julia-implementer|julia-ml-hpc|julia-pro|ml-expert|neural-network-master|pinn-engineer|python-pro|sci-workflow-engineer|simulation-expert|statistical-physicist)"'
+    min: 0
+    max: 0
+  - name: no-other-task
+    type: tool_used
+    tool: Task
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?(?:continuum-mechanics-engineer|jax-pro|julia-implementer|julia-ml-hpc|julia-pro|ml-expert|neural-network-master|pinn-engineer|python-pro|sci-workflow-engineer|simulation-expert|statistical-physicist)"'
+    min: 0
+    max: 0

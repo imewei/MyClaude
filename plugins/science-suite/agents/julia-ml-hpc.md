@@ -1,6 +1,6 @@
 ---
 name: julia-ml-hpc
-description: Use this agent for Julia machine learning and high-performance computing. Typical triggers include building Lux, Flux, or MLJ models, writing CUDA.jl or KernelAbstractions GPU kernels, scaling with MPI, Distributed, or SLURM, and graph neural networks with GNNLux. SciML and differential-equation work routes to julia-pro; package engineering to julia-implementer.
+description: Use this agent when the task involves Julia machine learning and high-performance computing. Typical triggers include building Lux, Flux, or MLJ models, writing CUDA.jl or KernelAbstractions GPU kernels, scaling with MPI, Distributed, or SLURM, and graph neural networks with GNNLux. SciML and differential-equation work routes to julia-pro; package engineering to julia-implementer.
 model: sonnet
 color: green
 effort: medium

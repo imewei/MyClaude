@@ -1,6 +1,6 @@
 ---
 name: sciml-and-diffeq
-description: Meta-orchestrator for Scientific Machine Learning and differential equations in Julia. Routes to SciML ecosystem, DiffEq solvers, ModelingToolkit, optimization, neural PDE, nonlinear and linear solvers, reaction networks, JuMP, SINDy equation discovery, bifurcation analysis, and Bayesian UDE skills. Use when solving ODEs or PDEs in Julia, choosing an SDE/DAE/DDE package, using ModelingToolkit, training universal or neural ODEs with adjoint sensitivities, fitting models with Optimization.jl, building neural PDEs, modeling chemical reactions, discovering equations from data, computing bifurcation diagrams, or fitting Bayesian neural ODEs.
+description: "Use when solving or fitting differential equations in Julia: ODE, SDE, DAE, DDE or PDE solves with DifferentialEquations.jl, ModelingToolkit, universal or neural ODEs with adjoint sensitivities, parameter estimation with Optimization.jl, NeuralPDE, large sparse nonlinear or linear solves, reaction networks or JuMP. For Bayesian UDEs use bayesian-inference, for bifurcation diagrams nonlinear-dynamics, for type stability or packaging julia-language."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -42,23 +42,11 @@ NeuralPDE.jl: physics-informed neural networks (PINNs) for PDEs (deterministic).
 ### [Nonlinear and Linear Solvers](../julia-nonlinear-linear-solvers/SKILL.md)
 NonlinearSolve.jl, LinearSolve.jl, Krylov methods and boundary-value problems.
 
-### [Bayesian PINN](../bayesian-pinn/SKILL.md)
-NeuralPDE.jl's BNNODE / BayesianPINN discretizers — credible intervals on PINN solutions via internal AdvancedHMC.
-
 ### [Catalyst Reactions](../catalyst-reactions/SKILL.md)
 Catalyst.jl: reaction network modeling, mass action kinetics, and stochastic simulations.
 
 ### [JuMP Optimization](../jump-optimization/SKILL.md)
 JuMP.jl: mathematical programming, LP/QP/MIP, and solver interfaces.
-
-### [Equation Discovery (SINDy)](../equation-discovery/SKILL.md)
-DataDrivenDiffEq.jl: sparse identification of nonlinear dynamics from time-series data.
-
-### [Bifurcation Analysis](../bifurcation-analysis/SKILL.md)
-Numerical continuation, branch tracking, and bifurcation diagrams for ODE/PDE systems.
-
-### [Bayesian UDE Workflow](../bayesian-ude-workflow/SKILL.md)
-End-to-end Bayesian Universal Differential Equations: hybrid physics + neural correction with posterior uncertainty.
 
 ## Routing Decision Tree
 

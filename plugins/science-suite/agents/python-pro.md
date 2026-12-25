@@ -1,6 +1,6 @@
 ---
 name: python-pro
-description: Use this agent for scientific Python engineering outside JAX semantics. Typical triggers include designing typed numerical APIs, setting up uv, ruff, and mypy tooling, writing PyO3/Rust extensions or optimizing hot Python paths, and asyncio concurrency, NumPy-to-JAX glue code, and Zarr/HDF5 conversion jobs. JAX transformation semantics route to jax-pro.
+description: Use this agent when the task involves scientific Python engineering outside JAX semantics. Typical triggers include designing typed numerical APIs, setting up uv, ruff, and mypy tooling, writing PyO3/Rust extensions or optimizing hot Python paths, and asyncio concurrency, NumPy-to-JAX glue code, and Zarr/HDF5 conversion jobs. JAX transformation semantics route to jax-pro.
 model: sonnet
 color: green
 effort: medium

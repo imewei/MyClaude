@@ -1,6 +1,6 @@
 # Prototype notes for soft-matter relaxation, memory and scattering models
 
-Applies `SKILL.md` to the research program: polymer networks, nanocomposites, glassy and aging dynamics, in situ scattering. Technical detail on the models is in the science-suite hubs (`science-suite:statistical-physics-hub`, `science-suite:continuum-mechanics-and-rheology`, `science-suite:bayesian-inference`); this file covers prototype conventions and known-limit checks only.
+Applies `SKILL.md` to the research program: polymer networks, nanocomposites, glassy and aging dynamics, in situ scattering. Technical detail on the models is in the science-suite hubs (`science-suite:statistical-physics`, `science-suite:continuum-mechanics-and-rheology`, `science-suite:bayesian-inference`); this file covers prototype conventions and known-limit checks only.
 
 Contents: 1 Stack and seeds; 2 Known limits for validation pass 1 and 2; 3 Runnable limit checks; 4 Relaxation fits with honest uncertainty; 5 Simple memory models; 6 Scattering simulation.
 

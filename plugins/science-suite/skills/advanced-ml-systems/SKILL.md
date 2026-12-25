@@ -14,8 +14,8 @@ Deep learning frameworks, distributed training, and production-ready optimizatio
 
 For advanced deep learning architectures, distributed training, and model optimization, delegate to the expert agent:
 
-- **`ml-expert`**: Unified specialist for Scientific ML, Deep Learning, and MLOps.
-  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/ml-expert.md`
+- **`neural-network-master`**: Deep learning architecture and training specialist.
+  - *Location*: `${CLAUDE_PLUGIN_ROOT}/agents/neural-network-master.md`
   - *Capabilities*: Distributed training (DDP/FSDP), custom architectures (Transformers/GNNs), and model optimization.
 
 ## Framework Selection

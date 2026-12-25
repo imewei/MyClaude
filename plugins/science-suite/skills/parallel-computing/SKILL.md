@@ -1,6 +1,6 @@
 ---
 name: parallel-computing
-description: Implement high-performance parallel computing across CPUs and GPUs using Python (CUDA/CuPy) and Julia (CUDA.jl/Distributed.jl). Design parallel strategies with MPI (distributed memory), OpenMP (shared memory), hybrid MPI+OpenMP, SLURM scheduling, Dask/Dagger.jl workflows, and load balancing. Master multi-threading, distributed systems, and kernel optimization. Use when the user needs to speed up scientific code, submit HPC cluster jobs, write CUDA kernels, parallelize loops, or scale computations across multiple nodes, even if they just say "this is too slow" or "how do I use the GPU." To measure where the time goes first use benchmark; for JIT or vmap speedups use jax-computing; for Julia type-stability or allocation fixes use julia-language.
+description: "Use when code must run in parallel or on a cluster: SLURM job scripts, MPI launches, OpenMP or multi-threading, hybrid MPI+OpenMP, CUDA or CuPy kernels, Dask or Dagger.jl workflows, load balancing, or scaling across nodes (\"this is too slow\", \"how do I use the GPU\"). To measure where time goes first use benchmark; for jit or vmap speedups use jax-computing; for Julia type stability use julia-language."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -31,14 +31,8 @@ For high-performance computing, GPU optimization, and distributed systems, deleg
 
 ## Core Skills
 
-### [Ecosystem Selection](../ecosystem-selection/SKILL.md)
-Selection criteria for parallel computing frameworks (Python vs Julia).
-
 ### [GPU Acceleration](../gpu-acceleration/SKILL.md)
 Native GPU computing using CUDA, CuPy, and CUDA.jl.
-
-### [Numerical Methods Implementation](../numerical-methods-implementation/SKILL.md)
-High-performance solvers for ODEs, PDEs, and linear systems.
 
 ## Routing Decision Tree
 

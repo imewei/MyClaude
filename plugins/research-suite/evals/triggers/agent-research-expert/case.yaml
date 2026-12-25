@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: agent-research-expert
+runs: 3
+execution:
+  prompt: "Delegate this to the best specialist agent and report its answer. Do not work on it yourself or ask me for files first: do a power analysis for a two-factor gel experiment before we collect data."
+  max_turns: 6
+  timeout_seconds: 360
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:(?:Agent|Task)","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"subagent_type":"(?:research-suite:)?(?:research-expert)")'
+  - name: no-other-agent
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?(?:research-spark-orchestrator)"'
+    min: 0
+    max: 0
+  - name: no-other-task
+    type: tool_used
+    tool: Task
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?(?:research-spark-orchestrator)"'
+    min: 0
+    max: 0

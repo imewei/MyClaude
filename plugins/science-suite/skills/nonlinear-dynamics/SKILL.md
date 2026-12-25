@@ -1,6 +1,6 @@
 ---
 name: nonlinear-dynamics
-description: Meta-orchestrator for nonlinear dynamics analysis. Routes to bifurcation analysis, chaos/attractors, network dynamics (including adaptive networks), pattern formation, and equation discovery (SINDy). Holds the model catalogue for history-dependent dynamics (hysteresis, return-point memory, internal-variable aging and Kovacs models, delay and fractional memory). Use when analyzing dynamical systems, Lyapunov exponents, attractors, coupled oscillators, multistability, dynamical models of memory and history dependence, or governing-equation discovery from data. Viscoelastic fits go to continuum-mechanics-and-rheology, memory-formation protocols and physical-learning rules to statistical-physics-hub, parameter posteriors to bayesian-inference.
+description: "Use when analysing a dynamical system: bifurcation diagrams, period doubling, chaos, Lyapunov exponents and attractors, coupled oscillators and synchronization, pattern formation, multistability and hysteron models, internal-variable, delay or fractional-memory models of history dependence (Kovacs, Prony), or discovering equations from data (SINDy). Viscoelastic fits go to continuum-mechanics-and-rheology, memory-formation protocols to statistical-physics."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -44,9 +44,6 @@ Neighbours for stress closures, relaxation fits and training protocols: `science
 
 ### [JAX-Julia Interop](../jax-julia-interop/SKILL.md)
 Cross-language workflows for hybrid analysis pipelines. Use when a problem benefits from both Julia's symbolic tools and JAX's GPU acceleration.
-
-### [Bayesian UDE Workflow](../bayesian-ude-workflow/SKILL.md)
-Hybrid physics + neural-network ODEs with posterior uncertainty. A UDE is a dynamical-systems technique as much as a SciML technique — reach for this when the goal is to *identify* the unknown part of a dynamical system from data while retaining known physics.
 
 ## History-Dependent Dynamics (models with memory)
 

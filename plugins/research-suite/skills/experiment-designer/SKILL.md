@@ -84,7 +84,7 @@ For memory, aging, training, physical-learning or in situ synchrotron claims, or
 - `references/history-dependent-design.md`: memory and learning claims, order and reset, replicates, drift and aging controls. Open when the study writes or reads a history.
 - `references/in-situ-run-plan.md`: dose budget, kinetics sampling, frozen analysis plan, fallbacks, data management, XPCS checks. Open when the plan uses beamtime; keep the run log with `../beamtime-experiment-log/SKILL.md`.
 - `references/precision-planning.md`: runnable simulation of the interval on a relaxation time or exponent, and the number of specimens. Open at the power-analysis step.
-- Technical depth: `science-suite:statistical-physics-hub`, `science-suite:continuum-mechanics-and-rheology` (then polymer-network-synthesis to specify and verify the specimens), `science-suite:statistical-physics` (then correlation-analysis, saxs-waxs-reduction for q-window and reduction).
+- Technical depth: `science-suite:statistical-physics`, `science-suite:continuum-mechanics-and-rheology` (then polymer-network-synthesis to specify and verify the specimens), `science-suite:science-hub` (then correlation-analysis, saxs-waxs-reduction for q-window and reduction).
 
 ## Failure modes
 

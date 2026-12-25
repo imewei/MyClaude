@@ -98,7 +98,7 @@ What is the task category?
 
 ## Worked domain notes: soft matter and history-dependent materials
 
-For polymer-network, nanocomposite, memory, aging, physical-learning, rheology and in situ scattering questions, `references/soft-matter-routing.md` maps each request to the skill and the note that hold the detail, and to the science-suite hub for the physics (`science-suite:statistical-physics-hub`, `science-suite:statistical-physics`, `science-suite:continuum-mechanics-and-rheology`, `science-suite:bayesian-inference`). In this domain the specimen is the unit of replication, protocol order is a confound, and memory and learning claims need a read-out and controls that are separate from the training protocol.
+For polymer-network, nanocomposite, memory, aging, physical-learning, rheology and in situ scattering questions, `references/soft-matter-routing.md` maps each request to the skill and the note that hold the detail, and to the science-suite hub for the physics (`science-suite:statistical-physics`, `science-suite:continuum-mechanics-and-rheology`, `science-suite:bayesian-inference`). In this domain the specimen is the unit of replication, protocol order is a confound, and memory and learning claims need a read-out and controls that are separate from the training protocol.
 
 ## Checklist
 

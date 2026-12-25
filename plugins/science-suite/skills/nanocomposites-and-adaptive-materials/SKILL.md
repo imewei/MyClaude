@@ -33,7 +33,7 @@ Both are mean-field approximations — they assume filler is well-dispersed. Nei
 
 Near a critical filler volume fraction (the percolation threshold `φc`), a filler cluster first spans the sample (other clusters can remain disconnected), causing a sharp (often orders-of-magnitude) jump in properties governed by connectivity — most dramatically electrical/thermal conductivity, but also a stiffness upturn beyond what Halpin-Tsai/Mori-Tanaka predict.
 
-**Do not derive percolation theory (critical exponents, universality class, lattice vs. continuum percolation) here** — cross-reference `science-suite:statistical-physics-hub`'s percolation/collective-phenomena content (see `glass-and-collective-dynamics`) for that derivation. This skill's job is applying the percolation threshold as an input to composite property prediction, not deriving it from first principles.
+**Do not derive percolation theory (critical exponents, universality class, lattice vs. continuum percolation) here** — cross-reference `science-suite:statistical-physics`'s percolation/collective-phenomena content (see `glass-and-collective-dynamics`) for that derivation. This skill's job is applying the percolation threshold as an input to composite property prediction, not deriving it from first principles.
 
 ## Filler Network & Bound Layer
 
@@ -86,7 +86,7 @@ Thixotropy: an empirical form is `dλ/dt = (1 − λ)/τ_form − k_b |γ̇| λ`
 
 1. Determine filler volume fraction, aspect ratio, and whether the system is below or near the percolation threshold.
 2. Below threshold: apply Halpin-Tsai (fitted `ζ`) or Mori-Tanaka (known inclusion shape) for modulus prediction, with `φ_eff` if a bound layer is established.
-3. Near/above threshold: flag the effective-medium prediction as unreliable and fit the connectivity-driven property to measured data (e.g., conductivity σ ∝ (φ − φc)^t above φc). `statistical-physics-hub` supplies threshold theory only, not a composite property model.
+3. Near/above threshold: flag the effective-medium prediction as unreliable and fit the connectivity-driven property to measured data (e.g., conductivity σ ∝ (φ − φc)^t above φc). `statistical-physics` supplies threshold theory only, not a composite property model.
 4. For adaptive/self-healing systems, decompose into transient-network matrix + filler reinforcement per the composition approach above.
 5. For history effects, precondition, then separate Payne (amplitude sweeps, up and down) from Mullins (stretch to rising maxima); pair with in situ SAXS at equal stretch.
 
@@ -100,4 +100,4 @@ Conflating Payne and Mullins; measuring Payne before preconditioning; applying e
 
 ## Delegation
 
-For percolation-threshold statistical mechanics, delegate to `statistical-physicist` via `science-suite:statistical-physics-hub`. For the matrix's own transient-network rheology, see `science-suite:transient-networks-and-can`. For constitutive fits of Mullins-type damage and hyperelastic response, see `science-suite:constitutive-equations`. For detector images to `I(q)`, anisotropy and form/structure-factor fits, [saxs-waxs-reduction](../saxs-waxs-reduction/SKILL.md); for GISAXS fits, [gisaxs-dwba-fitting](../gisaxs-dwba-fitting/SKILL.md); for XPCS, `science-suite:correlation-experimental-data`. For matrix chemistry and grafted nanoparticles, [polymer-network-synthesis](../polymer-network-synthesis/SKILL.md).
+For percolation-threshold statistical mechanics, delegate to `statistical-physicist` via `science-suite:statistical-physics`. For the matrix's own transient-network rheology, see `science-suite:transient-networks-and-can`. For constitutive fits of Mullins-type damage and hyperelastic response, see `science-suite:constitutive-equations`. For detector images to `I(q)`, anisotropy and form/structure-factor fits, [saxs-waxs-reduction](../saxs-waxs-reduction/SKILL.md); for GISAXS fits, [gisaxs-dwba-fitting](../gisaxs-dwba-fitting/SKILL.md); for XPCS, `science-suite:correlation-experimental-data`. For matrix chemistry and grafted nanoparticles, [polymer-network-synthesis](../polymer-network-synthesis/SKILL.md).

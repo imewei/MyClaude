@@ -98,7 +98,7 @@ Systematic approach to translating papers into working code.
 
 ## Worked domain notes: soft-matter papers
 
-Papers on polymer networks, nanocomposites, rheology, relaxation, memory and aging, soft-matter simulation and in situ scattering often leave out the conventions and protocol details that decide the number you reproduce: `omega` against `f`, the `q` definition and its units, whether a quoted relaxation time refers to `g1` or `g2 - 1` (a factor `2**(1/alpha)`), WLF constants and their reference temperature, thermal and mechanical history, the zero of age, specimen preparation, and reduced units in simulations. `references/soft-matter-papers.md` lists these, a tested check for two common conversions, and how to set tolerances and log assumed values. Technical depth: `science-suite:continuum-mechanics-and-rheology`, `science-suite:statistical-physics-hub`.
+Papers on polymer networks, nanocomposites, rheology, relaxation, memory and aging, soft-matter simulation and in situ scattering often leave out the conventions and protocol details that decide the number you reproduce: `omega` against `f`, the `q` definition and its units, whether a quoted relaxation time refers to `g1` or `g2 - 1` (a factor `2**(1/alpha)`), WLF constants and their reference temperature, thermal and mechanical history, the zero of age, specimen preparation, and reduced units in simulations. `references/soft-matter-papers.md` lists these, a tested check for two common conversions, and how to set tolerances and log assumed values. Technical depth: `science-suite:continuum-mechanics-and-rheology`, `science-suite:statistical-physics`.
 
 ## Related skills
 

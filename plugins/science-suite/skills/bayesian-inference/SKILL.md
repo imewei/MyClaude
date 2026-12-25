@@ -1,6 +1,6 @@
 ---
 name: bayesian-inference
-description: Meta-orchestrator for Bayesian inference and probabilistic programming. Routes to NumPyro, Turing.jl, Pigeons parallel tempering, consensus Monte Carlo (data sharding), Bayesian UDE, Bayesian SINDy, Bayesian PINN, point-process / Hawkes, variational inference, and MCMC diagnostics skills. Holds the recipe for relaxation and kinetics parameters (positive time constants, stretched vs multi-mode fits, label switching, least-squares warm start). Use when building probabilistic models, choosing priors, sampling multimodal posteriors, fitting Bayesian neural ODEs or PINNs, credible intervals on discovered equations, relaxation-time fits, or diagnosing convergence (R-hat, ESS, BFMI, divergences). For JIT or transformation problems inside a model use jax-computing.
+description: "Use when a task needs Bayesian inference or asks whether fitted parameters are determined by the data: huge covariance or correlated parameters, profile likelihood, Fisher information, identifiability; NumPyro or Turing.jl models, priors, NUTS divergences, R-hat, ESS, BFMI, multimodal posteriors (Pigeons), consensus Monte Carlo, variational inference, Hawkes and point processes, Bayesian UDE, SINDy or PINN, and Bayesian relaxation-time or spectrum fits. For JIT or vmap problems inside a model use jax-computing."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

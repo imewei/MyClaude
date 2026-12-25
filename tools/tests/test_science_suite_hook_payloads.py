@@ -31,6 +31,7 @@ def run_hook(script: str, payload: dict, cwd: Path | None = None) -> dict:
         check=False,
     )
     assert result.stdout, f"{script} produced no stdout (stderr: {result.stderr})"
+    assert "hook error" not in result.stderr, result.stderr
     return json.loads(result.stdout)
 
 
@@ -73,9 +74,49 @@ class TestUserPromptSubmit:
     def test_silent_on_unrelated_or_command_prompts(self, prompt):
         assert run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}) == {}
 
+    def test_two_time_theory_is_not_measured_data(self):
+        payload = {**self.PAYLOAD, "prompt": "derive the two-time covariance of an Ornstein-Uhlenbeck process"}
+        assert "science-hub" not in hook_context(run_hook("user_prompt_submit.py", payload)).split("before")[0]
+
+    def test_a_craft_stencil_gets_no_simulation_hint(self):
+        payload = {**self.PAYLOAD, "prompt": "use a stencil to decorate a cake"}
+        assert "simulation-and-hpc" not in hook_context(run_hook("user_prompt_submit.py", payload))
+
+    def test_personally_identifiable_information_is_not_bayesian(self):
+        payload = {**self.PAYLOAD, "prompt": "remove personally identifiable information from these records"}
+        assert "bayesian-inference" not in hook_context(run_hook("user_prompt_submit.py", payload))
+
+    @pytest.mark.parametrize(
+        ("prompt", "hub"),
+        [
+            ("denoise this GPS trajectory with a low-pass filter", "advanced-simulations"),
+            ("remove identifiable information from these records", "bayesian-inference"),
+            ("redact identifiable model numbers from these invoices", "bayesian-inference"),
+            ("update the model to redact personally identifiable information", "bayesian-inference"),
+            ("make the parameters of the API easily identifiable", "bayesian-inference"),
+            ("assess re-identifiability of these anonymized records", "bayesian-inference"),
+            ("review the identifiability of people in this survey", "bayesian-inference"),
+            ("redact personally-identifiable parameters from these logs", "bayesian-inference"),
+            ("plot the radial distribution of galaxies around the cluster center", "advanced-simulations"),
+            ("summarize this GPS trajectory analysis", "advanced-simulations"),
+            ("make this outfit easily identifiable from a distance", "bayesian-inference"),
+        ],
+    )
+    def test_everyday_words_get_no_science_hint(self, prompt, hub):
+        out = run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt})
+        assert hub not in hook_context(out).split("before")[0]
+
+    def test_finite_volume_gets_no_simulation_hint(self):
+        payload = {**self.PAYLOAD, "prompt": "explain a finite-volume discretization"}
+        assert "simulation-and-hpc" not in hook_context(run_hook("user_prompt_submit.py", payload))
+
+    def test_oscillatory_shear_is_not_an_oscillator_problem(self):
+        payload = {**self.PAYLOAD, "prompt": "draft the oscillatory shear protocol"}
+        assert "nonlinear-dynamics" not in hook_context(run_hook("user_prompt_submit.py", payload))
+
     def test_hint_is_not_repeated_in_the_same_session(self):
         payload = {**self.PAYLOAD, "prompt": "train a transformer with pytorch"}
-        assert "science-suite:deep-learning-hub" in hook_context(run_hook("user_prompt_submit.py", payload))
+        assert "science-suite:deep-learning." in hook_context(run_hook("user_prompt_submit.py", payload))
         assert hook_context(run_hook("user_prompt_submit.py", payload)) == ""
 
     @pytest.mark.parametrize(
@@ -85,8 +126,33 @@ class TestUserPromptSubmit:
             ("fit broadband dielectric spectroscopy loss peaks", "continuum-mechanics-and-rheology"),
             ("reduce my 2D SAXS images to I(q)", "science-hub"),
             ("fit EXAFS data for a Zn crosslinked sample", "research-and-domains"),
-            ("design a liquid crystal elastomer actuator", "statistical-physics-hub"),
-            ("model a self-oscillating BZ gel", "statistical-physics-hub"),
+            ("design a liquid crystal elastomer actuator", "statistical-physics"),
+            ("model a self-oscillating BZ gel", "statistical-physics"),
+            ("set up a LAMMPS bead-spring network run", "advanced-simulations"),
+            ("write the SLURM and MPI launch script", "parallel-computing"),
+            ("analyze the XPCS two-time correlation map", "science-hub"),
+            ("export the classifier to ONNX and quantize it", "ml-deployment"),
+            ("finite-difference solver for the 2D heat equation", "simulation-and-hpc"),
+            ("are these fit parameters identifiable from the profile likelihood", "bayesian-inference"),
+            ("discover the governing equations with SINDy", "nonlinear-dynamics"),
+            ("design an LQR controller", "simulation-and-hpc"),
+            ("show the two-time correlation map from the beamline", "science-hub"),
+            ("run a GROMACS molecular dynamics equilibration", "advanced-simulations"),
+            ("analyze the MD trajectory", "advanced-simulations"),
+            ("parametrize a force field", "advanced-simulations"),
+            ("start a HOOMD run", "advanced-simulations"),
+            ("port this kernel to CUDA", "parallel-computing"),
+            ("fit my DLS autocorrelation", "science-hub"),
+            ("compute the Fisher information matrix", "bayesian-inference"),
+            ("couple two nonlinear oscillators", "nonlinear-dynamics"),
+            ("check the convergence order of my scheme", "simulation-and-hpc"),
+            ("tune a PID control loop", "simulation-and-hpc"),
+            ("compute the RDF from my simulation trajectory", "advanced-simulations"),
+            ("use MDAnalysis to compute the radial distribution function", "advanced-simulations"),
+            ("unwrap the coordinates in traj.xtc", "advanced-simulations"),
+            ("is this model structurally identifiable", "bayesian-inference"),
+            ("check the parameter identifiability of this fit", "bayesian-inference"),
+            ("analyze the onset of an oscillatory instability in reaction-diffusion", "nonlinear-dynamics"),
         ],
     )
     def test_soft_matter_topics_hint_their_hub(self, prompt, hub):
@@ -115,7 +181,9 @@ class TestUserPromptSubmit:
         plugin = _json.loads((HOOKS_DIR.parent / ".claude-plugin" / "plugin.json").read_text())
         registered = {s.rsplit("/", 1)[-1] for s in plugin["skills"]}
         source = (HOOKS_DIR / "user_prompt_submit.py").read_text()
-        hubs = set(re.findall(r'^    "([a-z0-9-]+)": r"', source, re.MULTILINE))
+        hubs = set(re.findall(r'^    "([a-z0-9-]+)":\s*r"', source, re.MULTILINE))
+        hubs |= set(re.findall(r'^FALLBACK = "([a-z0-9-]+)"', source, re.MULTILINE))
+        assert {"sciml-and-diffeq", "science-hub"} <= hubs
         assert hubs and hubs <= registered, f"unregistered hubs in hook: {hubs - registered}"
 class TestPostToolUse:
     """PostToolUse must read tool_response and only flag numeric NaN/Inf."""

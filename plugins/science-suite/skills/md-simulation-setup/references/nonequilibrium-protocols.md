@@ -10,7 +10,7 @@ it is written and read in theory: `physical-learning-systems`; aging theory: `gl
 ## 1. Rules that apply to every protocol
 
 1. Define the starting state operationally: equilibrate until energy and pressure are stationary and a two-time
-   function does not depend on waiting time (`statistical-physics`). A starting state that is itself aging confounds every
+   function does not depend on waiting time (`equilibrium-statistical-mechanics`). A starting state that is itself aging confounds every
    later measurement.
 2. Replicas: run `N_rep` independent histories (new velocity seeds and thermostat seeds; independent network
    realizations if disorder matters). Error bars come from the spread over replicas, never from a single trajectory.

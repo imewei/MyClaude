@@ -67,7 +67,7 @@ Add the `## Weakest assumption` block, fill `templates/architecture_template.md`
 
 ## Worked domain notes
 
-For memory, history-dependent response, aging or physical-learning claims (adaptive soft matter, rheology, in situ scattering), read `references/memory-and-learning-claims.md` at Stage 6 or 7, before writing the central insight or choosing the claim type. It defines memory against aging, drift, fatigue and linear fading memory, lists the controls and nulls a claim must name, says what falsifies "the network learned", and gives two copy-ready claim blocks. Technical depth: invoke `science-suite:statistical-physics-hub` or `science-suite:continuum-mechanics-and-rheology`.
+For memory, history-dependent response, aging or physical-learning claims (adaptive soft matter, rheology, in situ scattering), read `references/memory-and-learning-claims.md` at Stage 6 or 7, before writing the central insight or choosing the claim type. It defines memory against aging, drift, fatigue and linear fading memory, lists the controls and nulls a claim must name, says what falsifies "the network learned", and gives two copy-ready claim blocks. Technical depth: invoke `science-suite:statistical-physics` or `science-suite:continuum-mechanics-and-rheology`.
 
 ## Files
 Under `${CLAUDE_PLUGIN_ROOT}/skills/falsifiable-claim/`: `templates/argument_template.md`, `templates/architecture_template.md`, `templates/claim_schema.md`, `templates/fermi_screen.md`; `scripts/claim_check.py`. `templates/falsifiability_checklist.md` (direct, achievable, pre-specified, distinguishing) is applied in Stage 8 to each hypothesis-type claim, not here.

@@ -1,6 +1,6 @@
 ---
 name: lit-review
-description: Structured literature review of a topic, covering search, claim extraction, synthesis and gap identification, with output as a summary, table or annotated bibliography. Use for "review the literature on X", "what does the literature say about X", "survey the field", "annotated bibliography on X", "scan the literature on physical learning in soft matter", "what is known about memory formation in polymer networks". For a novelty or prior-art check on the user's own idea use research-spark; to referee a manuscript use scientific-review.
+description: "Use when the user asks for a review of the literature on a topic: \"what does the literature say about X\", \"survey the field\", \"annotated bibliography on X\", \"scan the literature on physical learning in soft matter\", \"what is known about memory formation in polymer networks\". For a novelty check on the user's own idea use research-spark; to referee a manuscript use scientific-review."
 argument-hint: "[--topic \"query\"] [--scope narrow|broad] [--output summary|table|annotated-bib]"
 allowed-tools: ["Read", "Write", "WebSearch", "WebFetch"]
 ---

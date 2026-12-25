@@ -1,6 +1,6 @@
 ---
 name: ml-deployment
-description: Meta-orchestrator for ML model deployment and operations. Routes to model serving, optimization, production engineering, pipelines, DevOps infrastructure, and federated learning skills. Use when deploying ML models with FastAPI/TorchServe, optimizing with quantization/pruning, building production ML systems, building MLOps pipelines, or implementing federated learning.
+description: "Use when deploying or operating ML models: serving with FastAPI, TorchServe or Triton, quantization to INT8, pruning, ONNX or TensorRT export, production ML engineering (serialization, inference scaling, drift monitoring), MLOps pipelines (Airflow, Dagster) with automated training and retraining, Docker, Kubernetes or cloud infrastructure, or federated learning across data owners. To design or tune a model use deep-learning or machine-learning."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -8,6 +8,8 @@ description: Meta-orchestrator for ML model deployment and operations. Routes to
 > skills invoke normally. Load a sub-skill by reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
+
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
 
 # ML Deployment
 
@@ -25,7 +27,7 @@ Orchestrator for ML model deployment and MLOps. Routes problems to the appropria
 Serving infrastructure: FastAPI, TorchServe, Triton, BentoML, and REST/gRPC endpoints.
 
 ### [Model Optimization Deployment](../model-optimization-deployment/SKILL.md)
-Post-training inference optimization: quantization, pruning, ONNX export, TensorRT, and mobile deployment. For training-time scaling (distributed training, mixed precision), see the `deep-learning-hub`.
+Post-training inference optimization: quantization, pruning, ONNX export, TensorRT, and mobile deployment. For training-time scaling (distributed training, mixed precision), see the `deep-learning` hub.
 
 ### [ML Engineering Production](../ml-engineering-production/SKILL.md)
 Production ML engineering: type-safe code, testing, data pipelines, monitoring, and drift detection for maintainable ML systems.
@@ -50,10 +52,10 @@ What is the ML deployment task?
 +-- Reduce model size / latency for inference?
 |   --> science-suite:model-optimization-deployment
 |
-+-- Production ML code quality / monitoring / drift?
++-- Model serialization, inference scaling / high-performance inference, production ML code quality / monitoring / drift?
 |   --> science-suite:ml-engineering-production
 |
-+-- Automate training / retraining pipelines?
++-- Automate training / retraining pipelines, or make one reproducible?
 |   --> science-suite:ml-pipeline-workflow
 |
 +-- Container / Kubernetes / cloud infrastructure?
@@ -61,7 +63,7 @@ What is the ML deployment task?
 |
 +-- Federated / privacy-preserving training across separate data owners?
 |   --> science-suite:federated-learning
-|   (shared-data DDP/FSDP distributed training: deep-learning-hub)
+|   (shared-data DDP/FSDP distributed training: deep-learning)
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to ml-expert for open-ended triage, or clarify the
@@ -74,7 +76,7 @@ What is the ML deployment task?
 |------|-------|
 | REST/gRPC serving, Triton | `science-suite:model-deployment-serving` |
 | Quantization, ONNX, TensorRT | `science-suite:model-optimization-deployment` |
-| ML code quality, drift, monitoring | `science-suite:ml-engineering-production` |
+| Serialization, ML code quality, drift, monitoring | `science-suite:ml-engineering-production` |
 | Airflow, Prefect, retraining | `science-suite:ml-pipeline-workflow` |
 | Docker, K8s, GPU cloud | `science-suite:devops-ml-infrastructure` |
 | FedAvg, differential privacy | `science-suite:federated-learning` |

@@ -78,7 +78,7 @@ The prose companion the user re-reads to remember what the theory says; it point
 
 ## Worked domain notes
 
-For relaxation, aging, memory or learning claims in soft matter (polymer networks, rheology, XPCS), read `references/soft-matter-examples.md` at step 1: the equations and assumptions to state first, the limits to check, the dimensionless groups, and the prototype stack. Detail lives in the science suite: invoke `science-suite:continuum-mechanics-and-rheology`, `science-suite:statistical-physics-hub` or `science-suite:science-hub`.
+For relaxation, aging, memory or learning claims in soft matter (polymer networks, rheology, XPCS), read `references/soft-matter-examples.md` at step 1: the equations and assumptions to state first, the limits to check, the dimensionless groups, and the prototype stack. Detail lives in the science suite: invoke `science-suite:continuum-mechanics-and-rheology`, `science-suite:statistical-physics` or `science-suite:science-hub`.
 
 ## Templates and scripts
 

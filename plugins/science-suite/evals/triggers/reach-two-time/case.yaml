@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: reach-two-time
+runs: 3
+execution:
+  prompt: "Compute the two-time correlation from my XPCS speckle stack and correct for baseline drift."
+  max_turns: 6
+  timeout_seconds: 240
+graders:
+  - name: routed
+    type: regex
+    target: trace
+    pattern: '"name":"(?:Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:correlation-computational-methods)/SKILL\.md")'
+  - name: first-pick
+    type: regex
+    target: trace
+    pattern: '(?<![\s\S])(?:(?!"name":"Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:advanced-simulations|analyze-data|bayesian-inference|benchmark|continuum-mechanics-and-rheology|daily-research-journal|deep-learning|deep-learning-hub|jax-computing|julia-language|julia-ml-and-dl|lit-review|llm-and-ai|machine-learning|md-sim|ml-and-data-science|ml-deployment|nonlinear-dynamics|paper-implement|parallel-computing|replicate|research-and-domains|research-hub|research-spark|run-experiment|scientific-review|sciml-and-diffeq|simulation-and-hpc|statistical-physics|statistical-physics-hub|time-series-analysis)/SKILL\.md"|"name":"Skill","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"skill":"(?:(?:science|research)-suite:(?!science-hub")|(?:advanced-simulations|analyze-data|bayesian-inference|benchmark|continuum-mechanics-and-rheology|daily-research-journal|deep-learning|deep-learning-hub|jax-computing|julia-language|julia-ml-and-dl|lit-review|llm-and-ai|machine-learning|md-sim|ml-and-data-science|ml-deployment|nonlinear-dynamics|paper-implement|parallel-computing|replicate|research-and-domains|research-hub|research-spark|run-experiment|scientific-review|sciml-and-diffeq|simulation-and-hpc|statistical-physics|statistical-physics-hub|time-series-analysis)"))[\s\S])*?(?:"name":"(?:Read","input":\{(?:[^"{}\n]|"(?:[^"\\\n]|\\.)*")*?"file_path":"[^"\n]*/skills/(?:correlation-computational-methods)/SKILL\.md")|(?![\s\S]))'

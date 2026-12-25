@@ -1,13 +1,13 @@
 ---
 name: md-sim
-description: Set up and run one molecular dynamics simulation end to end, covering topology prep, force field selection, equilibration protocol and trajectory analysis. Use when the user wants a simulation actually executed from a structure file, e.g. "run MD on this PDB" or "equilibrate this protein". For reference guidance on force fields, multiscale methods or rare events use advanced-simulations; designing polymer-network or nonequilibrium runs (shear, LAOS, quench, aging, bond-swap) is also advanced-simulations, not this command.
+description: "Use when the user wants one molecular dynamics simulation actually executed from a structure file (\"run MD on this PDB\", \"equilibrate this protein\"): topology, force field, equilibration and trajectory checks. For study design, force-field theory or polymer-network and nonequilibrium runs (shear, LAOS, quench, aging, bond swap) use advanced-simulations."
 argument-hint: "[--engine gromacs|openmm|jax-md] [--system path/to/pdb] [--steps N]"
 allowed-tools: ["Read", "Write", "Bash", "Edit", "Glob"]
 ---
 
 # /md-sim — Molecular Dynamics Simulation
 
-Routes to `simulation-expert` via `science-suite:simulation-and-hpc` → `md-simulation-setup`.
+Routes to `simulation-expert` via `science-suite:advanced-simulations` → `md-simulation-setup`.
 That sub-skill is slash-only, so the Skill tool will not load it: for `gromacs` and `openmm` read
 `${CLAUDE_PLUGIN_ROOT}/skills/md-simulation-setup/SKILL.md`; for `jax-md` see Reference below.
 

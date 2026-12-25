@@ -1,6 +1,6 @@
 ---
 name: research-and-domains
-description: Meta-orchestrator for AI-research methods, scientific Python systems, and specialized domains outside the main JAX, Julia, ML, simulation, and research hubs. Routes to self-improving-AI surveys, DSPy scientific prompt programs, RLAIF training, Python systems engineering (uv packaging, PyO3/Rust extensions, type-driven design, asyncio, profiling, Hypothesis property-based tests, PySide6 scientific GUIs), and domain skills such as quantum computing, bioinformatics, computer vision, reinforcement learning, and symbolic math. Not for soft-matter memory or physical learning, scattering data, or rheology (reach those through science-hub); reinforcement learning here means software agents. For study design or literature synthesis use research-suite research-hub. Also X-ray absorption and emission spectroscopy (XANES, EXAFS, XES).
+description: "Use when the task is XANES, EXAFS or XES spectroscopy, quantum computing, bioinformatics, computer vision, software-agent reinforcement learning, symbolic math, Python systems work (uv packaging, PyO3/Rust extensions, type-driven design, asyncio, profiling, Hypothesis tests, PySide6 GUIs), or AI-research methods (self-improving AI, DSPy, RLAIF). Not for soft-matter memory, scattering data or rheology (use science-hub) or study design (research-suite research-hub)."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)
@@ -15,7 +15,7 @@ Orchestrator for scientific Python systems, AI-research methods, and specialized
 
 > **General research methodology has moved.** Study design, paper implementation, quality assessment, scientific writing (IMRaD), and evidence synthesis (PRISMA, meta-analysis, GRADE) now live behind the `research-hub` hub in `research-suite` (it loads `research-practice`). This hub retains AI-research methods (autonomous-agent research, scientific DSPy programs, RLAIF training) and Python/domain specializations that pair naturally with scientific computing.
 
-> **Soft-matter and materials questions are not routed here.** Memory formation, aging, physical learning, XPCS or in situ SAXS/GISAXS data, rheology, and coarse-grained network MD belong to `science-hub` targets (`statistical-physics-hub`, `correlation-analysis`, `continuum-mechanics-and-rheology`, `simulation-and-hpc`). Words such as "train", "learning", and "memory" in those prompts do not make them RL, DSPy, or RLAIF tasks.
+> **Soft-matter and materials questions are not routed here.** Memory formation, aging, physical learning, XPCS or in situ SAXS/GISAXS data, rheology, and coarse-grained network MD belong to `science-hub` targets (`statistical-physics`, `correlation-analysis`, `continuum-mechanics-and-rheology`, `advanced-simulations`). Words such as "train", "learning", and "memory" in those prompts do not make them RL, DSPy, or RLAIF tasks.
 
 ## Core Skills
 
@@ -44,7 +44,7 @@ Orchestrator for scientific Python systems, AI-research methods, and specialized
 What is the task category?
 |
 +-- Material that remembers or learns / scattering or rheology data / polymer-network simulation ("train a polymer network to remember a strain", "XPCS g2 vs waiting time")?
-|   --> (out of hub) science-suite:science-hub, then its statistical-physics-hub, correlation-analysis, continuum-mechanics-and-rheology, or simulation-and-hpc
+|   --> (out of hub) science-suite:science-hub, then its statistical-physics, correlation-analysis, continuum-mechanics-and-rheology, or advanced-simulations
 |
 +-- X-ray absorption or emission spectroscopy (XANES, EXAFS, XES)?
 |   --> science-suite:xas-xes-spectroscopy

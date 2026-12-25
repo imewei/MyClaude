@@ -1,6 +1,6 @@
 ---
 name: jax-pro
-description: Use this agent for JAX-specific numerical work in Python, including Flax and Equinox. Typical triggers include jit, vmap, pmap, and sharding questions, custom VJP/JVP or autodiff debugging, XLA/HLO performance analysis, and building with Optax, Diffrax, Pallas, or NumPyro. Delegates molecular dynamics, bifurcation analysis, general Bayesian workflow, and productionization to peer agents.
+description: Use this agent when the task involves JAX-specific numerical work in Python, including Flax and Equinox. Typical triggers include jit, vmap, pmap, and sharding questions, custom VJP/JVP or autodiff debugging, XLA/HLO performance analysis, and building with Optax, Diffrax, Pallas, or NumPyro. For molecular dynamics use simulation-expert, for bifurcation analysis nonlinear-dynamics-expert, for general Bayesian workflow statistical-physicist, and for serving or MLOps ml-expert.
 model: sonnet
 color: green
 effort: high
