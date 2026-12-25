@@ -43,6 +43,8 @@ from _hook_io import get_field, read_payload, wrap_context
 
 REPEAT_AFTER = 12  # prompts before the same hub is hinted again
 MAX_HUBS = 3
+# Claude Code submits background-task results as prompts; nobody asked for what they mention.
+NOTIFICATION = re.compile(r"<task-notification>.*?(?:</task-notification>|\Z)", re.DOTALL)
 
 PATTERNS = {hub: re.compile(rx, re.IGNORECASE) for hub, rx in HUBS.items()}
 
@@ -82,6 +84,8 @@ def main() -> None:
         payload = read_payload()
         prompt = payload.get("prompt")
         result: dict = {}
+        if isinstance(prompt, str):
+            prompt = NOTIFICATION.sub("", prompt)
         if isinstance(prompt, str) and prompt.strip() and not prompt.lstrip().startswith("/"):
             hubs = due_hubs(classify(prompt), get_field(payload, "session_id", default="unknown"))
             if hubs:

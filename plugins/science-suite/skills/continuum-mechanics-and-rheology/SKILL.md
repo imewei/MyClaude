@@ -58,14 +58,14 @@ What is the continuum-mechanics task?
 +-- Mesh-connectivity graph representation / spectral graph theory?
 |   --> science-suite:graph-theory
 |
-+-- Weak-form discretization / mesh / convergence?
++-- Weak-form discretization / mesh / convergence / FEniCS / Gridap.jl?
 |   --> science-suite:fem-fea
 |
 +-- Are the fitted parameters determined by the data (huge covariance, correlated tau and beta,
 |   profile likelihood, Fisher information)?
 |   --> science-suite:parameter-identifiability
 |
-+-- Stress-strain law selection / fitting (elastic, hyperelastic, viscoelastic)?
++-- Stress-strain law selection / fitting (elastic, hyperelastic, viscoelastic) / Neo-Hookean / Mooney-Rivlin / Prony series?
 |   --> science-suite:constitutive-equations
 |
 +-- Relaxation/retardation spectrum, Prony non-uniqueness, Kohlrausch/Havriliak-Negami/fractional
@@ -77,30 +77,30 @@ What is the continuum-mechanics task?
 |   --> science-suite:constitutive-equations (kinetics of the bonds themselves:
 |       science-suite:transient-networks-and-can)
 |
-+-- DMA data (storage/loss modulus, tan delta) / rheology (shear, extensional)?
++-- DMA data (storage/loss modulus, tan delta) / rheology (shear, extensional) / SAOS?
 |   --> science-suite:dma-rheology
 |
 +-- Nonlinear oscillatory rheology: MAOS/LAOS, Lissajous curves, FT rheology, higher harmonics,
 |   intra-cycle stiffening/thickening, amplitude-sweep hysteresis?
 |   --> science-suite:dma-rheology
 |
-+-- Harmonic/complex modulus / time-temperature superposition / master curves?
++-- Harmonic/complex modulus / time-temperature superposition / master curves / WLF / shift factors?
 |   --> science-suite:harmonic-response-superposition
 |
 +-- Does TTS hold? Thermorheological complexity, vitrimer or sticker activation energy vs
 |   segmental WLF, vertical shifts, Boltzmann superposition under aging?
 |   --> science-suite:harmonic-response-superposition
 |
-+-- Designing or synthesizing a network: which dynamic bond, gel point, graft density, characterization?
++-- Designing or synthesizing a network: which dynamic bond, gel point, graft density, characterization / exchange chemistry?
 |   --> science-suite:polymer-network-synthesis
 |
-+-- Dielectric spectroscopy, permittivity, loss peak, Maxwell-Wagner-Sillars, conductivity?
++-- Dielectric spectroscopy, permittivity, loss peak, Maxwell-Wagner-Sillars, conductivity / broadband?
 |   --> science-suite:dielectric-spectroscopy
 |
-+-- Physical gel / vitrimer / covalent adaptable network / bond-exchange kinetics?
++-- Physical gel / vitrimer / covalent adaptable network / bond-exchange kinetics / sticky Rouse?
 |   --> science-suite:transient-networks-and-can
 |
-+-- Filler-matrix composite / effective modulus / percolation threshold for properties?
++-- Filler-matrix composite / effective modulus / percolation threshold for properties / Halpin-Tsai / Mori-Tanaka?
 |   --> science-suite:nanocomposites-and-adaptive-materials
 |
 +-- Glassy aging, rejuvenation, jamming?
@@ -117,28 +117,6 @@ What is the continuum-mechanics task?
 ```
 
 Typical chain for an associative network or vitrimer: amplitude sweep and LAOS (`dma-rheology`) -> frequency sweeps at several temperatures and a superposition test (`harmonic-response-superposition`) -> spectrum or empirical form with intervals (`constitutive-equations`) -> bond lifetime and strand density from the spectrum (`constitutive-equations`, `transient-networks-and-can`) -> history-dependent model if the response depends on protocol (`constitutive-equations`).
-
-## Skill Selection Table
-
-| Task | Skill |
-|------|-------|
-| Weak form, mesh, FEniCS/Gridap.jl | `science-suite:fem-fea` |
-| Neo-Hookean, Mooney-Rivlin, Prony series | `science-suite:constitutive-equations` |
-| Relaxation spectrum, Kohlrausch, Havriliak-Negami, fractional, uncertainty on relaxation times | `science-suite:constitutive-equations` |
-| Thixotropy, structure kinetics, Mullins softening, bond lifetime to modulus | `science-suite:constitutive-equations` |
-| Parameter identifiability, profile likelihood, Fisher information, huge covariance | `science-suite:parameter-identifiability` |
-| Storage/loss modulus, oscillatory rheology | `science-suite:dma-rheology` |
-| SAOS/MAOS/LAOS, Lissajous, FT rheology, higher harmonics | `science-suite:dma-rheology` |
-| WLF equation, master curves, shift-factor uncertainty | `science-suite:harmonic-response-superposition` |
-| TTS breakdown, thermorheological complexity, Boltzmann superposition limits | `science-suite:harmonic-response-superposition` |
-| Vitrimer, bond exchange, sticky Rouse | `science-suite:transient-networks-and-can` |
-| Network design, exchange chemistry, gel point, graft density | `science-suite:polymer-network-synthesis` |
-| Broadband dielectric spectroscopy | `science-suite:dielectric-spectroscopy` |
-| Halpin-Tsai, Mori-Tanaka, percolation | `science-suite:nanocomposites-and-adaptive-materials` |
-| Mesh-connectivity graph representations, spectral graph theory | `science-suite:graph-theory` |
-| Aging, rejuvenation, jamming | `science-suite:statistical-physics` -> `glass-and-collective-dynamics` |
-| Memory formation, Kovacs or return-point memory, physical or coupled learning | `science-suite:statistical-physics` -> `physical-learning-systems` |
-| XPCS two-time correlation, DLS/SAXS correlation analysis | `science-suite:science-hub` -> `correlation-experimental-data` |
 
 ## Checklist
 

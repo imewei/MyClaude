@@ -12,16 +12,16 @@ What the model sees each session
    * - Item
      - In context
      - Loaded on demand
-   * - Hub skill (42)
-     - name and description
+   * - Registered skill (47)
+     - name and description (45; two are user-invoked only)
      - ``SKILL.md`` body when invoked
-   * - Sub-skill (169)
+   * - Sub-skill (194)
      - nothing (``disable-model-invocation: true``)
      - read by path from a hub or agent
    * - Agent (27)
      - description
      - body on dispatch; no preloaded skills
-   * - Command (21)
+   * - Command (13)
      - description
      - body when run
 

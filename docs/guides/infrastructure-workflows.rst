@@ -16,7 +16,7 @@ Cloud Infrastructure
 Use ``@software-architect`` for deployment-topology decisions and ``@sre-expert``
 for the running substrate.
 
-1. Define infrastructure with Terraform (hub: ``ci-cd-pipelines`` → sub: ``deployment-pipeline-design``).
+1. Define infrastructure with Terraform (hub: ``architecture-and-infra`` → sub: ``cloud-provider-patterns``).
 2. Configure Kubernetes clusters (hub: ``architecture-and-infra`` → sub: ``containerization-patterns``).
 3. Implement secrets management (hub: ``data-and-security`` → sub: ``secrets-management``).
 4. Set up monitoring and alerting (hub: ``observability-and-sre`` → sub: ``prometheus-configuration``).

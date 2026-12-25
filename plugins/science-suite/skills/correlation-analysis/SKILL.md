@@ -55,23 +55,23 @@ What is the correlation analysis task?
 +-- XPCS while the sample is sheared or flowing (advective decay, stroboscopic or start-up two-time maps)?
 |   --> science-suite:rheo-xpcs (g2 fits of a sample at rest: correlation-experimental-data)
 |
-+-- Compute g2 or two-time maps from detector frames or a speckle stack, baseline or normalization drift included?
++-- Compute g2 or two-time maps from detector frames or a speckle stack, baseline or normalization drift included (multi-tau, pixel-group errors)?
 |   --> science-suite:correlation-computational-methods
 |
-+-- Derive or understand correlation formalism?
++-- Derive or understand correlation formalism (Green's functions, FDT, spectral representation, aging definitions)?
 |   --> science-suite:correlation-math-foundations
 |
-+-- Compute correlations for a physical model?
++-- Compute correlations for a physical model (structure factor, critical exponents, network, gel or nanocomposite signatures, Γ(q) scaling)?
 |   --> science-suite:correlation-physical-systems
 |
-+-- Implement numerical correlation computation?
++-- Implement numerical correlation computation (FFT correlators, Monte Carlo estimators)?
 |   --> science-suite:correlation-computational-methods
 |
 +-- Plan or reduce a SAXS/WAXS run, or get anisotropy or a static form or structure factor fit from one?
 |   --> science-suite:saxs-waxs-reduction
 |
 +-- Analyze reduced SANS curves (raw neutron detector reduction is not covered), time-resolved scattering
-|   series, already computed XPCS g2 or two-time maps, DLS, FCS or microscopy (particle-tracking) data?
+|   series, already computed XPCS g2 or two-time maps, DLS, FCS or microscopy (particle-tracking) data, noise correction included?
 |   --> science-suite:correlation-experimental-data
 |       (network and filled-gel models, in situ kinetics, XPCS g2 and two-time fits)
 |
@@ -84,31 +84,13 @@ What is the correlation analysis task?
 +-- X-ray absorption or emission spectra (XANES, EXAFS, XES)?
 |   --> science-suite:xas-xes-spectroscopy
 |
-+-- Why g2 = 1 + beta|g1|^2, speckle or photon-count statistics?
++-- Why g2 = 1 + beta|g1|^2, the Siegert relation, speckle or photon-count statistics?
 |   --> science-suite:correlation-math-foundations (references/intensity-correlations.md)
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to statistical-physicist for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Skill Selection Table
-
-| Task | Skill |
-|------|-------|
-| Green's functions, FDT, spectral rep. | `science-suite:correlation-math-foundations` |
-| Structure factor, critical exponents | `science-suite:correlation-physical-systems` |
-| FFT correlators, MC estimators | `science-suite:correlation-computational-methods` |
-| Noise correction, model fitting | `science-suite:correlation-experimental-data` |
-| SAXS/WAXS detector-to-I(q) reduction, anisotropy, static fits | `science-suite:saxs-waxs-reduction` |
-| In situ series, GISAXS geometry, XPCS g₂ fits | `science-suite:correlation-experimental-data` |
-| Multi-tau, two-time maps, pixel-group errors | `science-suite:correlation-computational-methods` |
-| Siegert relation, speckle statistics, aging definitions | `science-suite:correlation-math-foundations` |
-| Network, gel, nanocomposite signatures; Γ(q) scaling | `science-suite:correlation-physical-systems` |
-| GISAXS DWBA modelling and fitting (Yoneda band, four terms, BornAgain) | `science-suite:gisaxs-dwba-fitting` |
-| Shear- or flow-coupled XPCS (advective envelope, stroboscopic and start-up protocols) | `science-suite:rheo-xpcs` |
-| Broadband dielectric spectroscopy | `science-suite:dielectric-spectroscopy` |
-| X-ray absorption and emission spectroscopy | `science-suite:xas-xes-spectroscopy` |
 
 ## Companion Skills for Scattering Workflows
 

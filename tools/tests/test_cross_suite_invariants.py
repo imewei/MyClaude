@@ -11,7 +11,10 @@ Validates constraints that span all plugin suites:
 
 import ast
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -19,13 +22,14 @@ import yaml  # type: ignore
 
 REPO_ROOT = Path(__file__).parent.parent.parent
 PLUGINS_ROOT = REPO_ROOT / "plugins"
-SUITES = ["dev-suite", "science-suite"]
+SUITES = ["dev-suite", "research-suite", "science-suite"]
 
 VALID_MODEL_TIERS = {"opus", "sonnet", "haiku", "inherit"}
 
 # Expected registered command counts per CLAUDE.md
 EXPECTED_REGISTERED_COMMANDS = {
     "dev-suite": 9,
+    "research-suite": 2,
     "science-suite": 2,
 }
 
@@ -156,7 +160,8 @@ class TestHubRoutingTree:
         for skill_ref in skills:
             skill_path = skill_ref if isinstance(skill_ref, str) else skill_ref.get("name", "")
             skill_md = PLUGINS_ROOT / suite / skill_path / "SKILL.md"
-            if not _is_hub_skill(skill_md):
+            # research-spark is a staged pipeline: its workspace_check.py gates each stage.
+            if not _is_hub_skill(skill_md) or skill_md.parent.name == "research-spark":
                 continue
 
             content = skill_md.read_text(encoding="utf-8")
@@ -210,7 +215,7 @@ class TestSubSkillReachability:
         all_skill_dirs = {
             d.name
             for d in skills_dir.iterdir()
-            if d.is_dir() and (d / "SKILL.md").exists()
+            if d.is_dir() and not d.name.startswith("_") and (d / "SKILL.md").exists()
         }
 
         orphans = all_skill_dirs - referenced_skills
@@ -462,3 +467,82 @@ class TestTriggerRouting:
         assert skill in read("agents", agent), f"{agent} does not name {skill}"
         assert agent in read("skills", skill), f"{skill} does not name {agent}"
         assert skill in read("skills", hub), f"{hub} does not route to {skill}"
+
+
+# --- The suites behave as one marketplace ---
+
+# Claude Code never gives these to the background subagents the suites ship.
+UNUSABLE_TOOLS = {"EnterPlanMode", "ExitPlanMode", "TaskCreate", "TaskUpdate", "Agent", "Task", "AskUserQuestion"}
+HAND_OFF = "You cannot start other agents. When a part belongs to one of these, say so in your reply, with what it needs, and let the"
+TOP_ROUTERS = {"dev-suite": "dev-hub", "research-suite": "research-hub", "science-suite": "science-hub"}
+AGENT_FILES = sorted(PLUGINS_ROOT.glob("*-suite/agents/*.md"))
+
+
+def test_marketplace_and_manifest_describe_a_suite_alike():
+    market = json.loads((REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    listed = {p["name"]: p["description"] for p in market["plugins"]}
+    assert listed == {s: load_plugin_json(s)["description"] for s in SUITES}
+
+
+@pytest.mark.parametrize("path", AGENT_FILES, ids=lambda p: p.stem)
+def test_agents_list_only_tools_they_get(path):
+    tools = {t.strip() for t in str((load_frontmatter(path) or {}).get("tools", "")).split(",")}
+    assert not tools & UNUSABLE_TOOLS
+
+
+@pytest.mark.parametrize("path", AGENT_FILES, ids=lambda p: p.stem)
+def test_agents_hand_work_back_the_same_way(path):
+    text = path.read_text(encoding="utf-8")
+    assert "TaskCreate" not in text
+    assert not re.search(r"^## Delegation", text, re.MULTILINE), "use '## Hand Off'"
+    if "## Hand Off" in text:
+        assert HAND_OFF in text
+
+
+@pytest.mark.parametrize("path", sorted(PLUGINS_ROOT.glob("*-suite/skills/*/SKILL.md")), ids=lambda p: p.parent.name)
+def test_routers_keep_one_routing_tree(path):
+    text = path.read_text(encoding="utf-8")
+    if "## Routing Decision Tree" in text:
+        assert not re.search(r"^## (Skill Selection|Routing) Table", text, re.MULTILINE)
+
+
+@pytest.mark.parametrize("suite", SUITES)
+def test_top_router_names_the_other_suites(suite):
+    text = (PLUGINS_ROOT / suite / "skills" / TOP_ROUTERS[suite] / "SKILL.md").read_text(encoding="utf-8")
+    section = text.split("## Other Suites", 1)[1].split("\n## ", 1)[0]
+    assert "not installed" in section
+    named = set(re.findall(r"`/?((?:dev|research|science)-suite):([a-z-]+)`", section))
+    assert {s for s, _ in named} == set(SUITES) - {suite}
+    for other, name in named:
+        root = PLUGINS_ROOT / other
+        assert (root / "skills" / name / "SKILL.md").is_file() or (root / "commands" / f"{name}.md").is_file(), name
+
+
+def test_prompt_hint_hooks_share_their_code():
+    def code(suite: str) -> str:
+        text = (PLUGINS_ROOT / suite / "hooks" / "user_prompt_submit.py").read_text(encoding="utf-8")
+        return text[text.index("REPEAT_AFTER = ") :]
+
+    assert code("dev-suite") == code("science-suite")
+
+
+@pytest.mark.parametrize(
+    ("suite", "words"), [("dev-suite", "write a Dockerfile"), ("science-suite", "fit the XPCS g2 of a gel")]
+)
+def test_prompt_hints_ignore_background_notifications(suite, words, tmp_path):
+    def hint(prompt: str) -> str:
+        done = subprocess.run(
+            [sys.executable, str(PLUGINS_ROOT / suite / "hooks" / "user_prompt_submit.py")],
+            input=json.dumps({"prompt": prompt, "session_id": "notify"}),
+            env={**os.environ, "MYCLAUDE_HINT_DIR": str(tmp_path)},
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        )
+        assert "hook error" not in done.stderr
+        return done.stdout
+
+    note = f"<task-notification>\n<task-id>x1</task-id>\n<result>{words}</result>\n</task-notification>"
+    assert "additionalContext" not in hint(note)
+    assert "additionalContext" in hint(f"{note}\n{words}"), "the user's own words still count"

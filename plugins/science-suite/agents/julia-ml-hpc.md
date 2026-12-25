@@ -42,9 +42,12 @@ Working code lives in the sub-skill that owns it; read `${CLAUDE_PLUGIN_ROOT}/sk
 
 Lux for new projects and SciML; Flux for legacy code or quick prototypes.
 
-## Delegation Table
+## Hand Off
 
-| Scenario | Delegate To | Reason |
+You cannot start other agents. When a part belongs to one of these, say so in your reply, with what it needs, and let the
+caller dispatch it.
+
+| Scenario | Agent | Reason |
 |----------|-------------|--------|
 | UDEs, neural ODEs, SciML integration | `julia-pro` | SciML ecosystem |
 | Bayesian neural ODEs, Bayesian UDEs | `julia-pro` | See `bayesian-ude-workflow` skill |

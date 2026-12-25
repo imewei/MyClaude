@@ -1,5 +1,16 @@
 # Changelog
 
+## v4.1.4 (2026-12-25)
+### All suites: consistency
+- Prompt hints ignore background task notifications (dev-suite and science-suite).
+- When `research-spark-orchestrator` stops with a missing stage artifact or an invalid `stages_completed`, the `SubagentStop` hook now sends it back once to fix that. Before, only the user saw the message.
+- science-suite: removed the `SubagentStop` hook, which never matched an installed agent, and the `SessionEnd` progress file, a copy of the commit list and changed files that Claude Code already shows at session start (dev-suite still saves its own). The NaN/Inf check no longer fires on names such as `nan-debug`.
+- Every agent lists only tools a subagent gets, and all three suites word the hand-off to other agents the same way. `jax-pro` and `julia-pro` name `quality-specialist` for an independent audit.
+- Every router has one routing tree; the distinctive terms of the removed tables moved into the trees.
+- `dev-hub`, `science-hub` and `research-hub` say where work goes when it leaves their suite, and what to do when the other suite is not installed.
+- The marketplace and each `plugin.json` describe a suite in the same words. Cross-suite tests now include research-suite and check these rules.
+- Documentation checked against the code: model names, skill and hook counts, command descriptions, hub contents and MCP use corrected.
+
 ## v4.1.3 (2026-12-25)
 ### dev-suite review and routing
 - `/git-branch`: `rollback` refuses to reset over uncommitted, untracked or ignored files and can revert a range with merges; `clean` judges a remote branch by its own tip; `finish --all` visits each branch, a failed PR lookup no longer counts as "no PR", `--no-delete` keeps the remote branch, and commits already on the branch are reviewed before a direct merge.

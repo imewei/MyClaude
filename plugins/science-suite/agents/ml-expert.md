@@ -30,9 +30,12 @@ Skills in `science-suite` that name this agent as their expert reference. Read t
 
 Routing hubs for this domain: `ml-and-data-science`, `ml-deployment`.
 
-## Delegation Strategy
+## Hand Off
 
-| Delegate To | When |
+You cannot start other agents. When a part belongs to one of these, say so in your reply, with what it needs, and let the
+caller dispatch it.
+
+| Agent | When |
 |-------------|------|
 | neural-network-master | Deep Learning architecture design and theory |
 | simulation-expert | Generating synthetic data from physics simulations |

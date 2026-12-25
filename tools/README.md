@@ -1,6 +1,6 @@
 # MyClaude Plugin Tools
 
-Automated tools for plugin validation and ecosystem maintenance. All tools use Python standard library only — no external dependencies.
+Automated tools for plugin validation and ecosystem maintenance. The tools need only the Python standard library and PyYAML.
 
 ## Quick Reference
 
@@ -30,7 +30,7 @@ tools/
 │   ├── metadata_validator.py      # plugin.json schema validation
 │   ├── command_file_linter.py     # Command .md structural lint (fences, headings, Step refs)
 │   ├── context_budget_checker.py  # Skill context budget (2%) + agent prompt size (10k chars)
-│   ├── skill_validator.py         # Skill triggering pattern validation
+│   ├── skill_validator.py         # Registered-skill inventory and frontmatter
 │   ├── xref_validator.py          # Cross-plugin reference validation
 │   ├── marketplace_validator.py   # marketplace.json vs plugin.json: versions, listed paths, unlisted agents/commands, release note
 │   ├── routing_checker.py         # Trigger routing: YAML parse, description cap, hidden-skill references, look-alike pairs, preloads
@@ -49,8 +49,12 @@ tools/
 │   ├── test_dev_suite_hook_payloads.py
 │   ├── test_dev_suite_integrity.py
 │   ├── test_doc_checker.py
+│   ├── test_eng_feature_dev_inputs.py
+│   ├── test_herdr_scripts.py
 │   ├── test_hook_integrity.py
+│   ├── test_hub_ownership.py
 │   ├── test_iterative_error_resolution.py
+│   ├── test_listing_descriptions.py
 │   ├── test_metadata_validator.py
 │   ├── test_plugin_review.py
 │   ├── test_prompt_hook_errors.py
@@ -72,7 +76,7 @@ tools/
 │   ├── test_spark_uncertainty.py
 │   ├── test_spark_workspace_check.py
 │   ├── test_supplementary_docs.py
-│   ├── test_two_brain_scripts.py
+│   ├── test_trigger_eval_coverage.py
 │   ├── test_validators_on_repo.py
 │   └── test_xref_validator.py
 └── README.md
@@ -174,7 +178,7 @@ python3 tools/maintenance/enable_all_plugins.py
 
 ## Tests
 
-35 test files covering plugin integrity, hooks, validation logic, skill scripts, and documentation completeness.
+39 test files covering plugin integrity, hooks, validation logic, skill scripts, and documentation completeness.
 
 ```bash
 # Run all tests
@@ -206,7 +210,7 @@ uv run pytest tools/tests/ --cov=tools -v
 | `test_context_budget_checker.py` | Skill context-budget checker |
 | `test_validators_on_repo.py` | Marketplace and routing validators: clean on this repo, and catch what they claim |
 | `test_doc_checker.py` | Documentation validator tests |
-| `test_skill_validator.py` | Skill triggering validation tests |
+| `test_skill_validator.py` | Skill inventory and frontmatter validator tests |
 | `test_xref_validator.py` | Cross-reference validation tests |
 | `test_plugin_review.py` | Plugin review script tests |
 | `test_refactor_validator.py` | Refactoring validation logic |
@@ -214,6 +218,10 @@ uv run pytest tools/tests/ --cov=tools -v
 | `test_supplementary_docs.py` | Guide and supplementary doc checks |
 | `test_build_automation.py` | Build and packaging automation |
 | `test_content_extraction.py` | Skill/agent content extraction |
+| `test_hub_ownership.py` | Each shared science sub-skill has one owning hub |
+| `test_listing_descriptions.py` | Listed descriptions stay short and state triggers |
+| `test_trigger_eval_coverage.py` | Trigger evals cover the registered skills |
+| `test_eng_feature_dev_inputs.py` | `eng-feature-dev` deploy gate catches stale inputs |
 | `test_iterative_error_resolution.py` | Safety gates of the `/fix-commit-errors` engine |
 | `test_herdr_scripts.py` | Self-checks of the herdr-*, jev-skill-router and jev-agent-router skill scripts |
 | `test_daily_research_journal.py` | daily-research-journal self-check |
@@ -264,7 +272,7 @@ echo "All validations passed for $SUITE"
 ## Requirements
 
 - Python 3.13+ (per `pyproject.toml`)
-- No external dependencies (standard library only)
+- PyYAML (installed by `uv sync`)
 - `uv` for test runner (`uv run pytest`)
 
 ## License

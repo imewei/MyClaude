@@ -43,19 +43,19 @@ NLP foundations: tokenization, embeddings, text classification, NER, and sequenc
 ```
 What is the LLM / AI task?
 |
-+-- Build an LLM-powered application (not RAG or LangChain)?
++-- Build an LLM-powered application (not RAG or LangChain) / API integration / streaming?
 |   --> science-suite:llm-application-dev
 |
-+-- Evaluate LLM output quality?
++-- Evaluate LLM output quality / benchmarks / LLM-as-judge?
 |   --> science-suite:llm-evaluation
 |
-+-- Use LangChain / LangGraph agents?
++-- Use LangChain / LangGraph chains, agents or conversation memory?
 |   --> science-suite:langchain-architecture
 |
-+-- Build a RAG system?
++-- Build a RAG system / vector stores / re-ranking?
 |   --> science-suite:rag-implementation
 |
-+-- NLP text processing / embeddings?
++-- NLP text processing / embeddings / tokenization / NER?
 |   --> science-suite:nlp-fundamentals
 |
 +-- LLM-driven scientific pipeline / codegen prompt / experiment template / research workflow automation?
@@ -65,16 +65,6 @@ What is the LLM / AI task?
     --> Delegate to sci-workflow-engineer for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Skill Selection Table
-
-| Task | Skill |
-|------|-------|
-| API integration, streaming, tool use | `science-suite:llm-application-dev` |
-| Benchmarks, LLM-as-judge | `science-suite:llm-evaluation` |
-| Chains, agents, memory | `science-suite:langchain-architecture` |
-| Vector stores, re-ranking | `science-suite:rag-implementation` |
-| Tokenization, embeddings, NER | `science-suite:nlp-fundamentals` |
 
 ## Checklist
 

@@ -1,8 +1,8 @@
 # Agent Reference
 
-**27 Agents** across 3 suites | **Version:** 4.1.3
+**27 Agents** across 3 suites | **Version:** 4.1.4
 
-Agents are specialized AI personas with defined model tiers, tool access, and domain expertise. Each agent runs at a model tier (`opus` = Opus 5.5, `sonnet` = Sonnet 5.5, `haiku` = Haiku 5.5) with an `effort` matched to its role. Opus is the architect, Sonnet is the contractor: **opus** (effort `high`) for research, planning, review/audit, theory, and subsystem explanation; **sonnet** (`medium`, or `high` for numerics-critical agents) for code edits, bug fixes, and implementation; **haiku** (`low`) for mechanical doc generation. Fable 5.2 is reserved for the advisor role and is not pinned to any agent.
+Agents are specialized AI personas with defined model tiers, tool access, and domain expertise. Each agent runs at a model tier (`opus` = Opus 5.6, `sonnet` = Sonnet 5.6, `haiku` = Haiku 5.5) with an `effort` matched to its role. Opus is the architect, Sonnet is the contractor: **opus** (effort `high`) for research, planning, review/audit, theory, and subsystem explanation; **sonnet** (`medium`, or `high` for numerics-critical agents) for code edits, bug fixes, and implementation; **haiku** (`low`) for mechanical doc generation. Fable 5.2 is reserved for the advisor role and is not pinned to any agent.
 
 ---
 
@@ -19,7 +19,7 @@ Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging.
 | `sre-expert` | sonnet | System reliability, observability (monitoring, logging, tracing), and incident response |
 | `documentation-expert` | haiku | Technical documentation, manuals, and tutorials |
 
-**`/review-pr` fan-out agents** — adopted from `ecc` at byte parity; invoked only as one of `/review-pr`'s six parallel passes, never standalone. General-purpose review routes to `quality-specialist` instead.
+**`/review-pr` fan-out agents** — adapted from `ecc`; run as `/review-pr`'s six parallel passes, not standalone (except `code-simplifier`, also used by `/refactor-clean`). General-purpose review routes to `quality-specialist` instead.
 
 | Agent | Model | Description |
 |-------|-------|-------------|
@@ -77,21 +77,20 @@ Scientific computing, HPC, physics simulations, ML/DL, and nonlinear dynamics. `
 
 ## Cross-Suite Delegation
 
-Agents delegate across suite boundaries when tasks require multiple domains. Key patterns:
+An agent cannot start another one: it names the next agent in its reply and the main session dispatches it. Key patterns:
 
 | From | To | Boundary |
 |------|----|----------|
-| `software-architect` | `sre-expert` | Architecture <-> Reliability/Infrastructure |
+| `sre-expert` | `software-architect` | Reliability/Infrastructure -> Architecture |
 | `julia-pro` | `julia-ml-hpc` | SciML/ODE <-> ML training/GPU/HPC |
 | `julia-pro` / `julia-ml-hpc` | `julia-implementer` | Modeling/ML code <-> package lifecycle (tests, docs, release) |
-| `julia-pro` | `software-architect` (dev-suite) | Scientific computing <-> Productionization/API design |
-| `jax-pro` | `software-architect` (dev-suite) | JAX implementation <-> Productionization/API design |
+| `jax-pro` / `julia-pro` / `julia-implementer` | `quality-specialist` (dev-suite) | Implementation <-> Independent audit of precision, JIT or type safety, reproducibility |
 | `neural-network-master` | `julia-ml-hpc` | DL theory <-> Julia implementation |
 | `nonlinear-dynamics-expert` | `jax-pro` / `julia-pro` | Theory <-> Implementation |
 | `statistical-physicist` | `jax-pro` | Theory <-> JAX implementation |
 | `code-reviewer` / `pr-test-analyzer` / `silent-failure-hunter` / `type-design-analyzer` / `code-simplifier` / `comment-analyzer` | `quality-specialist` | `/review-pr` narrow fan-out pass <-> general-purpose review/audit |
 
-See the [Integration Map](../integration-map.rst) for full delegation patterns and MCP server roles.
+See the [Integration Map](../integration-map.rst) for the other hand-offs and the MCP servers two skills use.
 
 ---
 
@@ -102,4 +101,4 @@ See the [Integration Map](../integration-map.rst) for full delegation patterns a
 - [Integration Map](../integration-map.rst) — Suite dependencies and skill coverage
 - [Glossary](../glossary.rst) — Key terms (Hub Skill, Sub-Skill)
 
-*Generated from v4.1.3 validated marketplace data.*
+*Generated from v4.1.4 validated marketplace data.*

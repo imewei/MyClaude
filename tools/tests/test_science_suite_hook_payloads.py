@@ -16,7 +16,6 @@ import pytest
 HOOKS_DIR = (
     Path(__file__).parent.parent.parent / "plugins" / "science-suite" / "hooks"
 )
-PROGRESS_RELPATH = Path(".claude") / "progress" / "science-suite.md"
 
 
 def run_hook(script: str, payload: dict, cwd: Path | None = None) -> dict:
@@ -244,6 +243,8 @@ class TestPostToolUse:
             "grep -rn nan src/\ntools/tests/test_nan_handling.py",
             "commit a1b2c3d fix nan handling in the solver",
             "collected 12 items\ntest_nan_guard.py .... [100%]",
+            "modernize  nan-debug  reach-caching",
+            "branches: fix-nan, inf-loop",
         ],
     )
     def test_no_warning_on_unrelated_text(self, stdout):
@@ -274,85 +275,21 @@ class TestPostToolUse:
         assert "hookSpecificOutput" not in out
 
 
-class TestSubagentStop:
-    """SubagentStop must resolve the agent name and gate on relevance."""
-
-    @pytest.mark.parametrize("key", ["agent_name", "subagent_type"])
-    def test_resolves_numerical_agent_name(self, key):
-        out = run_hook(
-            "subagent_stop.py", {"hook_event_name": "SubagentStop", key: "jax-pro"}
-        )
-        context = hook_context(out)
-        assert "jax-pro" in context, f"agent name not resolved: {out}"
-        assert "unknown" not in context
-
-    def test_silent_for_non_numerical_agent(self):
-        out = run_hook(
-            "subagent_stop.py",
-            {"hook_event_name": "SubagentStop", "agent_name": "sci-workflow-engineer"},
-        )
-        assert "additionalContext" not in out, f"nudge fired on advisory agent: {out}"
-        assert not hook_context(out), f"nudge fired on advisory agent: {out}"
-
-    def test_resolves_continuum_mechanics_engineer(self):
-        """continuum-mechanics-engineer (FEM/FEA, constitutive modeling) is
-        clearly numerical but was missing from NUMERICAL_AGENTS — allowlist
-        gap fixed alongside the audit's other findings."""
-        out = run_hook(
-            "subagent_stop.py",
-            {"hook_event_name": "SubagentStop", "agent_name": "continuum-mechanics-engineer"},
-        )
-        context = hook_context(out)
-        assert "continuum-mechanics-engineer" in context, f"agent name not resolved: {out}"
-
-
-class TestSessionRoundTrip:
-    """SessionEnd writes a namespaced summary that SessionStart reads back."""
-
-    def test_progress_round_trip_keeps_timestamp(self, tmp_path):
-        end = run_hook(
-            "session_end.py",
-            {"hook_event_name": "SessionEnd", "reason": "clear", "cwd": str(tmp_path)},
-        )
-        assert "clear" in end.get("systemMessage", ""), f"reason not read: {end}"
-
-        progress_file = tmp_path / PROGRESS_RELPATH
-        assert progress_file.exists(), "SessionEnd did not write the namespaced path"
-
-        start = run_hook(
-            "session_start.py",
-            {"hook_event_name": "SessionStart", "source": "startup", "cwd": str(tmp_path)},
-        )
-        context = hook_context(start)
-        assert "## Session ended:" in context, f"timestamp truncated away: {context}"
-        assert "Science compute env:" in context
-
-    def test_stale_progress_is_not_injected(self, tmp_path):
-        progress_file = tmp_path / PROGRESS_RELPATH
-        progress_file.parent.mkdir(parents=True)
-        progress_file.write_text(
-            "## Session ended: 2020-01-01 00:00 UTC\nReason: clear\n", encoding="utf-8"
-        )
-        start = run_hook(
-            "session_start.py", {"hook_event_name": "SessionStart", "cwd": str(tmp_path)}
-        )
-        assert "## Session ended:" not in hook_context(start)
-
-    def test_unparseable_progress_is_not_injected(self, tmp_path):
-        progress_file = tmp_path / PROGRESS_RELPATH
-        progress_file.parent.mkdir(parents=True)
-        progress_file.write_text("?? some/stale/git/status.py\n", encoding="utf-8")
-        start = run_hook(
-            "session_start.py", {"hook_event_name": "SessionStart", "cwd": str(tmp_path)}
-        )
-        assert "stale/git/status" not in hook_context(start)
+class TestSessionStart:
+    def test_reports_the_compute_env_and_no_git_summary(self, tmp_path):
+        progress = tmp_path / ".claude" / "progress" / "science-suite.md"
+        progress.parent.mkdir(parents=True)
+        progress.write_text("## Session ended: 2999-01-01 00:00 UTC\n", encoding="utf-8")
+        context = hook_context(run_hook("session_start.py", {"cwd": str(tmp_path)}))
+        assert context.startswith("Science compute env:")
+        assert "Session ended" not in context, "dev-suite owns the progress summary"
 
 
 class TestNoEnvVarDependency:
     """The env vars nothing sets must not be the only source of truth."""
 
     def test_hooks_do_not_read_unset_env_vars(self):
-        for script in ("post_tool_use.py", "subagent_stop.py"):
+        for script in ("post_tool_use.py", "session_start.py"):
             source = (HOOKS_DIR / script).read_text(encoding="utf-8")
             assert "TOOL_OUTPUT" not in source
             assert "AGENT_NAME" not in source

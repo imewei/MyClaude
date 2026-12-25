@@ -1,10 +1,8 @@
 # Command Reference
 
-**13 Registered Commands** | **6 Workflow Skills** | **0 Skill-Invoked Commands** | **Version:** 4.1.3
+**13 Registered Commands** | **6 Workflow Skills** | **Version:** 4.1.4
 
-Commands fall into two categories:
-- **Registered commands** are declared in `plugin.json` and available as user-facing `/slash-commands`.
-- **Skill-invoked commands** exist on disk but are not registered in manifests — they are triggered by skills, not directly by users.
+Every command file is declared in its suite's `plugin.json` and typed as a `/slash-command`.
 
 ---
 
@@ -14,11 +12,11 @@ Commands fall into two categories:
 
 | Command | Description |
 |---------|-------------|
-| `/double-check` | Multi-dimensional validation with automated testing and security scanning |
-| `/modernize` | Legacy code migration using Strangler Fig pattern |
-| `/run-all-tests` | Iteratively run and fix all tests until zero failures; to write scientific tests use `/test-generate` |
-| `/smart-debug` | Intelligent debugging with multi-mode execution and automated RCA |
-| `/test-generate` | Generate comprehensive test suites with scientific computing support |
+| `/double-check` | Final check of finished work against its requirements: lint, types, tests and a security scan, plus a manual review in standard and enterprise modes |
+| `/modernize` | Migrate a legacy codebase or framework: assess first, then migrate incrementally (strangler fig or branch by abstraction) |
+| `/run-all-tests` | Find the root cause of each test failure; with `--fix`, repair and rerun up to a capped number of iterations; to write scientific tests use `/test-generate` |
+| `/smart-debug` | Debug numerical and scientific code: NaN/inf, JAX tracer errors, shape mismatches, Julia type instability, unstable solvers |
+| `/test-generate` | Write tests for numerical code: analytic-solution precision, invariants, JAX transforms, Julia type stability |
 | `/workflow-automate` | Automated CI/CD workflow generation for GitHub Actions and GitLab CI |
 | `/review-pr` | Multi-agent PR review: 6-agent parallel fan-out, report-only, PR-scoped (adopted from `ecc`); for a single pass use `/code-review` |
 | `/commit` | Analyzed, quality-scored, atomic git commits with conventional commit format (restored from v3.4.1) |
@@ -28,15 +26,15 @@ Commands fall into two categories:
 
 | Command | Description |
 |---------|-------------|
-| `/paper-implement` | Reproduce a research paper end-to-end: theory → code → validation |
-| `/replicate` | Computational replication of published experiments with deviation analysis |
+| `/paper-implement` | Implement a paper's core method in JAX or Julia, and by default a minimal experiment (`--section` selects one part) |
+| `/replicate` | Replicate a paper's reported numbers: each claim passes or fails within `--tolerance`, ending in a report |
 
 ### Science Suite (`science-suite`) — 2 Commands
 
 | Command | Description |
 |---------|-------------|
-| `/analyze-data` | Analyze data files with statistical tests, visualization, and reporting |
-| `/run-experiment` | Design and execute computational experiments with hypothesis tracking |
+| `/analyze-data` | Compare groups or test a hypothesis: picks the statistical test, checks assumptions, reports effect sizes and plots the result |
+| `/run-experiment` | Design and run a reproducible experiment with controls, seeds, logging and analysis |
 
 ## Workflow Skills
 
@@ -48,7 +46,7 @@ Converted from commands in v4.1.0, alongside `/git-branch` and `/code-review`.
 | `/docs` | `dev-suite` | Unified documentation management — generate, update, and sync |
 | `/eng-feature-dev` | `dev-suite` | Scientific feature development across science-suite and research-suite agents |
 | `/fix-commit-errors` | `dev-suite` | Diagnose and fix CI/CD failures by analyzing logs and rerunning workflows. User-invoked only |
-| `/lit-review` | `research-suite` | Systematic literature review with PRISMA-compliant search and evidence synthesis |
+| `/lit-review` | `research-suite` | Literature review of a topic: search, claim extraction, synthesis and gaps; PRISMA flow and GRADE only with `--scope broad` |
 | `/md-sim` | `science-suite` | Molecular dynamics simulation setup, running, and trajectory analysis |
 | `/benchmark` | `science-suite` | Scientific code benchmarking across backends and hardware targets |
 
@@ -56,33 +54,18 @@ Converted from commands in v4.1.0, alongside `/git-branch` and `/code-review`.
 
 ---
 
-## Skill-Invoked Commands
+## Depth Flags
 
-These commands exist on disk and are triggered by skills during workflows. They are **not** available as direct `/slash-commands`.
+Six commands take a flag that sets how much they do:
 
-### Dev Suite — 0 Skill-Invoked
-
-No unregistered command files on disk. All 9 dev-suite commands are registered slash commands. `/git-branch` and `/code-review` are skills since v4.1.0: they are typed the same way, and load one reference file per action or mode.
-
-### Science Suite — 0 Skill-Invoked
-
-No unregistered command files on disk. `analyze-data` and `run-experiment` were registered in v4.0.0; both remain registered slash commands; `md-sim` and `benchmark` are workflow skills.
-
-### Research Suite — 0 Skill-Invoked
-
-No unregistered command files on disk. Both research-suite commands are registered slash commands (see above); everything else (`scientific-review`, the `research-spark` pipeline, `research-practice` hub) is skill-driven.
-
----
-
-## Execution Modes
-
-Most commands support three execution modes via `--mode=<mode>`:
-
-| Mode | Scope | Description |
-|------|-------|-------------|
-| **quick** | Fast | Syntax checking, basic scaffolding |
-| **standard** | Full | Complete implementation with testing |
-| **comprehensive** | Deep | Advanced features, compliance, CI/CD |
+| Command | Flags |
+|---------|-------|
+| `/commit` | `--quick` |
+| `/double-check` | `--quick`, `--standard`, `--enterprise` |
+| `/modernize` | `--mode quick`, `--mode standard`, `--mode deep` |
+| `/refactor-clean` | `--quick`, `--comprehensive` |
+| `/smart-debug` | `--quick-triage`, `--standard-debug`, `--deep-rca` |
+| `/workflow-automate` | `--mode=quick-start`, `--mode=standard`, `--mode=enterprise` |
 
 ---
 
@@ -99,4 +82,4 @@ Commands often invoke hub skills, which route to specialized sub-skills automati
 - [Integration Map](../integration-map.rst) — Suite dependencies and MCP server roles
 - [Glossary](../glossary.rst) — Key terms (Hub Skill, Sub-Skill, Routing Decision Tree)
 
-*Generated from v4.1.3 validated marketplace data.*
+*Generated from v4.1.4 validated marketplace data.*

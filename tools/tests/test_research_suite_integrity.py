@@ -34,6 +34,8 @@ def run_script(script: Path, *args: str) -> subprocess.CompletedProcess:
 
 def hook_context(out: dict) -> str:
     """Model-visible text from a hook's output, whichever supported field carries it."""
+    if out.get("decision") == "block":  # SubagentStop: the reason goes to the agent
+        return out["reason"]
     return out.get("hookSpecificOutput", {}).get("additionalContext") or out.get("systemMessage", "")
 
 
@@ -369,8 +371,15 @@ def test_subagent_stop_flags_missing_artifact_on_disk(tmp_path):
         {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path)},
     )
 
+    assert out["decision"] == "block", "the agent only sees a block, never a systemMessage"
     assert "03_candidates.md" in hook_context(out)
     assert "not found" in hook_context(out)
+
+    again = run_hook(
+        "subagent_stop.py",
+        {"subagent_type": "research-spark-orchestrator", "cwd": str(tmp_path), "stop_hook_active": True},
+    )
+    assert "decision" not in again, "a second stop must go through"
 
 
 def test_subagent_stop_confirms_artifact_present_on_disk(tmp_path):
@@ -387,6 +396,7 @@ def test_subagent_stop_confirms_artifact_present_on_disk(tmp_path):
     )
 
     assert "verified present" in hook_context(out)
+    assert "decision" not in out
 
 
 def test_subagent_stop_does_not_flag_in_progress_stage(tmp_path):

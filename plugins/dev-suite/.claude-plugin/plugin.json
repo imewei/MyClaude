@@ -1,7 +1,7 @@
 {
   "name": "dev-suite",
-  "version": "4.1.3",
-  "description": "Unified software development lifecycle: architecture, implementation, CI/CD, testing, debugging, and deployment. Merges engineering, infrastructure, and quality into one suite for zero-friction cross-concern delegation.",
+  "version": "4.1.4",
+  "description": "Unified software development lifecycle: architecture, implementation, CI/CD, testing, debugging, and deployment",
   "author": {
     "name": "Wei Chen",
     "url": "https://myclaude.readthedocs.io/en/latest/"

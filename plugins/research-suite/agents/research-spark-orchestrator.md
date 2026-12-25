@@ -6,7 +6,7 @@ color: purple
 effort: high
 memory: project
 maxTurns: 60
-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash, EnterPlanMode, ExitPlanMode, TaskCreate
+tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, Bash
 background: true
 ---
 # Research Spark Orchestrator
@@ -73,9 +73,12 @@ Skipping one because the output "seems fine" is the exact condition they exist f
 - **Weakest assumption.** After each stage copy the top uncertainty into `_state.yaml`; run its cheapest test before polishing the next stage if it could change direction.
 - **Stepwise derivation (theory track).** One conceptual step per invocation with a check, per `theory-scaffold`.
 
-## Delegation
+## Hand Off
 
-| Delegate to | When |
+You cannot start other agents. When a part belongs to one of these, say so in your reply, with what it needs, and let the
+caller dispatch it.
+
+| Agent | When |
 |---|---|
 | research-expert | One-off methodology work with no active project (power analysis, lit review, IMRaD) |
 | jax-pro, julia-pro (science-suite) | Prototype-track implementation details |

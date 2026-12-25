@@ -79,9 +79,12 @@ campaign:
   sweep: {temperature_K: [300, 320], waiting_time_s: [10, 100, 1000]}   # one run id per grid cell
 ```
 
-## Delegation Strategy
+## Hand Off
 
-| Delegate To | When |
+You cannot start other agents. When a part belongs to one of these, say so in your reply, with what it needs, and let the
+caller dispatch it.
+
+| Agent | When |
 |---|---|
 | jax-pro | Actual JAX implementation of generated code |
 | julia-pro | Actual Julia/SciML implementation |

@@ -76,55 +76,55 @@ What is the primary task?
 |   +-- S(q), g(r), MSD from a simulation trajectory (bead-spring)?
 |       --> science-suite:advanced-simulations (trajectory-analysis); then correlation-analysis (correlation-physical-systems) to compare with measured I(q)
 |
-+-- Dynamical systems / chaos / SINDy / bifurcation / coupled oscillators / pattern formation / synchronization?
++-- Dynamical systems / chaos / SINDy / bifurcation / coupled oscillators / pattern formation / synchronization / Lyapunov exponents / attractors / chimera states / multistability / hysteresis loops?
 |   --> science-suite:nonlinear-dynamics
 |
-+-- JAX code, JIT, vmap, pmap, custom VJP, JAX-MD?
++-- JAX code, JIT, vmap, pmap, custom VJP, JAX-MD / Diffrax / Optax / XLA performance?
 |   --> science-suite:jax-computing
 |
-+-- Julia language, packaging, dispatch, type stability, Julia distributed (Distributed.jl, MPI.jl)?
++-- Julia language, packaging, dispatch, type stability, Julia distributed (Distributed.jl, MPI.jl) / Pkg / Makie or Plots.jl / testing / Python interop?
 |   --> science-suite:julia-language
 |
-+-- Julia ML/DL: Lux, MLJ, CUDA.jl, GNN?
++-- Julia ML/DL: Lux, MLJ, CUDA.jl, GNN / Flux.jl / GNNLux / Enzyme or Zygote / KernelAbstractions?
 |   --> science-suite:julia-ml-and-dl
 |
-+-- DiffEq.jl, ModelingToolkit, UDEs, SciML?
++-- DiffEq.jl, ModelingToolkit, UDEs, SciML / NeuralPDE / PINN in Julia / Catalyst.jl / JuMP?
 |   --> science-suite:sciml-and-diffeq
 |
-+-- Correlation functions (MSD, VACFs, g(r), DLS, SAXS, XPCS, scattering, spectroscopy)?
++-- Correlation functions (MSD, VACFs, g(r), DLS, SAXS, XPCS, scattering, spectroscopy) / structure factor / microrheology?
 |   --> science-suite:correlation-analysis
 |
-+-- Phase transitions / Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau) / Langevin / Fokker-Planck / stochastic dynamics / non-equilibrium / active matter / rare events / extreme value statistics / soft matter?
++-- Phase transitions / Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau) / Langevin / Fokker-Planck / stochastic dynamics / non-equilibrium / active matter / rare events / extreme value statistics / soft matter / free energy / entropy production / MIPS / flocking / coarse-graining / GPD tails / avalanches?
 |   --> science-suite:statistical-physics
 |
-+-- Neural architecture, CNNs/Transformers/GNNs, training?
++-- Neural architecture, CNNs/Transformers/GNNs, training / backpropagation / diverging loss / exploding or vanishing gradients / ablations / hyperparameter search / multi-GPU training (software networks only)?
 |   --> science-suite:deep-learning
 |
-+-- scikit-learn, XGBoost, feature engineering, MLflow, data analysis / EDA, statistical tests (group comparisons), plots and figures, curve fitting, Zarr?
++-- scikit-learn, XGBoost, feature engineering, MLflow, data analysis / EDA, statistical tests (group comparisons), plots and figures, curve fitting, Zarr / pandas / least squares (fitting step only; a relaxation fit starts at its domain hub) / matplotlib?
 |   --> science-suite:ml-and-data-science
 |
-+-- LLM integration, RAG, AI-assisted science, codegen?
++-- LLM integration, RAG, AI-assisted science, codegen / LangChain / LangGraph / embeddings / NLP / tokenization / LLM-as-judge evaluation?
 |   --> science-suite:llm-and-ai
 |
-+-- Serving, ONNX, TensorRT, deployment pipeline?
++-- Serving, ONNX, TensorRT, deployment pipeline / FastAPI / TorchServe / Triton / BentoML / quantization / pruning / Airflow / Kubernetes / federated learning / differential privacy?
 |   --> science-suite:ml-deployment
 |
 +-- Run one GROMACS or OpenMM simulation (JAX-MD: simple systems such as Lennard-Jones) now from a structure file, not a polymer-network build or a shear, quench, aging, training or bond-swap protocol ("run MD on this PDB")?
 |   --> science-suite:md-sim
 |
-+-- MD / GROMACS/OpenMM/LAMMPS / driven protocols / trajectory analysis / ML force fields?
++-- MD / GROMACS/OpenMM/LAMMPS / driven protocols / trajectory analysis / ML force fields / MDAnalysis / MACE / NequIP?
 |   --> science-suite:advanced-simulations
 |
-+-- Running or scaling Monte Carlo simulations / GPU physics / HPC (non-Julia; Julia distributed -> julia-language, Julia GPU kernels -> julia-ml-and-dl) / signal processing / FFT / time series / control theory / numerical methods?
++-- Running or scaling Monte Carlo simulations / GPU physics / HPC (non-Julia; Julia distributed -> julia-language, Julia GPU kernels -> julia-ml-and-dl) / signal processing / FFT / time series / control theory / numerical methods / filtering / ARIMA / change-point detection / PID / LQR / MPC?
 |   --> science-suite:simulation-and-hpc
 |
-+-- FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites?
++-- FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites / weak forms / hyperelastic or viscoelastic laws / storage and loss modulus / WLF / time-temperature superposition / sticky Rouse / Halpin-Tsai / Mori-Tanaka / percolation?
 |   --> science-suite:continuum-mechanics-and-rheology
 |
-+-- Bioinformatics / quantum computing / computer vision / RL / symbolic math / DSPy / RLAIF / self-improving AI / scientific Python / Rust extensions?
++-- Bioinformatics / quantum computing / computer vision / RL / symbolic math / DSPy / RLAIF / self-improving AI / scientific Python / Rust extensions / genomics / VQE / QAOA / SymPy / type-driven design?
 |   --> science-suite:research-and-domains
 |
-+-- Bayesian modeling, Turing.jl, NumPyro models, MCMC, NUTS, variational inference, posterior diagnostics?
++-- Bayesian modeling, Turing.jl, NumPyro models, MCMC, NUTS, variational inference, posterior diagnostics / ArviZ / R-hat / BlackJAX / Pigeons / parallel tempering / multimodal posteriors / Hawkes / credible intervals?
 |   --> science-suite:bayesian-inference
 |
 +-- None of the above / concern is ambiguous?
@@ -132,26 +132,18 @@ What is the primary task?
         routing tree. If still unclear, delegate to `jax-pro` or `julia-pro`.
 ```
 
-## Routing Table
+## Other Suites
 
-| Trigger | Hub skill |
+When the work moves past this suite, invoke the target below. If that suite is not installed, say so and continue with what is here.
+
+| The work becomes | Go to |
 |---|---|
-| bifurcation, chaos, Lyapunov, SINDy, attractor, chimera, coupled oscillators, synchronization, Turing patterns, pattern formation, network dynamics, multistability, hysteresis loop, history-dependent model | science-suite:nonlinear-dynamics |
-| JAX, JIT, vmap, pmap, custom_vjp, JAX-MD, Diffrax, optax, NumPyro performance on JAX, JAX physics, XLA | science-suite:jax-computing |
-| Julia basics, dispatch, type stability, packaging, Pkg, Makie, Plots.jl, visualization, Julia CI/CD, Julia testing, Julia HPC, MPI.jl, Distributed.jl, PyCall, interop, Genie.jl | science-suite:julia-language |
-| Lux, Flux.jl, MLJ, CUDA.jl, GNNLux, Julia neural network, Enzyme, Zygote, KernelAbstractions, Julia RL, Julia model export, ONNX Julia | science-suite:julia-ml-and-dl |
-| DiffEq.jl, MTK, ModelingToolkit, UDE, SciML, NeuralPDE, PINN, Catalyst.jl, JuMP, DataDrivenDiffEq, SINDy Julia, bifurcation Julia | science-suite:sciml-and-diffeq |
-| correlation function, MSD, VACF, g(r), DLS, SAXS, XPCS, two-time correlation, in situ SAXS/WAXS/GISAXS, scattering, structure factor, spectroscopy, microrheology, Green's function, FDT | science-suite:correlation-analysis |
-| phase transition, Monte Carlo sampler choice or implementation (Metropolis, cluster, Wang-Landau), Langevin, stat mech, free energy, soft matter, Fokker-Planck, stochastic dynamics, non-equilibrium, entropy production, active matter, MIPS, flocking, coarse-graining, rare events, FFS, TIS, extreme value, GEV, GPD, SOC, avalanche, memory formation, return-point memory, hysteron, Kovacs, aging and rejuvenation, physical learning, coupled learning, mechanophore, liquid crystal elastomer, self-oscillating gel, autonomous soft material | science-suite:statistical-physics |
-| Transformer, CNN, GNN, neural architecture, training diagnostics, backpropagation, loss divergence, gradient explosion, gradient vanishing, ablation, hyperparameter search, distributed training, multi-GPU (software networks only) | science-suite:deep-learning |
-| scikit-learn, XGBoost, feature engineering, MLflow, pandas, curve fitting, least squares, EDA, statistical tests, hypothesis testing, scientific visualization, matplotlib, seaborn, W&B (fitting step only; a relaxation fit starts at its domain hub) | science-suite:ml-and-data-science |
-| LLM, RAG, Claude API, AI workflow, codegen, embeddings, LangChain, LangGraph, NLP, tokenization, NER, LLM evaluation, LLM-as-judge | science-suite:llm-and-ai |
-| ONNX, TensorRT, model serving, deployment, inference server, FastAPI serving, TorchServe, Triton, BentoML, quantization, pruning, Airflow ML, Prefect, K8s GPU, federated learning, differential privacy | science-suite:ml-deployment |
-| GROMACS, OpenMM, LAMMPS, molecular dynamics, trajectory analysis, MDAnalysis, bead-spring MD, S(q) from a trajectory, ML force fields, NequIP, MACE | science-suite:advanced-simulations |
-| running or scaling Monte Carlo simulations, HPC, MPI (non-Julia), signal processing, FFT, filtering, time series, ARIMA, changepoint detection, control theory, PID, LQR, MPC, numerical methods | science-suite:simulation-and-hpc |
-| FEM, FEA, finite element, weak form, constitutive equation, hyperelastic, viscoelastic, DMA, storage modulus, loss modulus, rheology, shear rheology, extensional rheology, LAOS, stress relaxation, relaxation spectrum, WLF, time-temperature superposition, master curve, vitrimer, sticky Rouse, associative network, covalent adaptable network, transient network, nanocomposite, Halpin-Tsai, Mori-Tanaka, percolation composite, polymer network synthesis, gel point, Flory-Stockmayer, exchange chemistry, dielectric spectroscopy | science-suite:continuum-mechanics-and-rheology |
-| bioinformatics, genomics, quantum computing, VQE, QAOA, computer vision, reinforcement learning, symbolic math, SymPy, DSPy, RLAIF, self-improving AI, Rust extensions, type-driven design, scientific Python packaging, XANES, EXAFS, XES, X-ray absorption | science-suite:research-and-domains |
-| NUTS, MCMC, NumPyro, Turing, ArviZ, variational inference, Pigeons, parallel tempering, multimodal posterior, Hawkes process, point processes, Bayesian SINDy, credible intervals, BlackJAX, R-hat, ESS | science-suite:bayesian-inference |
+| A feature to plan and build against reference solutions and tolerances | `dev-suite:eng-feature-dev` |
+| NaN, tracer errors or instability in code that exists | `/dev-suite:smart-debug` |
+| Tests for numerical code | `/dev-suite:test-generate` |
+| CI, releases, services or other general engineering | `dev-suite:dev-hub` |
+| A paper to implement, or its numbers to check | `/research-suite:paper-implement`, `/research-suite:replicate` |
+| Study design, literature, the user's own idea or a manuscript | `research-suite:research-hub` |
 
 ## Checklist
 

@@ -35,10 +35,10 @@ Meta-router. Identifies the user's research task and delegates to the correct sp
 ```
 Whose manuscript / whose idea?
 |
-+-- Reviewing SOMEONE ELSE's paper → referee report needed?
++-- Reviewing SOMEONE ELSE's paper → referee report needed / peer review / submission or preprint / novelty and statistical-claim check?
 |   --> research-suite:scientific-review
 |
-+-- Developing YOUR OWN research idea into a fundable plan?
++-- Developing YOUR OWN research idea into a fundable plan / continue or redo a stage / rank ideas / specific aims / novelty / premortem / "is this result real"?
 |   --> research-suite:research-spark
 |       (also your own result, notes or beamtime plan from soft-matter work:
 |        memory, aging, physical learning, rheology, in situ SAXS/WAXS/GISAXS/XPCS;
@@ -47,14 +47,14 @@ Whose manuscript / whose idea?
 +-- Methodology help (design, reproduce, evaluate, write, synthesize)?
 |   --> research-suite:research-practice
 |       |
-|       +-- Design a study before data collection      → research-suite:research-methodology
-|       +-- Evaluate an existing paper / grant         → research-suite:research-quality-assessment
+|       +-- Design a study before data collection / power analysis      → research-suite:research-methodology
+|       +-- Evaluate an existing paper / grant / CONSORT / STROBE / p-hacking / HARKing         → research-suite:research-quality-assessment
 |       +-- Plan a paper reproduction (to run it: /paper-implement or /replicate) → research-suite:research-paper-implementation
-|       +-- Draft a manuscript / report / poster       → research-suite:scientific-communication
-|       +-- Systematic review / meta-analysis / GRADE  → research-suite:evidence-synthesis
-|       +-- Keep or check a beamtime / experiment log  → research-suite:beamtime-experiment-log
+|       +-- Draft a manuscript / report / poster / IMRaD       → research-suite:scientific-communication
+|       +-- Systematic review / meta-analysis / GRADE / PRISMA  → research-suite:evidence-synthesis
+|       +-- Keep or check a beamtime / experiment log / pre-run record / dose bookkeeping  → research-suite:beamtime-experiment-log
 |
-+-- Literature review / survey of a topic?
++-- Literature review / survey of a topic / "what does the literature say" / annotated bibliography?
 |   --> research-suite:lit-review
 |
 +-- Catch up on journal feeds / new papers digest?
@@ -64,16 +64,6 @@ Whose manuscript / whose idea?
     --> Delegate to research-expert for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Routing Table
-
-| Trigger | Skill |
-|---|---|
-| Peer review, referee report, review someone's paper, journal submission; critique manuscript or assess preprint when the deliverable is a referee-style review; novelty, statistical-claim or data-integrity checks when they are part of a formal referee report (to audit an existing paper without a referee report, use `research-quality-assessment` via `research-practice`) | `research-suite:scientific-review` |
-| Refine my idea, fundable plan, research spark pipeline, continue project, resume stage, back to X work, redo stage N, premortem the plan, novelty or literature check on my idea, rank my ideas, specific aims, minimum viable evidence; design an experiment for my own memory, aging or learning claim, "is my result real", beamtime or run plan, rheology or scattering notes into a question | `research-suite:research-spark` |
-| Study design, planning a paper reproduction (to run one: `/paper-implement` or `/replicate`), write manuscript, evidence synthesis, beamtime or experiment log (pre-run record, scan log, dose bookkeeping), "is this trustworthy", CONSORT, STROBE, PRISMA, p-hacking, HARKing, power analysis, IMRaD, GRADE, meta-analysis | `research-suite:research-practice` |
-| Literature review or survey of a topic, "what does the literature say on X", annotated bibliography | `research-suite:lit-review` |
-| Catch up on journal feeds, new-papers digest | user-invoked only: tell the user to run `/research-suite:daily-research-journal` |
 
 ## Soft-matter and beamtime prompts
 
@@ -95,6 +85,17 @@ For an end-to-end run rather than reference material, use the matching command:
 - `/paper-implement`: implement a paper's core method in JAX or Julia
 - `/replicate`: reproduce a paper's reported numbers within tolerance
 - `/research-suite:daily-research-journal`: journal-feed catch-up into Obsidian. User-invoked only: tell the user to run it, do not start it.
+
+## Other Suites
+
+When the work moves past this suite, invoke the target below. If that suite is not installed, say so and continue with what is here.
+
+| The work becomes | Go to |
+|---|---|
+| A model, simulation or numerical analysis (rheology, scattering, relaxation) | `science-suite:science-hub` |
+| A statistical test and figure from a data file | `/science-suite:analyze-data` |
+| A prototype to turn into maintained, validated code | `dev-suite:eng-feature-dev` |
+| Tests or reference docs for that code | `/dev-suite:test-generate`, `dev-suite:docs` |
 
 ## Checklist
 

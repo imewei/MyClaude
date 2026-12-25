@@ -23,15 +23,14 @@ Key cross-suite patterns:
   dev-suite.
 
 - **Reproducible research**: Connects ``@research-expert`` from
-  science-suite with ``@automation-engineer`` from dev-suite.
+  research-suite with ``@automation-engineer`` from dev-suite.
 
 MCP Server Integration
 ----------------------
 
-MyClaude agents can leverage MCP servers for enhanced capabilities:
-
-- **Context7** — Library documentation lookup. Used by all agents to
-  access up-to-date API references.
+No suite ships an MCP server, and the agents' tool lists contain no MCP tools. Two research-suite skills
+can use one you install yourself: ``daily-research-journal`` needs ``netnewswire-mcp``, and
+``scientific-review`` can look up journal guidelines through Context7 instead of web search.
 
 Official Plugin Integration
 ---------------------------

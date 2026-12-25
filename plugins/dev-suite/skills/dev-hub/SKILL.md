@@ -111,6 +111,16 @@ For an end-to-end run rather than reference material, use the matching command:
 
 - `/eng-feature-dev`: scientific feature development across science-suite and research-suite agents
 
+## Other Suites
+
+When the work moves past this suite, invoke the target below. If that suite is not installed, say so and continue with what is here.
+
+| The work becomes | Go to |
+|---|---|
+| A numerical method, model, simulation or data analysis | `science-suite:science-hub` |
+| A paper to implement, or its numbers to check | `/research-suite:paper-implement`, `/research-suite:replicate` |
+| Study design, literature or a manuscript | `research-suite:research-hub` |
+
 ## Checklist
 
 - [ ] Identify the domain (backend / frontend / infra / data / quality / ops) before routing
