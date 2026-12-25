@@ -9,6 +9,8 @@ description: "Use when building with large language models for science: retrieva
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # LLM and AI
 
 Orchestrator for LLM application development and AI engineering. Routes problems to the appropriate specialized skill.
@@ -41,7 +43,7 @@ NLP foundations: tokenization, embeddings, text classification, NER, and sequenc
 ```
 What is the LLM / AI task?
 |
-+-- Build an LLM-powered application?
++-- Build an LLM-powered application (not RAG or LangChain)?
 |   --> science-suite:llm-application-dev
 |
 +-- Evaluate LLM output quality?

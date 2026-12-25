@@ -107,4 +107,4 @@ The full run, with profile likelihood for τ and β in a wide and a short window
 
 ## Delegation
 
-Hub: `science-suite:bayesian-inference`. Aging kinetics and waiting-time scaling: [glass-and-collective-dynamics](../glass-and-collective-dynamics/SKILL.md). Computing g₂ or two-time maps: [correlation-experimental-data](../correlation-experimental-data/SKILL.md). Viscoelastic spectra and DMA models: [dma-rheology](../dma-rheology/SKILL.md). Planning interval widths and specimen numbers: the experiment-designer skill's `references/precision-planning.md` in the research-suite plugin.
+Hub: `science-suite:bayesian-inference`. Aging kinetics and waiting-time scaling: [glass-and-collective-dynamics](../glass-and-collective-dynamics/SKILL.md). Computing g₂ or two-time maps: [correlation-computational-methods](../correlation-computational-methods/SKILL.md). Viscoelastic spectra and DMA models: [dma-rheology](../dma-rheology/SKILL.md). Planning interval widths and specimen numbers: the experiment-designer skill's `references/precision-planning.md` in the research-suite plugin.

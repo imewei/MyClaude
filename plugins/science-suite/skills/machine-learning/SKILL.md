@@ -9,6 +9,8 @@ description: "Use when training or tuning a classical model on tabular data: sci
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**When the tree selects another sub-skill, read it before looking for inputs or answering.** Only what the tree keeps in this skill is covered below.
+
 # Machine Learning & MLOps
 
 Complete workflow for building, training, and deploying classical ML models.
@@ -33,9 +35,11 @@ Classical machine learning is covered inline below.
 ```
 What is the primary ML task?
 |
++-- Choose, train, tune, evaluate or explain a classical model (scikit-learn, XGBoost, LightGBM)?
+|   --> stay in this skill (sections below)
+|
 +-- Distributed / large-scale deep learning training (PyTorch/TensorFlow/JAX, multi-GPU)?
 |   --> science-suite:advanced-ml-systems
-|   (Classical boosting — XGBoost/LightGBM — is covered inline in this hub, not a separate skill)
 |
 +-- Data preprocessing, feature engineering, or reporting/communication?
 |   --> science-suite:data-wrangling-communication

@@ -199,9 +199,10 @@ test-coverage: ## Run tests with coverage report
 
 EVAL_ARGS ?= -j 4
 
+# The Read grant lets a hub open its sub-skills; without it the runner denies every one
 eval-triggers: ## Skill-triggering eval (spends API tokens; needs a logged-in claude CLI; not part of verify). Override with EVAL_ARGS='--model <m> --no-publish -j 1'
 	@for s in dev-suite research-suite science-suite; do \
-		claude plugin eval plugins/$$s --ablation none --trust-plugin $(EVAL_ARGS) || true; \
+		claude plugin eval plugins/$$s --ablation none --trust-plugin --allow-tools "Read(/$(CURDIR)/plugins/$$s/skills/**)" $(EVAL_ARGS) || true; \
 	done
 
 verify: ## Full local CI (lint + validate + tests) — run before push

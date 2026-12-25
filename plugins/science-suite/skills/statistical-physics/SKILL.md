@@ -9,6 +9,8 @@ description: "Use when a problem needs statistical mechanics or soft-matter theo
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # Statistical Physics and Soft Matter
 
 Routes statistical-mechanics and soft-matter theory problems to the sub-skill that covers them.
@@ -71,7 +73,7 @@ What is the statistical physics task?
 |   --> science-suite:equilibrium-statistical-mechanics
 |
 +-- Stochastic processes / Langevin / FP equations / generalized Langevin equation / memory kernel
-|   / noise-driven or non-Markovian dynamics / stress autocorrelation G(t)?
+|   / noise-driven or non-Markovian dynamics / stress autocorrelation G(t) (from a trajectory: MD branch)?
 |   --> science-suite:stochastic-dynamics
 |
 +-- Driven / non-equilibrium systems / entropy production / fluctuation theorems / FDT violation /
@@ -114,7 +116,7 @@ What is the statistical physics task?
 |   --> science-suite:advanced-simulations
 |
 +-- Experimental XPCS / DLS / SAXS correlation analysis (g2, two-time function)?
-|   Correlation function analysis (FFT correlators, structure factors, dynamic heterogeneity)?
+|   Correlation function analysis (FFT correlators, structure factors)?
 |   Mathematical foundations of two-point or higher-order correlation functions?
 |   S(q), g(r), or χ₄(t) across physical states?
 |   O(N log N) algorithms or multi-tau correlator implementation?

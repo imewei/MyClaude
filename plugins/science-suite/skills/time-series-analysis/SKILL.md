@@ -9,6 +9,8 @@ description: "Use when analysing regularly sampled time series: stationarity tes
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**When the tree selects another sub-skill, read it before looking for inputs or answering.** Only what the tree keeps in this skill is covered below.
+
 # Time Series Analysis
 
 Forecast, decompose, and detect anomalies in temporal data.

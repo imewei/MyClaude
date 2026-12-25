@@ -9,6 +9,8 @@ description: "Use when writing or fixing Julia code: type instability and alloca
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # Julia Language
 
 Orchestrator for Julia language development. Routes problems to the appropriate specialized skill.
@@ -36,7 +38,7 @@ Pkg.jl workflows: environments, registries, Manifest.toml, and reproducible setu
 Creating and publishing packages: PkgTemplates.jl, documentation, versioning, and registration.
 
 ### [Compiler Patterns](../compiler-patterns/SKILL.md)
-Julia compiler internals: `@code_typed`, `@code_llvm`, type inference, and specialization.
+PackageCompiler: system images, standalone executables, app bundles, and Docker images.
 
 ### [Performance Tuning](../performance-tuning/SKILL.md)
 Profiling with `@btime`, memory allocation, SIMD, threading, and type stability.
@@ -104,15 +106,15 @@ Rule-based static checks with JuliaCheck.jl.
 What is the Julia task?
 |
 +-- Language patterns / type system / dispatch?
-|   --> science-suite:julia-mastery or science-suite:core-julia-patterns
+|   --> science-suite:core-julia-patterns (broad overview with SciML: julia-mastery)
 |
 +-- Package environment / dependency management?
 |   --> science-suite:package-management
 |
-+-- Registering / releasing a package (PkgTemplates, versioning, General registry)?
++-- Registering / releasing a package (versioning, General registry)?
 |   --> science-suite:package-development-workflow
 |
-+-- Compiler / type inference / specialization?
++-- System image, standalone executable or Docker image (PackageCompiler)?
 |   --> science-suite:compiler-patterns
 |
 +-- Micro-optimization idioms (@btime, SIMD, threading, in-place)?
@@ -131,7 +133,7 @@ What is the Julia task?
 +-- Slow first load / first call (TTFL, TTFX)?
 |   --> science-suite:precompiling-julia-package
 |
-+-- Slow steady-state runtime / type instability / allocations?
++-- Slow steady-state runtime / type instability or inference / allocations?
 |   --> science-suite:profiling-julia-performance
 |
 +-- Exception, wrong result, or crash to diagnose?

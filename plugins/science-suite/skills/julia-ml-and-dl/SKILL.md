@@ -9,6 +9,8 @@ description: "Use when doing machine learning in Julia: training Lux.jl networks
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # Julia ML and Deep Learning
 
 Orchestrator for Julia-based machine learning and deep learning. Routes problems to the appropriate specialized skill.
@@ -56,7 +58,7 @@ Serving models: ONNX inference (no worked export) and HTTP.jl endpoints.
 ```
 What is the Julia ML task?
 |
-+-- Build / train neural networks?
++-- Build / train neural networks (GNNs, operators: below)?
 |   --> science-suite:julia-neural-networks
 |
 +-- Design specific architectures (CNN/RNN/Transformer)?
@@ -65,7 +67,7 @@ What is the Julia ML task?
 +-- Diagnose training instability / slow convergence?
 |   --> science-suite:julia-training-diagnostics
 |
-+-- AD backend errors / gradient issues?
++-- AD backend errors / wrong gradients from a backend?
 |   --> science-suite:julia-ad-backends
 |
 +-- Write custom GPU kernels?

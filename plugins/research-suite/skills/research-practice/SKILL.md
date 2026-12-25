@@ -10,6 +10,8 @@ description: Meta-orchestrator for the research lifecycle. Routes to specialized
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
 
+**Read the sub-skill the tree selects before looking for inputs or answering.** This hub routes; the method, and which inputs it needs, are in the sub-skill.
+
 # Research Practice
 
 Orchestrator for the research lifecycle. Routes problems to the appropriate specialized skill based on the phase of work.
@@ -77,6 +79,9 @@ What is the task category?
 |
 +-- Designing an experiment before data collection?
 |   --> research-suite:research-methodology
+|
++-- Keeping or checking a beamtime or experiment log?
+|   --> research-suite:beamtime-experiment-log
 |
 +-- Evaluating existing work (manuscript, grant, preprint)?
 |   +-- Need a scored rubric / red-flag audit?    --> research-suite:research-quality-assessment

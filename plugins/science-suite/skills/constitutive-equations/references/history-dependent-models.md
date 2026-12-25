@@ -94,4 +94,4 @@ H(τ) = k_B T × (density of active strands whose bond lifetime is τ, per ln τ
 | Bound fraction ν (reversible network) | Large-amplitude burst, temperature step | G'(t) recovery time against T | Chain reorganisation |
 | Thermal history, aging | Anneal, quench, hold | Modulus or relaxation time against waiting time | Reversible vs irreversible damage |
 
-Memory formation across multiple states (return-point memory, Kovacs-type, coupled learning) is treated in `science-suite:glass-and-collective-dynamics` and `science-suite:physical-learning-systems`; this skill supplies the stress law that a state variable feeds.
+Memory formation across multiple states (return-point memory, Kovacs-type, coupled learning) is treated in `science-suite:physical-learning-systems`; this skill supplies the stress law that a state variable feeds.
