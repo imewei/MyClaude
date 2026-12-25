@@ -13,7 +13,7 @@ Suite Dependencies
    * - Suite
      - Integrates With
    * - **dev-suite**
-     - Internal: the 6 original agents cross-delegate freely; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run only as that command's parallel passes, not standalone, and defer to ``quality-specialist`` for general-purpose review. MCP: GitHub.
+     - Internal: the 6 original agents hand work to each other through the main session; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run only as that command's parallel passes, not standalone, and defer to ``quality-specialist`` for general-purpose review. MCP: GitHub.
    * - **research-suite**
      - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 5 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``) route to 15 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, the ``_research-commons`` resource hub, and ``beamtime-experiment-log``). MCP: Context7 for journal guideline lookups.
    * - **science-suite**
@@ -36,7 +36,9 @@ MCP Server Roles
 Intra-Suite Delegation Patterns
 -------------------------------
 
-**dev-suite** (12 agents): Free internal delegation among the 6 original agents, plus a separate fan-out cluster:
+An agent cannot start another one. It names the next agent in its reply and the main session dispatches it.
+
+**dev-suite** (12 agents): The 6 original agents name each other for hand-off, plus a separate fan-out cluster:
 
 - software-architect <-> sre-expert (architecture <-> reliability/infrastructure)
 - quality-specialist <-> software-architect (validation <-> design)

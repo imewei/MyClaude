@@ -77,15 +77,14 @@ Scientific computing, HPC, physics simulations, ML/DL, and nonlinear dynamics. `
 
 ## Cross-Suite Delegation
 
-Agents delegate across suite boundaries when tasks require multiple domains. Key patterns:
+An agent cannot start another one: it names the next agent in its reply and the main session dispatches it. Key patterns:
 
 | From | To | Boundary |
 |------|----|----------|
 | `software-architect` | `sre-expert` | Architecture <-> Reliability/Infrastructure |
 | `julia-pro` | `julia-ml-hpc` | SciML/ODE <-> ML training/GPU/HPC |
 | `julia-pro` / `julia-ml-hpc` | `julia-implementer` | Modeling/ML code <-> package lifecycle (tests, docs, release) |
-| `julia-pro` | `software-architect` (dev-suite) | Scientific computing <-> Productionization/API design |
-| `jax-pro` | `software-architect` (dev-suite) | JAX implementation <-> Productionization/API design |
+| `jax-pro` / `julia-pro` / `julia-implementer` | `quality-specialist` (dev-suite) | Implementation <-> Independent audit of precision, JIT or type safety, reproducibility |
 | `neural-network-master` | `julia-ml-hpc` | DL theory <-> Julia implementation |
 | `nonlinear-dynamics-expert` | `jax-pro` / `julia-pro` | Theory <-> Implementation |
 | `statistical-physicist` | `jax-pro` | Theory <-> JAX implementation |

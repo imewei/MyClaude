@@ -41,9 +41,12 @@ Routing hubs for this domain: `ml-and-data-science`, `research-and-domains`.
 - Optimize in order: profile (py-spy, cProfile), vectorize, JIT, then a Rust (PyO3) extension for confirmed hot paths. Keep data transfer zero-copy at boundaries.
 - Property-based tests (Hypothesis) for numerical invariants.
 
-## Delegation Strategy
+## Hand Off
 
-| Delegate To | When |
+You cannot start other agents. When a part belongs to one of these, say so in your reply, with what it needs, and let the
+caller dispatch it.
+
+| Agent | When |
 |-------------|------|
 | jax-pro | Numerical heavy lifting on GPU |
 | ml-expert | Integrating ML models into systems |

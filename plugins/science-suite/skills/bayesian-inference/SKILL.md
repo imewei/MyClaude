@@ -83,7 +83,7 @@ The analysis-doc-aligned picture of the active Python / JAX Bayesian stack — e
 ```
 What is the Bayesian inference task?
 |
-+-- Multimodal posterior (separated modes found via mcmc-diagnostics; high R-hat is a symptom to diagnose, and agreeing chains can still miss a mode)?
++-- Multimodal posterior (separated modes found via mcmc-diagnostics; high R-hat is a symptom to diagnose, and agreeing chains can still miss a mode) / parallel tempering?
 |   --> science-suite:consensus-mcmc-pigeons
 |
 +-- Data too large for one sampler, posterior unimodal (divide and conquer)?
@@ -114,38 +114,22 @@ What is the Bayesian inference task?
 +-- Event-time / self-exciting / Hawkes data?
 |   --> science-suite:point-processes
 |
-+-- Designing or scaling variational inference (basic NumPyro SVI setup: numpyro-core-mastery)?
++-- Designing or scaling variational inference (basic NumPyro SVI setup: numpyro-core-mastery) / ELBO / amortized inference?
 |   --> science-suite:variational-inference-patterns
 |
-+-- Diagnose MCMC convergence / posterior quality?
++-- Diagnose MCMC convergence / posterior quality / ArviZ plots?
 |   --> science-suite:mcmc-diagnostics
 |
-+-- General model building in Python / JAX (none of the above)?
++-- General model building in Python / JAX: NumPyro models, NUTS sampling (none of the above)?
 |   --> science-suite:numpyro-core-mastery
 |
-+-- General model building in Julia (none of the above)?
++-- General model building in Julia: Turing.jl (none of the above)?
 |   --> science-suite:turing-model-design
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to statistical-physicist for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Skill Selection Table
-
-| Task | Skill |
-|------|-------|
-| NumPyro models, NUTS, basic SVI setup | `science-suite:numpyro-core-mastery` |
-| Turing.jl, Julia samplers | `science-suite:turing-model-design` |
-| Multimodal posterior, parallel tempering | `science-suite:consensus-mcmc-pigeons` |
-| Data-parallel posterior (consensus Monte Carlo) | `science-suite:consensus-monte-carlo` |
-| Bayesian neural ODE / UDE (Julia) | `science-suite:bayesian-ude-workflow` |
-| Bayesian neural ODE / UDE (Python / JAX) | `science-suite:bayesian-ude-jax` |
-| Bayesian SINDy with credible intervals | `science-suite:bayesian-sindy-workflow` |
-| Bayesian PINN (BPINN / BNNODE) | `science-suite:bayesian-pinn` |
-| Hawkes / self-exciting event data | `science-suite:point-processes` |
-| ELBO, flows, amortized VI, designing or scaling VI | `science-suite:variational-inference-patterns` |
-| R-hat, ESS, ArviZ plots | `science-suite:mcmc-diagnostics` |
 
 ## Checklist
 

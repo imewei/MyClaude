@@ -23,7 +23,7 @@ Key cross-suite patterns:
   dev-suite.
 
 - **Reproducible research**: Connects ``@research-expert`` from
-  science-suite with ``@automation-engineer`` from dev-suite.
+  research-suite with ``@automation-engineer`` from dev-suite.
 
 MCP Server Integration
 ----------------------

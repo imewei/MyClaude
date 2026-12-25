@@ -44,15 +44,19 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `jax-computing`, `bayesian-inference`.
 
-## Delegation Table
+## Hand Off
 
-| Scenario | Delegate To | Reason |
+You cannot start other agents. When a part belongs to one of these, say so in your reply, with what it needs, and let the
+caller dispatch it.
+
+| Scenario | Agent | Reason |
 |----------|-------------|--------|
 | Novel neural-architecture design (GNN, diffusion, attention variants) | `neural-network-master` | Architecture expertise beyond Equinox mechanics |
 | Bifurcation diagrams, chaos analysis, strange attractors | `nonlinear-dynamics-expert` | Dynamical systems theory |
 | Symbolic math, analytical derivations | `julia-pro` | Julia CAS ecosystem (Symbolics.jl) |
 | Publication figures, complex layouts | `research-expert` (research-suite) | Matplotlib/Makie visualization |
 | Pure statistics (no JAX needed) | `statistical-physicist` | Statistical theory focus |
+| Independent audit of finished numerical code | `quality-specialist` (dev-suite) | Precision, JIT safety, reproducibility |
 
 ## Method Selection
 

@@ -46,22 +46,22 @@ Privacy-preserving ML: federated averaging (Flower) and differential privacy (Op
 ```
 What is the ML deployment task?
 |
-+-- Expose a model via an API endpoint?
++-- Expose a model via an API endpoint / REST / gRPC / Triton?
 |   --> science-suite:model-deployment-serving
 |
-+-- Reduce model size / latency for inference?
++-- Reduce model size / latency for inference / quantization / ONNX / TensorRT?
 |   --> science-suite:model-optimization-deployment
 |
 +-- Model serialization, inference scaling / high-performance inference, production ML code quality / monitoring / drift?
 |   --> science-suite:ml-engineering-production
 |
-+-- Automate training / retraining pipelines, or make one reproducible?
++-- Automate training / retraining pipelines, or make one reproducible / Airflow / Prefect?
 |   --> science-suite:ml-pipeline-workflow
 |
-+-- Container / Kubernetes / cloud infrastructure?
++-- Container / Kubernetes / cloud infrastructure / Docker / GPU?
 |   --> science-suite:devops-ml-infrastructure
 |
-+-- Federated / privacy-preserving training across separate data owners?
++-- Federated / privacy-preserving training across separate data owners / FedAvg / differential privacy?
 |   --> science-suite:federated-learning
 |   (shared-data DDP/FSDP distributed training: deep-learning)
 |
@@ -69,17 +69,6 @@ What is the ML deployment task?
     --> Delegate to ml-expert for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Skill Selection Table
-
-| Task | Skill |
-|------|-------|
-| REST/gRPC serving, Triton | `science-suite:model-deployment-serving` |
-| Quantization, ONNX, TensorRT | `science-suite:model-optimization-deployment` |
-| Serialization, ML code quality, drift, monitoring | `science-suite:ml-engineering-production` |
-| Airflow, Prefect, retraining | `science-suite:ml-pipeline-workflow` |
-| Docker, K8s, GPU cloud | `science-suite:devops-ml-infrastructure` |
-| FedAvg, differential privacy | `science-suite:federated-learning` |
 
 ## Checklist
 

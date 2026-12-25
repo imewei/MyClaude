@@ -65,15 +65,15 @@ What is the deep-learning need?
 |   --> science-suite:neural-architecture-patterns
 |
 +-- Understand the math behind a method (universal approximation, backpropagation,
-|   Jacobians, Hessians, generalization, convergence)?
+|   Jacobians, Hessians, generalization, convergence) / loss landscapes?
 |   --> science-suite:neural-network-mathematics
 |
 +-- Diagnose training instability or poor convergence (NaN loss, exploding or
-|   vanishing gradients, dead ReLUs, plateaus)?
+|   vanishing gradients, dead ReLUs, plateaus) / divergence?
 |   --> science-suite:training-diagnostics
 |
 +-- Design a deep-learning experiment (metrics, validation protocol, ablations,
-|   hyperparameter search, reproducible runs, benchmarks)?
+|   hyperparameter search, reproducible runs, benchmarks) / HPO?
 |   --> science-suite:deep-learning-experimentation
 |
 +-- Scale to multi-GPU / distributed training?
@@ -89,17 +89,6 @@ What is the deep-learning need?
     --> Delegate to neural-network-master for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Skill Selection Table
-
-| Task | Skill |
-|------|-------|
-| Baseline models, layers, losses, training loops | stay in `science-suite:deep-learning` |
-| CNN, Transformer, diffusion | `science-suite:neural-architecture-patterns` |
-| Optimization landscapes, generalization | `science-suite:neural-network-mathematics` |
-| Loss divergence, gradient issues | `science-suite:training-diagnostics` |
-| Ablations, HPO, benchmarks | `science-suite:deep-learning-experimentation` |
-| Distributed training, multi-GPU scaling | `science-suite:advanced-ml-systems` |
 
 ## Frameworks
 

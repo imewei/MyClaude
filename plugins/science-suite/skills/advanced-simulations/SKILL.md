@@ -45,13 +45,13 @@ Choosing the exchange model, what bond/swap means, and checks before production 
 ```
 What is the simulation concern?
 |
-+-- Preparing a classical MD system / topology / ensemble?
++-- Preparing a classical MD system / topology / ensemble / LAMMPS / GROMACS / OpenMM?
 |   --> science-suite:md-simulation-setup
 |
-+-- Choosing, training, or deploying ML interatomic potentials?
++-- Choosing, training, or deploying ML interatomic potentials / MLIP / MACE / NequIP / ACE / active learning / validation for polymers?
 |   --> science-suite:ml-force-fields
 |
-+-- Bridging atomistic, coarse-grained, mesoscale, or continuum models?
++-- Bridging atomistic, coarse-grained, mesoscale, or continuum models / MARTINI / DPD / unit and time mapping?
 |   --> science-suite:multiscale-modeling
 |
 +-- Extracting RDF/MSD/transport/mechanical observables from trajectories?
@@ -73,7 +73,7 @@ What is the simulation concern?
 +-- Memory kernel / generalized Langevin equation from a trajectory?
 |   --> science-suite:stochastic-dynamics (references/gle-memory-kernels.md)
 |
-+-- Entropy production, fluctuation relations, FDT violation, Green-Kubo versus NEMD in a driven run?
++-- Entropy production, fluctuation relations, FDT violation, Green-Kubo versus NEMD in a driven run / fluctuation theorems?
 |   --> science-suite:non-equilibrium-theory
 |
 +-- S(q), F(q,t) or g2 against SAXS/XPCS; bond lifetime; stress autocorrelation and relaxation spectrum?
@@ -92,21 +92,6 @@ What is the simulation concern?
     --> Delegate to simulation-expert for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Skill Selection Table
-
-| Trigger | Skill |
-|---|---|
-| LAMMPS, GROMACS, OpenMM setup, topology, ensemble | `science-suite:md-simulation-setup` |
-| MLIP, MLFF, MACE, NequIP, ACE, active learning, validating a potential for polymers | `science-suite:ml-force-fields` |
-| coarse-graining, MARTINI, DPD, mesoscale | `science-suite:multiscale-modeling` |
-| trajectory post-processing, RDF, MSD, viscosity | `science-suite:trajectory-analysis` |
-| Green-Kubo transport, G(t), generalized Langevin / memory kernel | `science-suite:stochastic-dynamics` |
-| Shear, LAOS, quench, aging, training cycles, Kremer-Grest or bond-swap network set-up | `science-suite:md-simulation-setup` |
-| Entropy production, fluctuation theorems, dissipation per cycle | `science-suite:non-equilibrium-theory` |
-| S(q), F(q,t), XPCS/SAXS comparison, bond lifetime, relaxation spectrum | `science-suite:trajectory-analysis` |
-| Network CG, simulation-to-constitutive-law, unit and time mapping | `science-suite:multiscale-modeling` |
-| WESTPA, weighted ensemble, TPS/TIS, rare event, bond-exchange rate | `science-suite:rare-events-sampling` |
 
 ## Workflow: nonequilibrium polymer-network study
 

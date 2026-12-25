@@ -48,40 +48,29 @@ GPU-accelerated physics: MD simulations, field theory, and lattice models using 
 ```
 What is the JAX task?
 |
-+-- General JAX patterns / transformations?
++-- General JAX patterns / transformations / vmap / pmap / JIT?
 |   --> science-suite:jax-mastery
 |
-+-- Custom VJP or JVP / low-level XLA / custom primitives / memory?
++-- Custom VJP or JVP / low-level XLA / custom primitives / memory / pytrees?
 |   --> science-suite:jax-core-programming
 |
-+-- Optimization / least squares / schedules?
++-- Optimization / least squares / schedules / Optax / Optimistix?
 |   --> science-suite:jax-optimization-pro
 |
 +-- JAX-specific NumPyro / GPU sampling patterns?
 |   --> science-suite:jax-bayesian-pro
 |   (for general Bayesian modeling, see bayesian-inference hub)
 |
-+-- Differential equations / neural ODEs?
++-- Differential equations / neural ODEs / Diffrax?
 |   --> science-suite:jax-diffeq-pro
 |
-+-- Physics simulations / MD / field theory?
++-- Physics simulations / MD / field theory / lattice?
 |   --> science-suite:jax-physics-applications
 |
 +-- None of the above / concern is ambiguous?
     --> Delegate to jax-pro for open-ended triage, or clarify the
         primary concern and re-enter the routing decision tree.
 ```
-
-## Skill Selection Table
-
-| Task | Skill |
-|------|-------|
-| vmap/pmap, JIT patterns | `science-suite:jax-mastery` |
-| Custom VJP, pytrees, XLA | `science-suite:jax-core-programming` |
-| optax, optimistix, schedules | `science-suite:jax-optimization-pro` |
-| JAX-specific NumPyro / GPU sampling | `science-suite:jax-bayesian-pro` (general NumPyro model design, NUTS, ArviZ: `bayesian-inference` hub) |
-| Diffrax, neural ODEs | `science-suite:jax-diffeq-pro` |
-| MD, lattice, field theory | `science-suite:jax-physics-applications` |
 
 ## Checklist
 

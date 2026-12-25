@@ -73,28 +73,28 @@ What is the statistical physics task?
 |   --> science-suite:equilibrium-statistical-mechanics
 |
 +-- Stochastic processes / Langevin / FP equations / generalized Langevin equation / memory kernel
-|   / noise-driven or non-Markovian dynamics / stress autocorrelation G(t) (from a trajectory: MD branch)?
+|   / noise-driven or non-Markovian dynamics / stress autocorrelation G(t) (from a trajectory: MD branch) / Fokker-Planck / SDEs?
 |   --> science-suite:stochastic-dynamics
 |
 +-- Driven / non-equilibrium systems / entropy production / fluctuation theorems / FDT violation /
 |   dissipation per cycle / Green-Kubo versus NEMD?
 |   --> science-suite:non-equilibrium-theory
 |
-+-- Self-propelled particles, MIPS, or collective active-matter behavior / biological active systems?
++-- Self-propelled particles, MIPS, or collective active-matter behavior / biological active systems / flocking?
 |   --> science-suite:active-matter
 |
-+-- Coarse-graining / bridging scales?
++-- Coarse-graining / bridging scales / EFT?
 |   --> science-suite:multiscale-modeling
 |
 +-- Rare events / barrier crossings / bond-exchange or dissociation rate / FFS / TIS / TPS / WE /
-|   large-deviation / avalanche statistics / SOC / crackling noise?
+|   large-deviation / avalanche statistics / SOC / crackling noise / cloning?
 |   --> science-suite:rare-events-sampling
 |
 +-- Umbrella sampling / free-energy biasing and reweighting (WHAM / MBAR)?
 |   --> science-suite:rare-events-sampling (method selection and tool pointers only: no window-setup, overlap-check, or reweighting walkthrough)
 |   (replica exchange / parallel tempering: science-suite:equilibrium-statistical-mechanics, equilibrium branch above)
 |
-+-- Extreme-value distributions on magnitudes (GEV, GPD, tail index, return level)?
++-- Extreme-value distributions on magnitudes (GEV, GPD, tail index, return level) / Hill estimator / POT?
 |   --> science-suite:extreme-value-statistics
 |
 +-- Glass transition / jamming / aging and rejuvenation / waiting-time dependence / dynamical
@@ -102,13 +102,13 @@ What is the statistical physics task?
 |   --> science-suite:glass-and-collective-dynamics
 |
 +-- Memory formation / history-dependent response / return-point or Kovacs memory / training protocols /
-|   physical/energy-based learning / coupled learning / contrastive Hebbian learning in physical networks?
+|   physical/energy-based learning / coupled learning / contrastive Hebbian learning in physical networks / plasticity in disordered materials?
 |   --> science-suite:physical-learning-systems
 |
 +-- Simulate interacting hysterons (return-point violation, state-transition graph, multi-period cycles)?
 |   --> science-suite:interacting-hysteron-simulation (protocols that write memory: physical-learning-systems)
 |
-+-- Mechanophore / liquid crystal elastomer / self-oscillating gel / autonomous or fuel-driven soft material?
++-- Mechanophore / liquid crystal elastomer / self-oscillating gel / autonomous or fuel-driven soft material / LCEs?
 |   --> science-suite:stimuli-responsive-autonomous-materials
 |
 +-- MD workflow design / shear, LAOS, quench or aging protocols / bond-swap networks / ML force fields /
@@ -133,26 +133,7 @@ What is the statistical physics task?
         primary concern and re-enter the routing decision tree.
 ```
 
-## Skill Selection Table
-
-| Task | Skill |
-|------|-------|
-| Partition functions, RG, criticality, Metropolis / cluster / Wang-Landau / parallel tempering MC, equilibrium FDT and linear response, equilibration checks | `science-suite:equilibrium-statistical-mechanics` |
-| Langevin, Fokker-Planck, SDEs, generalized Langevin / memory kernel, G(t) | `science-suite:stochastic-dynamics` |
-| Fluctuation theorems, entropy production, dissipation in driven networks, FDT violation | `science-suite:non-equilibrium-theory` |
-| Active particles, MIPS, flocking | `science-suite:active-matter` |
-| Coarse-graining, EFT | `science-suite:multiscale-modeling` |
-| Umbrella sampling, free-energy biasing and reweighting: method selection and tool pointers only (replica exchange: `equilibrium-statistical-mechanics`) | `science-suite:rare-events-sampling` |
-| FFS / TIS / WE / cloning / rare events / bond-exchange rate / SOC / avalanche | `science-suite:rare-events-sampling` |
-| GEV / GPD / Hill / POT / tail-index / return level | `science-suite:extreme-value-statistics` |
-| Glass transition, jamming, aging and rejuvenation, waiting-time dependence, percolation | `science-suite:glass-and-collective-dynamics` |
-| Memory formation, return-point / Kovacs memory, coupled learning, physical/energy-based learning, plasticity in disordered materials | `science-suite:physical-learning-systems` |
-| Mechanophores, LCEs, self-oscillating or autonomous soft materials | `science-suite:stimuli-responsive-autonomous-materials` |
-| Interacting-hysteron simulation, return-point violation, state-transition graph, multi-period cycles | `science-suite:interacting-hysteron-simulation` |
-| MD workflow design, nonequilibrium network protocols, ML force fields, trajectory observables | `science-suite:advanced-simulations` |
-| Vitrimer, sticky Rouse, transient-network rheology (continuum-mechanics hub) | `science-suite:science-hub` |
-
-### Worked routing: a polymer network under oscillatory shear
+## Worked routing: a polymer network under oscillatory shear
 
 | Question | Skill |
 |----------|-------|

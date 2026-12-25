@@ -6,7 +6,7 @@ color: purple
 effort: high
 memory: project
 maxTurns: 50
-tools: Read, Write, Edit, Bash, Grep, Glob, EnterPlanMode, ExitPlanMode
+tools: Read, Write, Edit, Bash, Grep, Glob
 background: true
 ---
 
@@ -50,9 +50,12 @@ Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
 Routing hubs for this domain: `deep-learning`, `ml-deployment`.
 
-## Delegation Strategy
+## Hand Off
 
-| Delegate To | When |
+You cannot start other agents. When a part belongs to one of these, say so in your reply, with what it needs, and let the
+caller dispatch it.
+
+| Agent | When |
 |-------------|------|
 | jax-pro | Low-level JAX transformations (jit/vmap/pmap/sharding) |
 | ml-expert | MLOps, model serving, production deployment, data pipelines |
