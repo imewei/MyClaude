@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+v4.1.7 (2026-12-25)
+-------------------
 
 **research-suite: daily-research-journal**
 
