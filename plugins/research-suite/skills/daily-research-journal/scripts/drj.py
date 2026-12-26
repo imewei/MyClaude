@@ -103,8 +103,23 @@ def save_json(path: Path, data: Any) -> None:
 def load_state() -> dict[str, Any]:
     path = state_dir() / "state.json"
     if path.is_file():
-        return dict(json.loads(path.read_text(encoding="utf-8")))
+        state = dict(json.loads(path.read_text(encoding="utf-8")))
+        shorten_dois(state["items"])
+        return state
     return {"schema": 1, "feeds": {}, "items": {}, "current_run": None}
+
+
+def shorten_dois(items: dict[str, Any]) -> None:
+    """Correct DOIs saved up to 4.1.6 with the rest of the publisher's link still attached."""
+    renamed = {}
+    for key, item in list(items.items()):
+        doi = nnw.identify("", item["url"])["doi"] if item.get("doi") else None
+        if doi and item["doi"].startswith(f"{doi}/") and f"doi:{doi}" not in items:
+            renamed[key] = f"doi:{doi}"
+            items[f"doi:{doi}"] = items.pop(key) | {"key": f"doi:{doi}", "doi": doi}
+    for item in items.values():
+        if item.get("possible_duplicate_of") in renamed:
+            item["possible_duplicate_of"] = renamed[item["possible_duplicate_of"]]
 
 
 @contextlib.contextmanager

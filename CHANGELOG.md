@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.1.7 (2026-12-25)
+### research-suite: `daily-research-journal`
+- Fix: the new ACS and RSC links (`/article/doi/<DOI>/<number>/<title>`) gave a DOI with the number and title still attached, which would have put broken links in the vault's source ledger. DOIs already saved in the state are corrected on the next run.
+
 ## v4.1.6 (2026-12-25)
 ### research-suite: `daily-research-journal`
 - Built on the [imewei fork of netnewswire-mcp](https://github.com/imewei/netnewswire-mcp). `fetch`, `screen` and `read` over 26 live feeds took 31 s instead of 292 s, with the same 28 new papers. Upstream still works: the helper asks the server which arguments it takes.

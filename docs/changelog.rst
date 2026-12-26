@@ -1,6 +1,13 @@
 Changelog
 =========
 
+v4.1.7 (2026-12-25)
+-------------------
+
+**research-suite: daily-research-journal**
+
+- Fix: the new ACS and RSC links gave a DOI with extra text attached. Saved DOIs are corrected on the next run.
+
 v4.1.6 (2026-12-25)
 -------------------
 
