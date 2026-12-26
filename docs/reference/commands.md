@@ -1,6 +1,6 @@
 # Command Reference
 
-**13 Registered Commands** | **6 Workflow Skills** | **Version:** 4.1.7
+**13 Registered Commands** | **6 Workflow Skills** | **Version:** 4.1.8
 
 Every command file is declared in its suite's `plugin.json` and typed as a `/slash-command`.
 
@@ -82,4 +82,4 @@ Commands often invoke hub skills, which route to specialized sub-skills automati
 - [Integration Map](../integration-map.rst) — Suite dependencies and MCP server roles
 - [Glossary](../glossary.rst) — Key terms (Hub Skill, Sub-Skill, Routing Decision Tree)
 
-*Generated from v4.1.7 validated marketplace data.*
+*Generated from v4.1.8 validated marketplace data.*

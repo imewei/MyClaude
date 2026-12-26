@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v4.1.8 (2026-12-25)
 ### research-suite: `daily-research-journal`
 - Fix: Nature links (`nature.com/articles/<code>`) now give the article's DOI, so the same paper is recognised when another feed carries it with a DOI.
 
