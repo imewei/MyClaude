@@ -1228,7 +1228,7 @@ wheels = [
 
 [[package]]
 name = "myclaude"
-version = "4.1.5"
+version = "4.1.6"
 source = { editable = "." }
 default-groups = ["dev", "docs", "science"]
 dependencies = [

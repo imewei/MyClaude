@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## v4.1.6 (2026-12-25)
 ### research-suite: `daily-research-journal`
 - Built on the [imewei fork of netnewswire-mcp](https://github.com/imewei/netnewswire-mcp). `fetch`, `screen` and `read` over 26 live feeds took 31 s instead of 292 s, with the same 28 new papers. Upstream still works: the helper asks the server which arguments it takes.
 - Each article is read from its own feed, searches cover only the approved feeds, and `feed_limit` is 1000 (upstream: 200), so large feeds are no longer cut. If a feed used to be `SATURATED`, the next run can bring in older articles it had missed.
-- New opt-in step `drj.py mark-read` (setting `mark_read`, off by default) marks the articles a run screened as read in NetNewsWire and leaves the reading queue unread; `--undo` reverses it.
+- New opt-in step `drj.py mark-read` (setting `mark_read`, off by default) marks the articles screened since it was turned on as read in NetNewsWire and leaves the reading queue unread; `--undo` reverses it.
 - New installs keep their state in `~/.local/state/daily-research-journal-claude/`. The old folder is also used by the Hermes version of this skill, with an incompatible `state.json`; existing state stays where it is.
 - First run against a live NetNewsWire; the contract reference now says what was confirmed.
 
