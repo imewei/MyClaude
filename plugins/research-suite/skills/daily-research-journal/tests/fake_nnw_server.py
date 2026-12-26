@@ -41,19 +41,47 @@ def answer(
         )
     if name == "search_articles":
         records = fixture.get("search", {}).get(args["query"], [])
+        if "feedUrls" in args:
+            records = [
+                r
+                for r in records
+                if r.get("feedUrl", args["feedUrls"][0]) in args["feedUrls"]
+            ]
         return (
             (json.dumps(records, indent=2), False)
             if records
             else (f'No articles found matching "{args["query"]}".', False)
         )
     if name == "read_article":
-        article = fixture.get("read", {}).get(args["articleId"])
+        read = fixture.get("read", {})
+        article = read.get(f"{args.get('feedUrl')} {args['articleId']}") or read.get(
+            args["articleId"]
+        )
         return (
             (json.dumps(article, indent=2), False)
             if article
             else ("Article not found", True)
         )
+    if name == "mark_articles":
+        with open(sys.argv[1] + ".marked", "a", encoding="utf-8") as log:
+            log.write(json.dumps(args) + "\n")
+        bad = len(set(args["articleIds"]) & set(fixture.get("mark_fails", [])))
+        text = f"Marked {len(args['articleIds']) - bad} article(s) as {args['action']}."
+        return text + (f" {bad} could not be marked." if bad else ""), bool(bad)
     return f"Unknown tool: {name}", True
+
+
+def tools(fixture: dict[str, Any]) -> list[dict[str, Any]]:
+    """The arguments the helper asks about; `"upstream": true` leaves out what only the fork has."""
+    fork = not fixture.get("upstream")
+    scoped: dict[str, Any] = {"feedUrl": {}} if fork else {}
+    schemas = {
+        "get_articles": {"feedUrl": {}, "limit": {"maximum": 1000 if fork else 200}},
+        "search_articles": {"query": {}, **({"feedUrls": {}} if fork else {})},
+        "read_article": {"articleId": {}, **scoped},
+        "mark_articles": {"articleIds": {}, "action": {}, **scoped},
+    }
+    return [{"name": k, "inputSchema": {"properties": v}} for k, v in schemas.items()]
 
 
 def main() -> None:
@@ -68,6 +96,8 @@ def main() -> None:
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "fake-netnewswire", "version": "0"},
             }
+        elif message["method"] == "tools/list":
+            result = {"tools": tools(json.loads(path.read_text(encoding="utf-8")))}
         else:
             text, is_error = answer(
                 json.loads(path.read_text(encoding="utf-8")),

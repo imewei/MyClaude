@@ -34,7 +34,7 @@ install yourself:
      - Used By
    * - **netnewswire-mcp**
      - Required
-     - ``daily-research-journal``, to read RSS feeds
+     - ``daily-research-journal``, to read RSS feeds and, if turned on, mark them as read
    * - **Context7**
      - Optional
      - ``scientific-review``, as an alternative to web search for journal guidelines

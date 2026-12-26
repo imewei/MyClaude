@@ -1,20 +1,25 @@
 # NetNewsWire MCP contract
 
-What the server's tools return and how the records break. Read from the source of
-`jellllly420/netnewswire-mcp` 0.1.4 (commit `b30ca2e`); nothing here was run against a live
-NetNewsWire. Items marked **unverified** need a first run on the Mac to confirm.
+What the server's tools return. The skill is built for the fork
+[imewei/netnewswire-mcp](https://github.com/imewei/netnewswire-mcp) and was run live against it on
+2026-12-25 (`fetch`, `screen` and `read`, 26 feeds, NetNewsWire 7.4.1). It still works with the upstream server
+(`jellllly420/netnewswire-mcp` 0.1.4): the helper asks the server which arguments it takes and leaves
+out the ones it lacks. Do not mark articles with upstream: it can mark the wrong ones.
 
 ## Tools
 
 | Tool | Parameters | Used here |
 |---|---|---|
 | `list_feeds` | `account?` | setup |
-| `get_articles` | `feedUrl?`, `folderName?`, `unreadOnly=false`, `starredOnly=false`, `limit` 1-200 (default 50) | once per approved feed, by exact `feedUrl` |
-| `search_articles` | `query`, `limit` 1-100 (default 20) | ten literal phrases per run |
-| `read_article` | `articleId` | the read budget |
-| `mark_articles`, `subscribe` | | never |
+| `get_articles` | `feedUrl?`, `folderName?`, `unreadOnly=false`, `starredOnly=false`, `publishedSince?`, `limit` 1-1000 (default 50; upstream 200) | once per approved feed, by exact `feedUrl` |
+| `search_articles` | `query`, `limit` 1-100 (default 20), `feedUrls?` | ten literal phrases per run, in the approved feeds only |
+| `read_article` | `articleId`, `feedUrl?` | the read budget, always with `feedUrl` |
+| `mark_articles` | `articleIds` 1-200, `action`, `feedUrl?` | only by `mark-read`, always with `feedUrl` |
+| `mark_all_read`, `get_current_article`, `subscribe` | | never |
 
-There is no refresh, no date filter, no paging and no sort. `folderName` covers only the feeds directly
+There is no refresh and no paging. `publishedSince` is not used: it filters on the publication date, and a
+paper can reach the feed days after that date. Article ids are unique only within a feed, which is why
+`feedUrl` goes with every read and mark; it also makes a read about eight times faster. `folderName` covers only the feeds directly
 in that folder, which is why retrieval is per feed.
 
 ## What comes back
@@ -25,14 +30,14 @@ All four tools return JSON as text. Nothing found is a plain sentence, not JSON:
 
 ```json
 [{"id": "…", "title": "…", "url": "…", "read": false, "starred": false,
-  "datePublished": "…", "feed": "…", "summary": "…"}]
+  "datePublished": "…", "feed": "…", "feedUrl": "…", "dateArrived": "…", "summary": "…"}]
 ```
 
 - A missing value is `""`. `summary` is left out when empty and never present in search results.
-- `read_article` returns `title, url, feed, datePublished, read, starred, authors, summary, html, text`
-  and no `id`. For RSS feeds the body is in `html`; `text` is usually empty.
-- `datePublished` is AppleScript's date-as-string in the Mac's own locale, without a time zone
-  (**unverified**: the exact layout). The helper parses the English layouts and leaves anything else
+- `read_article` returns `id, title, url, feed, feedUrl, datePublished, read, starred, authors, summary,
+  html, text` (upstream: no `id` or `feedUrl`). For RSS feeds the body is in `html`; `text` is usually empty.
+- `datePublished` is AppleScript's date-as-string in the Mac's own locale, without a time zone.
+  Every date of the live run parsed; 4 of the 26 feeds carried none at all. The helper parses the English layouts and leaves anything else
   unknown, keeping the raw string.
 - The article `id` is NetNewsWire's own: sometimes a URL or a DOI, often neither.
 - Results stop at `limit` with no sign that more exist. A feed that returns exactly the limit is
@@ -40,9 +45,10 @@ All four tools return JSON as text. Nothing found is a plain sentence, not JSON:
 - Search is substring matching on title, body and summary. A phrase is literal: no Boolean operators,
   and `Mori Zwanzig` does not find `Mori–Zwanzig` (**unverified**: case sensitivity).
 
-## How records break
+## How records break (upstream server only)
 
-The AppleScript bridge joins fields with `|` and records with a line break, and escapes neither.
+The fork separates fields with control characters, and the live run had no malformed record. The upstream
+bridge joins fields with `|` and records with a line break, and escapes neither.
 
 | In the feed | What arrives | Helper |
 |---|---|---|
@@ -86,8 +92,8 @@ articles older than `initial_lookback_days` are skipped, and ones with an unknow
 
 ## Fallback: the helper cannot start the server
 
-`drj.py` starts the server itself with `nnw_command` and speaks MCP over stdio (**unverified** on macOS:
-the Automation permission may need to be granted to the terminal that runs it). If that cannot work,
+`drj.py` starts the server itself with `nnw_command` and speaks MCP over stdio (confirmed on
+macOS; the program that runs it needs the Automation permission). If that cannot work,
 call the tools yourself for a few feeds and hand the results over as files:
 
 - one file per feed for `fetch --from-dir <dir>`: `{"feed_url": "<approved url>", "records": [...]}`

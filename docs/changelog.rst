@@ -1,6 +1,15 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+**research-suite: daily-research-journal**
+
+- Built on the imewei fork of ``netnewswire-mcp``: a live run over 26 feeds took 31 s instead of 292 s.
+  Large feeds are no longer cut at 200 articles.
+- New opt-in step ``mark-read`` marks the articles a run screened as read in NetNewsWire, with ``--undo``.
+
 v4.1.5 (2026-12-25)
 -------------------
 

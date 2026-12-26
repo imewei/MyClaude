@@ -203,7 +203,7 @@
   ]
  },
  "generate": {
-  "https://example.org/big.xml": 200
+  "https://example.org/big.xml": 1000
  },
  "errors": {
   "https://example.org/broken.xml": "AppleScript error: NetNewsWire got an error: Can’t get name of feed of article 3."

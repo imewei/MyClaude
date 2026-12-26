@@ -1,7 +1,8 @@
 """NetNewsWire MCP access and record normalisation for daily-research-journal (stdlib only).
 
-The server's AppleScript bridge joins fields with "|" and records with newlines and escapes
-neither, so a record can arrive shifted or cut. Nothing here trusts a record to be whole.
+The upstream server joins fields with "|" and records with newlines and escapes neither, so a
+record can arrive shifted or cut. The imewei fork does not have that fault, but `nnw_command` may
+point at either: nothing here trusts a record to be whole.
 """
 
 from __future__ import annotations
@@ -92,6 +93,10 @@ class NnwClient:
                 },
             )
             self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            self.tools: dict[str, dict[str, Any]] = {
+                t["name"]: t.get("inputSchema", {}).get("properties", {})
+                for t in self._request("tools/list", {}).get("tools", [])
+            }
         except BaseException:
             self.__exit__()  # no `with` block is entered yet, so nothing else would reap it
             raise
@@ -150,6 +155,16 @@ class NnwClient:
             if not isinstance(result, dict):
                 raise NnwError(f"{method} returned no result object")
             return result
+
+    def accepts(self, tool: str, argument: str) -> bool:
+        """Whether this server's tool takes the argument: upstream has fewer than the fork."""
+        return argument in self.tools.get(tool, {})
+
+    def max_limit(self) -> int:
+        """The most records get_articles returns; asking for more is an error."""
+        return int(
+            self.tools.get("get_articles", {}).get("limit", {}).get("maximum", 200)
+        )
 
     def call(self, tool: str, **arguments: Any) -> str:
         """Call one tool and return its text. Raises NnwError when the tool reports an error."""

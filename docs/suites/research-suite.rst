@@ -52,12 +52,12 @@ Peer review of a single manuscript (PDF / DOCX / pasted text) through six lenses
 Skill: daily-research-journal
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Slash-only (``/research-suite:daily-research-journal [setup | preview | catchup | status | review]``). Catches up on journal RSS feeds in NetNewsWire, screens new articles against 40 research topics, and files evidence-graded paper notes plus a dated digest into an Obsidian vault. It needs two things this marketplace does not ship: the `netnewswire-mcp <https://github.com/jellllly420/netnewswire-mcp>`_ server (macOS, with NetNewsWire running) and the `claude-obsidian <https://github.com/AgriciDaniel/claude-obsidian>`_ plugin, whose engine makes every write into the vault as one inspected transaction.
+Slash-only (``/research-suite:daily-research-journal [setup | preview | catchup | status | review]``). Catches up on journal RSS feeds in NetNewsWire, screens new articles against 40 research topics, and files evidence-graded paper notes plus a dated digest into an Obsidian vault. It needs two things this marketplace does not ship: the `netnewswire-mcp <https://github.com/imewei/netnewswire-mcp>`_ server (macOS, with NetNewsWire running) and the `claude-obsidian <https://github.com/AgriciDaniel/claude-obsidian>`_ plugin, whose engine makes every write into the vault as one inspected transaction.
 
 - A helper (``scripts/drj.py``, standard library only, Python 3.11 or newer) does the repeatable work: one retrieval per approved feed, repair of records the server's AppleScript bridge breaks, topic matching with word-boundary acronyms, deduplication against the vault's source ledger, a read budget, and the transaction bundle.
 - Evidence levels decide what may be written: a metadata-only record goes to a reading queue and gets no paper note.
-- ``setup`` records the vault path, engine location and feed allowlist in ``~/.config/daily-research-journal/``; nothing personal is stored in the plugin. ``preview`` writes nothing into the vault; ``catchup`` applies only after the user approves the inspected plan.
-- Checked offline by ``scripts/drj_selftest.py`` (fake NetNewsWire server, stub engine) and against the real engine when ``DRJ_TEST_ENGINE`` names a claude-obsidian checkout. Not yet run against a live NetNewsWire.
+- ``setup`` records the vault path, engine location and feed allowlist in ``~/.config/daily-research-journal/``; nothing personal is stored in the plugin. ``preview`` writes nothing into the vault; ``catchup`` applies only after the user approves the inspected plan and, if ``mark_read`` is on, marks the articles it screened as read in NetNewsWire.
+- Checked offline by ``scripts/drj_selftest.py`` (fake NetNewsWire server, stub engine) and against the real engine when ``DRJ_TEST_ENGINE`` names a claude-obsidian checkout. Retrieval, screening and reading have been run against a live NetNewsWire.
 
 Skill: _research-commons
 ^^^^^^^^^^^^^^^^^^^^^^^^
