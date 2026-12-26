@@ -1,6 +1,13 @@
 Changelog
 =========
 
+v4.1.8 (2026-12-25)
+-------------------
+
+**research-suite: daily-research-journal**
+
+- Fix: Nature links now give the article's DOI.
+
 v4.1.7 (2026-12-25)
 -------------------
 

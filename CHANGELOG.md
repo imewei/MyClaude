@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.1.8 (2026-12-25)
+### research-suite: `daily-research-journal`
+- Fix: Nature links (`nature.com/articles/<code>`) now give the article's DOI, so the same paper is recognised when another feed carries it with a DOI.
+
 ## v4.1.7 (2026-12-25)
 ### research-suite: `daily-research-journal`
 - Fix: the new ACS and RSC links (`/article/doi/<DOI>/<number>/<title>`) gave a DOI with the number and title still attached, which would have put broken links in the vault's source ledger. DOIs already saved in the state are corrected on the next run.
