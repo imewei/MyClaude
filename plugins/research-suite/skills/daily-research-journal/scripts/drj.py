@@ -12,6 +12,7 @@ Usage: drj.py <command> [options]
   plan PLAN.json                      build the ingest bundle and have the engine inspect it
   apply --approved SHA256             apply the inspected bundle, verify, then record it
   dismiss KEY... [--reason TEXT]      drop candidates judged irrelevant
+  mark-read [--undo]                  mark this run's handled articles as read in NetNewsWire (opt-in)
   status                              coverage, pending queue, last run
 
 Exit codes: 0 ok · 1 not ready or refused · 2 usage.
@@ -25,6 +26,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import sys
 from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, timedelta
@@ -65,9 +67,16 @@ def config_path() -> Path:
 
 
 def state_dir() -> Path:
-    return Path(
-        os.environ.get("DRJ_STATE_DIR") or "~/.local/state/daily-research-journal"
-    ).expanduser()
+    if os.environ.get("DRJ_STATE_DIR"):
+        return Path(os.environ["DRJ_STATE_DIR"]).expanduser()
+    # The Hermes port of this skill keeps a different state.json in this folder: use it only if
+    # an earlier version of this helper already did.
+    folder = Path("~/.local/state/daily-research-journal").expanduser()
+    try:
+        ours = "items" in json.loads((folder / "state.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        ours = False
+    return folder if ours else folder.with_name("daily-research-journal-claude")
 
 
 def load_config() -> dict[str, Any]:
@@ -240,6 +249,12 @@ def cmd_doctor(args: argparse.Namespace) -> None:
                     True,
                     f"NetNewsWire answers: {len(nnw.parse_feeds(c.call('list_feeds')))} subscriptions",
                 )
+                if not c.accepts("search_articles", "feedUrls"):
+                    line(
+                        None,
+                        "this server lacks the feed filters of github.com/imewei/netnewswire-mcp:"
+                        " runs are slower, large feeds are cut at 200 and mark-read is unavailable",
+                    )
         except nnw.NnwError as e:
             line(False, str(e))
     approved = feeds_by(cfg, "url")
@@ -351,6 +366,14 @@ def cmd_fetch(args: argparse.Namespace) -> None:
                 due.append(url)
         with client(cfg) as c:
             n = 0
+            limit = min(int(cfg["feed_limit"]), c.max_limit())
+            run["feed_limit"] = limit
+            # without the filter, hits in other feeds use up the search limit
+            scope = (
+                {"feedUrls": list(feeds)}
+                if c.accepts("search_articles", "feedUrls")
+                else {}
+            )
             for url in due:
                 data = {"feed_url": url}
                 try:
@@ -358,7 +381,7 @@ def cmd_fetch(args: argparse.Namespace) -> None:
                         c.call(
                             "get_articles",
                             feedUrl=url,
-                            limit=int(cfg["feed_limit"]),
+                            limit=limit,
                             unreadOnly=False,
                         )
                     )
@@ -377,6 +400,7 @@ def cmd_fetch(args: argparse.Namespace) -> None:
                             "search_articles",
                             query=phrase,
                             limit=int(cfg["search_limit"]),
+                            **scope,
                         )
                     )
                 except nnw.NnwError as e:
@@ -448,6 +472,8 @@ def cmd_screen(_: argparse.Namespace) -> None:
         0,
     )
     revised: list[str] = run.get("revised", [])
+    # [feed URL, article id] pairs still to be marked read
+    to_mark: list[list[str]] = state.setdefault("to_mark", [])
     explore: list[dict[str, Any]] = []
     coverage = []
     today = moment.date()
@@ -455,8 +481,11 @@ def cmd_screen(_: argparse.Namespace) -> None:
     def consider(rec: dict[str, Any], tier: str, from_search: bool) -> None:
         counts["malformed"] += rec["malformed"]
         key = rec["key"]
+        rec["sources"] = [[rec["feed_url"], a] for a in rec["nnw_ids"]]
         if key in items:
             old = items[key]
+            pairs = sources(old)
+            old["sources"] = pairs + [p for p in rec["sources"] if p not in pairs]
             old["nnw_ids"] = sorted(set(old["nnw_ids"]) | set(rec["nnw_ids"]))
             if is_revision(rec, old):
                 old.setdefault("versions", []).append(rec["arxiv_version"])
@@ -529,7 +558,9 @@ def cmd_screen(_: argparse.Namespace) -> None:
         flags = []
         if any(r["malformed"] for r in records):
             flags.append("MALFORMED")
-        if len(records) >= int(cfg["feed_limit"]):
+        limit = int(run.get("feed_limit", cfg["feed_limit"]))
+        # saved results do not say which limit cut them: 200 is the upstream server's
+        if len(records) >= limit or ("feed_limit" not in run and len(records) == 200):
             flags.append(
                 "SATURATED"
             )  # the limit cuts silently: older unseen articles may exist
@@ -540,8 +571,10 @@ def cmd_screen(_: argparse.Namespace) -> None:
         if not dates:
             flags.append("UNKNOWN")
         fresh = 0
-        for rec in records:
+        for raw, rec in zip(data["records"], records, strict=True):
             ids = rec["nnw_ids"]
+            if raw.get("read") is True and ids and [url, ids[0]] in to_mark:
+                to_mark.remove([url, ids[0]])  # the user read it: not ours to undo
             if ids and ids[0] in seen and not is_revision(rec, items.get(rec["key"])):
                 continue
             fresh += 1
@@ -554,6 +587,8 @@ def cmd_screen(_: argparse.Namespace) -> None:
                 counts["older_than_window"] += 1
             else:
                 consider(rec, by_url[url]["tier"], False)
+                if raw.get("read") is False and cfg["mark_read"] is True:
+                    to_mark += [[url, a] for a in ids if [url, a] not in to_mark]
             fstate["seen"] += ids
         fstate["seen"] = fstate["seen"][-SEEN_CAP:]
         fstate["last_success"] = moment.isoformat()
@@ -580,7 +615,11 @@ def cmd_screen(_: argparse.Namespace) -> None:
                 f"SEARCH_FAILED   {data['query']}  {data['error'][:200]}"
             )
         for raw in data.get("records", []):
-            feed = by_name.get(str(raw.get("feed", "")))
+            feed = (
+                by_url.get(raw["feedUrl"])
+                if raw.get("feedUrl")
+                else by_name.get(str(raw.get("feed", "")))
+            )
             if not feed:
                 counts["outside_allowlist"] += 1
                 continue
@@ -654,6 +693,20 @@ def cmd_screen(_: argparse.Namespace) -> None:
 # --- read ------------------------------------------------------------------------------------
 
 
+def read_one(c: nnw.NnwClient, aid: str, feed_url: str | None) -> dict[str, Any]:
+    """One article from its own feed only: another feed's article can have the same id."""
+    scoped = feed_url and c.accepts("read_article", "feedUrl")
+    where = {"feedUrl": feed_url} if scoped else {}
+    return dict(json.loads(c.call("read_article", articleId=aid, **where)))
+
+
+def sources(item: dict[str, Any]) -> list[list[str]]:
+    """[feed URL, article id] pairs; [] when an older version merged ids without their feeds."""
+    if "sources" in item or len(item["nnw_ids"]) > 1:
+        return list(item.get("sources", []))
+    return [[item["feed_url"], a] for a in item["nnw_ids"]]
+
+
 def cmd_read(args: argparse.Namespace) -> None:
     cfg = load_config()
     vault, engine = vault_and_engine(cfg)
@@ -691,15 +744,19 @@ def cmd_read(args: argparse.Namespace) -> None:
             aid = None
             item["attempts"] += 1
             item.pop("read_error", None)
-            for aid in item[
-                "nnw_ids"
-            ]:  # a merged duplicate has one id per feed it came from
+            # a merged duplicate has one id per feed it came from; "" is an unknown feed
+            pairs = sources(item)
+            paired = {a for _, a in pairs}
+            pairs += [["", a] for a in item["nnw_ids"] if a not in paired]
+            for feed_url, aid in pairs:
                 try:
-                    article = dict(
-                        json.loads(c.call("read_article", articleId=aid))
-                        if c
-                        else supplied[aid]
-                    )
+                    article = dict(read_one(c, aid, feed_url) if c else supplied[aid])
+                    scoped = feed_url and c and c.accepts("read_article", "feedUrl")
+                    if c and not scoped and not item["malformed"]:
+                        other = nnw.normalize({**article, "id": aid})
+                        if other["title_key"] != item["title_key"]:
+                            article = {}  # another feed's article has the same id
+                            raise ValueError("the id led to a different article")
                     item.pop("read_error", None)
                     break
                 except (nnw.NnwError, ValueError, KeyError) as e:
@@ -746,6 +803,11 @@ def cmd_read(args: argparse.Namespace) -> None:
                 and key.split(":")[0] in ("url", "title", "pii")
             ):
                 del items[key]
+                if better in items:  # its other copies wait with it
+                    twin = items[better]
+                    twin["nnw_ids"] = sorted({*twin["nnw_ids"], *item["nnw_ids"]})
+                    if pairs := sources(twin) + sources(item):
+                        twin["sources"] = pairs
                 if better in items or filed(better, item["url"]):
                     known.append(f"filed\t{better}\t{item['title']}")
                     continue  # the same publication is already tracked or filed under its DOI
@@ -1004,6 +1066,77 @@ def cmd_dismiss(args: argparse.Namespace) -> None:
     print(f"dismissed {len(args.keys)}")
 
 
+def cmd_mark_read(args: argparse.Namespace) -> None:
+    """Mark what was screened and is no longer queued, each article once and in its own feed."""
+    cfg, state = load_config(), load_state()
+    if cfg["mark_read"] is not True and not args.undo:
+        raise Stop(
+            "marking is off: the user turns it on with `config set mark_read true`"
+        )
+    rdir = run_dir(state)
+    run = json.loads((rdir / "run.json").read_text(encoding="utf-8"))
+    waiting = {
+        a
+        for i in state["items"].values()
+        if i["status"] == "pending"
+        for a in i["nnw_ids"]
+    }
+    todo: dict[str, list[str]] = {}
+    if args.undo:
+        todo = run.get("marked_read", {})
+    else:
+        if "to_read" not in run:
+            raise Stop("screen has not run for this run")
+        if run.get("plan") and not run["plan"].get("applied"):
+            raise Stop("this run's plan has not been applied: nothing was marked")
+        approved = feeds_by(cfg, "url")
+        for url, aid in state.get("to_mark", []):
+            if url in approved and aid not in waiting:
+                todo.setdefault(url, []).append(aid)
+    if not todo:
+        print("nothing to mark")
+        return
+    marked = failed = 0
+    settled = {(u, a) for u, ids in todo.items() for a in ids} if args.undo else set()
+    with client(cfg) as c:
+        if not c.accepts("mark_articles", "feedUrl"):
+            raise Stop(
+                "this server cannot limit marking to one feed: use github.com/imewei/netnewswire-mcp"
+            )
+        if not args.undo:  # saved first, so an interrupted call can still be undone
+            earlier = run.get("marked_read", {})
+            run["marked_read"] = {
+                u: sorted({*earlier.get(u, []), *todo.get(u, [])})
+                for u in {*earlier, *todo}
+            }
+            save_json(rdir / "run.json", run)
+        for url, ids in todo.items():
+            for n in range(0, len(ids), 200):  # the tool's own limit
+                try:
+                    reply = c.call(
+                        "mark_articles",
+                        articleIds=ids[n : n + 200],
+                        action="unread" if args.undo else "read",
+                        feedUrl=url,
+                    )
+                    settled |= {(url, a) for a in ids[n : n + 200]}
+                except nnw.NnwError as e:
+                    failed += 1
+                    reply = str(e)  # a partial failure still says how many were marked
+                    print(f"MARK_FAILED\t{url}\t{e}")
+                count = re.search(r"Marked (\d+)", reply)
+                marked += int(count.group(1)) if count else 0
+    # done, or undone for good: only a batch that failed is tried again
+    state["to_mark"] = [p for p in state.get("to_mark", []) if tuple(p) not in settled]
+    save_json(state_dir() / "state.json", state)
+    if args.undo and not failed:
+        del run["marked_read"]
+        save_json(rdir / "run.json", run)
+    print(
+        f"marked {'unread' if args.undo else 'read'}: {marked} of {sum(map(len, todo.values()))} article(s) in {len(todo)} feed(s), {failed} failed call(s)"
+    )
+
+
 def cmd_status(_: argparse.Namespace) -> None:
     cfg, state = load_config(), load_state()
     items = state["items"].values()
@@ -1069,6 +1202,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("dismiss")
     p.add_argument("keys", nargs="+")
     p.add_argument("--reason", default="judged not relevant")
+    sub.add_parser("mark-read").add_argument(
+        "--undo", action="store_true", help="mark them unread again"
+    )
     sub.add_parser("status")
     args = parser.parse_args(argv)
     if (
@@ -1083,7 +1219,7 @@ def main(argv: list[str] | None = None) -> int:
         and not (args.tier and args.urls)
     ):
         parser.error("feeds set needs a tier (A, B, C or D) and at least one feed URL")
-    handler = globals()[f"cmd_{args.command}"]
+    handler = globals()[f"cmd_{args.command.replace('-', '_')}"]
     try:
         if args.command in ("config", "doctor", "status") or (
             args.command == "feeds" and args.action == "list"

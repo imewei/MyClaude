@@ -1,6 +1,6 @@
 {
   "name": "dev-suite",
-  "version": "4.1.5",
+  "version": "4.1.6",
   "description": "Unified software development lifecycle: architecture, implementation, CI/CD, testing, debugging, and deployment",
   "author": {
     "name": "Wei Chen",

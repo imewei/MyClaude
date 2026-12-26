@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 sys.path.insert(0, str(HERE))
 
+import drj as helper
 import drj_nnw as nnw
 import drj_topics as tp
 import drj_vault as vt
@@ -481,6 +482,7 @@ def pipeline(tmp: Path) -> None:
         urls["Broken Feed"],
     )
     drj("feeds", "set", "C", urls["Nature"], urls["Big Feed"])
+    drj("config", "set", "mark_read", "true")
     rc, out = drj("doctor", "--nnw")
     check("doctor passes when everything is set", rc == 0 and "FAIL" not in out, out)
 
@@ -772,6 +774,62 @@ def pipeline(tmp: Path) -> None:
             )
         ],
     )
+    log = Path(f"{fixture}.marked")
+    drj("config", "set", "mark_read", "false")
+    rc, out = drj("mark-read")
+    check(
+        "marking is off until the user turns it on",
+        rc == 1 and "marking is off" in out and not log.exists(),
+        out,
+    )
+    drj("config", "set", "mark_read", "true")
+    data = json.loads(fixture.read_text())
+    fixture.write_text(json.dumps({**data, "upstream": True}))
+    rc, out = drj("mark-read")
+    check(
+        "a server that cannot limit marking to one feed is never asked to mark",
+        rc == 1 and "cannot limit marking" in out and not log.exists(),
+        out,
+    )
+    out = drj("doctor", "--nnw")[1]
+    check(
+        "doctor names what the upstream server lacks", "lacks the feed filters" in out
+    )
+    fixture.write_text(json.dumps(data))
+    rc, out = drj("mark-read")
+    calls = [json.loads(x) for x in log.read_text().splitlines()] if rc == 0 else []
+    old = {
+        "m6",
+        "o1",
+    }  # published in November and March: outside the first scan's window
+    waiting = {
+        n
+        for i in state()["items"].values()
+        if i["status"] == "pending"
+        for n in i["nnw_ids"]
+    }
+    expected = {
+        (u, r["id"])
+        for u, rs in FIXTURE["articles"].items()
+        for r in rs
+        if r.get("id") and r["read"] is False and r["id"] not in waiting | old
+    }
+    sent = {(c["feedUrl"], n) for c in calls for n in c["articleIds"]}
+    check(
+        "mark-read marks screened articles in their own feed, not the queue or too-old ones",
+        rc == 0 and sent == expected and bool(sent) and bool(waiting) and bool(old),
+        out or (sent ^ expected),
+    )
+    log.unlink(missing_ok=True)
+    rc, out = drj("mark-read", "--undo")
+    calls = [json.loads(x) for x in log.read_text().splitlines()] if rc == 0 else []
+    check(
+        "undo marks exactly those unread again",
+        {(c["feedUrl"], n) for c in calls for n in c["articleIds"]} == expected
+        and {c["action"] for c in calls} == {"unread"}
+        and "marked_read" not in run(),
+        out,
+    )
     check(
         "an applied plan cannot be applied twice",
         drj("apply", "--approved", approval)[0] == 1,
@@ -902,6 +960,29 @@ class Scratch:
             env={**self.env, **env},
         )
         return p.returncode, p.stdout + p.stderr
+
+    def configure(self, **settings: Any) -> None:
+        path = self.tmp / "config" / "config.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), **settings}))
+
+    def approve(self, *urls: str) -> None:
+        self.configure(
+            feeds=[{"name": u, "url": u, "tier": "A", "enabled": True} for u in urls]
+        )
+
+    def serve(self, read: dict[str, Any], **extra: Any) -> list[str]:
+        """Point the helper at the stand-in server; returns its command."""
+        path = self.tmp / "server.json"
+        path.write_text(json.dumps({"feeds": [], "read": read, **extra}))
+        fake = str(SKILL / "tests" / "fake_nnw_server.py")
+        self.configure(nnw_command=[sys.executable, fake, str(path)])
+        return [sys.executable, fake, str(path)]
+
+    def sent(self) -> list[list[str]]:
+        """The article ids of every mark_articles call so far."""
+        log = self.tmp / "server.json.marked"
+        lines = log.read_text().splitlines() if log.exists() else []
+        return [json.loads(x)["articleIds"] for x in lines]
 
     def saved(self, files: list[dict[str, Any]]) -> str:
         self.n += 1
@@ -1106,10 +1187,192 @@ def regressions_third_review() -> None:
     )
 
 
+def marking(s: Scratch) -> None:
+    """mark-read over several runs of one feed, against the stand-in server."""
+    date = "Sunday, December 13, 2026 at 8:00:00 AM"
+    ancient = "Sunday, March 1, 2026 at 8:00:00 AM"
+
+    def rec(rid: str, title: str, when: str = date) -> dict[str, Any]:
+        link = f"https://x.org/{rid}"
+        return {**record(rid, title, link, datePublished=when), "read": False}
+
+    feed = [rec("old", "Old filler", ancient), rec("dull", "Dull"), rec("q", AGING)]
+    s.serve({}, mark_fails=["dull"])
+
+    def scan(records: list[dict[str, Any]]) -> None:
+        saved = s.saved([{"feed_url": FEED, "records": records}])
+        s.drj("fetch", "--from-dir", saved)
+        s.drj("screen")
+
+    scan(feed)  # not marked: this one stands for a preview
+    s.drj("config", "set", "mark_read", "off")
+    out = s.drj("mark-read")[1]
+    check("a setting of off is off", "marking is off" in out and not s.sent(), out)
+    s.drj("config", "set", "mark_read", "true")
+    out = s.drj("mark-read")[1]
+    check(
+        "a failed mark is reported with the server's count",
+        "MARK_FAILED" in out and "0 of 1 article(s)" in out,
+        out,
+    )
+    s.serve({})
+    s.drj("mark-read")
+    check("only the screened, settled article is marked", s.sent()[-1] == ["dull"])
+
+    before = len(s.sent())
+    scan([*feed, rec("new", "New filler")])
+    s.drj("mark-read")
+    check(
+        "a later run marks neither too-old articles nor ones set back to unread",
+        s.sent()[before:] == [["new"]],
+        s.sent(),
+    )
+    s.drj("dismiss", next(k for k, i in s.items().items() if i["nnw_ids"] == ["q"]))
+    scan(feed)
+    s.drj("mark-read")
+    check("an article is marked once it leaves the queue", s.sent()[-1] == ["q"])
+    before = len(s.sent())
+    s.drj("mark-read", "--undo")
+    scan(feed)
+    s.drj("mark-read")
+    check("what was undone stays unread", s.sent()[before:] == [["q"]], s.sent())
+    before = len(s.sent())
+    scan([rec("p1", "Preview filler")])
+    scan([rec("p1", "Preview filler"), rec("p2", "Next filler")])
+    s.drj("mark-read")
+    check(
+        "articles of an earlier run that never marked are marked too",
+        s.sent()[before:] == [["p1", "p2"]],
+        s.sent(),
+    )
+    before = len(s.sent())
+    s.drj("mark-read")
+    check("nothing is marked twice", len(s.sent()) == before, s.sent())
+    scan([rec("mine", "Read by the user")])
+    scan([{**rec("mine", "Read by the user"), "read": True}])
+    s.drj("mark-read")
+    check("an article the user read is left out", len(s.sent()) == before, s.sent())
+
+    scan([rec("late", "Late filler")])
+    s.approve("https://y.org/feed.xml")
+    before = len(s.sent())
+    out = s.drj("mark-read")[1]
+    check("a feed no longer approved is not marked", len(s.sent()) == before, out)
+
+
 def regressions(tmp: Path) -> None:
     def new(name: str, **settings: Any) -> Scratch:
         (tmp / name).mkdir()
         return Scratch(tmp / name, **settings)
+
+    s = new("marking", mark_read=True)
+    s.scan(record("a", AGING, "https://x.org/a"))
+    run_file = next((s.tmp / "state" / "runs").glob("*/run.json"))
+    data = json.loads(run_file.read_text())
+    run_file.write_text(json.dumps({**data, "plan": {"keys": []}}))
+    rc, out = s.drj("mark-read")
+    check(
+        "a preview, whose plan was never applied, marks nothing",
+        rc == 1 and "has not been applied" in out,
+        out,
+    )
+
+    home = tmp / "home"
+    shared = home / ".local/state/daily-research-journal"
+    shared.mkdir(parents=True)
+    own = {k: v for k, v in s.env.items() if k != "DRJ_STATE_DIR"} | {"HOME": str(home)}
+    for content, folder in (
+        ('{"schema_version": 1, "feeds": {}, "pending": []}', "journal-claude"),
+        ('{"schema": 1, "feeds": {}, "items": {}}', "research-journal"),
+    ):
+        (shared / "state.json").write_text(content)
+        p = subprocess.run(
+            [sys.executable, str(HERE / "drj.py"), "config", "init"],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=own,
+        )
+        check(f"state folder: {folder}", p.stdout.strip().endswith(folder), p.stdout)
+
+    marking(new("mark-runs", mark_read=True, max_article_reads_per_run=0))
+
+    s = new("two-feeds")
+    other = "https://y.org/feed.xml"
+    server = s.serve(
+        {
+            f"{FEED} 5": {"title": "Unrelated", "text": "WRONG " * 60},
+            "5": {
+                "title": "Unrelated",
+                "text": "WRONG " * 60,
+            },  # a lookup in every feed
+            "9": {"title": AGING, "text": "RIGHT " * 60},
+            f"{FEED} 9": {"title": AGING, "text": "RIGHT " * 60},
+            f"{other} 5": {"title": AGING, "text": "RIGHT " * 60},
+        }
+    )
+    with nnw.NnwClient(server) as c:
+        try:
+            got = helper.read_one(c, "7", FEED)
+        except nnw.NnwError as e:
+            got = {"title": str(e)}
+        check("an id is never looked up in another feed", "not found" in got["title"])
+    link = "https://pubs.acs.org/doi/10.1021/acs.macromol.6c00001"
+    s.approve(FEED, other)
+    s.drj(
+        "fetch",
+        "--from-dir",
+        s.saved(
+            [
+                {"feed_url": u, "records": [record(n, AGING, link)]}
+                for u, n in ((other, "5"), (FEED, "9"))
+            ]
+        ),
+    )
+    s.drj("screen")
+    old_state = (s.tmp / "state" / "state.json").read_text()
+    out = s.drj("read")[1]
+    item = next(iter(s.items().values()))
+    check(
+        "each id of a merged paper is read from the feed it came from",
+        sorted(item["sources"]) == [[FEED, "9"], [other, "5"]]
+        and "RIGHT" in Path(item["content"]).read_text(),
+        out,
+    )
+    data = json.loads(old_state)
+    for i in data["items"].values():
+        del i["sources"]
+        i["feed_url"] = FEED
+    (s.tmp / "state" / "state.json").write_text(json.dumps(data))
+    s.drj("read")
+    item = next(iter(s.items().values()))
+    for i in data["items"].values():
+        i["sources"], i["nnw_ids"] = [[other, "gone"]], ["5", "9", "gone"]
+    (s.tmp / "state" / "state.json").write_text(json.dumps(data))
+    s.drj("read")
+    check(
+        "ids without a known feed are still tried after the known ones fail",
+        "RIGHT" in Path(next(iter(s.items().values())).get("content", "/")).read_text()
+        if next(iter(s.items().values())).get("content")
+        else False,
+    )
+    s.serve({"7": {"title": "Unrelated", "text": "WRONG " * 60}}, upstream=True)
+    s.approve(FEED)
+    s.scan(record("7", GELS, "https://x.org/7"))
+    s.drj("read")
+    check(
+        "a server that searches every feed cannot bring in another article",
+        not any("WRONG" in p.read_text() for p in s.tmp.rglob("content/*.txt")),
+    )
+    check(
+        "ids merged by an older version cannot bring in another article",
+        "RIGHT" in Path(item["content"]).read_text(),
+        item.get("read_error"),
+    )
+
+    s = new("saved-limit")
+    many = [record(f"m{n}", f"Filler {n}", f"https://x.org/m{n}") for n in range(200)]
+    check("a saved list of 200 may have been cut", "SATURATED" in s.scan(*many))
 
     s = new("overwrite")
     s.scan(record("a", AGING, "https://x.org/a"), record("b", GELS, "https://x.org/b"))

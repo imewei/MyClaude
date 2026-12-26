@@ -33,8 +33,9 @@ on stderr: report it and stop. Do not work around a refusal.
   checks each file's hash before it writes; a direct write breaks that for the next run.
 - **Never adopt, initialise or reorganise the vault in a routine run.** Adoption changes Obsidian settings
   that sync to every device. It belongs to `setup`, with the user's approval of the exact file list.
-- **Never call `mark_articles` or `subscribe`.** Read state and subscriptions are the user's.
-- **Say what was not covered.** NetNewsWire offers no refresh, no date filter and no paging, so "nothing
+- **Never call `mark_articles`, `mark_all_read` or `subscribe` yourself.** Read state and subscriptions are
+  the user's. Only `drj.py mark-read` may mark, in `catchup`, if the user turned it on.
+- **Say what was not covered.** The server cannot ask NetNewsWire to refresh, so "nothing
   new" can never be proven. Report the coverage status of every feed as the helper gives it.
 - **Write only what the retrieved text supports.** Read `references/evidence-policy.md` before drafting.
 
@@ -43,16 +44,19 @@ on stderr: report it and stop. Do not work around a refusal.
 Setup is the only mode that changes configuration, and the only one that may adopt a vault.
 
 1. Find the pieces and record them (settings live in `~/.config/daily-research-journal/`, state in
-   `~/.local/state/daily-research-journal/`: outside the plugin, which is replaced on update, and outside
+   the folder `config init` prints: outside the plugin, which is replaced on update, and outside
    the vault, which iCloud syncs):
    - `drj.py config init`
    - the vault: ask the user for the exact folder and use it literally (an iCloud path contains spaces and
      `~`, so quote it): `drj.py config set vault "<path>"`
    - the engine: the installed claude-obsidian plugin root, the folder that holds
      `scripts/claude-obsidian.py` (look under `~/.claude/plugins/cache/`): `drj.py config set engine_root "<path>"`
-   - the NetNewsWire server command, as `claude mcp get netnewswire` shows it:
+   - the NetNewsWire server command, as `claude mcp get netnewswire` shows it. It should be the fork
+     https://github.com/imewei/netnewswire-mcp (upstream is far slower and cannot `mark-read`):
      `drj.py config set nnw_command '["node", "/abs/path/netnewswire-mcp/dist/index.js"]'`
    - the time zone that decides the digest's date: `drj.py config set timezone America/Chicago`
+   - ask whether `catchup` should mark the articles it screened as read in NetNewsWire (off by default):
+     `drj.py config set mark_read true`
 2. Run `drj.py doctor`. If it says the vault is not adopted, explain that claude-obsidian must adopt it
    first and show the engine's dry run (`python3 <engine_root>/scripts/claude-obsidian.py adopt "<vault>"`).
    List every file it would create or change and point out the ones that alter how the vault looks or
@@ -68,7 +72,7 @@ Setup is the only mode that changes configuration, and the only one that may ado
 
 ## preview and catchup
 
-`preview` stops after step 6 and writes nothing into the vault. `catchup` goes on to step 7.
+`preview` stops after step 6 and writes nothing into the vault. `catchup` goes on to steps 7 and 8.
 
 Every command below checks first that the vault is ready and refuses if it is not, so there is no separate
 check to run. On a refusal, stop and give the short report at the end of this file. For a vault that is
@@ -77,7 +81,8 @@ only the `changed_paths` list of its JSON output, which also holds every file's 
 here, however the request is worded: "do whatever it takes" is not approval of a list the user has not seen.
 
 1. **Retrieve.** `drj.py fetch` calls `get_articles` once for each feed that is due and runs the ten
-   search phrases. The results go to files, not into this conversation: 200 records a feed would not fit.
+   search phrases in those feeds. The results go to files, not into this conversation: up to 1000 records a feed
+   would not fit.
 2. **Screen.** `drj.py screen` repairs and identifies each record, matches all 40 topics on the title,
    drops what is already in the vault or already queued, and picks which articles to read within the
    budget. Relay the coverage line of every feed that is not `OBSERVED`, and every `SEARCH_FAILED` line.
@@ -132,6 +137,11 @@ here, however the request is worded: "do whatever it takes" is not approval of a
    not block on a rise or on an unreadable report, so tell the user if lint got worse. If it reports
    that the vault changed (another device synced an edit), run `plan` again and show the new plan.
 
+8. **Mark as read (catchup only, if `mark_read` is true).** Run `drj.py mark-read` after `apply`, or after
+   `read` when there was nothing to file. It marks what this and earlier runs screened since the setting
+   was turned on; queued, deferred, unretrieved and too-old articles stay unread. Relay its last line and say
+   that `drj.py mark-read --undo` reverses it for good, until the next `fetch`.
+
 A paper whose abstract you supplemented from the publisher's page needs `"external_evidence": "<what you
 read>"` in its plan entry. Fetch nothing from a publisher unless the user approved the domain and the
 number of requests in this conversation.
@@ -165,6 +175,7 @@ Articles: <new> new, <duplicate> duplicate, <in vault> already filed, <malformed
 Read: <n> of budget <b>; deferred: <n>; failed reads: <n>
 Paper notes: <n> (abstract: <n>, partial: <n>, full: <n>); reading queue: <n>; dismissed: <n>
 Vault: <not written (preview) | operation <id>, <n> files, lint <before> -> <after>>
+Marked read: <n | off | not in preview>
 Not established: <what this run cannot say, e.g. whether a saturated or stale feed has more>
 ```
 
@@ -188,6 +199,7 @@ To continue: <what the user has to decide or do>
 |---|---|
 | `the vault is not ready` | Report the listed reasons with the short report above. Adoption is a `setup` step, never a repair here. |
 | `cannot start the NetNewsWire MCP server`, or no answer | NetNewsWire must be running on this Mac and allowed under System Settings → Privacy & Security → Automation. If the command cannot be started from a script at all, use the fallback in `references/netnewswire-contract.md`. |
+| `MARK_FAILED` | The other feeds were still marked. Run `mark-read` again; repeating it is harmless. |
 | a feed is `FAILED` | One article that AppleScript cannot read fails the whole feed. Report it; the feed is retried next run. |
 | `the vault changed since the plan was made` | Nothing was written. Run `plan` again. |
 | `wiki/hot.md would exceed the engine's limit` | Read the vault's `wiki/hot.md`, write a trimmed full replacement to `drafts/hot.md`, add `"hot_file": "hot.md"` to the plan. |
