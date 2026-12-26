@@ -29,6 +29,11 @@ DOI = re.compile(r"\b10\.\d{4,9}/[^\s\"<>|?#&]+")
 LINK_TAIL = re.compile(
     r"(/article/doi/10\.\d{4,9}/[^\s?#]+?)/\d{4,}(?:/[^/\s?#]*)?/?(?=[?#]|$)"
 )
+# Nature's links carry no DOI, but the article code in them is the DOI's suffix
+NATURE = re.compile(
+    r"https?://(?:www\.)?nature\.com/articles/([sd]\d{5}-\d{3}-\d{4,}-[0-9a-z])(?![\w-])[^\s?#]*",
+    re.IGNORECASE,
+)
 ARXIV = re.compile(
     r"arxiv\.org[:/](?:abs/|pdf/)?(\d{4}\.\d{4,5})(v\d+)?", re.IGNORECASE
 )
@@ -267,9 +272,13 @@ def identify(article_id: str, url: str, text: str = "") -> dict[str, Any]:
     own = OWN_DOI.search(plain)
     if own and own.start() >= DOI_HEADER:
         own = None
+    links = [
+        NATURE.sub(r"10.1038/\1", LINK_TAIL.sub(r"\1", unquote(s or "")))
+        for s in (article_id, url)
+    ]
     m = (
-        DOI.search(LINK_TAIL.sub(r"\1", unquote(article_id or "")))
-        or DOI.search(LINK_TAIL.sub(r"\1", unquote(url or "")))
+        DOI.search(links[0])
+        or DOI.search(links[1])
         or (DOI.search(own.group(1)) if own else None)
     )
     if m:

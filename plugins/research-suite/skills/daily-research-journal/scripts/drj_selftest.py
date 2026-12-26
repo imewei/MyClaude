@@ -565,8 +565,7 @@ def pipeline(tmp: Path) -> None:
     )
     check(
         "a search-only hit from an approved feed is a 'search' candidate",
-        items["url:https://www.nature.com/articles/s41586-026-00001-1"]["cls"]
-        == "search",
+        items["doi:10.1038/s41586-026-00001-1"]["cls"] == "search",
     )
     check(
         "a failed feed keeps no success date",
@@ -1046,6 +1045,15 @@ def regressions_unit() -> None:
         ),
         ("pubs.acs.org/doi/10.1021/a.6c1", "10.1021/a.6c1"),
         ("x.org/doi/10.1000/182/12345/part", "10.1000/182/12345/part"),
+        (
+            "www.nature.com/articles/s44431-026-00062-5?error=x",
+            "10.1038/s44431-026-00062-5",
+        ),
+        ("nature.com/articles/s44431-026-00062-5.pdf", "10.1038/s44431-026-00062-5"),
+        ("www.nature.com/articles/d41586-026-04133-5", "10.1038/d41586-026-04133-5"),
+        ("www.nature.com/articles/s44431-026-00062-5-extra", None),
+        ("www.nature.com/collections/s44431-026-00062-5", None),
+        ("notnature.com/articles/s44431-026-00062-5", None),
     ):
         got = nnw.identify(f"https://{link}", f"https://{link}")["doi"]
         check(

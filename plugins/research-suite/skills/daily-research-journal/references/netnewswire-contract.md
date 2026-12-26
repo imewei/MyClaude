@@ -62,7 +62,8 @@ bridge joins fields with `|` and records with a line break, and escapes neither.
 
 ## Identity and text
 
-- A DOI identifies the article only when it is in the record's `id` or `url`, or on the publisher's own
+- A DOI identifies the article only when it is in the record's `id` or `url` (a `nature.com/articles/` link
+  holds it without the `10.1038/` prefix), or on the publisher's own
   labelled line (`DOI: …`, `Published online: …; doi:…`) near the start of the text. A DOI anywhere else
   is taken as a cited work or a dataset. The labelled forms are **unverified**: no recorded feed showed one.
 - A record with no DOI, arXiv id, PII or URL is keyed by its title, feed and article id, so two cut
