@@ -1034,6 +1034,23 @@ def regressions_unit() -> None:
     def doi(text: str, url: str = "https://x.org/paper") -> str | None:
         return nnw.identify("", url, text)["doi"]
 
+    for link, want in (
+        (
+            "pubs.acs.org/mamobx/article/doi/10.1021/a.6c1/5499758/A-Title",
+            "10.1021/a.6c1",
+        ),
+        ("pubs.acs.org/mamobx/article/doi/10.1021/a.6c1/5499758?af=R", "10.1021/a.6c1"),
+        (
+            "pubs.rsc.org/py/article/doi/10.1039/d6py1e/1395431/A-Title",
+            "10.1039/d6py1e",
+        ),
+        ("pubs.acs.org/doi/10.1021/a.6c1", "10.1021/a.6c1"),
+        ("x.org/doi/10.1000/182/12345/part", "10.1000/182/12345/part"),
+    ):
+        got = nnw.identify(f"https://{link}", f"https://{link}")["doi"]
+        check(
+            f"the DOI ends where the link's own parts begin: {link}", got == want, got
+        )
     check(
         "a DOI cited in the text is not the article's identity",
         doi("Data are at https://doi.org/10.5281/zenodo.1234567. See doi:10.1/x.")
@@ -1187,6 +1204,33 @@ def regressions_third_review() -> None:
     )
 
 
+def long_dois(s: Scratch) -> None:
+    """State saved when the helper took the article number and title for part of the DOI."""
+    link = "https://pubs.acs.org/mamobx/article/doi/10.1021/a.6c1/5499758/Aging-In-Gels"
+    good, long = "doi:10.1021/a.6c1", "doi:10.1021/a.6c1/5499758/aging-in-gels"
+    s.scan(record("1", AGING, link))
+    path = s.tmp / "state" / "state.json"
+    state = json.loads(path.read_text())
+    item = state["items"].pop(good, {})
+    state["items"][long] = item | {"key": long, "doi": long[4:], "status": "dismissed"}
+    state["items"]["url:x"] = item | {
+        "key": "url:x",
+        "doi": None,
+        "possible_duplicate_of": long,
+    }
+    path.write_text(json.dumps(state))
+    s.scan(record("1", AGING, link), record("2", AGING, link))
+    items = s.items()
+    check(
+        "a saved DOI that was too long is corrected, and its paper is not new again",
+        set(items) == {good, "url:x"}
+        and (items[good]["key"], items[good]["doi"]) == (good, good[4:])
+        and items[good]["status"] == "dismissed"
+        and items["url:x"]["possible_duplicate_of"] == good,
+        list(items),
+    )
+
+
 def marking(s: Scratch) -> None:
     """mark-read over several runs of one feed, against the stand-in server."""
     date = "Sunday, December 13, 2026 at 8:00:00 AM"
@@ -1295,6 +1339,7 @@ def regressions(tmp: Path) -> None:
         )
         check(f"state folder: {folder}", p.stdout.strip().endswith(folder), p.stdout)
 
+    long_dois(new("long-dois"))
     marking(new("mark-runs", mark_read=True, max_article_reads_per_run=0))
 
     s = new("two-feeds")

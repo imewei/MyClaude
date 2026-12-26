@@ -25,6 +25,10 @@ TRACKING = re.compile(
     r"^(utm_.*|fbclid|gclid|mc_cid|mc_eid|af|rss|dgcid)$", re.IGNORECASE
 )
 DOI = re.compile(r"\b10\.\d{4,9}/[^\s\"<>|?#&]+")
+# ACS and RSC link to /article/doi/<DOI>/<article number>/<title>: only the first part is the DOI
+LINK_TAIL = re.compile(
+    r"(/article/doi/10\.\d{4,9}/[^\s?#]+?)/\d{4,}(?:/[^/\s?#]*)?/?(?=[?#]|$)"
+)
 ARXIV = re.compile(
     r"arxiv\.org[:/](?:abs/|pdf/)?(\d{4}\.\d{4,5})(v\d+)?", re.IGNORECASE
 )
@@ -264,8 +268,8 @@ def identify(article_id: str, url: str, text: str = "") -> dict[str, Any]:
     if own and own.start() >= DOI_HEADER:
         own = None
     m = (
-        DOI.search(unquote(article_id or ""))
-        or DOI.search(unquote(url or ""))
+        DOI.search(LINK_TAIL.sub(r"\1", unquote(article_id or "")))
+        or DOI.search(LINK_TAIL.sub(r"\1", unquote(url or "")))
         or (DOI.search(own.group(1)) if own else None)
     )
     if m:
