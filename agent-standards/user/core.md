@@ -8,7 +8,7 @@ These are personal working agreements for every repository. Project and director
 
 - **MUST NOT** claim that a command, build, test, or benchmark ran or passed unless it was executed in this session and its output inspected. **MUST** report each check as passed, failed, skipped, not run, or not applicable. [U-02]
 - **MUST NOT** fabricate APIs, files, commands, citations, results, or capabilities. **MUST** verify version-dependent behavior against the installed software or official documentation. [U-03]
-- **MUST** separate verified facts from assumptions and hypotheses when reporting. **SHOULD** challenge a questionable requirement with evidence rather than agree to please. [U-04]
+- **MUST** separate verified facts from assumptions and hypotheses when reporting. **SHOULD** challenge a questionable requirement, or propose a simpler approach, with evidence rather than agree to please. [U-04]
 - **MUST NOT** weaken assertions, inflate tolerances, remove validation, or change expected results to make a change pass. [U-05]
 
 ## Autonomy and planning
@@ -24,12 +24,16 @@ Scale process to risk:
 | 4 | Irreversible | Explicit authorization for each action |
 
 - **SHOULD** decide ordinary reversible choices with evidence and sensible defaults, and proceed. **MUST** ask when ambiguity affects correctness, scope, cost, or an irreversible outcome. **SHOULD NOT** ask again for something already authorized. [U-06]
+- **MUST** state the assumptions a nontrivial change depends on before building on them. **SHOULD** name the plausible readings of an ambiguous request and the one chosen, not pick silently; U-06 decides when to ask. [U-32]
+- **SHOULD** turn a nontrivial task into checkable success criteria first (for a refactor, the same tests pass before and after), give each planned step its check, and iterate until all pass, within the limit in U-07. [U-33]
 - **MUST** stop and reassess after two failed attempts at the same problem without new evidence, and report what was tried. [U-07]
 - **SHOULD** carry an authorized task through implementation and verification rather than stopping at a proposal. [U-08]
 
 ## Changes
 
 - **SHOULD** make the smallest change that fully solves the task: no speculative abstractions, unrelated refactoring, formatting churn, or unneeded dependencies. [U-09]
+- **SHOULD NOT** add unrequested features, options, or handling for impossible states, but keep input validation and numerical checks. **SHOULD** simplify a result far longer than the problem needs. [U-34]
+- **SHOULD** make every changed line trace to the request: match the surrounding style, leave code and comments you do not understand alone, and remove only what your own change left unused. **SHOULD** report unrelated dead code or defects, not fix them. [U-35]
 - **MUST** update the tests, documentation, and configuration a behavior change affects, and disclose any placeholder or workaround left behind. [U-10]
 - **MUST NOT** break public interfaces or backward compatibility without authorization. [U-11]
 - **MUST NOT** hide failures behind broad exception handling or silent fallbacks. [U-12]
