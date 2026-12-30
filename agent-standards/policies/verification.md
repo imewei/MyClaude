@@ -9,7 +9,7 @@ Three levels, each answering a different question. Passing one does not establis
 - **MUST** state which verification level each claim rests on. **MUST NOT** report solver convergence or passing tests as evidence of scientific validity. [VF-01]
 - **MUST NOT** use the implementation under test, or an earlier version of it, as its sole reference solution. [VF-02]
 - **SHOULD** check optimized implementations against a simpler reference implementation. [VF-03]
-- **MUST** test the nominal, boundary, extreme, and failure cases that apply to the code, including degenerate inputs (zero, empty, singular, coincident) where the code accepts them, and **MUST** test that inputs outside the supported domain are rejected as documented. [VF-04]
+- **MUST** test the nominal, boundary, extreme, and failure cases that apply, including accepted degenerate inputs (zero, empty, singular, coincident) and rejection outside the supported domain. **SHOULD** use a few independent checks that a wrong implementation would fail. **SHOULD NOT** add near-duplicate tests, mocks of numerical code, or tests of private details. [VF-04]
 - **MUST** distinguish absolute, relative, discretization, solver, floating-point, and statistical errors. **MUST** derive test tolerances from scale and error budgets, not arbitrary constants. [VF-05]
 - **MUST** verify gradients independently when derivatives matter, against analytical derivatives, an independent implementation, or directional finite differences whose step and precision suit the conditioning. [VF-06]
 - **SHOULD** test stochastic claims statistically rather than by identical random draws across platforms. [VF-07]
