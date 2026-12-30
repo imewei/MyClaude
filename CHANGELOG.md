@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.2.0 (2026-12-29)
+### dev-suite: herdr-tui-* skills removed
+- Breaking: removed `herdr-tui-plan`, `herdr-tui-build` and `herdr-tui-review` (dev-suite: 21 → 18 registered skills). No herdr skill runs under the Herdr TUI (`HERDR_ENV=1`) any more; `herdr-plan`, `herdr-build` and `herdr-review` work in the Herdr GUI and still refuse to start under the TUI.
+- The jev-skill-router calibration set still has three intents that expect the removed skills. They need a new live run.
+
+### Development
+- `uv.lock` refreshed: anyio 4.17.0, coverage 7.18.1, imagesize 2.0.2, numpy 2.6.0 and types-pyyaml 6.0.12.20261229.
+
 ## v4.1.8 (2026-12-25)
 ### research-suite: `daily-research-journal`
 - Fix: Nature links (`nature.com/articles/<code>`) now give the article's DOI, so the same paper is recognised when another feed carries it with a DOI.

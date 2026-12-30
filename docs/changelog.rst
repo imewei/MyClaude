@@ -1,6 +1,14 @@
 Changelog
 =========
 
+v4.2.0 (2026-12-29)
+-------------------
+
+**dev-suite: herdr-tui-* skills removed**
+
+- Breaking: removed ``herdr-tui-plan``, ``herdr-tui-build`` and ``herdr-tui-review`` (21 → 18 registered skills).
+  No herdr skill runs under the Herdr TUI any more; the three GUI skills are unchanged in use.
+
 v4.1.8 (2026-12-25)
 -------------------
 
