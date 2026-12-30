@@ -12,11 +12,11 @@ Loader behavior is version-dependent, so it is tested, not assumed. There are th
 
 Do not test against your live configuration. Use a scratch git repository plus an isolated configuration directory for each harness:
 
-- **Claude Code:** `CLAUDE_CONFIG_DIR=/tmp/agent-test/claude claude`
+- **Claude Code:** `HOME=/tmp/agent-test/home claude`. Setting only `CLAUDE_CONFIG_DIR` is not enough: the installed `CLAUDE.md` imports `@~/.config/agent-standards/AGENTS.md`, and `~` would still be your real home
 - **Codex:** `CODEX_HOME=/tmp/agent-test/codex codex`
 - **Antigravity and OMP:** no documented equivalent was found. Test under a separate macOS user account, or back up `~/.gemini` and `~/.omp` first.
 
-Install the user level into the isolated location with `python scripts/install.py user --apply --home /tmp/agent-test/home`, then copy or link the files the harness expects. For Codex, `CODEX_HOME` already points the installer at the right place.
+Install the user level into the isolated location with `python scripts/install.py user --apply --home /tmp/agent-test/home`. Claude Code then finds everything there. For Codex, set `CODEX_HOME` for that command too: the installer writes to it.
 
 ## Markers
 

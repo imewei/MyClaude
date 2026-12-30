@@ -50,6 +50,11 @@ def test_clean_copy_passes(repo):
     (lambda r: edit(r / "EVIDENCE.md", "test_JX07_lax_map_batch_size", "test_JX07_does_not_exist"),
      "probe 'test_JX07_does_not_exist' not found"),
     (lambda r: edit(r / "EVIDENCE.md", "test_JX07_lax_map_batch_size | PASS", "; | PASS"), "probe '' not found"),
+    (lambda r: edit(r / "EVIDENCE.md", "test_JX07_lax_map_batch_size | PASS", "jax | PASS"), "probe 'jax' not found"),
+    (lambda r: edit(r / "EVIDENCE.md", "test_JX07_lax_map_batch_size | PASS", "test_JX07_lax_map_batch_size | extra | PASS"),
+     "row has 6 columns"),
+    (lambda r: (r / "profiles/mixed-julia-jax.md").write_text((r / "profiles/mixed-julia-jax.md").read_text() + "x" * 2000),
+     "bytes once installed, over Antigravity's"),
     (lambda r: edit(r / "user/core.md", "[U-02]", "[U-99]"), "EQUIVALENTS: U-02 no longer exists"),
     (lambda r: edit(r / "EVIDENCE.md", "test_JX07_lax_map_batch_size | PASS", "test_JX07_lax_map | PASS"),
      "probe 'test_JX07_lax_map' not found"),
@@ -64,6 +69,8 @@ def test_clean_copy_passes(repo):
     (lambda r: (r / "user/core.md").write_text((r / "user/core.md").read_text() + "\n" + "x" * 3000),
      "over the 8000-byte budget"),
     (lambda r: edit(r / "profiles/python-jax.md", "Optax", "Optax, Flax NNX"), "is stale or missing"),
+    (lambda r: (r / "policies/extra.md").write_text("- **MUST** be rendered. [ZZ-01]\n"), "ZZ-01 is not in any generated file"),
+    (lambda r: (r / "adapters/codex.md").write_text("- **MUST** be rendered. [ZZ-02]\n"), "ZZ-02 is not in any generated file"),
     (lambda r: (r / "generated/python-jax/OLD.md").write_text("leftover"), "is not produced by the generator"),
 ])
 def test_each_defect_is_caught(repo, mutate, expected):

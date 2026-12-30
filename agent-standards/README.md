@@ -88,14 +88,14 @@ python scripts/install.py rollback <stamp>              # undo one run
 
 Each file gets the rules as a managed block between `<!-- agent-standards:begin user <version> -->` and `<!-- agent-standards:end -->`. An existing file keeps everything outside the block, byte for byte (a file with no trailing newline gains one); a missing file is created with only the block; a rerun replaces the block in place. The canonical file is the exception: the installer owns it and writes it whole.
 
-The installer checks everything before writing anything: generated files must match their sources, destinations must be readable, writable regular files with well-formed markers, and conflicts are reported up front. Blocking findings stop the install unless you pass `--force`:
+The installer checks everything before writing anything: generated files must match their sources, destinations must be separate, readable, writable regular files with well-formed markers, and conflicts are reported up front. Blocking findings stop the install unless you pass `--force`:
 
-- a non-empty `AGENTS.override.md` in the Codex directory, `~/.codex` or `$CODEX_HOME` (Codex would ignore the installed file);
-- a destination that is a symlink (installing would replace the link with a file).
+- a non-empty `AGENTS.override.md` in the Codex directory (`~/.codex` or `$CODEX_HOME`) or, for a project install, in the repository root (Codex would ignore the installed file);
+- a destination that is a symlink and would be written (that would replace the link with a file).
 
 Warnings cover other global rule files that load alongside the installed ones, an older copy of the standards left outside the block (remove it by hand), and a file that would exceed its tool's size limit.
 
-When writing, it backs up each file it changes to `~/.config/agent-standards/backups/<stamp>/` and verifies the backup, replaces each file atomically (keeping its permissions), and reads every file back. If any step fails, or you press Ctrl-C, it restores everything that run touched, except a file that no longer holds what the run wrote: that one is reported and left as it is, since the difference may be your own edit. A successful run leaves a record in `~/.config/agent-standards/installs/`, for user and project installs alike. `rollback <stamp>` uses that record to undo the run, but leaves alone any file edited or deleted since, and can be rerun once those are sorted out. For installs recorded from this version on, it also refuses to restore from a backup that changed since the install.
+When writing, it backs up each file it changes to `~/.config/agent-standards/backups/<stamp>/` and verifies the backup, replaces each file atomically (keeping its permissions), and reads every file back. If any step fails, or you press Ctrl-C, it restores everything that run touched, except a file that no longer holds what the run wrote: that one is reported and left as it is, since the difference may be your own edit. If something could not be undone, the run keeps a record of it and prints the `rollback` command to finish later. A successful run leaves a record in `~/.config/agent-standards/installs/`, for user and project installs alike. `rollback <stamp>` uses that record to undo the run, but leaves alone any file edited or deleted since (and an `AGENTS.md` that a `CLAUDE.md` it left alone still imports), and can be rerun once those are sorted out. For installs recorded from this version on, it also refuses to restore from a backup that changed since the install.
 
 ### Coding-behavior rules
 
@@ -115,7 +115,7 @@ Two points differ on purpose. The source says to stop and ask whenever something
 None of the three tools gives user-level instructions priority over project ones, so the two layers must not disagree:
 
 - **Claude Code** loads user files before project files, but neither overrides the other; on a conflict, Claude may follow either.
-- **Codex** concatenates global then project files, and later (closer) files override earlier ones. The combined size is capped at 32 KiB by default. The validator keeps an *estimate* (user file plus the largest project file) under that; nested directory files and separators add to the real total.
+- **Codex** concatenates global then project files, and later (closer) files override earlier ones. The 32 KiB default (`project_doc_max_bytes`) cuts off project files only; when global and project files together exceed it, Codex shows a warning. The validator keeps an *estimate* (user file plus the largest project file) under that; nested directory files and separators add to the real total.
 - **Antigravity** combines every rule file. It has a 24 KB per-file limit and a 20,000-token budget across global and always-on rules.
 
 Rule U-01 asks agents to let a stricter or more specific project rule win, and to stop and ask when a project rule would relax a user-level MUST. That is a behavioral request, not a guarantee across harnesses, so the real protection is structural: keep the two layers from disagreeing in the first place.
@@ -169,10 +169,10 @@ Limits worth knowing: Bash rules match the command text Claude writes, so `git -
 | MUST/SHOULD/MAY on every rule, with structural checks and negative tests | Done |
 | Single source; combined Julia–JAX template | Done |
 | Reproducible numerical test environments | Python: pinned and locked. Julia: `Project.toml` with compat bounds and a committed `Manifest.toml` |
-| JAX/Diffrax probes | 23 passing in the locked environment |
-| Julia CPU probes executed | **Open** |
-| Julia GPU probes executed | **Open** (needs a CUDA machine) |
-| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, 67 tests |
+| JAX/Diffrax probes | Done, all passing in the locked environment (dates in `EVIDENCE.md`) |
+| Julia CPU probes executed | Done, all passing in the committed environment (dates in `EVIDENCE.md`) |
+| Julia GPU probes executed | Done outside the committed environment, on one RTX 4090 (versions and dates in `EVIDENCE.md`) |
+| Installer preflight, managed block, atomic writes, remove, rollback (user and project) | Done, covered by `tests/test_install.py` and `tests/test_blocks.py` |
 | Instruction loading verified (Claude Code, Codex, AGY, OMP) | **Open** (`tests/agent-loading/`) |
 | Consequential permissions | **Partial**: Claude Code starter configuration provided; coverage and runtime behavior unverified; Codex/AGY/OMP not configured |
 | Jev and Herdr integration tested | **Open** |

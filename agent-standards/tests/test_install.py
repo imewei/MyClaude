@@ -119,10 +119,10 @@ def test_rollback_leaves_a_file_the_user_deleted_and_can_be_retried(home, capsys
 def test_failed_record_write_rolls_back(home, monkeypatch):
     (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
     real = inst.atomic_write
-    def flaky(dest, data):
+    def flaky(dest, data, *mode):
         if dest.suffix == ".json":
             raise OSError("disk full (simulated)")
-        real(dest, data)
+        real(dest, data, *mode)
     monkeypatch.setattr(inst, "atomic_write", flaky)
     assert run(home, "user", "--apply") == 3
     assert (home / CODEX).read_text() == "# Mine\n" and not (home / CLAUDE).exists()
@@ -151,7 +151,7 @@ def test_stamp_takes_seconds_and_nanoseconds_from_one_clock_reading(home, monkey
     now = 1_700_000_000_999_999_999                               # two readings can straddle a second and sort backwards
     monkeypatch.setattr(inst.time, "time_ns", lambda: now)
     assert run(home, "user", "--apply", "--only", "codex") == 0
-    expected = inst.time.strftime("%Y%m%d-%H%M%S", inst.time.localtime(now // 1_000_000_000)) + "-999999999"
+    expected = inst.time.strftime("%Y%m%d-%H%M%S", inst.time.gmtime(now // 1_000_000_000)) + "-999999999"
     assert (home / ".config/agent-standards/installs" / f"{expected}.json").exists()
 
 
@@ -268,11 +268,11 @@ def test_failure_midway_rolls_back_every_change(home, monkeypatch):
     before = snapshot(home)
     real, calls = inst.atomic_write, []
 
-    def flaky(dest, data):
+    def flaky(dest, data, *mode):
         calls.append(dest)
         if len(calls) == 3:
             raise OSError("disk full (simulated)")
-        real(dest, data)
+        real(dest, data, *mode)
 
     monkeypatch.setattr(inst, "atomic_write", flaky)
     assert run(home, "user", "--apply") == 3
@@ -284,8 +284,8 @@ def test_failure_midway_rolls_back_every_change(home, monkeypatch):
 def test_interrupt_right_after_a_write_still_rolls_back(home, monkeypatch):
     (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
     real, calls = inst.atomic_write, []
-    def interrupted(dest, data):
-        real(dest, data)
+    def interrupted(dest, data, *mode):
+        real(dest, data, *mode)
         calls.append(dest)
         if len(calls) == 1:   # only the install's write; the rollback's own write must go through
             raise KeyboardInterrupt
@@ -314,8 +314,8 @@ def test_rollback_passes_over_a_file_that_is_already_the_original(home):
 
 def test_interrupt_right_after_the_record_leaves_no_record(home, monkeypatch):
     real = inst.atomic_write
-    def interrupted(dest, data):
-        real(dest, data)
+    def interrupted(dest, data, *mode):
+        real(dest, data, *mode)
         if dest.suffix == ".json":
             raise KeyboardInterrupt
     monkeypatch.setattr(inst, "atomic_write", interrupted)
@@ -408,6 +408,16 @@ def test_project_missing_repo_is_an_error(home, tmp_path):
     assert not (tmp_path / "nope").exists()
 
 
+def test_project_codex_override_blocks_install_but_not_removal(home, tmp_path_factory, capsys):
+    repo = tmp_path_factory.mktemp("repo")
+    (repo / "AGENTS.override.md").write_text("temporary override\n")
+    assert run(home, "project", str(repo), "--profile", "python-jax", "--apply") == 2
+    assert "AGENTS.override.md exists" in capsys.readouterr().out
+    assert not (repo / "AGENTS.md").exists(), "nothing written when blocked"
+    assert run(home, "project", str(repo), "--profile", "python-jax", "--apply", "--force") == 0
+    assert run(home, "project", str(repo), "--remove", "--apply") == 0
+
+
 def test_project_requires_profile(home, tmp_path_factory):
     with pytest.raises(SystemExit):
         run(home, "project", str(tmp_path_factory.mktemp("repo")), "--apply")
@@ -435,8 +445,8 @@ def test_edit_made_during_a_failing_run_is_not_overwritten(home, monkeypatch):
     (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
     real, calls = inst.atomic_write, []
 
-    def write_then_user_edits(dest, data):
-        real(dest, data)
+    def write_then_user_edits(dest, data, *mode):
+        real(dest, data, *mode)
         calls.append(dest)
         if len(calls) == 1:          # the user saves the file right after the installer's own write
             dest.write_text("edited while the installer ran\n")
@@ -468,11 +478,11 @@ def test_ctrl_c_midway_rolls_back_every_change(home, monkeypatch):
     before = snapshot(home)
     real, calls = inst.atomic_write, []
 
-    def interrupted(dest, data):
+    def interrupted(dest, data, *mode):
         calls.append(dest)
         if len(calls) == 3:
             raise KeyboardInterrupt
-        real(dest, data)
+        real(dest, data, *mode)
 
     monkeypatch.setattr(inst, "atomic_write", interrupted)
     assert run(home, "user", "--apply") == 3
@@ -484,3 +494,183 @@ def test_inline_or_relative_import_counts_everywhere(home, capsys):
     (home / ".claude").mkdir(); (home / CLAUDE).write_text("@../.config/agent-standards/AGENTS.md\n")
     run(home, "user", "--only", "claude")
     assert "older copy" in capsys.readouterr().out
+
+
+def latest_stamp(home):
+    return max((home / ".config/agent-standards/installs").glob("2*[0-9].json")).stem
+
+
+def test_edit_saved_while_the_backup_is_made_is_not_overwritten(home, monkeypatch):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
+    real = inst.shutil.copy2
+    def copy_then_user_edits(src, dst, **kw):
+        real(src, dst, **kw)
+        Path(src).write_text("# Mine, edited\n")
+    monkeypatch.setattr(inst.shutil, "copy2", copy_then_user_edits)
+    assert run(home, "user", "--apply", "--only", "codex") == 3
+    assert (home / CODEX).read_text() == "# Mine, edited\n"
+
+
+def test_closed_output_pipe_does_not_stop_the_rollback(home, monkeypatch):
+    real = inst.atomic_write
+    def flaky(dest, data, *mode):
+        if dest == home / GEMINI:
+            raise OSError("disk full (simulated)")
+        real(dest, data, *mode)
+    def closed(*args):
+        raise BrokenPipeError
+    plan = inst.preflight(inst.user_targets(home, ["codex", "antigravity"]), home, False)[0]
+    monkeypatch.setattr(inst, "atomic_write", flaky)
+    monkeypatch.setattr(inst, "print", closed, raising=False)
+    assert inst.apply(plan, home) == 3 and not (home / CODEX).exists()
+
+
+def test_rollback_keeps_the_canonical_file_while_an_edited_claude_file_imports_it(home, capsys):
+    run(home, "user", "--apply", "--only", "claude")
+    (home / CLAUDE).write_text((home / CLAUDE).read_text() + "my own line\n")
+    stamp = latest_stamp(home)
+    assert run(home, "rollback", stamp) == 1 and (home / CANON).exists()
+    assert "still imports" in capsys.readouterr().out
+    (home / CLAUDE).write_text((home / CLAUDE).read_text().removesuffix("my own line\n"))   # sorted out: the retry finishes
+    assert run(home, "rollback", stamp) == 0
+    assert not (home / CANON).exists() and not (home / CLAUDE).exists()
+
+
+def test_rollback_of_a_removal_restores_the_file_mode(home):
+    run(home, "user", "--apply", "--only", "codex")
+    (home / CODEX).chmod(0o600)
+    run(home, "user", "--remove", "--apply", "--only", "codex")
+    assert run(home, "rollback", latest_stamp(home)) == 0
+    assert (home / CODEX).stat().st_mode & 0o777 == 0o600
+
+
+def test_files_a_failed_run_could_not_undo_can_be_rolled_back_later(home, monkeypatch, capsys):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
+    real = inst.atomic_write
+    def flaky(dest, data, *mode):
+        if dest == home / GEMINI or data == b"# Mine\n":        # the second install write and the undo both fail
+            raise OSError("disk full (simulated)")
+        real(dest, data, *mode)
+    monkeypatch.setattr(inst, "atomic_write", flaky)
+    assert run(home, "user", "--apply", "--only", "codex,antigravity") == 3
+    monkeypatch.setattr(inst, "atomic_write", real)
+    stamp = latest_stamp(home)
+    assert f"rollback {stamp}" in capsys.readouterr().out
+    assert run(home, "rollback", stamp) == 0 and (home / CODEX).read_text() == "# Mine\n"
+
+
+@pytest.mark.parametrize("profile", ["julia-sciml", "python-jax", "mixed-julia-jax"])
+def test_a_fresh_install_fits_the_size_limits(home, tmp_path_factory, profile, capsys):
+    run(home, "project", str(tmp_path_factory.mktemp("repo")), "--profile", profile)
+    run(home, "user")
+    assert "-byte limit" not in capsys.readouterr().out
+
+
+def test_unreadable_claude_file_fails_removal_preflight(home, monkeypatch, capsys):
+    run(home, "user", "--apply", "--only", "claude")
+    real = Path.read_bytes
+    def denied(self):
+        if self == home / CLAUDE:
+            raise PermissionError("denied (simulated)")
+        return real(self)
+    monkeypatch.setattr(Path, "read_bytes", denied)
+    for only in ("claude", "canonical"):
+        assert run(home, "user", "--remove", "--apply", "--only", only) == 1
+    assert "denied" in capsys.readouterr().out and (home / CANON).exists()
+
+
+def test_two_targets_that_are_one_file_fail_preflight_and_can_be_removed(home, tmp_path_factory, monkeypatch, capsys):
+    repo = tmp_path_factory.mktemp("repo")
+    (repo / "AGENTS.md").write_text("mine\n"); (repo / "CLAUDE.md").symlink_to("AGENTS.md")
+    assert run(home, "project", str(repo), "--profile", "python-jax", "--apply", "--force") == 1
+    assert "are the same file" in capsys.readouterr().out and (repo / "AGENTS.md").read_text() == "mine\n"
+    (repo / "AGENTS.md").write_text(blocks.put_block("mine\n", "python-jax", VERSION, "rules\n"))
+    assert run(home, "project", str(repo), "--remove", "--apply") == 0
+    assert (repo / "AGENTS.md").read_text() == "mine\n" and (repo / "CLAUDE.md").is_symlink()
+    monkeypatch.setenv("CODEX_HOME", str(home / ".gemini"))
+    assert run(home, "user") == 1
+
+
+def test_removal_through_a_link_takes_the_block_out_of_the_real_file(home, tmp_path_factory):
+    repo = tmp_path_factory.mktemp("repo")
+    (repo / "CLAUDE.md").write_text(blocks.put_block("mine\n", "python-jax", VERSION, "rules\n"))
+    (repo / "AGENTS.md").symlink_to("CLAUDE.md")
+    assert run(home, "project", str(repo), "--remove", "--apply") == 0
+    assert (repo / "CLAUDE.md").read_text() == "mine\n" and (repo / "AGENTS.md").is_symlink()
+
+
+def test_a_link_that_would_not_be_written_does_not_block(home):
+    (home / ".codex").mkdir(); (home / "real.md").write_text("mine\n"); (home / CODEX).symlink_to("../real.md")
+    run(home, "user", "--apply", "--only", "antigravity")
+    assert run(home, "user", "--remove", "--apply") == 0
+    assert (home / CODEX).is_symlink() and not (home / GEMINI).exists()
+
+
+def test_a_failed_undo_of_two_files_is_finished_by_one_retry(home, monkeypatch):
+    real, unlink = inst.atomic_write, Path.unlink
+    def flaky(dest, data, *mode):
+        if dest == home / CODEX:
+            raise OSError("disk full (simulated)")
+        real(dest, data, *mode)
+    def stuck(self, *args, **kw):
+        if self in (home / CLAUDE, home / CANON):
+            raise OSError("busy (simulated)")
+        unlink(self, *args, **kw)
+    with monkeypatch.context() as m:
+        m.setattr(inst, "atomic_write", flaky); m.setattr(Path, "unlink", stuck)
+        assert run(home, "user", "--apply") == 3
+    assert run(home, "rollback", latest_stamp(home)) == 0
+    assert not (home / CLAUDE).exists() and not (home / CANON).exists()
+
+
+def test_empty_only_is_an_error_not_every_tool(home):
+    run(home, "user", "--apply")
+    before = snapshot(home)
+    for only in ("", " , "):                                     # e.g. --only "$UNSET"
+        with pytest.raises(SystemExit):
+            run(home, "user", "--remove", "--apply", "--only", only)
+    assert snapshot(home) == before
+
+
+def test_project_rollback_keeps_agents_md_while_an_edited_claude_md_imports_it(home, tmp_path_factory):
+    repo = tmp_path_factory.mktemp("repo")
+    run(home, "project", str(repo), "--profile", "python-jax", "--apply")
+    (repo / "CLAUDE.md").write_text((repo / "CLAUDE.md").read_text() + "my notes\n")
+    assert run(home, "rollback", latest_stamp(home)) == 1 and (repo / "AGENTS.md").exists()
+
+
+def test_project_rollback_ignores_an_import_the_user_already_had(home, tmp_path_factory):
+    repo = tmp_path_factory.mktemp("repo")
+    (repo / "CLAUDE.md").write_text("@AGENTS.md\n")
+    run(home, "project", str(repo), "--profile", "python-jax", "--apply")
+    assert run(home, "rollback", latest_stamp(home)) == 0
+    assert (repo / "CLAUDE.md").read_text() == "@AGENTS.md\n" and not (repo / "AGENTS.md").exists()
+
+
+def test_removal_refuses_two_links_to_one_outside_file(home, tmp_path_factory):
+    repo = tmp_path_factory.mktemp("repo")
+    (home / "shared.md").write_text(blocks.put_block("mine\n", "python-jax", VERSION, "rules\n"))
+    for name in ("AGENTS.md", "CLAUDE.md"):
+        (repo / name).symlink_to(home / "shared.md")
+    assert run(home, "project", str(repo), "--remove", "--apply", "--force") == 1
+    assert (repo / "AGENTS.md").is_symlink()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root can write read-only files")
+def test_read_only_file_fails_preflight_only_when_it_would_change(home):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n"); (home / CODEX).chmod(0o444)
+    assert run(home, "user", "--apply", "--only", "codex") == 1 and (home / CODEX).read_text() == "# Mine\n"
+    assert run(home, "user", "--remove", "--apply", "--only", "codex") == 0
+
+
+def test_a_file_in_place_of_the_records_folder_still_rolls_back(home):
+    (home / ".config/agent-standards").mkdir(parents=True)
+    (home / ".config/agent-standards/installs").write_text("in the way\n")
+    assert run(home, "user", "--apply", "--only", "codex") == 3 and not (home / CODEX).exists()
+
+
+def test_a_parent_that_is_not_a_folder_fails_preflight(home):
+    (home / ".codex").write_text("a file\n")
+    (home / ".gemini").symlink_to("/nonexistent")
+    for tool in ("codex", "antigravity"):
+        assert run(home, "user", "--only", tool) == 1

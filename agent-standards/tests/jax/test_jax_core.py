@@ -48,7 +48,7 @@ def test_JX09_scoped_x64_context_manager():
     assert out == "float64 float32", out
 
 
-def test_JX09_python_scalars_are_weakly_typed():
+def test_JX17_python_scalars_are_weakly_typed():
     x = jnp.ones(2, dtype=jnp.float16)
     assert (x * 2.0).dtype == jnp.float16, "a Python float does not promote the array"
     assert (x * jnp.float32(2.0)).dtype == jnp.float32, "a typed scalar does"
@@ -114,6 +114,8 @@ def test_JX17_default_device_executes_float64_complex128_and_int64():
         i = jnp.arange(3, dtype=jnp.int64) * 2**40
         x = jnp.full((1_000_000,), 0.1, dtype=jnp.float64)
         # a float32 sum of 1e6 * 0.1 is off by about 1e-2; a float64 sum is not
+        tiny = jnp.asarray(1e-12 + 1e-12j, dtype=jnp.complex128)   # lost if the device computes in complex64
+        assert abs(complex((1 + 1j + tiny) - (1 + 1j)) / (1e-12 + 1e-12j) - 1) < 1e-3
         print(z.dtype, i.dtype, x.dtype, abs(float(x.sum()) - 1e5) < 1e-6, int(i[2]) == 2 * 2**40)
     """, JAX_ENABLE_X64="1")
     assert out == "complex128 int64 float64 True True", out
@@ -220,7 +222,7 @@ def test_JX12_lax_cond_gradient_is_finite_scalar_and_vmapped():
     for g in (jax.grad(lambda v: jnp.sum(jax.vmap(_cond_sqrt)(v)))(xs),
               jax.vmap(jax.grad(_cond_sqrt))(xs),
               jnp.diag(jax.jacrev(jax.vmap(_cond_sqrt))(xs))):
-        assert bool(jnp.all(jnp.isfinite(g))), g
+        assert bool(jnp.allclose(g, jnp.array([0.0, 0.5]))), g
 
 
 def test_JX12_vmapped_cond_evaluates_both_branches():
@@ -273,11 +275,11 @@ def test_JX13_check_grads_rejects_a_wrong_custom_vjp():
 
 # --- JX-14 benchmarking --------------------------------------------------------------
 def test_JX14_compilation_is_separable_and_pytrees_block():
-    f = jax.jit(lambda m: jnp.linalg.solve(m @ m.T + 10 * jnp.eye(m.shape[0]), m.sum(1)))
-    m = jax.random.normal(jax.random.key(1), (50, 50))
+    f = jax.jit(lambda m: jnp.linalg.matrix_power(m @ m.T / m.shape[0], 16))   # slow enough to still be running
+    m = jax.random.normal(jax.random.key(1), (1500, 1500)).block_until_ready()
     compiled = f.lower(m).compile()  # compile step measurable on its own
     out = jax.block_until_ready({"a": compiled(m), "b": (compiled(m),)})
-    assert isinstance(out, dict) and out["a"].shape == (50,)
+    assert [x.is_ready() for x in jax.tree.leaves(out)] == [True, True], "every leaf was waited for"
 
 
 def test_JX07_lax_map_batch_size():
