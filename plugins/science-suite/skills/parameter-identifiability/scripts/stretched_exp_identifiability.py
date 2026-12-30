@@ -79,7 +79,7 @@ def profile_edge(t: Arr, y: Arr, kind: str, tc: float, phi: Arr, c2min: float, k
         return 2 * res.cost - c2min, res.x
 
     bound = HI[k] if sign > 0 else LO[k]
-    v0, q0, step = float(phi[k]), np.delete(phi, k), STEP[k]
+    v0, q0, step = float(phi[k]), np.delete(phi, k), float(STEP[k])
     while True:
         v1 = v0 + sign * step
         if sign * (v1 - bound) >= 0:
@@ -183,7 +183,7 @@ def main() -> None:
             y = kww(t, TRUE) + SIG * rng.standard_normal(N)
             th, c2 = mle(t, y)
             lo, hi, *_ = interval(t, y, th, c2, 1, C1)
-            cov_p += lo <= TRUE[1] <= hi
+            cov_p += bool(lo <= TRUE[1] <= hi)
             cov_w += abs(th[1] - TRUE[1]) <= 1.96 * np.sqrt(np.linalg.inv(fisher(t, th))[1, 1])
             est.append(th[1])
         crb = np.sqrt(np.linalg.inv(fisher(t, TRUE))[1, 1])

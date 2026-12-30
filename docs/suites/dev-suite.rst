@@ -1,9 +1,9 @@
 Dev Suite
 =========
 
-Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 21 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
+Full-stack engineering, infrastructure, CI/CD, quality assurance, and debugging. Uses the :term:`Hub Skill` architecture with 18 registered skills routing to 34 sub-skills. Merges engineering, infrastructure, and quality capabilities into a single development powerhouse.
 
-**Version:** 4.1.8 | **12 Agents** | **9 Registered Commands** | **21 Registered Skills → 34 Sub-skills** | **6 Hook Events**
+**Version:** 4.2.0 | **12 Agents** | **9 Registered Commands** | **18 Registered Skills → 34 Sub-skills** | **6 Hook Events**
 
 Agents
 ------
@@ -11,62 +11,62 @@ Agents
 .. agent:: software-architect
    :description: Expert in designing scalable backend systems, microservices, and high-performance APIs (REST/GraphQL/gRPC).
    :model: opus
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: app-developer
    :description: Expert in building high-quality applications for Web, iOS, and Android. Masters React, Next.js, Flutter, and React Native.
    :model: sonnet
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: automation-engineer
    :description: Expert in automating software delivery pipelines and optimizing Git collaboration workflows.
    :model: sonnet
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: quality-specialist
    :description: Expert in ensuring software quality through rigorous code reviews, security audits, and test automation strategies.
    :model: opus
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: sre-expert
    :description: Reliability Consultant expert in system reliability, observability, and incident response.
    :model: sonnet
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: documentation-expert
    :description: Expert in creating clear, comprehensive, and accurate technical documentation and tutorials.
    :model: haiku
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: code-reviewer
    :description: /review-pr fan-out pass — full CRITICAL-to-LOW security/quality checklist over a diff. Not standalone; adopted from ecc.
    :model: sonnet
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: comment-analyzer
    :description: /review-pr fan-out pass — comment accuracy and rot risk. Not standalone; adopted from ecc.
    :model: haiku
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: pr-test-analyzer
    :description: /review-pr fan-out pass — PR test coverage quality and completeness. Not standalone; adopted from ecc.
    :model: sonnet
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: silent-failure-hunter
    :description: /review-pr fan-out pass — swallowed errors, empty catches, dangerous fallbacks. Not standalone; adopted from ecc.
    :model: sonnet
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: type-design-analyzer
    :description: /review-pr fan-out pass — whether types make illegal states harder to represent. Not standalone; adopted from ecc.
    :model: sonnet
-   :version: 4.1.8
+   :version: 4.2.0
 
 .. agent:: code-simplifier
    :description: /review-pr fan-out pass, or standalone via /refactor-clean — simplifies code without behavior change. Adopted from ecc.
    :model: sonnet
-   :version: 4.1.8
+   :version: 4.2.0
 
 Registered Commands
 -------------------
@@ -114,7 +114,7 @@ user-invoked only.
 Hub Skills
 ----------
 
-Skills use a hub architecture: 21 registered skills (hubs and workflow skills) route to 34 specialized sub-skills.
+Skills use a hub architecture: 18 registered skills (hubs and workflow skills) route to 34 specialized sub-skills.
 
 Hub: dev-hub (top-level router)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -122,8 +122,8 @@ Hub: dev-hub (top-level router)
 Entry-point router for the whole suite. Dispatches to the registered skills below
 (``architecture-and-infra``, ``backend-patterns``, ``ci-cd-pipelines``,
 ``data-and-security``, ``dev-workflows``, ``observability-and-sre``,
-``testing-and-quality``, ``herdr-plan``, ``herdr-build``, ``herdr-review``, ``herdr-tui-plan``,
-``herdr-tui-build``, ``herdr-tui-review``, ``jev-skill-router``, ``jev-agent-router``) and to
+``testing-and-quality``, ``herdr-plan``, ``herdr-build``, ``herdr-review``,
+``jev-skill-router``, ``jev-agent-router``) and to
 ``/docs`` and ``/eng-feature-dev``.
 
 Hub: herdr-plan (leaf hub)
@@ -144,11 +144,6 @@ Hub: herdr-review (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Inside Herdr GUI: review, verification, debugging and cross-analysis of an existing change by Codex, plus
 ``agy`` or ``omp`` when named. Every reviewer gets the same full lens.
-
-Hubs: herdr-tui-plan, herdr-tui-build, herdr-tui-review (leaf hubs)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-The same three jobs inside Herdr TUI, including on HPC clusters, through the ``herdr`` CLI instead of ``hc``.
-They share no run files with the GUI skills. ``herdr-tui-build`` sends heavy tests to the scheduler.
 
 Hub: jev-skill-router (leaf hub)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -256,11 +251,11 @@ Databases, SQL, caching, search, authentication, and secrets.
 - ``auth-implementation-patterns`` — JWT, OAuth2, RBAC, session management
 - ``secrets-management`` — Vault, AWS Secrets Manager, Azure Key Vault
 
-Hub: dev-workflows (5 sub-skills + 7 hubs)
+Hub: dev-workflows (5 sub-skills + 4 hubs)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Git, documentation, Airflow pipelines, and debugging. Also routes to the
-six ``herdr-*`` hubs and ``ci-cd-pipelines``.
+three ``herdr-*`` hubs and ``ci-cd-pipelines``.
 
 - ``git-workflow`` — Branch strategies, commit conventions, conflict resolution
 - ``documentation-standards`` — README structure, API docs, ADRs

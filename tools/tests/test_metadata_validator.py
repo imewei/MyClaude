@@ -54,7 +54,7 @@ class TestRoutingTreeDetection(unittest.TestCase):
         self.assertTrue(self._validator()._has_routing_targets(content))
 
     def test_every_registered_skill_passes_the_tier_check(self):
-        """All 50 registered skills are either real routers or whitelisted standalones."""
+        """All registered skills are either real routers or whitelisted standalones."""
         import json
 
         validator = self._validator()

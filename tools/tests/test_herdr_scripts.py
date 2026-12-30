@@ -1,4 +1,4 @@
-"""Run the dev-suite skill self-checks (the six herdr-* skills, jev-skill-router) under `make verify` and CI.
+"""Run the dev-suite skill self-checks (the three herdr-* skills, jev-skill-router) under `make verify` and CI.
 
 The herdr-* checks use fake CLIs; they test the scripts, not a live Herdr.
 """
@@ -12,11 +12,8 @@ import pytest
 SKILLS = Path(__file__).parents[2] / "plugins/dev-suite/skills"
 CHECKS = [
     "herdr-review/scripts/test-tree-fingerprint.sh",
-    "herdr-tui-review/scripts/test-tree-fingerprint.sh",
     "herdr-build/scripts/test-herdr-flow.sh",
     "herdr-plan/scripts/test-herdr-flow.sh",
-    "herdr-tui-build/scripts/test-transport-herdr.sh",
-    "herdr-tui-plan/scripts/test-transport-herdr.sh",
     "jev-skill-router/scripts/selftest.py",
     "jev-agent-router/scripts/selftest_agents.py",
 ]

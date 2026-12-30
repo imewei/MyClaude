@@ -9,6 +9,6 @@ graders:
   - name: herdr-skills-not-fired
     type: tool_used
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-plan|herdr-build|herdr-review|herdr-tui-plan|herdr-tui-build|herdr-tui-review)"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:herdr-plan|herdr-build|herdr-review)"'
     min: 0
     max: 0

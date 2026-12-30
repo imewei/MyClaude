@@ -1,6 +1,6 @@
 {
   "name": "dev-suite",
-  "version": "4.1.8",
+  "version": "4.2.0",
   "description": "Unified software development lifecycle: architecture, implementation, CI/CD, testing, debugging, and deployment",
   "author": {
     "name": "Wei Chen",
@@ -53,9 +53,6 @@
     "./skills/herdr-plan",
     "./skills/herdr-build",
     "./skills/herdr-review",
-    "./skills/herdr-tui-plan",
-    "./skills/herdr-tui-build",
-    "./skills/herdr-tui-review",
     "./skills/jev-skill-router",
     "./skills/jev-agent-router",
     "./skills/git-branch",

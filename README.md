@@ -4,19 +4,19 @@
 [![Agents](https://img.shields.io/badge/Agents-27-green.svg)](docs/reference/agents.md)
 [![Commands](https://img.shields.io/badge/Commands-13-orange.svg)](docs/reference/commands.md)
 [![Skills](https://img.shields.io/badge/Skills-47_registered_→_194_sub-purple.svg)](docs/reference/cheatsheet.md)
-[![Version](https://img.shields.io/badge/Version-4.1.8-red.svg)](https://github.com/imewei/MyClaude/releases/tag/v4.1.8)
+[![Version](https://img.shields.io/badge/Version-4.2.0-red.svg)](https://github.com/imewei/MyClaude/releases/tag/v4.2.0)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-ReadTheDocs-brightgreen.svg)](https://myclaude.readthedocs.io/en/latest/)
 
-Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **13 registered commands**, and **47 registered skills (hubs and workflow skills)** routing to **194 sub-skills**. Built for the current Claude models (Opus 5.6, Sonnet 5.6, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 13 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
+Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **13 registered commands**, and **44 registered skills (hubs and workflow skills)** routing to **194 sub-skills**. Built for the current Claude models (Opus 5.6, Sonnet 5.6, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 13 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
 
 ## The 3-Suite Hub Architecture
 
-MyClaude v4.1.8 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills via decision trees. Only hubs and workflow skills are declared in `plugin.json`; sub-skills are discovered through hub routing.
+MyClaude v4.2.0 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills via decision trees. Only hubs and workflow skills are declared in `plugin.json`; sub-skills are discovered through hub routing.
 
 | Suite | Agents | Commands | Hubs → Sub-skills | Hooks | Focus |
 |-------|--------|----------|-------------------|-------|-------|
-| [Dev Suite](plugins/dev-suite/) | 12 | 9 | 21 → 34 | 6 events | Full SDLC: architecture, CI/CD, testing, debugging |
+| [Dev Suite](plugins/dev-suite/) | 12 | 9 | 18 → 34 | 6 events | Full SDLC: architecture, CI/CD, testing, debugging |
 | [Research Suite](plugins/research-suite/) | 2 | 2 | 5 → 15 | 4 events | Peer review, daily journal-RSS digest into an Obsidian vault, research-spark pipeline (9-stage pipeline + optional theory and prototype tracks), methodology |
 | [Science Suite](plugins/science-suite/) | 13 | 2 | 21 → 145 | 3 events | JAX, Julia, physics, ML/DL/HPC, nonlinear dynamics |
 
@@ -34,7 +34,7 @@ Tiers name Claude Code model aliases, not pinned versions, so each agent tracks 
 | Mechanical documentation (`documentation-expert`) | `haiku` | `low` | Cheapest tier for low-judgment generation |
 | `/review-pr` fan-out passes (`code-reviewer`, `pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer`, `code-simplifier`, `comment-analyzer`) | `sonnet` / `haiku` | `medium` (`comment-analyzer` sets none) | Adapted from `ecc`; parallel, deliberately light passes |
 
-`xhigh` is available on these models; set it per dispatch for the hardest long-horizon runs rather than as a default. Agent prompts avoid step-by-step scaffolds and self-check checklists that older models needed, since current models plan and verify on their own. Token controls: agents no longer preload skills (`skills:` frontmatter injected each hub's full text into every dispatch, 1k–5k tokens); they read the skill they need by path. Only 45 of the 47 registered skills are model-invocable (`daily-research-journal` and `fix-commit-errors` are user-invoked only), so the session skill listing stays small, and sub-skills are reached through hubs or `/suite:name`. Agent bodies were trimmed to what the model cannot infer, and the `UserPromptSubmit` routing hints in dev-suite and science-suite fire only when a prompt matches a hub's domain and repeat at most once per 12 prompts.
+`xhigh` is available on these models; set it per dispatch for the hardest long-horizon runs rather than as a default. Agent prompts avoid step-by-step scaffolds and self-check checklists that older models needed, since current models plan and verify on their own. Token controls: agents no longer preload skills (`skills:` frontmatter injected each hub's full text into every dispatch, 1k–5k tokens); they read the skill they need by path. Only 42 of the 44 registered skills are model-invocable (`daily-research-journal` and `fix-commit-errors` are user-invoked only), so the session skill listing stays small, and sub-skills are reached through hubs or `/suite:name`. Agent bodies were trimmed to what the model cannot infer, and the `UserPromptSubmit` routing hints in dev-suite and science-suite fire only when a prompt matches a hub's domain and repeat at most once per 12 prompts.
 
 Two further models sit outside the alias set:
 

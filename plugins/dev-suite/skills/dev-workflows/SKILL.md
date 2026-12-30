@@ -36,12 +36,12 @@ Airflow DAG design, task dependencies, sensor patterns, and data pipeline orches
 Scientific-computing debugging: NaN/inf hunting, JAX tracer errors, Julia type instability, reproducibility isolation. General bugs go to `superpowers:systematic-debugging`.
 
 ### Herdr skills
-Plan, build and review with Codex as the second agent, in the Herdr GUI ([herdr-plan](../herdr-plan/SKILL.md), [herdr-build](../herdr-build/SKILL.md), [herdr-review](../herdr-review/SKILL.md)) or the Herdr TUI ([herdr-tui-plan](../herdr-tui-plan/SKILL.md), [herdr-tui-build](../herdr-tui-build/SKILL.md), [herdr-tui-review](../herdr-tui-review/SKILL.md)).
+Plan, build and review with Codex as the second agent, in the Herdr GUI ([herdr-plan](../herdr-plan/SKILL.md), [herdr-build](../herdr-build/SKILL.md), [herdr-review](../herdr-review/SKILL.md)).
 
 ### [Config GC](../config-gc/SKILL.md)
 Human-in-the-loop garbage collection for `~/.claude` itself — stale skills, memory, hooks, permissions, MCP servers, and caches. Periodic maintenance of the Claude Code setup, not the project.
 
-Herdr GUI means `HC_TERMINAL_ID` is set and `HERDR_ENV` is not; Herdr TUI means `HERDR_ENV=1`.
+Herdr GUI means `HC_TERMINAL_ID` is set and `HERDR_ENV` is not. The herdr skills do not run under the Herdr TUI (`HERDR_ENV=1`).
 
 ## Routing Decision Tree
 
@@ -65,7 +65,6 @@ What is the workflow concern?
 |
 +-- Second opinion / ask codex / ask omp / ask agy / all three; spec and plan reviewed until ready; plan built task by task with review; review of an existing change?
 |   --> dev-suite:herdr-plan, dev-suite:herdr-build, dev-suite:herdr-review (Herdr GUI)
-|   --> dev-suite:herdr-tui-plan, dev-suite:herdr-tui-build, dev-suite:herdr-tui-review (Herdr TUI)
 |
 +-- Clean up / audit ~/.claude itself (skills, hooks, permissions, caches)?
 |   --> dev-suite:config-gc
@@ -91,4 +90,4 @@ For an end-to-end run rather than reference material, use the matching command:
 - [ ] Check Airflow DAGs have idempotent tasks before scheduling in production
 - [ ] Validate debugging sessions start with hypothesis formation, not random changes
 - [ ] Ensure debugging findings are documented to prevent regression
-- [ ] Route high-risk paths (auth, billing, migrations, infra) or repeated failures via dev-suite:herdr-review (Herdr GUI) or dev-suite:herdr-tui-review (Herdr TUI)
+- [ ] Route high-risk paths (auth, billing, migrations, infra) or repeated failures via dev-suite:herdr-review (Herdr GUI)

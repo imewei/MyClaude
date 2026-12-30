@@ -7,7 +7,7 @@ suite for zero-friction cross-concern agent delegation.
 ## Overview
 
 Dev Suite covers the complete software development lifecycle with 12 specialized agents
-(2 opus, 8 sonnet, 2 haiku), 9 registered slash commands, and 21 registered skills (hubs and workflow skills) routing to
+(2 opus, 8 sonnet, 2 haiku), 9 registered slash commands, and 18 registered skills (hubs and workflow skills) routing to
 34 sub-skills. From architecture design through CI/CD to production debugging, every
 engineering workflow is covered. An agent names the next agent and the main session dispatches it:
 software-architect points to quality-specialist for security audits, sre-expert to
@@ -75,7 +75,7 @@ automation-engineer for pipeline fixes. Six of the twelve agents (`code-reviewer
 | `/test-generate` | Write tests for numerical and scientific code |
 | `/workflow-automate` | Automate repeatable engineering workflows |
 
-## Skills (21 registered → 34 sub-skills)
+## Skills (18 registered → 34 sub-skills)
 
 `/git-branch` (finish, clean, rollback, worktree) and `/code-review` (local diff or PR) are
 skills: typed like commands, each loads one reference file per action or mode. So are `/docs`
@@ -94,8 +94,7 @@ Covers the complete SDLC:
 - **Documentation**: Standards and best practices
 - **Plan, build, review with several agents**: `herdr-plan` (spec and plan with superpowers, reviewed until ready),
   `herdr-build` (the plan built task by task, each task reviewed until every agent confirms) and `herdr-review`
-  (review, verification, debugging, cross-analysis); `herdr-tui-plan`, `herdr-tui-build` and `herdr-tui-review`
-  are the same under the Herdr TUI. Claude leads and Codex reviews; `agy` and `omp` join only when the prompt names them
+  (review, verification, debugging, cross-analysis), all inside the Herdr GUI. Claude leads and Codex reviews; `agy` and `omp` join only when the prompt names them
 - **Skill routing**: `jev-skill-router` (asks TypeSafe Jev which installed skill fits a task,
   if any; advisory, needs a `TYPESAFE_API_KEY`)
 - **Agent routing**: `jev-agent-router` (asks TypeSafe Jev which installed subagent should take a task or
