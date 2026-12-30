@@ -40,6 +40,14 @@ def main() -> None:
             json.dump(result, sys.stdout)
             return
 
+        if len(states) > 1:
+            ctx = (
+                f"Task completed: {_hook_io.untrusted(task_subject)}. Several research-spark projects "
+                "are here and the task does not say which one it belongs to, so nothing was logged."
+            )
+            json.dump(_hook_io.wrap_context("TaskCompleted", ctx), sys.stdout)
+            return
+
         log_path = states[0].parent / LOG_FILENAME
         entry = {
             "ts": datetime.now(UTC).isoformat(timespec="seconds"),

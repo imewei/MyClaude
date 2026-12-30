@@ -14,10 +14,12 @@ from _hook_io import read_payload, wrap_context
 # (e.g. "[ 1.  nan  2.]", "r_hat  nan") is caught. To avoid flagging
 # "grep -rn nan src/", lines that look like a search-command invocation are
 # skipped entirely rather than requiring nan/inf to sit next to punctuation.
-SEARCH_CMD_RE = re.compile(r"\b(grep|rg|ripgrep|ag|ack|fd|find)\b", re.IGNORECASE)
+SEARCH_CMD_RE = re.compile(r"(?:^|[|;&$]\s*)(?:grep|rg|ripgrep|ag|ack|fd|find)\s")
 NAN_TOKEN = re.compile(r"(?<![\w.])(?<!\w-)-?nan\b(?!-\w)", re.IGNORECASE)
 INF_TOKEN = re.compile(r"(?<![\w.])(?<!\w-)-?inf(?:inity)?\b(?!-\w)", re.IGNORECASE)
 NUMERIC_BOUNDARY_CHARS = set("[](){}=:,.")
+NEIGHBOUR_LEFT = re.compile(r"(?<![\w.])-?(?:nan|inf(?:inity)?)$", re.IGNORECASE)
+NEIGHBOUR_RIGHT = re.compile(r"-?(?:nan|inf(?:inity)?)\b(?!-\w)", re.IGNORECASE)
 
 
 def _in_numeric_context(line: str, start: int, end: int) -> bool:
@@ -28,17 +30,14 @@ def _in_numeric_context(line: str, start: int, end: int) -> bool:
     "fix nan handling", which flanks the token with a single space and words.
     """
     left, right = line[:start], line[end:]
-
-    left_stripped = left.rstrip(" \t")
-    if not left_stripped or left_stripped[-1].isdigit() or left_stripped[-1] in NUMERIC_BOUNDARY_CHARS:
+    ls, rs = left.rstrip(" \t"), right.lstrip(" \t")
+    # A value slot on the left ("loss: nan at step 3", aligned column) or end of line is enough;
+    # other punctuation also occurs in prose ("(NaN loss", "NaN, tracer errors"), so it needs both sides.
+    if not rs or (ls and (ls[-1].isdigit() or ls[-1] in "=:" or len(left) - len(ls) >= 2)):
         return True
-    if len(left) - len(left_stripped) >= 2:
-        return True
-
-    right_stripped = right.lstrip(" \t")
-    if not right_stripped or right_stripped[0].isdigit() or right_stripped[0] in NUMERIC_BOUNDARY_CHARS:
-        return True
-    return len(right) - len(right_stripped) >= 2
+    left_ok = not ls or ls[-1] in NUMERIC_BOUNDARY_CHARS or NEIGHBOUR_LEFT.search(ls)
+    right_ok = rs[0].isdigit() or rs[0] in NUMERIC_BOUNDARY_CHARS or len(right) - len(rs) >= 2 or NEIGHBOUR_RIGHT.match(rs)
+    return bool(left_ok and right_ok)
 
 
 def extract_output(payload: dict) -> str:

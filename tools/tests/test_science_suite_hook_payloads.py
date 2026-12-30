@@ -69,7 +69,7 @@ class TestUserPromptSubmit:
         assert "science-suite:bayesian-inference" in context
         assert "science-hub" in context
 
-    @pytest.mark.parametrize("prompt", ["what time is it", "thanks", "/benchmark"])
+    @pytest.mark.parametrize("prompt", ["what time is it", "thanks", "/benchmark", "fix the typo in README.md", "Pay attention to the commit message format"])
     def test_silent_on_unrelated_or_command_prompts(self, prompt):
         assert run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}) == {}
 
@@ -211,6 +211,10 @@ class TestPostToolUse:
             "r_hat  nan",
             "nan",
             "energy=nan",
+            "FD residual = nan",
+            "Could not find root: residual = nan",
+            "epoch 3 loss nan",
+            "[nan nan nan]",
         ],
         ids=[
             "numpy-1d-repr",
@@ -220,6 +224,10 @@ class TestPostToolUse:
             "arviz-rhat",
             "bare-nan-line",
             "key-equals-nan",
+            "finite-difference-line",
+            "line-containing-find",
+            "value-at-line-end",
+            "all-nan-array",
         ],
     )
     def test_warns_on_real_diverged_output_formats(self, stdout):
@@ -245,6 +253,11 @@ class TestPostToolUse:
             "collected 12 items\ntest_nan_guard.py .... [100%]",
             "modernize  nan-debug  reach-caching",
             "branches: fix-nan, inf-loop",
+            "$ cat log | grep nan",
+            "NaN/Inf check on compute job output (numerical integrity)",
+            "- Diagnose training instability (NaN loss, exploding gradients)",
+            "description: diagnosing nan, inf or diverging loss",
+            "Guard against NaN.",
         ],
     )
     def test_no_warning_on_unrelated_text(self, stdout):
