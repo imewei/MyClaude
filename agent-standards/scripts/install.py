@@ -283,7 +283,8 @@ def restore(entries: list[dict], same_run: bool = False) -> list[tuple[dict, str
 
 
 def apply(plan: list[dict], home: Path) -> int:
-    stamp = time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1_000_000_000:09d}"
+    now = time.time_ns()  # one reading: stamps must sort in the order they were made
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now // 1_000_000_000)) + f"-{now % 1_000_000_000:09d}"
     base = home / ".config/agent-standards"
     changed = [i for i in plan if i["action"] != "unchanged"]
     entries: list[dict] = []

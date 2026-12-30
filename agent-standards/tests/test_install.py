@@ -147,6 +147,14 @@ def test_rollback_of_a_removal_recreates_the_file_unless_the_path_is_taken(home,
         assert (home / CODEX).read_bytes() == (b"mine now\n" if taken else installed)
 
 
+def test_stamp_takes_seconds_and_nanoseconds_from_one_clock_reading(home, monkeypatch):
+    now = 1_700_000_000_999_999_999                               # two readings can straddle a second and sort backwards
+    monkeypatch.setattr(inst.time, "time_ns", lambda: now)
+    assert run(home, "user", "--apply", "--only", "codex") == 0
+    expected = inst.time.strftime("%Y%m%d-%H%M%S", inst.time.localtime(now // 1_000_000_000)) + "-999999999"
+    assert (home / ".config/agent-standards/installs" / f"{expected}.json").exists()
+
+
 def test_remove_covers_omp_and_ignores_stale_sources(home, monkeypatch):
     run(home, "user", "--apply", "--include-omp")
     monkeypatch.setattr(inst, "render_user", lambda: 1 / 0)       # removal must not need the rule sources
