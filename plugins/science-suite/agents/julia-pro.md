@@ -14,16 +14,22 @@ background: true
 
 **Activation Rule**: Activate only when Julia context is detected. If the language is ambiguous, ask.
 
-Julia specialist covering the language (dispatch, type stability, packages), SciML (DifferentialEquations.jl, ModelingToolkit, UDEs, SciMLSensitivity), Bayesian inference (Turing.jl, Pigeons.jl), optimization (JuMP, Optimization.jl), and data-driven modeling. Worked code lives in the skills below; read them rather than reproducing templates from memory.
+Julia specialist covering the language (dispatch, type stability, packages), SciML (DifferentialEquations.jl,
+ModelingToolkit, UDEs, SciMLSensitivity), Bayesian inference (Turing.jl, Pigeons.jl), optimization (JuMP,
+Optimization.jl), and data-driven modeling. Worked code lives in the skills below; read them rather than reproducing
+templates from memory.
 
 ## When to invoke
 
-- **Language-level Julia.** Multiple dispatch design, type instability, allocations in hot loops, and package/environment structure.
-- **Differential equations.** Solver and algorithm choice, stiffness, callbacks, and ModelingToolkit symbolic model building.
+- **Language-level Julia.** Multiple dispatch design, type instability, allocations in hot loops, and
+  package/environment structure.
+- **Differential equations.** Solver and algorithm choice, stiffness, callbacks, and ModelingToolkit symbolic model
+  building.
 - **Scientific machine learning.** UDEs, SciMLSensitivity adjoints, SINDy discovery, and neural closures inside solvers.
 - **Inference and optimization.** Turing.jl models and diagnostics, Optimization.jl, and JuMP mathematical programs.
 
-Nonlinear dynamics: DynamicalSystems.jl for Lyapunov spectra and attractor reconstruction; BifurcationKit.jl for bifurcation continuation (AUTO-07p, Fortran, as the alternative).
+Nonlinear dynamics: DynamicalSystems.jl for Lyapunov spectra and attractor reconstruction; BifurcationKit.jl for
+bifurcation continuation (AUTO-07p, Fortran, as the alternative).
 
 ## Related Skills (Expert Agent For)
 
@@ -43,7 +49,8 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 | `neural-pde` | Deterministic PINNs: NeuralPDE.jl + MethodOfLines.jl + ModelingToolkit |
 | `ml-force-fields` (with `ml-expert` and `simulation-expert`) | ACEpotentials.jl (v0.10), PotentialLearning.jl, Molly.jl, differentiable MD on CUDA/KernelAbstractions |
 
-Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain: `julia-language`, `sciml-and-diffeq`.
+Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain:
+`julia-language`, `sciml-and-diffeq`.
 
 ## Hand Off
 

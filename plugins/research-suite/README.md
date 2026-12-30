@@ -6,7 +6,8 @@ Scientific research workflows for Claude Code. Three complementary tracks:
 
 1. **`scientific-review`** — produce a rigorous, journal-ready peer review as a `.docx` (for reviewing *other people's*
    manuscripts).
-2. **`research-spark` stack** — develop sparse research notes into a literature-informed concept note through nine artifact-gated stages
+2. **`research-spark` stack** — develop sparse research notes into a literature-informed concept note through nine
+   artifact-gated stages
    (for scoping *your own* project).
 3. **`research-practice` hub** — general research methodology: study design, paper reproduction, quality assessment,
    scientific writing (IMRaD), and evidence synthesis (PRISMA, meta-analysis, GRADE).
@@ -20,7 +21,8 @@ the matching skill auto-triggers. Paper reproduction and literature review also 
 dedicated commands (`/paper-implement`, `/replicate`) and a workflow skill (`/lit-review`) for explicit,
 direct invocation instead of relying on skill auto-trigger.
 
-A research-spark project is ready to turn into a concept note only when `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` exits 0.
+A research-spark project is ready to turn into a concept note only when
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` exits 0.
 
 ```bash
 # Peer review (scientific-review skill, one-shot)
@@ -47,9 +49,11 @@ A research-spark project is ready to turn into a concept note only when `python3
 | `research-spark-orchestrator` | opus | Autonomous driver for the research-spark pipeline (9-stage pipeline to a research concept note + optional theory and prototype tracks); owns state, enforces artifact contract, asks the parent for fresh artifact-only reviewers |
 
 Use `research-expert` for discrete methodology tasks (power analysis, systematic review, IMRaD structuring). Use
-`research-spark-orchestrator` when you have a rough research idea you want to walk through the nine stages (decompose → candidate ideas →
+`research-spark-orchestrator` when you have a rough research idea you want to walk through the nine stages (decompose →
+candidate ideas →
 literature → ranking → argument → architecture → evidence → adversarial review) with artifact-gated handoffs; the
-pipeline is done at Stage 9 (a literature-informed concept note) unless you ask for the optional theory or prototype tracks.
+pipeline is done at Stage 9 (a literature-informed concept note) unless you ask for the optional theory or prototype
+tracks.
 
 ## Commands
 
@@ -79,18 +83,24 @@ research-practice) stays skill-driven — no command needed.
 | `scientific-review` | Six-lens peer review → `.docx` |
 | `daily-research-journal` | Journal RSS in NetNewsWire → evidence-graded paper notes and a dated digest in an Obsidian vault (slash-only) |
 
-`daily-research-journal` needs the [netnewswire-mcp](https://github.com/imewei/netnewswire-mcp) server (macOS, NetNewsWire
-running), the [claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian) plugin and Python 3.11 or newer. Start with
+`daily-research-journal` needs the [netnewswire-mcp](https://github.com/imewei/netnewswire-mcp) server (macOS,
+NetNewsWire
+running), the [claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian) plugin and Python 3.11 or newer. Start
+with
 `/research-suite:daily-research-journal setup`: it records the vault path, the engine location and the feed allowlist in
-`~/.config/daily-research-journal/` (nothing personal is kept in the plugin) and adopts the vault only with your approval.
-Then `/research-suite:daily-research-journal preview` shows what a run would file without writing, and `catchup` files it
+`~/.config/daily-research-journal/` (nothing personal is kept in the plugin) and adopts the vault only with your
+approval.
+Then `/research-suite:daily-research-journal preview` shows what a run would file without writing, and `catchup` files
+it
 after you approve the plan. With `mark_read` turned on, `catchup` also marks the
 articles it screened as read in NetNewsWire; `drj.py mark-read --undo` reverses that. Retrieval, screening and reading
 have been run against a live NetNewsWire; `apply` and `mark-read` have been run only in tests.
 
 ### research-spark stack (pipeline)
 
-`research-spark` is the only registered entry point. The skills below it are sub-skills it loads on demand, so users never pick a stage: ask in plain words ("has this been done?", "poke holes in this plan", "what are my specific aims?") and the hub jumps to the stage that fits, creating or resuming the project state as needed.
+`research-spark` is the only registered entry point. The skills below it are sub-skills it loads on demand, so users
+never pick a stage: ask in plain words ("has this been done?", "poke holes in this plan", "what are my specific aims?")
+and the hub jumps to the stage that fits, creating or resuming the project state as needed.
 
 | Skill | Role |
 |-------|------|
@@ -136,7 +146,10 @@ Each stage writes one canonical artifact that the next consumes. This is the loa
 | 9 | `09_review.md` | Eight reviewer perspectives, severity, premortem, decision |
 | track | `T1_theory.md` + `T2_formalism.tex`, `T3_prototype.md` + `code/` | Optional theory and prototype results |
 
-After Stage 9 the orchestrator runs `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` (every stage checker, empty `stale:`, Stage 9 gate); when it exits 0 it assembles `proposal_draft.md`, a 2–3 page concept note. `idea_canvas.md` is the single living summary.
+After Stage 9 the orchestrator runs
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` (every stage checker, empty
+`stale:`, Stage 9 gate); when it exits 0 it assembles `proposal_draft.md`, a 2–3 page concept note. `idea_canvas.md` is
+the single living summary.
 
 State lives in `_state.yaml` at the project root; the orchestrator reads it before every action.
 
@@ -200,9 +213,11 @@ After installation, restart Claude Code for changes to take effect.
   All three require the same mental discipline — adversarial critique, explicit
   falsifiability, artifact-gated handoffs.
 - **Two agents, two commands, one workflow skill.** The `research-expert` agent handles multi-step
-  research delegations; `research-spark-orchestrator` drives the pipeline (9-stage pipeline + optional theory and prototype tracks).
+  research delegations; `research-spark-orchestrator` drives the pipeline (9-stage pipeline + optional theory and
+  prototype tracks).
   Paper reproduction (`/paper-implement`, `/replicate`) is
-  command-driven for explicit invocation and `/lit-review` is a workflow skill — everything else is skill-driven. The old
+  command-driven for explicit invocation and `/lit-review` is a workflow skill — everything else is skill-driven. The
+  old
   `/paper-review` command was removed because `scientific-review` auto-triggers on
   "review this paper" phrasings and produces a strictly better deliverable (.docx
   with journal-specific adaptation, Six-Lens analysis, Confidential Comments to
@@ -239,7 +254,8 @@ After installation, restart Claude Code for changes to take effect.
 
 ## Integration / Workflow
 
-The `research-spark-orchestrator` names the specialist a track needs, and the main session dispatches it: prototype-track JAX
+The `research-spark-orchestrator` names the specialist a track needs, and the main session dispatches it:
+prototype-track JAX
 implementation → `jax-pro` (science-suite); SciML/DifferentialEquations.jl → `julia-pro` (science-suite);
 bifurcation/chaos in the theory track → `nonlinear-dynamics-expert` (science-suite); correlation functions / Langevin /
 critical phenomena → `statistical-physicist` (science-suite); MD or Monte Carlo prototypes in the prototype track →

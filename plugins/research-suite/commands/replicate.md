@@ -8,8 +8,10 @@ allowed-tools: ["Read", "Write", "Edit", "Bash", "WebFetch", "WebSearch"]
 # /replicate — End-to-End Paper Replication
 
 Routes to `research-expert` (claim extraction and replication design) → the specialist matching the paper's method
-(agent `science-suite:jax-pro`, agent `science-suite:julia-pro`, agent `science-suite:continuum-mechanics-engineer`, agent `science-suite:statistical-physicist`, agent
-`science-suite:pinn-engineer`, or agent `science-suite:simulation-expert` — implementation) → `dev-suite:quality-specialist` (numerical validation gates).
+(agent `science-suite:jax-pro`, agent `science-suite:julia-pro`, agent `science-suite:continuum-mechanics-engineer`,
+agent `science-suite:statistical-physicist`, agent
+`science-suite:pinn-engineer`, or agent `science-suite:simulation-expert` — implementation) →
+`dev-suite:quality-specialist` (numerical validation gates).
 
 **Arguments:** $ARGUMENTS
 
@@ -24,9 +26,12 @@ Routes to `research-expert` (claim extraction and replication design) → the sp
 
 1. Fetches paper via arXiv ID or DOI
 2. `research-expert` extracts falsifiable claims, key numerical results, and designs the replication plan
-3. The specialist matching the paper's method implements the core method (agent `science-suite:jax-pro`/agent `science-suite:julia-pro` for general
-   numerics, agent `science-suite:continuum-mechanics-engineer` for FEM/rheology/materials, agent `science-suite:statistical-physicist` for
-   stat-mech/glass/physical-learning, agent `science-suite:pinn-engineer` for physics-informed neural PDEs, agent `science-suite:simulation-expert`
+3. The specialist matching the paper's method implements the core method (agent `science-suite:jax-pro`/agent
+   `science-suite:julia-pro` for general
+   numerics, agent `science-suite:continuum-mechanics-engineer` for FEM/rheology/materials, agent
+   `science-suite:statistical-physicist` for
+   stat-mech/glass/physical-learning, agent `science-suite:pinn-engineer` for physics-informed neural PDEs, agent
+   `science-suite:simulation-expert`
    for MD/HPC particle simulation)
 4. `dev-suite:quality-specialist` validates numerical outputs against reported numbers within `--tolerance`
 5. Produces a replication report noting exact match, within-tolerance match, or deviation
@@ -38,7 +43,12 @@ project's own environment (`uv run`, or `julia --project=<env>`).
 
 ## Tolerance
 
-`--tolerance` is the relative error threshold (default `0.01` = 1%), applied to each claim separately: |computed − reported| / |reported| for a scalar, relative L2 error for a vector or field. When the reported value is zero or near zero, relative error is undefined or unstable, so before any computed result is seen the replication plan fixes, per claim, the cutoff below which an absolute tolerance replaces the relative one, and that absolute tolerance. Every claim must pass its own criterion; do not pool claims into one metric. Results within tolerance are marked ✓; deviations are flagged with the actual vs reported values.
+`--tolerance` is the relative error threshold (default `0.01` = 1%), applied to each claim separately: |computed −
+reported| / |reported| for a scalar, relative L2 error for a vector or field. When the reported value is zero or near
+zero, relative error is undefined or unstable, so before any computed result is seen the replication plan fixes, per
+claim, the cutoff below which an absolute tolerance replaces the relative one, and that absolute tolerance. Every claim
+must pass its own criterion; do not pool claims into one metric. Results within tolerance are marked ✓; deviations are
+flagged with the actual vs reported values.
 
 ## Turn Strategy
 
