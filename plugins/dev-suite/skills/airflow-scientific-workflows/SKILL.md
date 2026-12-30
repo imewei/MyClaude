@@ -227,7 +227,3 @@ def store_array(path):
 - [ ] PostgreSQL connections use hooks
 - [ ] Large data stored externally (not XCom)
 - [ ] Parallel tasks use TaskGroup
-
----
-
-**Version**: 1.0.5

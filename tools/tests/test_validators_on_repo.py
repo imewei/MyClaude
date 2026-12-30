@@ -75,3 +75,17 @@ def test_routing_catches_hubs_that_route_to_each_other(tmp_path: Path):
     (tmp_path / ".claude-plugin").mkdir()
     problems = " ".join(routing_checker.check(tmp_path))
     assert "hubs hub-a and hub-b route to each other" in problems
+
+
+def test_routing_catches_reference_nothing_leads_to(tmp_path: Path):
+    skill = tmp_path / "plugins/s/skills/a"
+    (skill / "references").mkdir(parents=True)
+    (skill / "SKILL.md").write_text(
+        "---\nname: a\ndescription: d\ndisable-model-invocation: true\n---\nSee [direct](references/direct.md).\n"
+    )
+    (skill / "references/direct.md").write_text("Then [nested](nested.md).\n")
+    (skill / "references/nested.md").write_text("n\n")
+    (skill / "references/lost.md").write_text("l\n")
+    assert [p for p in routing_checker.check(tmp_path) if "nothing leads to" in p] == [
+        "plugins/s/skills/a/SKILL.md: nothing leads to references/lost.md"
+    ]

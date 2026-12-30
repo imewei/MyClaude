@@ -3,9 +3,9 @@ name: research-hub
 description: "Use when a research methodology question has no dedicated skill: designing a study before data collection (power analysis, sample size, DoE, pre-registration, replicate specimens, protocol order), judging whether a paper or grant is trustworthy without writing a referee report (CONSORT/STROBE, p-hacking, HARKing), planning how to turn a paper into code, structuring a manuscript (IMRaD), PRISMA systematic reviews, meta-analysis or GRADE. Also the fallback when a research request is ambiguous. Go direct for a referee report (scientific-review), the user's own idea, experiment, result, notes or plan (research-spark: \"design a memory-formation experiment\", \"is my in situ XPCS result a real memory effect or just aging, drift or beam damage\", \"poke holes in my beamtime plan\"), a topic literature scan (lit-review), implementing a paper (/paper-implement) or checking its numbers (/replicate). Numerical analysis of rheology, scattering or relaxation data belongs to the science-suite hubs."
 ---
 
-> **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below
-> are slash-only (`disable-model-invocation: true`) — the Skill tool will not fire them — except the registered
-> `research-suite:scientific-review`, `research-suite:research-spark` and `research-suite:lit-review`, which load normally. Load a slash-only one by
+> **Loading a routing target.** `research-suite:*` sub-skill targets below are slash-only (`disable-model-invocation: true`), so
+> the Skill tool will not fire them, except the registered `research-suite:scientific-review`, `research-suite:research-spark` and
+> `research-suite:lit-review`, which load normally, as do the `science-suite:*` and `dev-suite:*` targets named here. Load a slash-only one by
 > reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.

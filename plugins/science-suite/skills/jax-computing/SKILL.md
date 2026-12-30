@@ -64,7 +64,7 @@ What is the JAX task?
 +-- Differential equations / neural ODEs / Diffrax?
 |   --> science-suite:jax-diffeq-pro
 |
-+-- Physics simulations / MD / field theory / lattice?
++-- Physics simulations / MD / PINN in JAX / field theory / lattice?
 |   --> science-suite:jax-physics-applications
 |
 +-- None of the above / concern is ambiguous?

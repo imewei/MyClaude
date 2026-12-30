@@ -50,8 +50,10 @@ def main():
     hamiltonian = h2_hamiltonian()
     print(f"  Number of terms: {len(hamiltonian)}")
 
-    # Exact ground state energy (from classical diagonalization)
-    E_exact = -1.8572  # Hartree (simplified)
+    # Exact ground state of this illustrative Hamiltonian (not of real H2), by diagonalization
+    basis = jnp.eye(2**n_qubits, dtype=complex)
+    H = sum(c * jax.vmap(lambda s, p=p: apply_pauli_operator(s, p, n_qubits), out_axes=1)(basis) for p, c in hamiltonian.items())
+    E_exact = float(jnp.linalg.eigvalsh(H)[0])
     print(f"  Exact ground state: {E_exact:.6f} Ha")
     print()
 
@@ -71,12 +73,11 @@ def main():
     print("Starting VQE optimization...")
     energies = []
     gradients_norm = []
+    energy_and_grad = jax.jit(jax.value_and_grad(lambda p: compute_energy(p, hamiltonian, n_qubits, n_layers)))
 
     for step in range(n_steps):
         # Compute energy and gradient
-        energy, grads = jax.value_and_grad(compute_energy)(
-            params, hamiltonian, n_qubits, n_layers
-        )
+        energy, grads = energy_and_grad(params)
 
         # Update parameters
         updates, opt_state = optimizer.update(grads, opt_state)
@@ -384,10 +385,10 @@ def apply_pauli_y(state, qubit, n_qubits):
     for i in range(2**n_qubits):
         j = i ^ (1 << qubit)  # Flip qubit
 
-        if (i >> qubit) & 1 == 0:  # Was |0⟩, becomes -i|1⟩
-            new_state = new_state.at[j].add(-1j * state[i])
-        else:  # Was |1⟩, becomes i|0⟩
+        if (i >> qubit) & 1 == 0:  # Was |0⟩, becomes i|1⟩
             new_state = new_state.at[j].add(1j * state[i])
+        else:  # Was |1⟩, becomes -i|0⟩
+            new_state = new_state.at[j].add(-1j * state[i])
 
     return new_state
 

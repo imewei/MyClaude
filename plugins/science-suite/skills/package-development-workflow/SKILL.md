@@ -205,7 +205,3 @@ jobs:
 - [ ] TagBot workflow auto-tags releases on registration
 - [ ] CompatHelper workflow keeps dependency bounds updated
 - [ ] LICENSE file present (MIT recommended for Julia ecosystem)
-
----
-
-**Version**: 1.0.6

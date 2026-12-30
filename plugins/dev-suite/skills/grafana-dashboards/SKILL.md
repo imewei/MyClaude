@@ -239,7 +239,3 @@ resource "grafana_dashboard" "api" {
 - [ ] Alerts on critical metrics
 - [ ] Panel descriptions added
 - [ ] Provisioning as code configured
-
----
-
-**Version**: 1.0.5

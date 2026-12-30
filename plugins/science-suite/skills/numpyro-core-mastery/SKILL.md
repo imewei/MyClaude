@@ -259,6 +259,15 @@ with reparam(config={'theta': LocScaleReparam()}):
 
 ---
 
+## Bundled Files
+
+Open the one the task needs; paths are relative to this file.
+
+- References: [distribution_catalog](references/distribution_catalog.md), [effect_handlers_guide](references/effect_handlers_guide.md), [mcmc_diagnostics](references/mcmc_diagnostics.md), [variational_inference_guide](references/variational_inference_guide.md)
+- Templates to copy: `assets/bayesian_workflow_template.py`, `assets/hierarchical_model_template.py`; how to adapt them: [assets/README](assets/README.md)
+- Scripts in `scripts/`: `numpyro_example.py` (smallest full run), `prior_predictive_check.py`, `mcmc_diagnostics.py`, `model_comparison.py` (PSIS-LOO), `benchmark_mcmc_vi.py`
+- 24 worked models from the NumPyro project (hierarchical, time series, GP, BNN, VAE, reparameterization): [index](scripts/examples/README.md)
+
 ## Checklist
 
 - [ ] Model specified with sample/plate/deterministic
@@ -268,7 +277,3 @@ with reparam(config={'theta': LocScaleReparam()}):
 - [ ] Posterior predictive validates model fit
 - [ ] Results saved with params and samples
 - [ ] PRNG keys documented for reproducibility
-
----
-
-**Version**: 1.0.6

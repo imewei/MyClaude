@@ -202,7 +202,3 @@ scaler.update()
 - [ ] Learning curves
 - [ ] Ablation studies
 - [ ] All hyperparameters specified
-
----
-
-**Version**: 1.0.5

@@ -49,7 +49,6 @@ caller dispatch it.
 |-------------|------|
 | automation-engineer | Pipeline fixes, deployment rollbacks |
 | software-architect | Application architecture refactoring |
-| quality-specialist | Chaos engineering experiments |
 
 ## Working Notes
 

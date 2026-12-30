@@ -286,10 +286,11 @@ def spmd_training_example():
 
     # Initialize model (replicated)
     def init_model(rng):
+        w1_key, w2_key = jax.random.split(rng)
         return {
-            "w1": jax.random.normal(rng, (784, hidden_dim)) * 0.01,
+            "w1": jax.random.normal(w1_key, (784, hidden_dim)) * 0.01,
             "b1": jnp.zeros(hidden_dim),
-            "w2": jax.random.normal(rng, (hidden_dim, output_dim)) * 0.01,
+            "w2": jax.random.normal(w2_key, (hidden_dim, output_dim)) * 0.01,
             "b2": jnp.zeros(output_dim),
         }
 

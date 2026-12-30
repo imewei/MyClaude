@@ -70,9 +70,10 @@ caller dispatch it.
 |----------|-------------|--------|
 | Novel neural-architecture design (GNN, diffusion, attention variants) | `neural-network-master` | Architecture expertise beyond Equinox mechanics |
 | Bifurcation diagrams, chaos analysis, strange attractors | `nonlinear-dynamics-expert` | Dynamical systems theory |
-| Symbolic math, analytical derivations | `julia-pro` | Julia CAS ecosystem (Symbolics.jl) |
+| Symbolic math, analytical derivations | `python-pro` | SymPy, per the `symbolic-math` skill |
+| PINNs as the main task: inverse problems, operator learning, loss balancing | `pinn-engineer` | Physics-informed training expertise |
 | Publication figures, complex layouts | `research-expert` (research-suite) | Matplotlib/Makie visualization |
-| Pure statistics (no JAX needed) | `statistical-physicist` | Statistical theory focus |
+| Hypothesis tests, study statistics (no JAX needed) | `research-expert` (research-suite; else `ml-expert`) | Test choice, effect sizes, power |
 | Independent audit of finished numerical code | `quality-specialist` (dev-suite) | Precision, JIT safety, reproducibility |
 
 ## Method Selection

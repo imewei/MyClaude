@@ -156,7 +156,3 @@ security_scan:
 - [ ] Artifacts uploaded for review
 - [ ] Secret scanning active
 - [ ] Regular tool updates scheduled
-
----
-
-**Version**: 1.0.5

@@ -58,7 +58,7 @@ Skills in `science-suite` that name this agent as their expert reference. Read t
 reconstructing it here.
 
 - **Route in via**: `deep-learning`
-- **Depth lives in**: `computer-vision`, `deep-learning-experimentation`, `graph-theory`, `jax-physics-applications`,
+- **Depth lives in**: `advanced-ml-systems`, `computer-vision`, `deep-learning-experimentation`, `graph-theory`, `jax-physics-applications`,
   `julia-neural-architectures`, `model-optimization-deployment`, `neural-architecture-patterns`,
   `neural-network-mathematics`, `reinforcement-learning`, `training-diagnostics`
 
@@ -76,6 +76,7 @@ caller dispatch it.
 | jax-pro | Low-level JAX transformations (jit/vmap/pmap/sharding) |
 | ml-expert | MLOps, model serving, production deployment, data pipelines |
 | research-expert (research-suite) | Literature reviews; for executable paper implementation use `/paper-implement` or `/replicate` |
+| pinn-engineer | Building or training a PINN or neural operator (this agent covers the loss theory) |
 | python-pro | Systems engineering, Python package structure |
 | statistical-physicist | Validating physical constraints in PINN loss functions |
 | julia-ml-hpc | Julia-specific DL implementation (Lux.jl/Flux.jl), e.g. "Implement this transformer in Lux.jl" |

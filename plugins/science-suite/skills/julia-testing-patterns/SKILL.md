@@ -152,7 +152,3 @@ jobs:
 - [ ] JET.jl static analysis reports zero type instabilities
 - [ ] CI matrix tests against supported Julia versions
 - [ ] Edge cases and error paths tested with `@test_throws`
-
----
-
-**Version**: 1.0.5

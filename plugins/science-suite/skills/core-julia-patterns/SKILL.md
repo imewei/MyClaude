@@ -205,7 +205,3 @@ end
 - [ ] Allocations minimized (verified with `@btime`)
 - [ ] Views used for slicing
 - [ ] Column-major iteration order respected
-
----
-
-**Version**: 1.0.6

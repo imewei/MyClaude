@@ -141,6 +141,13 @@ For work on memory, aging, physical learning, relaxation fits and in situ synchr
 - `evidence-synthesis` — when scoring the quality of a *corpus* of studies (PRISMA + GRADE) rather than a single one.
 - `premortem-critique` (research-spark Stage 9) — for internal red-teaming of your own plan *before* data collection rather than auditing someone else's finished work.
 
+## Bundled Files
+
+Open the one the task needs; paths are relative to this file.
+
+- Checklists: [methodology_evaluation](references/methodology_evaluation.md), [experimental_design_checklist](references/experimental_design_checklist.md), [statistical_rigor_guide](references/statistical_rigor_guide.md), [publication_readiness](references/publication_readiness.md)
+- Report template to fill in: [research_assessment_template](assets/research_assessment_template.md)
+
 ## Checklist
 
 - [ ] Research question clearly stated

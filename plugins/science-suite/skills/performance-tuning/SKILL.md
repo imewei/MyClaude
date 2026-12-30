@@ -65,7 +65,3 @@ using BenchmarkTools, ProfileView
 - [ ] Allocations minimized
 - [ ] @inbounds used in safe loops
 - [ ] Benchmarked improvements
-
----
-
-**Version**: 1.0.5

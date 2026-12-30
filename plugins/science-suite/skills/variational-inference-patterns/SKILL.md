@@ -77,7 +77,3 @@ samples = rand(q, 1000)
 - [ ] Approximation quality assessed
 - [ ] Trade-offs understood
 - [ ] MCMC comparison if needed
-
----
-
-**Version**: 1.0.5

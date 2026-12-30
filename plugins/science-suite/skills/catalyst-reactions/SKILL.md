@@ -145,7 +145,3 @@ sol = solve(problem, CHV(Tsit5()))
 - [ ] Rates and species specified
 - [ ] Converted to appropriate system type
 - [ ] Initial conditions set
-
----
-
-**Version**: 1.0.5

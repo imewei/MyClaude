@@ -221,7 +221,3 @@ end
 - [ ] Constraints named for debugging
 - [ ] Solution status checked
 - [ ] Warm starts for iterative problems
-
----
-
-**Version**: 1.0.6

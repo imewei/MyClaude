@@ -22,8 +22,9 @@ def example_quick_prototyping():
 
     # Generate synthetic data
     rng = jax.random.PRNGKey(0)
-    X = jax.random.normal(rng, (1000, 10))
-    y = jax.random.normal(rng, (1000, 1))
+    x_key, y_key = jax.random.split(rng)
+    X = jax.random.normal(x_key, (1000, 10))
+    y = jax.random.normal(y_key, (1000, 1))
 
     # Step 1: Pure function definition
     print("\nStep 1: Pure function definition")

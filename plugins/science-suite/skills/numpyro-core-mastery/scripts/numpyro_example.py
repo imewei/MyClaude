@@ -37,12 +37,12 @@ def main():
 
     # 1. Generate synthetic data
     key = jax.random.PRNGKey(42)
-    key_data, key_infer = jax.random.split(key)
+    key_x, key_noise, key_infer = jax.random.split(key, 3)
 
     N = 100
-    x = jax.random.normal(key_data, (N,))
+    x = jax.random.normal(key_x, (N,))
     true_alpha, true_beta, true_sigma = 1.0, 2.5, 0.5
-    y = true_alpha + true_beta * x + true_sigma * jax.random.normal(key_data, (N,))
+    y = true_alpha + true_beta * x + true_sigma * jax.random.normal(key_noise, (N,))
 
     # 2. Setup Inference
     # NUTS is the No-U-Turn Sampler, a state-of-the-art MCMC algorithm

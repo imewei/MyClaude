@@ -65,7 +65,7 @@ caller dispatch it.
 | continuum-mechanics-engineer | Constitutive models and rheology fits to simulated G(t) or LAOS |
 | ml-expert | Integrating ML force fields or surrogates |
 | research-expert (research-suite) | Literature review, experimental validation |
-| python-pro | Low-level kernel optimization (C++/CUDA via Python extensions) |
+| python-pro | Python bindings and native CPU extensions (PyO3/Rust) around simulation code |
 | sre-expert (dev-suite) | Observability and incident response for cluster services (metrics, alerting); scheduler setup and checkpoint/resume stay here and with the `parallel-computing` skill |
 | julia-ml-hpc | Julia GPU kernels (CUDA.jl) and HPC distributed computing (MPI.jl) |
 

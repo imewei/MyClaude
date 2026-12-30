@@ -131,7 +131,3 @@ gmx hbond -f traj.xtc -s topol.tpr
 - [ ] Statistical errors estimated
 - [ ] Compared to experimental data
 - [ ] Time origin appropriate (fixed `t_w` for aging systems, averaged only if stationary)
-
----
-
-**Version**: 1.0.5

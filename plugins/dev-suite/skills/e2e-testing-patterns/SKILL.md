@@ -144,7 +144,3 @@ export default {
 - [ ] API mocking for isolation
 - [ ] CI/CD integration with artifacts
 - [ ] Accessibility testing included
-
----
-
-**Version**: 1.0.5

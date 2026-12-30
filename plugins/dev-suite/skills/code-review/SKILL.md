@@ -1,7 +1,7 @@
 ---
 name: code-review
 description: Use when asked to review code, either uncommitted local changes (the default) or a GitHub PR when given its number or URL. For a six-agent parallel PR review use /review-pr.
-argument-hint: "[pr-number | pr-url | blank for local review]"
+argument-hint: "[pr-number | pr-url | blank for local review] [--pr] [--approve | --request-changes]"
 ---
 
 # Code Review

@@ -88,7 +88,3 @@ end
 - [ ] Labels and legends added
 - [ ] Color scheme accessible
 - [ ] Figure saved at proper resolution
-
----
-
-**Version**: 1.0.5

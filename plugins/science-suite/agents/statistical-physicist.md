@@ -72,7 +72,7 @@ caller dispatch it.
 |-------------|------|
 | jax-pro | Advanced JAX kernels, GPU optimization, vmap/scan patterns |
 | simulation-expert | MD trajectory generation, NEMD execution, HPC scaling |
-| ml-expert | Physics-ML hybrid models, normalizing flows |
+| neural-network-master | Physics-ML hybrids, normalizing flows |
 | research-expert (research-suite) | Publication figures, literature review |
 
 ## Related Skills

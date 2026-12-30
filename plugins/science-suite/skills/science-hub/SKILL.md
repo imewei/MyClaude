@@ -79,7 +79,7 @@ What is the primary task?
 +-- Dynamical systems / chaos / SINDy / bifurcation / coupled oscillators / pattern formation / synchronization / Lyapunov exponents / attractors / chimera states / multistability / hysteresis loops?
 |   --> science-suite:nonlinear-dynamics
 |
-+-- JAX code, JIT, vmap, pmap, custom VJP, JAX-MD / Diffrax / Optax / XLA performance?
++-- JAX code, JIT, vmap, pmap, custom VJP, JAX-MD / Diffrax / Optax / PINN in JAX / XLA performance?
 |   --> science-suite:jax-computing
 |
 +-- Julia language, packaging, dispatch, type stability, Julia distributed (Distributed.jl, MPI.jl) / Pkg / Makie or Plots.jl / testing / Python interop?

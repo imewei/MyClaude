@@ -113,7 +113,3 @@ az.loo_pit(idata, y="obs")        # arviz 0.x keyword (arviz 1.x: var_names="obs
 - [ ] Trace plots show good mixing
 - [ ] No divergent transitions
 - [ ] BFMI > 0.3 per chain (`az.bfmi(idata)`; needs `extra_fields=("energy",)` in `mcmc.run`)
-
----
-
-**Version**: 1.0.5

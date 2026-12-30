@@ -31,7 +31,7 @@ SHAP, and FastAPI serving examples are in `machine-learning`); load with Read on
 `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
 - **Route in via**: `deep-learning`, `machine-learning`, `ml-and-data-science`, `ml-deployment`, `time-series-analysis`
-- **Depth lives in**: `advanced-ml-systems`, `data-wrangling-communication`, `devops-ml-infrastructure`,
+- **Depth lives in**: `data-wrangling-communication`, `devops-ml-infrastructure`,
   `experiment-tracking`, `extreme-value-statistics`, `federated-learning`, `ml-engineering-production`,
   `ml-force-fields`, `ml-pipeline-workflow`, `model-deployment-serving`, `nlp-fundamentals`, `point-processes`,
   `rlaif-training`
@@ -49,7 +49,7 @@ caller dispatch it.
 | simulation-expert | Generating synthetic data from physics simulations |
 | research-expert (research-suite) | Literature review, writing papers |
 | python-pro | Low-level kernel optimization or systems architecture |
-| jax-pro | GPU-accelerating JAX-based ML implementations; other custom CUDA kernels go to python-pro or the `parallel-computing` skill |
+| jax-pro | GPU-accelerating JAX-based ML implementations; other custom CUDA kernels go to simulation-expert or the `parallel-computing` skill |
 | julia-ml-hpc | Julia ML pipelines (MLJ.jl), experiment management (DrWatson.jl) |
 
 ## Working Approach

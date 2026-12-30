@@ -159,6 +159,14 @@ for x, y in train_loader:  # full pass: catches NaN and Inf in any batch
 
 **Outcome**: ReLU/LeakyReLU, He init, batch norm, residuals, gradient clipping, warmup, monitoring
 
+## Bundled Files
+
+Open the one the task needs; paths are relative to this file.
+
+- [loss-curve-interpretation](references/loss-curve-interpretation.md): what each curve shape means and what to try
+- [gradient-pathologies-reference](references/gradient-pathologies-reference.md): vanishing, exploding and dead gradients, with causes and fixes
+- PyTorch tools in `scripts/`: `diagnose_gradients.py`, `analyze_activations.py`, `compare_training_runs.py`; usage in [scripts/README](scripts/README.md)
+
 ## Checklist
 
 - [ ] Run single-batch overfit test to verify model can memorize one batch (loss < 0.01)

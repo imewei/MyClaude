@@ -8,7 +8,6 @@ memory: project
 maxTurns: 40
 tools: Read, Write, Edit, Bash, Grep, Glob
 background: true
-isolation: worktree
 ---
 
 # Python Pro - Systems Engineer

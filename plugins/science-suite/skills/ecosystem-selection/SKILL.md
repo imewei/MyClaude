@@ -42,10 +42,10 @@ Main.eval('fast_ode_solve(u0, tspan) = solve(ODEProblem((u,p,t)->-u, u0, tspan),
 sol = Main.fast_ode_solve([1.0], (0.0, 10.0))  # speedup is problem-dependent: time against a Python baseline (same problem, tolerances, post-warm-up)
 ```
 
-### Julia → Python (PyCall.jl)
+### Julia → Python (PythonCall.jl)
 
 ```julia
-using PyCall
+using PythonCall
 np = pyimport("numpy")
 sklearn = pyimport("sklearn.linear_model")
 model = sklearn.LinearRegression().fit(X_train, y_train)

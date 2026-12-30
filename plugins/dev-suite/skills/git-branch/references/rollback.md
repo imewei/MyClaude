@@ -10,7 +10,7 @@ Safely roll a branch back to a prior version, interactively when arguments are o
 | `--target <rev>` | Target commit, tag, or reflog entry |
 | `--mode reset\|revert` | Rollback mode |
 | `--depth <n>` | Number of recent revisions to list (default 20) |
-| `--dry-run` | Preview only, make no changes (**default**) |
+| `--dry-run` | Preview only: show the command sequence of step 5 and stop (without it: preview, then ask) |
 | `--yes` | Skip confirmation and execute |
 
 ## Execution
@@ -26,7 +26,7 @@ Safely roll a branch back to a prior version, interactively when arguments are o
    | `revert` | Generates inverse commit(s), preserves history | normal push |
 
    Default to `revert` unless `--mode reset` is explicit.
-5. **Final confirmation:** show the exact command sequence. Wait unless `--yes`.
+5. **Final confirmation:** show the exact command sequence. Stop here for `--dry-run`; otherwise wait for the answer unless `--yes`.
 6. **Check the tree:** `git status --porcelain` must show no tracked changes, in either mode. `reset --hard` destroys them and
    the reflog cannot bring them back, so stop and ask the user to commit or stash them first, even with `--yes`.
 7. **Execute:** if step 1 left the branch behind or diverged from its remote, say so and ask before going on.
@@ -47,7 +47,7 @@ Safely roll a branch back to a prior version, interactively when arguments are o
 
 1. **Automatic backup** — the old tip stays in the reflog of `<branch>`; note its hash in the report for `git reset --hard <hash>` recovery. This covers commits only, never uncommitted changes.
 2. **Protected branches** — `main`/`master`/`production` (same set Clean implicitly protects) require explicit extra confirmation, even with `--yes`.
-3. **`--dry-run` by default.**
+3. **Preview first** — nothing changes before the confirmation in step 5; `--dry-run` stops there.
 4. **No `--force`** — force-pushing after `reset` mode needs a manual, deliberate command.
 
 ## Examples

@@ -141,8 +141,8 @@ git pull --ff-only origin main
 
 ### 7. Clean Up (skip if `--no-delete`)
 
+- **Local worktree:** if the branch had a worktree (`git worktree list --porcelain`), remove it first, because Git refuses to delete a branch that a worktree has checked out (see `remove` in `references/worktree.md`) and run `git worktree prune`.
 - **Local branch:** delete each successfully merged branch (`git branch -d`; already handled by `--delete-branch`/`--remove-source-branch` for platform merges, so only needed for the direct path or if the platform flag failed).
-- **Local worktree:** if the branch had a worktree (`git worktree list --porcelain`), remove it (see `remove` in `references/worktree.md`) and run `git worktree prune`.
 - **Remote branch:** delete the remote ref if the platform merge didn't already remove it (`git push origin --delete <branch>`).
 
 ### 8. Report

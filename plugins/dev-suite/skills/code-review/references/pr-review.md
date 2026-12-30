@@ -13,7 +13,7 @@ Parse input to determine PR:
 | Branch name | Find PR via `gh pr list --head <branch>` |
 
 ```bash
-gh pr view <NUMBER> --json number,title,body,author,baseRefName,headRefName,changedFiles,additions,deletions
+gh pr view <NUMBER> --json number,title,body,author,baseRefName,headRefName,headRefOid,changedFiles,additions,deletions
 gh pr diff <NUMBER>
 ```
 
@@ -35,7 +35,7 @@ Read each changed file **in full** (not just the diff hunks — you need surroun
 For PR reviews, fetch the full file contents at the PR head revision:
 ```bash
 gh pr diff <NUMBER> --name-only | while IFS= read -r file; do
-  gh api "repos/{owner}/{repo}/contents/$file?ref=<head-branch>" --jq '.content' | base64 -d
+  gh api "repos/{owner}/{repo}/contents/$file?ref=<headRefOid>" --jq '.content' | base64 -d
 done
 ```
 

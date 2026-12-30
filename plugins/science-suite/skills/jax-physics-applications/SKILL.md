@@ -256,6 +256,16 @@ for step in range(100000):
 
 ---
 
+## Bundled Files
+
+Open the one the task needs; paths are relative to this file.
+
+- API quick reference across the libraries: [api_reference](references/api_reference.md)
+- By method: [jax_md_advanced](references/jax_md_advanced.md), [jax_cfd_advanced](references/jax_cfd_advanced.md), [pinns_advanced](references/pinns_advanced.md), [quantum_jax](references/quantum_jax.md)
+- Before trusting a result: [physics_validation](references/physics_validation.md)
+- Complete scripts in `scripts/`: `md_lennard_jones.py`, `cfd_taylor_green.py`, `pinn_heat_equation.py` (10,000 epochs, slow on a CPU), `vqe_hydrogen.py`
+- Text diagrams of workflows and multi-physics coupling, and a short checklist: `assets/`
+
 ## Checklist
 
 - [ ] Select appropriate physics library (JAX-MD, JAX-CFD)
@@ -264,7 +274,3 @@ for step in range(100000):
 - [ ] Enable multi-device sharding for large systems
 - [ ] Verify PINN satisfies PDE and boundary conditions
 - [ ] Profile with JAX profiler before scaling
-
----
-
-**Version**: 1.0.6
