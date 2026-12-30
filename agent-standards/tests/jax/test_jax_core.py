@@ -67,6 +67,19 @@ def test_JX09_x64_off_truncates_complex_and_int_requests():
     assert out == "complex64 int32 int32 True", out
 
 
+def test_JX09_x64_off_narrows_silently_without_an_explicit_dtype():
+    out = _fresh("""
+        import warnings, numpy as np, jax, jax.numpy as jnp
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            f = jnp.asarray(np.ones(2))
+            i = jnp.asarray(np.array([5_000_000_000]))
+            j = jax.jit(lambda x: x)(np.ones(2))
+        print(f.dtype, i.dtype, int(i[0]), j.dtype, len(w))
+    """)
+    assert out == "float32 int32 705032704 float32 0", out
+
+
 def test_JX09_x64_on_gives_64_bit_defaults_by_env_var_and_by_config():
     probe = ('print(jnp.zeros(()).dtype, jnp.arange(3).dtype, jnp.array(1j).dtype, '
              'jnp.array([1, 2]).dtype, jax.config.jax_enable_x64)')
@@ -188,6 +201,13 @@ def test_JX12_where_and_select_unselected_branch_poisons_gradient():
     assert bool(jnp.isnan(jax.grad(lambda x: lax.select(x > 0, jnp.sqrt(x), 0.0))(0.0)))
     guarded = jax.grad(lambda x: jnp.where(x > 0, jnp.sqrt(jnp.where(x > 0, x, 1.0)), 0.0))(0.0)
     assert float(guarded) == 0.0
+
+
+def test_JX12_epsilon_floor_still_gives_a_nan_gradient():
+    def grad_at_zero(inner):
+        return jax.grad(lambda x: jnp.where(x > 0, inner(x) ** -2, 0.0))(jnp.float32(0.0))
+    assert bool(jnp.isnan(grad_at_zero(lambda x: jnp.maximum(x, 1e-30))))
+    assert float(grad_at_zero(lambda x: jnp.where(x > 0, x, 1.0))) == 0.0
 
 
 def _cond_sqrt(x):
