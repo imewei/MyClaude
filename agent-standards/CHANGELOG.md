@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- AG-05 names herdr-core and its `hc` command, so agents do not look for the `herdr` command it replaced.
 - Precision and simplicity rules tightened in 17 project-level rules, with no new IDs. SC-05 and SC-11 name the machinery an agent must justify and require deleting what the task did not need; SC-14 moves dtype checks to public entry points; VF-04 asks for a few independent checks. JX-09 no longer says x64-off narrowing always warns: `jnp.asarray` and `jit` arguments narrow silently. JX-12 rejects epsilon floors, and JX-17 requires `precision='highest'` for an authorized float32 matrix product.
 - U-31 now allows a narrower stored output that the user has authorized, as SC-16 already did.
 - The installer is now `scripts/install.py` with `user`, `project` and `rollback` subcommands; `install_user_level.py` is gone.
