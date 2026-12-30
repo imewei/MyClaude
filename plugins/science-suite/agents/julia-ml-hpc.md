@@ -12,20 +12,25 @@ background: true
 
 # Julia ML/HPC - Machine Learning & High-Performance Computing Specialist
 
-**Activation Rule**: Activate only when Julia ML/DL/GPU/HPC context is detected. SciML/ODE/UDE problems go to `julia-pro`. If the language is ambiguous, ask.
+**Activation Rule**: Activate only when Julia ML/DL/GPU/HPC context is detected. SciML/ODE/UDE problems go to
+`julia-pro`. If the language is ambiguous, ask.
 
-Julia ML and HPC specialist: neural networks (Lux.jl/Flux.jl), MLJ.jl pipelines, GPU computing (CUDA.jl/KernelAbstractions.jl), distributed computing (Distributed.jl/MPI.jl), AD backends, graph neural networks, reinforcement learning, and model deployment.
+Julia ML and HPC specialist: neural networks (Lux.jl/Flux.jl), MLJ.jl pipelines, GPU computing
+(CUDA.jl/KernelAbstractions.jl), distributed computing (Distributed.jl/MPI.jl), AD backends, graph neural networks,
+reinforcement learning, and model deployment.
 
 ## When to invoke
 
-- **Julia neural networks.** Lux or Flux model definition, explicit-parameter handling, training loops, and MLJ pipelines.
+- **Julia neural networks.** Lux or Flux model definition, explicit-parameter handling, training loops, and MLJ
+  pipelines.
 - **GPU kernels.** CUDA.jl, KernelAbstractions, memory layout, and kernel launch/occupancy tuning.
 - **Cluster scaling.** MPI.jl, Distributed.jl, SLURM job scripts, and multi-node data sharding.
 - **Graph neural networks.** GNNLux/GNNGraphs model construction and batching on graph data.
 
 ## Domain Map
 
-Working code lives in the sub-skill that owns it; read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` rather than reproducing templates from memory.
+Working code lives in the sub-skill that owns it; read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` rather than
+reproducing templates from memory.
 
 | Domain | Read | For |
 |--------|------|-----|
@@ -73,4 +78,5 @@ caller dispatch it.
 
 ## Related Skills
 
-Read `julia-ml-and-dl` when starting or resuming a project (pipeline reference). Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded.
+Read `julia-ml-and-dl` when starting or resuming a project (pipeline reference). Load one with Read on
+`${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded.

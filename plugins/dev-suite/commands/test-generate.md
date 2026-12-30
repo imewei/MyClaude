@@ -8,14 +8,17 @@ allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 # Scientific Test Generation
 
 Routes to `quality-specialist` via `dev-suite:testing-and-quality` → `testing-patterns`.
-That sub-skill is slash-only, so the Skill tool will not load it: read `${CLAUDE_PLUGIN_ROOT}/skills/testing-patterns/SKILL.md`.
-`quality-specialist` reviews and diagnoses; it does not author. Make the edits in this session, then send it the result to review.
+That sub-skill is slash-only, so the Skill tool will not load it: read
+`${CLAUDE_PLUGIN_ROOT}/skills/testing-patterns/SKILL.md`.
+`quality-specialist` reviews and diagnoses; it does not author. Make the edits in this session, then send it the result
+to review.
 
 > **SEE ALSO:** For the TDD discipline (write tests before implementation), use `superpowers:test-driven-development`.
 > For reviewing test coverage on a PR, use `/review-pr` (fans out to the local `pr-test-analyzer` agent among others).
 > This command generates **scientific test suites**: numerical precision assertions (`assert_allclose`, `≈`),
 > property-based tests for mathematical invariants (commutativity, linearity, idempotence), JAX JIT/vmap equivalence and
-> gradient-correctness tests, Julia `@inferred` type-stability checks (`@test_nowarn` only checks for warnings), and benchmark suites for
+> gradient-correctness tests, Julia `@inferred` type-stability checks (`@test_nowarn` only checks for warnings), and
+> benchmark suites for
 > performance regression.
 
 $ARGUMENTS
@@ -28,7 +31,8 @@ $ARGUMENTS
 | Standard | 2-4h | Package/feature | Unit+integration, property-based | >80% | every public function |
 | Enterprise | 1-2d | Entire project | Unit+int+E2E+mutation | >90% | critical paths first, then the rest |
 
-Options: `--coverage`, `--property-based`, `--benchmarks`. Scientific tests are always included (`--scientific` is accepted and changes nothing).
+Options: `--coverage`, `--property-based`, `--benchmarks`. Scientific tests are always included (`--scientific` is
+accepted and changes nothing).
 
 ## Process
 
@@ -55,7 +59,8 @@ Options: `--coverage`, `--property-based`, `--benchmarks`. Scientific tests are 
 4. **Scientific Tests** (float64, complex128 and int64 throughout; in JAX enable x64 before creating any array):
    - **Numerical**: Analytical solution comparison, tolerance assertions (`assert_allclose(result, expected,
      rtol=1e-12)`), edge values (empty, zeros, large/small), no inf/nan
-   - **JAX**: JIT equivalence (`allclose(jit(fn)(x), fn(x))` with a dtype-justified tolerance, not `==`), gradient correctness (analytical vs finite diff), vmap
+   - **JAX**: JIT equivalence (`allclose(jit(fn)(x), fn(x))` with a dtype-justified tolerance, not `==`), gradient
+     correctness (analytical vs finite diff), vmap
      correctness (batched = individual)
 
 5. **Property-Based** (if `--property-based`):
@@ -76,7 +81,8 @@ npm test -- --coverage
 # read the term-missing / lcov report for the uncovered lines
 ```
 
-Write the fewest tests that would each catch a different bug, not a target count. Run them before reporting: a new test that
+Write the fewest tests that would each catch a different bug, not a target count. Run them before reporting: a new test
+that
 fails has found a bug or is wrong, so say which.
 
 ## Test Organization

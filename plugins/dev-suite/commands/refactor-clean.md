@@ -68,6 +68,21 @@ Routes to `code-simplifier` — standalone use on the target path, not the `/rev
 - Each method should do one thing
 - Clear, descriptive method names
 
+```python
+# before: loads, filters and reports in one function
+def report(path):
+    rows = [r for r in load(path) if r["ok"] and r["value"] > 0]
+    print(f"{len(rows)} valid, mean {sum(r['value'] for r in rows) / len(rows):.2f}")
+
+# after: the filter has a name and a test of its own; the output is unchanged
+def valid_rows(rows):
+    return [r for r in rows if r["ok"] and r["value"] > 0]
+
+def report(path):
+    rows = valid_rows(load(path))
+    print(f"{len(rows)} valid, mean {sum(r['value'] for r in rows) / len(rows):.2f}")
+```
+
 ### Class Decomposition (Comprehensive Mode)
 - Extract responsibilities to separate classes
 - Create interfaces for dependencies

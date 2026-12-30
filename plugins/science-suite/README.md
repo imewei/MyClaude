@@ -8,10 +8,13 @@ agents that write and debug code (contractor).
 ## Overview
 
 Science Suite provides 13 specialized agents (4 opus, 9 sonnet) covering JAX, Julia, physics, ML/DL, continuum
-mechanics, and nonlinear dynamics. Its 19 hub skills (plus the `md-sim` and `benchmark` workflow skills) route to 145 sub-skills spanning nonlinear dynamics, Bayesian
+mechanics, and nonlinear dynamics. Its 19 hub skills (plus the `md-sim` and `benchmark` workflow skills) route to 145
+sub-skills spanning nonlinear dynamics, Bayesian
 inference, statistical physics, simulation, and more. Opus agents handle deep reasoning (statistical physics,
-bifurcation theory, DL architecture, constitutive modeling) while sonnet agents handle implementation (JAX kernels, Julia
-code, PINN construction, classical ML, Python systems, MD/HPC simulation). The SessionStart hook detects whether JAX, an NVIDIA GPU and Julia are present. *(Research
+bifurcation theory, DL architecture, constitutive modeling) while sonnet agents handle implementation (JAX kernels,
+Julia
+code, PINN construction, classical ML, Python systems, MD/HPC simulation). The SessionStart hook detects whether JAX, an
+NVIDIA GPU and Julia are present. *(Research
 methodology moved to `research-suite` in v3.4.0.)*
 
 ## Quick Start / Usage Examples
@@ -63,8 +66,10 @@ methodology moved to `research-suite` in v3.4.0.)*
 ## Commands
 
 This suite has **2 slash commands** and **2 workflow skills** typed the same way: `/md-sim` (molecular dynamics
-simulation setup, skill), `/benchmark` (performance benchmarking, skill), `/run-experiment` (reproducible experiment design and execution), and `/analyze-data` (statistical
-tests and figures for experimental data). The latter two were previously shipped as unregistered templates; they are now first-class
+simulation setup, skill), `/benchmark` (performance benchmarking, skill), `/run-experiment` (reproducible experiment
+design and execution), and `/analyze-data` (statistical
+tests and figures for experimental data). The latter two were previously shipped as unregistered templates; they are now
+first-class
 commands, routing through `science-suite:ml-and-data-science`. `/paper-review` was removed in v3.4.0;
 use `scientific-review` in `research-suite` instead. `/adopt-code` was removed along with 14 other unregistered
 dev-suite commands; use `/modernize` for codebase adoption/migration.
@@ -73,7 +78,8 @@ dev-suite commands; use `/modernize` for codebase adoption/migration.
 
 Organized by domain:
 
-- **Adaptive soft matter and synchrotron methods**: polymer network synthesis, SAXS/WAXS, XPCS, XAS/XES, dielectric spectroscopy, memory and physical learning, responsive and autonomous materials
+- **Adaptive soft matter and synchrotron methods**: polymer network synthesis, SAXS/WAXS, XPCS, XAS/XES, dielectric
+  spectroscopy, memory and physical learning, responsive and autonomous materials
 - **JAX**: Core programming, Bayesian inference, DiffEq, optimization, physics applications
 - **Julia**: Core patterns, SciML ecosystem, nonlinear and linear solvers, scientific data I/O, performance tuning,
   package development
@@ -83,7 +89,8 @@ Organized by domain:
   non-equilibrium theory (BAR/Jarzynski/MBAR), rare events / avalanche statistics, extreme-value statistics
 - **Simulation**: MD setup, ML force fields (equivariant GNNs, Julia ACE), multiscale modeling, trajectory analysis,
   freud physical correlations
-- **AI research and testing**: Autonomous self-improvement research (DSPy, RLAIF), scientific visualization, robust testing
+- **AI research and testing**: Autonomous self-improvement research (DSPy, RLAIF), scientific visualization, robust
+  testing
 - **Python**: Type-driven design, Rust extensions (PyO3), modern concurrency, packaging, PySide6 scientific GUIs
 - **Numerical Methods**: Solvers, parallel computing, GPU acceleration, signal processing
 - **Julia ML/DL/HPC**: Neural networks, AD backends, ML pipelines, GPU kernels, HPC distributed computing, model
@@ -108,7 +115,8 @@ Organized by domain:
 
 ## Integration / Workflow
 
-An agent cannot start another one; it names the next agent and the main session dispatches it. Most hand-offs stay in the
+An agent cannot start another one; it names the next agent and the main session dispatches it. Most hand-offs stay in
+the
 suite (`neural-network-master` points to `julia-ml-hpc` for Lux.jl implementations, `statistical-physicist` to `jax-pro`
 for JAX code). Outside it, agents name `research-expert` (research-suite) for methodology, and `quality-specialist`,
 `automation-engineer` or `sre-expert` (dev-suite) for audits, CI and operations. See

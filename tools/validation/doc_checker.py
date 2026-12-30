@@ -531,8 +531,11 @@ class DocumentationChecker:
         """Check for common documentation issues"""
         file_name = file_path.name
 
-        # Check for TODO/FIXME markers
-        todos = re.finditer(r"\b(TODO|FIXME|XXX|HACK)\b", content, re.IGNORECASE)
+        # Check for TODO/FIXME markers: `TODO:` or `TODO(name)`. The bare word is
+        # not one, because the review agents describe TODO comments in prose.
+        todos = re.finditer(
+            r"\b(TODO|FIXME|XXX|HACK)\b(?=\s*[:(])", content, re.IGNORECASE
+        )
         todo_count = sum(1 for _ in todos)
         if todo_count > 0:
             result.add_issue(

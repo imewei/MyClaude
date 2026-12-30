@@ -7,14 +7,18 @@ allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task]
 
 # Workflow Automation
 
-Routes to `automation-engineer` via `dev-suite:ci-cd-pipelines` → `github-actions-templates` or `gitlab-ci-patterns`, by platform.
-Both sub-skills are slash-only, so the Skill tool will not load them: read `${CLAUDE_PLUGIN_ROOT}/skills/github-actions-templates/SKILL.md`
+Routes to `automation-engineer` via `dev-suite:ci-cd-pipelines` → `github-actions-templates` or `gitlab-ci-patterns`, by
+platform.
+Both sub-skills are slash-only, so the Skill tool will not load them: read
+`${CLAUDE_PLUGIN_ROOT}/skills/github-actions-templates/SKILL.md`
 for GitHub, `${CLAUDE_PLUGIN_ROOT}/skills/gitlab-ci-patterns/SKILL.md` for GitLab, and both when the target is both.
 
 $ARGUMENTS
 
-Defaults: `--platform` from the `origin` remote and the CI files already there; `--mode=quick-start`, or `standard` when the user asks for
-releases or security scans. Generate only what the project can use: a library with no server needs no deploy, monitoring or
+Defaults: `--platform` from the `origin` remote and the CI files already there; `--mode=quick-start`, or `standard` when
+the user asks for
+releases or security scans. Generate only what the project can use: a library with no server needs no deploy, monitoring
+or
 Terraform job. Extend an existing workflow instead of adding a second one that does the same.
 
 ## Mode Coverage
@@ -47,7 +51,8 @@ opportunities
 
 ## 3. Release Automation
 
-Use the release tool the repo already has. Otherwise match the ecosystem: semantic-release for npm, trusted publishing (OIDC) for PyPI, TagBot for Julia.
+Use the release tool the repo already has. Otherwise match the ecosystem: semantic-release for npm, trusted publishing
+(OIDC) for PyPI, TagBot for Julia.
 
 ## 4. GitLab CI
 
@@ -80,8 +85,10 @@ Parallel (independent tasks), Sequential (deploy→tests), Retry (transient fail
 
 ## 10. Check before reporting
 
-Run `actionlint` on GitHub workflows, or `glab ci lint` on GitLab CI. If the tool is missing, parse the YAML and say it was not
-linted. Run each command the workflow calls locally where that is safe. List the secrets, variables and environments the user must
+Run `actionlint` on GitHub workflows, or `glab ci lint` on GitLab CI. If the tool is missing, parse the YAML and say it
+was not
+linted. Run each command the workflow calls locally where that is safe. List the secrets, variables and environments the
+user must
 create. Do not commit, push or deploy.
 
 ## Usage
@@ -103,4 +110,5 @@ create. Do not commit, push or deploy.
 
 ## Success
 
-The files pass the linter, every command they call exists in the project, and the user has the list of secrets and settings to create. Whether the pipeline passes is known only after it runs: say so.
+The files pass the linter, every command they call exists in the project, and the user has the list of secrets and
+settings to create. Whether the pipeline passes is known only after it runs: say so.

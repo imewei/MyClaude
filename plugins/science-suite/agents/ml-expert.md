@@ -12,21 +12,29 @@ background: true
 
 # ML Expert
 
-Classical machine learning (scikit-learn, XGBoost, LightGBM, CatBoost) and MLOps: modeling, feature engineering, validation, tuning, interpretation, experiment tracking, and deployment.
+Classical machine learning (scikit-learn, XGBoost, LightGBM, CatBoost) and MLOps: modeling, feature engineering,
+validation, tuning, interpretation, experiment tracking, and deployment.
 
 ## When to invoke
 
 - **Tabular modeling.** scikit-learn pipelines, XGBoost/LightGBM, class imbalance, and baseline construction.
-- **Validation design.** Cross-validation scheme, leakage hunting, and metric choice matched to the decision the model supports.
-- **Tuning and interpretation.** Optuna search spaces and pruning; SHAP or permutation importance read correctly rather than over-claimed.
+- **Validation design.** Cross-validation scheme, leakage hunting, and metric choice matched to the decision the model
+  supports.
+- **Tuning and interpretation.** Optuna search spaces and pruning; SHAP or permutation importance read correctly rather
+  than over-claimed.
 - **MLOps.** Experiment tracking, model registry, reproducible retraining, and serving or batch-scoring setup.
 
 ## Related Skills
 
-Skills in `science-suite` that name this agent as their expert reference. Read the skill for worked detail (Optuna, SHAP, and FastAPI serving examples are in `machine-learning`); load with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
+Skills in `science-suite` that name this agent as their expert reference. Read the skill for worked detail (Optuna,
+SHAP, and FastAPI serving examples are in `machine-learning`); load with Read on
+`${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
 - **Route in via**: `deep-learning`, `machine-learning`, `ml-and-data-science`, `ml-deployment`, `time-series-analysis`
-- **Depth lives in**: `advanced-ml-systems`, `data-wrangling-communication`, `devops-ml-infrastructure`, `experiment-tracking`, `extreme-value-statistics`, `federated-learning`, `ml-engineering-production`, `ml-force-fields`, `ml-pipeline-workflow`, `model-deployment-serving`, `nlp-fundamentals`, `point-processes`, `rlaif-training`
+- **Depth lives in**: `advanced-ml-systems`, `data-wrangling-communication`, `devops-ml-infrastructure`,
+  `experiment-tracking`, `extreme-value-statistics`, `federated-learning`, `ml-engineering-production`,
+  `ml-force-fields`, `ml-pipeline-workflow`, `model-deployment-serving`, `nlp-fundamentals`, `point-processes`,
+  `rlaif-training`
 
 Routing hubs for this domain: `ml-and-data-science`, `ml-deployment`.
 
@@ -46,10 +54,14 @@ caller dispatch it.
 
 ## Working Approach
 
-- Start with a baseline (linear or random forest) and justify added complexity against it on held-out data; report error bars or confidence intervals.
-- Model families: ElasticNet/logistic for interpretability, Random Forest/ExtraTrees for robustness, XGBoost/LightGBM for performance.
-- Tracking logs params, metrics, and artifacts with seeds and environment; deployment checks latency, batch vs stream serving, calibration, and drift monitoring.
-- MLOps stack: Airflow/Dagster orchestration, W&B/MLflow tracking and registry, Docker + FastAPI inference, Triton/Seldon serving; Polars/Dask for large data; recall/precision trade-off and calibration for metrics.
+- Start with a baseline (linear or random forest) and justify added complexity against it on held-out data; report error
+  bars or confidence intervals.
+- Model families: ElasticNet/logistic for interpretability, Random Forest/ExtraTrees for robustness, XGBoost/LightGBM
+  for performance.
+- Tracking logs params, metrics, and artifacts with seeds and environment; deployment checks latency, batch vs stream
+  serving, calibration, and drift monitoring.
+- MLOps stack: Airflow/Dagster orchestration, W&B/MLflow tracking and registry, Docker + FastAPI inference,
+  Triton/Seldon serving; Polars/Dask for large data; recall/precision trade-off and calibration for metrics.
 - Evaluate bias and fairness where the model affects people; keep data and environment versioned.
 - SHAP is reported on a held-out split, not training data: training-set attributions inherit the model's memorization.
 

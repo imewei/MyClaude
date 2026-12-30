@@ -18,7 +18,7 @@ This repo ships a Claude Code plugin marketplace, not a deployed service — the
 
 | Command | What it checks |
 |---------|-----------------|
-| `make validate` | Per-plugin `plugin.json` schema, required fields, semver format, command file structure, doc cross-links, skill context budget (2%) + agent prompt size (10,000 chars), `marketplace.json` consistency (`marketplace_validator.py`), trigger routing (`routing_checker.py`), and `claude plugin validate` when the CLI is installed |
+| `make validate` | Per-plugin `plugin.json` schema, required fields, semver format, command file structure, doc cross-links, skill context budget (2%) + agent prompt size (10,000 chars), `marketplace.json` consistency (`marketplace_validator.py`), trigger routing (`routing_checker.py`), and `claude plugin validate --strict` on the marketplace and each plugin when the CLI is installed |
 | `make verify-fast` | Lint + validate only (quick gate) |
 | `make verify` | Lint + validate + full test suite (run before every push) |
 | `make audit` | `pip-audit` (dependency CVEs) + `bandit` (SAST) + `vulture` (dead code) + `gitleaks` (secret scan) |

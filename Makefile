@@ -164,7 +164,10 @@ validate: ## Validate plugin.json, command file structure, doc cross-links, skil
 	@PYTHONPATH=. python3 tools/validation/routing_checker.py || exit 1
 	@if command -v claude >/dev/null 2>&1; then \
 		echo "Running claude plugin validate..."; \
-		claude plugin validate . </dev/null || exit 1; \
+		for target in . plugins/*/; do \
+			out=$$(claude plugin validate --strict "$$target" </dev/null 2>&1) || { echo "$$out"; exit 1; }; \
+			case "$$out" in *⚠*) echo "$$out";; *) echo "✔ $$target";; esac; \
+		done; \
 	fi
 	@echo "✓ Validation complete"
 

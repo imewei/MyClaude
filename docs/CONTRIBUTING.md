@@ -27,7 +27,7 @@ uv sync            # installs dev + docs + science dependency groups
 | `make dev-install` | Install development dependencies |
 | `make lint` | Run linters on Python code |
 | `make format` | Format Python code with black and ruff |
-| `make validate` | Validate plugin.json, command file structure, doc cross-links, skill context budget + agent prompt size, marketplace.json, trigger routing, and `claude plugin validate` |
+| `make validate` | Validate plugin.json, command file structure, doc cross-links, skill context budget + agent prompt size, marketplace.json, trigger routing, and `claude plugin validate --strict` on the marketplace and each plugin |
 | `make test` | Run tests with pytest |
 | `make test-coverage` | Run tests with coverage report |
 | `make eval-triggers` | Skill-triggering eval (spends API tokens; needs a logged-in claude CLI; not part of verify) |
