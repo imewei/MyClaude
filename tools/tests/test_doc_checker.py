@@ -212,6 +212,20 @@ class TestPlaceholderWordFalsePositives(unittest.TestCase):
         self.assertEqual(len(flagged), 1)
 
 
+class TestTodoMarkers(unittest.TestCase):
+    """Prose about TODO comments is not a marker; `TODO:` and `TODO(name)` are."""
+
+    def test_prose_about_todos_not_flagged(self):
+        issues = _check_common("- **TODO/FIXME without tickets** and HACK debt\n")
+        self.assertEqual([m for _, m in issues if "markers" in m], [])
+
+    def test_real_markers_flagged(self):
+        issues = _check_common("TODO: write this\nFIXME(wei) wrong unit\n")
+        self.assertEqual(
+            [m for _, m in issues if "markers" in m], ["Found 2 TODO/FIXME markers"]
+        )
+
+
 class TestCheckLinksFrontmatter(unittest.TestCase):
     """New behavior added by Task 6 — frontmatter path scanning."""
 
