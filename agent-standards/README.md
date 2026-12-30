@@ -97,6 +97,19 @@ Warnings cover other global rule files that load alongside the installed ones, a
 
 When writing, it backs up each file it changes to `~/.config/agent-standards/backups/<stamp>/` and verifies the backup, replaces each file atomically (keeping its permissions), and reads every file back. If any step fails, or you press Ctrl-C, it restores everything that run touched, except a file that no longer holds what the run wrote: that one is reported and left as it is, since the difference may be your own edit. A successful run leaves a record in `~/.config/agent-standards/installs/`, for user and project installs alike. `rollback <stamp>` uses that record to undo the run, but leaves alone any file edited or deleted since, and can be rerun once those are sorted out. For installs recorded from this version on, it also refuses to restore from a backup that changed since the install.
 
+### Coding-behavior rules
+
+U-32 to U-35 and the simpler-approach clause in U-04 adapt the four principles of the [Karpathy-inspired guidelines](https://github.com/multica-ai/andrej-karpathy-skills) (MIT, by multica-ai, derived from Andrej Karpathy's observations on coding agents). They are reworded to fit the rules already here, not copied:
+
+| Principle | Rules |
+|---|---|
+| Think before coding | U-32, with U-04 and U-06 |
+| Simplicity first | U-34, with U-09 |
+| Surgical changes | U-35, with U-09 |
+| Goal-driven execution | U-33, with U-07 and U-13 |
+
+Two points differ on purpose. The source says to stop and ask whenever something is unclear; U-06 still asks only when the ambiguity affects correctness, scope, cost, or an irreversible outcome. The source rules out error handling for impossible scenarios; U-34 keeps input validation and numerical checks, because a failed solve or a nonfinite value is not an impossible state (U-29).
+
 ### How the layers combine
 
 None of the three tools gives user-level instructions priority over project ones, so the two layers must not disagree:
