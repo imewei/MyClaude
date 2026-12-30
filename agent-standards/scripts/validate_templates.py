@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import blocks
 from generate_templates import PROFILES, ROOT, render, render_user
 
 KEYWORD = re.compile(r"^- \*\*(MUST NOT|MUST|SHOULD NOT|SHOULD|MAY)\*\*")
@@ -35,7 +36,7 @@ errors, warnings, ids = [], [], {}
 rel = lambda p: p.relative_to(ROOT)
 
 # --- rule syntax ----------------------------------------------------------------------
-SOURCES = [*ROOT.glob("policies/*.md"), *ROOT.glob("profiles/*.md"), ROOT / "adapters/claude.md",
+SOURCES = [*ROOT.glob("policies/*.md"), *ROOT.glob("profiles/*.md"), *ROOT.glob("adapters/*.md"),
            ROOT / "user/core.md", *ROOT.glob("user/adapters/*.md")]
 for src in sorted(SOURCES):
     for n, line in enumerate(src.read_text().splitlines(), 1):
@@ -65,11 +66,16 @@ for a, b in EQUIVALENTS:
 # --- evidence map -----------------------------------------------------------------------
 # Probes live only in the probe suites; other test files may mention probe names in fixtures.
 PROBE_DIRS = [ROOT / "tests/jax", ROOT / "tests/julia"]
-tests_text = "\n".join(p.read_text() for d in PROBE_DIRS for p in d.rglob("*") if p.suffix in {".py", ".jl"})
+PROBE = re.compile(r'^def (test_\w+)\(|^\s*@testset "([^"]+)"', re.MULTILINE)  # definitions only, not mentions
+probes = {py or jl for d in PROBE_DIRS for p in d.rglob("*") if p.suffix in {".py", ".jl"}
+          for py, jl in PROBE.findall(p.read_text())}
 seen = {}
 for n, line in enumerate((ROOT / "EVIDENCE.md").read_text().splitlines(), 1):
     cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
-    if len(cells) != 5 or cells[0] in ("Rule", "---"):
+    if not cells or cells[0] in ("Rule", "---"):
+        continue
+    if len(cells) != 5:
+        errors.append(f"EVIDENCE.md:{n}: row has {len(cells)} columns, expected 5")
         continue
     rid, basis, ref, probe, status = cells
     where = f"EVIDENCE.md:{n} ({rid})"
@@ -93,8 +99,7 @@ for n, line in enumerate((ROOT / "EVIDENCE.md").read_text().splitlines(), 1):
         errors.append(f"{where}: DOC_ONLY requires basis 'docs'")
     if has_probe:
         for name in (p.strip() for p in probe.split(";")):
-            # a whole name, not a prefix of one; '' would be in every string
-            if not name or not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", tests_text):
+            if name not in probes:
                 errors.append(f"{where}: probe '{name}' not found in tests/")
 for rid in ids:
     if rid.split("-")[0] in EVIDENCE_REQUIRED and rid not in seen:
@@ -103,22 +108,27 @@ for rid in ids:
 # --- generated files: content, inventory, budgets ------------------------------------------
 expected = {f"generated/{p}/{name}": text for p in PROFILES for name, text in render(p).items()}
 expected |= {f"generated/user/{r}": text for r, text in render_user().items()}
+version = (ROOT / "VERSION").read_text().strip()
+installed_size = lambda scope, text: len(blocks.put_block(None, scope, version, text).encode())  # with its markers
 actual = {str(rel(p)) for p in (ROOT / "generated").rglob("*") if p.is_file() and p.name != ".DS_Store"}
+for rid, where in ids.items():  # a source file the generator does not know would be left out silently
+    if not any(f"[{rid}]" in text for text in expected.values()):
+        errors.append(f"{where}: rule {rid} is not in any generated file")
 for path in sorted(actual - set(expected)):
     errors.append(f"{path} is not produced by the generator: delete it")
 for path, text in expected.items():
     f = ROOT / path
     if not f.is_file() or f.read_bytes() != text.encode():  # bytes: a CRLF copy is drift too
         errors.append(f"{path} is stale or missing: run scripts/generate_templates.py")
-    if path.endswith("AGENTS.md") and len(text.encode()) > AGY_FILE_BYTES:
-        errors.append(f"{path}: {len(text.encode())} bytes, over Antigravity's 24 KB per-file limit")
+    if path.endswith("AGENTS.md") and (size := installed_size(path.split("/")[1], text)) > AGY_FILE_BYTES:
+        errors.append(f"{path}: {size} bytes once installed, over Antigravity's 24 KB per-file limit")
 
 for p in PROFILES:
     out = render(p)
-    size, lines = len(out["AGENTS.md"].encode()), out["AGENTS.md"].count("\n") + out["CLAUDE.md"].count("\n")
+    size, lines = installed_size(p, out["AGENTS.md"]), out["AGENTS.md"].count("\n") + out["CLAUDE.md"].count("\n")
     if lines > CLAUDE_LINES:
         warnings.append(f"{p}: {lines} lines with CLAUDE.md, above Claude Code's 200-line guidance")
-    print(f"{p}: {size} bytes, {lines} lines (AGENTS.md + CLAUDE.md)")
+    print(f"{p}: {size} bytes installed, {lines} lines (AGENTS.md + CLAUDE.md)")
 
 user = render_user()
 for src in [ROOT / "user/core.md", *ROOT.glob("user/adapters/*.md")]:
@@ -128,8 +138,8 @@ for src in [ROOT / "user/core.md", *ROOT.glob("user/adapters/*.md")]:
         errors.append(f"{rel(src)}: {len(text.encode())} bytes, over the {limit}-byte budget")
     if m := LANGUAGE_TERMS.search(text):
         errors.append(f"{rel(src)}: language-specific term '{m.group(0)}' belongs in a project profile")
-largest = max(len(render(p)["AGENTS.md"].encode()) for p in PROFILES)
-codex_total = len(user["codex/AGENTS.md"].encode()) + largest
+largest = max(installed_size(p, render(p)["AGENTS.md"]) for p in PROFILES)
+codex_total = installed_size("user", user["codex/AGENTS.md"]) + largest
 if codex_total > CODEX_LIMIT:
     errors.append(f"estimated Codex load (user + largest project) {codex_total} bytes exceeds 32 KiB")
 print(f"user level: core {len(user['agent-standards/AGENTS.md'].encode())} bytes; estimated Codex load "

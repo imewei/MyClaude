@@ -74,7 +74,7 @@ Scale process to risk:
 ## Scientific work
 
 - **MUST** follow the repository's scientific standards when present. Without them, **MUST** still report failed solves, nonfinite values, incorrect gradients, and convergence failures rather than conceal them, and **MUST** distinguish implementation verification, numerical verification, and scientific validation. [U-29]
-- **MUST** do scientific computation in float64, complex128, and int64 or wider, including tests and reference solutions. **MUST NOT** narrow precision (float32, float16, bfloat16, complex64, or integers below 64 bits, whether chosen or inherited from a framework or accelerator default) unless the user has explicitly authorized it for a named component. **MUST** then compare that component with a float64 reference and disclose the added error. Narrow values built only to test that a guard detects or widens them are exempt. Store computed results at the same precision unless a named output is authorized the same way; raw acquired data keeps its native dtype and is widened on read. [U-31]
+- **MUST** do scientific computation in float64, complex128, and int64 or wider, including tests and reference solutions. **MUST NOT** narrow precision (float32, float16, bfloat16, complex64, or integers below 64 bits, whether chosen or inherited from a framework or accelerator default) unless the user has explicitly authorized it for a named component. **MUST** then compare that component with a float64 reference and disclose the added error. Exempt: Boolean masks, bit-level data whose width an external API fixes, and narrow values that only test a guard. Store computed results at the same precision unless a named output is authorized the same way; raw acquired data keeps its native dtype and is widened on read. [U-31]
 
 ## Reporting
 
@@ -84,5 +84,5 @@ Scale process to risk:
 
 - **MUST NOT** present planned or generated artifacts (task lists, walkthroughs, screenshots) as verification. Verification means executed checks. [UA-01]
 - **SHOULD** use the browser only for documentation, authorized application interaction, or visual verification. [UA-02]
-- **MUST NOT** change terminal auto-execution or review settings to complete a task. [UA-03]
+- **MUST NOT** change terminal auto-execution or review settings unless that change is the task. [UA-03]
 - **MUST NOT** assume access to another agent's context, session, or workspace. In a review or verifier role, **MUST** return structured findings with evidence and open uncertainty. [UA-04]
