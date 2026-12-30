@@ -12,8 +12,8 @@ What the model sees each session
    * - Item
      - In context
      - Loaded on demand
-   * - Registered skill (47)
-     - name and description (45; two are user-invoked only)
+   * - Registered skill (44)
+     - name and description (42; two are user-invoked only)
      - ``SKILL.md`` body when invoked
    * - Sub-skill (194)
      - nothing (``disable-model-invocation: true``)

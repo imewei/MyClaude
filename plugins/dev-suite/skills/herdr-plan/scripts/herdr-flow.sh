@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# herdr-flow: deterministic state for herdr-plan and herdr-build (and the TUI twins).
+# herdr-flow: deterministic state for herdr-plan and herdr-build.
 # The lead (Claude) writes and builds; the roster (codex by default, plus agy and/or omp when the user
 # names them) reviews read-only in terminals the transport starts. Every reviewer gets the same full lens.
 # Round caps, the verdict gate, the roster and the PR gate live here, not in a prompt.
@@ -74,7 +74,7 @@ upd() { local t="$S.tmp.$$"; jq "$@" "$S" > "$t" && mv "$t" "$S" || die "state u
 event() { upd --arg m "$1" --arg t "$(date -u +%FT%TZ)" --argjson d "${2:-false}" '.events += [{t:$t,msg:$m,disclose:$d}]'; log "$1"; }
 tag() { echo "$(st .scope)r$(st ".rounds[\"$(st .scope)\"]")"; }
 
-# --- transport: the GUI skills ship transport-hc.sh, the TUI skills transport-herdr.sh -------
+# --- transport: transport-hc.sh, next to this script -------
 TRANSPORT="${HERDR_FLOW_TRANSPORT:-}"
 [ -n "$TRANSPORT" ] || for _t in hc herdr; do [ -f "$HERE/transport-$_t.sh" ] && { TRANSPORT=$_t; break; }; done
 # shellcheck disable=SC1090

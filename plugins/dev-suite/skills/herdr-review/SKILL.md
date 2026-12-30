@@ -1,7 +1,7 @@
 ---
 name: herdr-review
 description: |
-  This skill should be used inside the Herdr GUI (`HC_TERMINAL_ID` set), on a local laptop or desktop, to review, verify, debug or cross-analyze a change with independent read-only reviewers run through `hc`. The default roster is two agents: Claude Code (lead) and Codex (reviewer). Add Antigravity `agy` and/or OMP only when the user names them, for three or more agents. Use it for "ask codex", "second opinion", "cross-check", "have codex review this", "add agy", "with omp", "use all three", "verify this against the spec", "debug this with codex", a high-risk change (auth, billing, migrations, secrets, infra), or the same bug failing twice. Do NOT use under the Herdr TUI (`HERDR_ENV=1`, supercomputers: that is herdr-tui-review), to plan a feature (herdr-plan), to build a plan task by task (herdr-build), or for ordinary Q&A and simple edits.
+  This skill should be used inside the Herdr GUI (`HC_TERMINAL_ID` set), on a local laptop or desktop, to review, verify, debug or cross-analyze a change with independent read-only reviewers run through `hc`. The default roster is two agents: Claude Code (lead) and Codex (reviewer). Add Antigravity `agy` and/or OMP only when the user names them, for three or more agents. Use it for "ask codex", "second opinion", "cross-check", "have codex review this", "add agy", "with omp", "use all three", "verify this against the spec", "debug this with codex", a high-risk change (auth, billing, migrations, secrets, infra), or the same bug failing twice. Do NOT use under the Herdr TUI (`HERDR_ENV=1`), to plan a feature (herdr-plan), to build a plan task by task (herdr-build), or for ordinary Q&A and simple edits.
 compatibility: Herdr GUI (herdr-core `hc`) with `hc`, `jq`, `git` and `codex`; `agy` and `omp` only when named. Tested offline on Linux; the OMP launch line has not been run live and the macOS fingerprint branch is untested.
 ---
 
@@ -25,7 +25,7 @@ The current Claude session leads: it implements, gates, dispatches, verifies and
 [ -n "${HC_TERMINAL_ID:-}" ] && [ "${HERDR_ENV:-}" != 1 ] && command -v hc && command -v jq && command -v git
 ```
 
-If this fails, say which condition failed and stop. `HERDR_ENV=1` means Herdr TUI (use `herdr-tui-review` when `HC_TERMINAL_ID` is unset). Check `command -v` for each reviewer you will dispatch. Never call `herdr` from here, and never fall back to `codex exec`, `agy -p` or `omp -p`: reviewers stay watchable in the GUI.
+If this fails, say which condition failed and stop. `HERDR_ENV=1` means Herdr TUI, which this skill does not support. Check `command -v` for each reviewer you will dispatch. Never call `herdr` from here, and never fall back to `codex exec`, `agy -p` or `omp -p`: reviewers stay watchable in the GUI.
 
 Run `hc --skill` once before the first other `hc` command: it loads the `herdr-core` manual for the installed version, which wins over this file on CLI syntax. `hc`, the review-worktree commands and `git worktree add` fail inside the Bash sandbox (`cannot open core start lock: Read-only file system`, read-only `.git/worktrees`): run them outside it from the first call, and ask the user once to allow them (`Bash(hc:*)`, `/fewer-permission-prompts`; the user edits the settings), because a permission prompt stops an unattended loop. Never loosen a reviewer's restrictions to get past an error.
 

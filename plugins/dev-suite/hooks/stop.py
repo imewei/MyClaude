@@ -85,7 +85,7 @@ def mid_loop(state: dict, seconds: float) -> bool:
 
 
 def review_run(f: Path) -> list[str]:
-    """herdr-review / herdr-tui-review keep no engine: the lead writes `next: ACT|WAIT|STOP-USER ...`
+    """herdr-review keeps no engine: the lead writes `next: ACT|WAIT|STOP-USER ...`
     in <git common dir>/herdr-review-state.md after every step (inside .git, so the reviewers'
     tree fingerprint never sees it change), and this reads it the same way."""
     try:

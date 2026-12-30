@@ -13,7 +13,7 @@
 
 tp_need() {
   [ -n "${HC_TERMINAL_ID:-}" ] && [ "${HERDR_ENV:-}" != 1 ] && command -v hc >/dev/null ||
-    die "not inside Herdr GUI (HC_TERMINAL_ID unset, HERDR_ENV=1, or hc missing)" "run this session in a Herdr GUI terminal, or use the herdr-tui-* skills under the Herdr TUI"
+    die "not inside Herdr GUI (HC_TERMINAL_ID unset, HERDR_ENV=1, or hc missing)" "run this session in a Herdr GUI terminal"
 }
 tp_term() { echo "hf-$1-$HC_TERMINAL_ID"; }
 tp_wait_hint() { echo "wait: hc wait $(tp_term "$1") --output $2 --timeout 900   # run with run_in_background: the harness wakes you when it ends"; }

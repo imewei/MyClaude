@@ -210,7 +210,7 @@ ok "HERDR_FLOW_OMP_MODEL adds --model to omp only" '[ $rc = 0 ] && grep "name hf
 f clean pm
 
 # --- the engine is the same file in every skill that carries it -----------------------------------------------------
-for sib in herdr-plan herdr-tui-plan herdr-tui-build; do d="$HERE/../../$sib/scripts"
+for sib in herdr-plan; do d="$HERE/../../$sib/scripts"
   [ -f "$d/herdr-flow.sh" ] && ok "$sib carries the identical engine" 'cmp -s $HERE/herdr-flow.sh $d/herdr-flow.sh'
 done
 d="$HERE/../../herdr-plan/scripts"

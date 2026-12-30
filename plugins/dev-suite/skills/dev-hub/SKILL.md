@@ -38,11 +38,8 @@ Top-level entry point consolidating all dev-suite hub skills into a single route
 - [herdr-plan](../herdr-plan/SKILL.md) — Herdr GUI: brainstorm a spec and write a plan with superpowers, reviewed by Codex (plus agy or OMP when named) until ready, then a PR
 - [herdr-build](../herdr-build/SKILL.md) — Herdr GUI: build a plan task by task, each task reviewed, debugged and fixed until every agent confirms, then a draft PR
 - [herdr-review](../herdr-review/SKILL.md) — Herdr GUI: review, verify, debug or cross-analyse a change with Codex (plus agy or OMP when named), each reviewing independently
-- [herdr-tui-plan](../herdr-tui-plan/SKILL.md) — the same as herdr-plan under the Herdr TUI on supercomputers
-- [herdr-tui-build](../herdr-tui-build/SKILL.md) — the same as herdr-build under the Herdr TUI on supercomputers
-- [herdr-tui-review](../herdr-tui-review/SKILL.md) — the same as herdr-review under the Herdr TUI on supercomputers
 
-Herdr GUI means `HC_TERMINAL_ID` is set and `HERDR_ENV` is not; Herdr TUI means `HERDR_ENV=1`.
+Herdr GUI means `HC_TERMINAL_ID` is set and `HERDR_ENV` is not. The herdr skills do not run under the Herdr TUI (`HERDR_ENV=1`).
 
 ## Routing Decision Tree
 
@@ -79,15 +76,12 @@ What is the primary concern?
 +-- Write a spec and plan and have them reviewed until ready (herdr plan, plan with codex review)?
 |   End to end: herdr-plan, then herdr-build on its plan
 |   --> dev-suite:herdr-plan (Herdr GUI)
-|   --> dev-suite:herdr-tui-plan (Herdr TUI)
 |
 +-- Implement a plan task by task with a review after each task (herdr build)?
 |   --> dev-suite:herdr-build (Herdr GUI)
-|   --> dev-suite:herdr-tui-build (Herdr TUI)
 |
 +-- Second agent on a review, verification or hard bug (second opinion, ask codex, ask omp, ask agy, cross-check, use all three)?
 |   --> dev-suite:herdr-review (Herdr GUI)
-|   --> dev-suite:herdr-tui-review (Herdr TUI)
 |
 +-- Unsure which installed skill fits a task, or asked to route skills with Jev?
 |   Triggers: which skill should I use, route to a skill, pick a skill with Jev
@@ -130,4 +124,4 @@ When the work moves past this suite, invoke the target below. If that suite is n
 - [ ] Ensure tests are planned or updated whenever implementation changes
 - [ ] Confirm observability hooks (logs, metrics, traces) are in scope for production changes
 - [ ] Check CI/CD pipeline is updated when new build steps or env vars are introduced
-- [ ] For second opinions, high-risk paths or repeated failures, use `dev-suite:herdr-review` in Herdr GUI and `dev-suite:herdr-tui-review` in Herdr TUI
+- [ ] For second opinions, high-risk paths or repeated failures, use `dev-suite:herdr-review` in Herdr GUI

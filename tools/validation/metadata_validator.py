@@ -574,9 +574,6 @@ class MetadataValidator:
         "herdr-plan",  # dev-suite: spec and plan with superpowers, reviewed until ready, Herdr GUI
         "herdr-build",  # dev-suite: plan built task by task, each task reviewed until confirmed, Herdr GUI
         "herdr-review",  # dev-suite: review, verify, debug and cross-analysis by two or more agents, Herdr GUI
-        "herdr-tui-plan",  # dev-suite: herdr-plan under the Herdr TUI
-        "herdr-tui-build",  # dev-suite: herdr-build under the Herdr TUI
-        "herdr-tui-review",  # dev-suite: herdr-review under the Herdr TUI
         "jev-skill-router",  # dev-suite: advisory skill selection through TypeSafe Jev
         "jev-agent-router",  # dev-suite: advisory subagent selection through TypeSafe Jev
         "git-branch",  # dev-suite: branch lifecycle, one reference file per action

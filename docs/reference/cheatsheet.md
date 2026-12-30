@@ -1,6 +1,6 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **13 Registered Commands** | **47 Registered Skills** (routing to 194 sub-skills; 241 SKILL.md on disk)
+**3 Suites** | **27 Agents** | **13 Registered Commands** | **44 Registered Skills** (routing to 194 sub-skills; 238 SKILL.md on disk)
 **Version:** 4.1.8
 
 ---
@@ -25,7 +25,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 |-----------|-------|---------|
 | Agents | 12 | 2 opus, 8 sonnet, 2 haiku (6 original + 6 `/review-pr` fan-out agents adopted from `ecc`) |
 | Commands | 9 registered | `/double-check`, `/modernize`, `/run-all-tests`, `/smart-debug`, `/test-generate`, `/workflow-automate`, `/review-pr`, `/commit`, `/refactor-clean` |
-| Skills | 21 registered → 34 sub | docs (`/docs`), eng-feature-dev (`/eng-feature-dev`), fix-commit-errors (`/fix-commit-errors`, user-invoked), dev-hub, herdr-plan, herdr-build, herdr-review, herdr-tui-plan, herdr-tui-build, herdr-tui-review, jev-skill-router, jev-agent-router, git-branch (`/git-branch`: finish/clean/rollback/worktree), code-review (`/code-review`), architecture-and-infra, backend-patterns, ci-cd-pipelines, data-and-security, dev-workflows (includes `config-gc`, adopted from `ecc`), observability-and-sre, testing-and-quality |
+| Skills | 18 registered → 34 sub | docs (`/docs`), eng-feature-dev (`/eng-feature-dev`), fix-commit-errors (`/fix-commit-errors`, user-invoked), dev-hub, herdr-plan, herdr-build, herdr-review, jev-skill-router, jev-agent-router, git-branch (`/git-branch`: finish/clean/rollback/worktree), code-review (`/code-review`), architecture-and-infra, backend-patterns, ci-cd-pipelines, data-and-security, dev-workflows (includes `config-gc`, adopted from `ecc`), observability-and-sre, testing-and-quality |
 | Hooks | 6 events | SessionStart, UserPromptSubmit, PostToolUse, TaskCompleted, SessionEnd, Stop |
 
 ### 2. Research Suite (`research-suite`)
