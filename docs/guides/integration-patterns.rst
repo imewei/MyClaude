@@ -35,8 +35,9 @@ can use one you install yourself: ``daily-research-journal`` needs ``netnewswire
 Official Plugin Integration
 ---------------------------
 
-MyClaude agents integrate official plugin agents (pr-review-toolkit, feature-dev,
-plugin-dev) as quality gates alongside MyClaude domain experts.
+Official plugin agents (feature-dev, plugin-dev) can run alongside MyClaude domain
+experts as quality gates; no MyClaude agent calls them. For pull requests, use
+``/review-pr``.
 
 The **Quality Gate Enhancers** pattern lets you add review agents to any
 existing workflow.

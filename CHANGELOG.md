@@ -5,8 +5,38 @@
 - Breaking: removed `herdr-tui-plan`, `herdr-tui-build` and `herdr-tui-review` (dev-suite: 21 → 18 registered skills). No herdr skill runs under the Herdr TUI (`HERDR_ENV=1`) any more; `herdr-plan`, `herdr-build` and `herdr-review` work in the Herdr GUI and still refuse to start under the TUI.
 - The jev-skill-router calibration set still has three intents that expect the removed skills. They need a new live run.
 
+### All suites: integrity
+- `app-developer`, `automation-engineer` and `python-pro` no longer declare `isolation: worktree`. Their copy branched from the default branch, so on a feature branch they saw neither its commits nor uncommitted work, and no workflow brought their edits back.
+- About 90 bundled reference files, scripts and templates in seven skills (`numpyro-core-mastery`, `jax-physics-applications`, `jax-core-programming`, `neural-network-mathematics`, `training-diagnostics`, `jax-optimization-pro`, `research-quality-assessment`) are now linked from their `SKILL.md`; before, nothing led Claude to them. `make validate` fails when a reference file cannot be reached.
+- Removed 38 stale `Version: 1.0.x` footers. The descriptions are unchanged; the trigger evals were not run after the routing-tree and hand-off edits.
+
+### dev-suite
+- `/git-branch` runs in the current session. `clean` and `rollback` preview and then ask; before, a dry run was the default and the only way past it was `--yes`, which skips the question. `clean --base` can delete a branch merged into that base, and `finish` removes a worktree before its branch.
+- `/fix-commit-errors` turns a PR number or commit SHA into a run ID, which is all its engine accepts. PR reviews read files at the head commit, not by branch name.
+- The `SessionEnd` progress file no longer makes a clean repository look dirty.
+
+### research-suite
+- The review check reads Word headings; a complete `.docx` review was reported as missing its summary and recommendation. It also ignores projects that sit inside a folder named `reviews`.
+- With several research-spark projects in one workspace, completed tasks are no longer logged to the first one.
+- `/paper-implement` and `/replicate` say what to do when a named suite is not installed, and `research-spark` says how to resolve `${CLAUDE_PLUGIN_ROOT}` in sub-skill commands.
+
+### science-suite
+- The NaN/Inf check no longer fires on prose such as "NaN/Inf check", and no longer skips result lines that contain "find" or "FD".
+- Prompt hints ignore `.md` file names and "pay attention to".
+- Fixed reused random keys in three examples; `numpyro_example.py` now recovers its true parameters (sigma 0.49 for 0.5; before 0.00, with 362 divergences).
+- `vqe_hydrogen.py` compares with the ground state of its own Hamiltonian; it used a value for real H2, so a converged run reported a 0.4 Ha error. `md_lennard_jones.py` finds the first g(r) peak (1.09; before, its search window ended at 0.985).
+- Hand-offs corrected: CUDA to `simulation-expert`, PINNs to `pinn-engineer`, symbolic math to `python-pro`, normalizing flows to `neural-network-master`, Julia profiling to `julia-implementer`, XPCS data in `/analyze-data` to `correlation-experimental-data`.
+- `/run-experiment` explains `--seed` and `--trials`. The NumPyro example index lists only files that exist, and an unfilled template was removed.
+
 ### Development
 - `uv.lock` refreshed: anyio 4.17.0, coverage 7.18.1, imagesize 2.0.2, numpy 2.6.0 and types-pyyaml 6.0.12.20261229.
+- Each suite has an icon (`.claude-plugin/icon.png`).
+- `make validate` runs `claude plugin validate --strict` on every plugin, not only on the marketplace, so a malformed agent file now fails it.
+- The documentation checker reports only real TODO markers (`TODO:` and `TODO(name)`).
+- Documentation checked against the code: skill counts, agent hand-offs, manifest and command fields, and validator flags corrected.
+
+### agent-standards
+- New coding-behavior rules, tighter precision rules and installer fixes; see `agent-standards/CHANGELOG.md`.
 
 ## v4.1.8 (2026-12-25)
 ### research-suite: `daily-research-journal`

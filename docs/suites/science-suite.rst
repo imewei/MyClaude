@@ -156,7 +156,7 @@ Routes to sub-hub: ``julia-mastery``
 - ``visualization-patterns`` — Makie.jl, Plots.jl, interactive and publication-quality figures
 - ``web-development-julia`` — Genie.jl, HTTP.jl, REST APIs
 - ``julia-hpc-distributed`` — Distributed.jl, MPI.jl, SLURM, multi-node parallelism
-- ``interop-patterns`` — PythonCall.jl, RCall.jl, ccall, cross-language data exchange
+- ``interop-patterns`` — PythonCall.jl, RCall.jl, CxxWrap.jl, cross-language data exchange
 - ``ecosystem-selection`` — Choosing optimal Julia packages for a domain
 - ``generating-julia-package`` — Project environments, package layouts, UUIDs, and pre-registration checks.
 - ``developing-julia-package`` — Idiomatic package code: module layout, dispatch, types, formatting, docstrings.
@@ -195,7 +195,7 @@ Routes to hubs: ``nonlinear-dynamics``, ``parallel-computing``
 - ``visualization-patterns`` — Makie.jl, Plots.jl, interactive and publication-quality figures
 - ``web-development-julia`` — Genie.jl, HTTP.jl, REST APIs
 - ``sciml-modern-stack`` — Lux.jl neural networks, SciMLSensitivity adjoint methods, UDEs, DEQ
-- ``interop-patterns`` — PythonCall.jl, RCall.jl, ccall, cross-language data exchange
+- ``interop-patterns`` — PythonCall.jl, RCall.jl, CxxWrap.jl, cross-language data exchange
 - ``ci-cd-patterns`` — GitHub Actions for Julia: test matrix, coverage, releases
 - ``compiler-patterns`` — PackageCompiler.jl, system images, standalone executables
 

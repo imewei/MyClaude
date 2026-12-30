@@ -13,11 +13,11 @@ Suite Dependencies
    * - Suite
      - Integrates With
    * - **dev-suite**
-     - Internal: the 6 original agents hand work to each other through the main session; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run as that command's parallel passes, not standalone (except ``code-simplifier``, also used by ``/refactor-clean``), and defer to ``quality-specialist`` for general-purpose review.
+     - Internal: the 6 original agents hand work to each other through the main session; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run as that command's parallel passes, not standalone (except ``code-simplifier``, also used by ``/refactor-clean``), and point to the ``code-review`` skill (``code-reviewer`` also to ``quality-specialist``) for general-purpose review.
    * - **research-suite**
      - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track). 5 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``) route to 15 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, the ``_research-commons`` resource hub, and ``beamtime-experiment-log``). MCP: see below.
    * - **science-suite**
-     - dev-suite (packaging), research-suite (invoked for the research-spark prototype track). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 21 registered skills route to 145 sub-skills.
+     - dev-suite (audits, CI, observability), research-suite (``research-expert`` for figures and literature review; in return, research-spark sends its prototype and theory work to science-suite agents). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 21 registered skills route to 145 sub-skills.
 
 MCP Server Roles
 ----------------
@@ -50,7 +50,7 @@ An agent cannot start another one. It names the next agent in its reply and the 
 - quality-specialist <-> software-architect (validation <-> design)
 - automation-engineer <-> sre-expert (CI/CD <-> deployment and monitoring)
 - documentation-expert -> software-architect (docs -> interface design)
-- ``/review-pr`` -> code-reviewer, comment-analyzer, pr-test-analyzer, silent-failure-hunter, type-design-analyzer, code-simplifier: one-way fan-out dispatch, no cross-delegation between the six; each points back to quality-specialist for anything outside its narrow pass
+- ``/review-pr`` -> code-reviewer, comment-analyzer, pr-test-analyzer, silent-failure-hunter, type-design-analyzer, code-simplifier: one-way fan-out dispatch, no cross-delegation between the six; each points to the ``code-review`` skill for the broader review, and code-reviewer also names quality-specialist
 
 **research-suite** (2 agents): Pipeline-gated, with optional hand-offs to science-suite.
 
@@ -86,7 +86,7 @@ All 44 registered skills (hubs and workflow skills) route to 194 sub-skills with
      - Coverage
    * - dev-suite
      - 12
-     - 21
+     - 18
      - 34
      - 100% — mapped across 6 domain agents + 6 ``/review-pr`` fan-out agents
    * - research-suite
@@ -108,5 +108,5 @@ Official Plugin Agents
 Key integration patterns:
 
 - **Build + Review**: MyClaude agents produce code, official plugin agents validate it.
-- **Quality Gate Enhancers**: Add pr-review-toolkit agents to any workflow for automated review.
+- **Quality Gate Enhancers**: Run ``/review-pr`` for automated pull request review.
 - **Agent SDK**: Use agent-sdk-dev verifiers alongside ``@sci-workflow-engineer`` for SDK projects.
