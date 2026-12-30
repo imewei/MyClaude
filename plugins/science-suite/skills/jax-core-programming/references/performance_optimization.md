@@ -31,21 +31,23 @@ def trivial_fn(x):
 ### Avoiding Recompilation
 
 ```python
-# BAD: Dynamic shapes cause recompilation
+from functools import partial
+
+# BAD: a shape cannot depend on a traced value
 @jax.jit
 def bad_fn(x, n):
-    return jnp.concatenate([x] * n)  # Recompiles for each n
+    return jnp.concatenate([x] * n)  # Raises TypeError
 
 # GOOD: Static arguments
-@jax.partial(jax.jit, static_argnums=(1,))
+@partial(jax.jit, static_argnums=(1,))
 def good_fn(x, n):
     return jnp.concatenate([x] * n)  # Compiles once per n
 
-# GOOD: Fixed shapes with padding
+# GOOD: Fixed shape with a mask, for x of shape (d,); one compilation for every n
 @jax.jit
 def padded_fn(x, n, max_n=10):
     padded = jnp.concatenate([x] * max_n)
-    return padded[:n * x.shape[0]]  # Dynamic slicing is fine
+    return jnp.where(jnp.arange(padded.size) < n * x.size, padded, 0.0)
 ```
 
 ### Compilation Cache

@@ -17,7 +17,7 @@ jax.config.update("jax_enable_x64", True)
 **Displacement and Shifting:**
 ```python
 # Periodic boundary conditions
-displacement_fn, shift_fn = space.periodic(box_size=10.0)
+displacement_fn, shift_fn = space.periodic(10.0)
 
 # Free boundary conditions
 displacement_fn, shift_fn = space.free()
@@ -26,7 +26,8 @@ displacement_fn, shift_fn = space.free()
 r = space.distance(displacement_fn(R1, R2))
 
 # Random position initialization
-R = space.random_position(key, shape=(N, 3), box_size=10.0)
+# (LJ needs a lattice start instead: random points overlap)
+R = jax.random.uniform(key, (N, 3)) * 10.0
 ```
 
 ### energy - Potential Energy Functions
@@ -52,31 +53,23 @@ energy_fn = energy.soft_sphere_pair(
 
 **Neighbor Lists:**
 ```python
-import jax
-from jax_md import partition
-
-jax.config.update("jax_enable_x64", True)
-
-neighbor_fn = partition.neighbor_list(
+# Returns the list and the matching energy together
+neighbor_fn, nbr_energy_fn = energy.lennard_jones_neighbor_list(
     displacement_fn,
-    box_size=10.0,
-    r_cutoff=3.0,              # Interaction cutoff
+    10.0,                       # Box size
+    sigma=1.0,
+    epsilon=1.0,
+    r_cutoff=2.5,               # Interaction cutoff
     dr_threshold=0.5,           # Rebuild threshold
     capacity_multiplier=1.25    # Extra capacity
 )
 
-# Allocate and update neighbor list
-neighbors = neighbor_fn.allocate(R)
-neighbors = neighbors.update(R)
+neighbors = neighbor_fn.allocate(R)   # outside jit
+neighbors = neighbors.update(R)       # inside jit; then check neighbors.did_buffer_overflow
+energy_val = nbr_energy_fn(R, neighbor=neighbors)
 
-# Energy with neighbor list
-energy_fn = energy.lennard_jones_neighbor_list(
-    displacement_fn,
-    box_size=10.0,
-    sigma=1.0,
-    epsilon=1.0
-)
-energy_val = energy_fn(R, neighbor=neighbors)
+# For a custom potential, the list alone:
+neighbor_fn = partition.neighbor_list(displacement_fn, 10.0, r_cutoff=2.5, dr_threshold=0.5)
 ```
 
 ### simulate - Time Integration
@@ -89,7 +82,7 @@ init_fn, apply_fn = simulate.nve(
     dt=0.005           # Timestep
 )
 
-state = init_fn(key, R, mass=1.0)
+state = init_fn(key, R, kT=1.0, mass=1.0)  # kT draws the initial velocities
 state = apply_fn(state)  # Single step
 ```
 
@@ -115,33 +108,38 @@ init_fn, apply_fn = simulate.nvt_langevin(
 )
 ```
 
-**NPT Ensemble (Nose-Hoover Thermostat + Parrinello-Rahman Barostat):**
+**NPT Ensemble (Nose-Hoover Thermostat and Barostat):**
 ```python
+# The box changes: positions are fractional and the energy accepts `box`
+displacement_fn, shift_fn = space.periodic_general(10.0, fractional_coordinates=True)
+energy_fn = energy.lennard_jones_pair(displacement_fn)
 init_fn, apply_fn = simulate.npt_nose_hoover(
     energy_fn,
     shift_fn,
     dt=0.005,
     kT=1.0,
     pressure=1.0,
-    tau_T=0.5,         # Thermostat time constant
-    tau_P=5.0          # Barostat time constant
+    thermostat_kwargs={"tau": 0.5},  # Time constants
+    barostat_kwargs={"tau": 5.0}
 )
+state = init_fn(key, R / 10.0, box=jax.numpy.array(10.0), mass=1.0)
+box = simulate.npt_box(state)
 ```
 
 ### quantity - Observable Calculations
 
 ```python
 # Kinetic energy
-KE = quantity.kinetic_energy(state)
+KE = quantity.kinetic_energy(momentum=state.momentum, mass=state.mass)
 
 # Temperature
-T = quantity.temperature(state, kB=1.0)
+T = quantity.temperature(momentum=state.momentum, mass=state.mass)
 
-# Pressure
-P = quantity.pressure(state, energy_fn)
+# Pressure (energy_fn must accept `box`, as in the NPT example)
+P = quantity.pressure(energy_fn, state.position, box, KE)
 
 # Stress tensor
-stress = quantity.stress(state, energy_fn)
+stress = quantity.stress(energy_fn, state.position, box, mass=state.mass, velocity=state.velocity)
 ```
 
 ---

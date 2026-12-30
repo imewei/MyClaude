@@ -35,4 +35,4 @@ SOFTWARE.
 
 The models in `skills/numpyro-core-mastery/scripts/examples/` are adapted from the examples of
 https://github.com/pyro-ppl/numpyro. Copyright Contributors to the Pyro project. Apache License 2.0:
-https://www.apache.org/licenses/LICENSE-2.0. Changes: float64 enabled in all but `cvae.py`, and edits visible in this repository's history.
+https://www.apache.org/licenses/LICENSE-2.0. Changes: float64 enabled, and edits visible in this repository's history.

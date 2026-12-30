@@ -41,19 +41,19 @@ from jax_md import space, energy, simulate, quantity
 jax.config.update("jax_enable_x64", True)
 
 # 1. Define simulation space
-displacement_fn, shift_fn = space.periodic(box_size=10.0)
+displacement_fn, shift_fn = space.periodic(10.0)
 
 # 2. Define energy function
 energy_fn = energy.lennard_jones_pair(displacement_fn, sigma=1.0, epsilon=1.0)
 
 # 3. Initialize system
 key = jax.random.PRNGKey(0)
-N = 500
-R = space.random_position(key, (N, 3), box_size=10.0)
+grid = (jnp.arange(8) + 0.5) * 10.0 / 8  # 512 particles on a lattice; random positions overlap and overflow
+R = jnp.stack(jnp.meshgrid(grid, grid, grid), axis=-1).reshape(-1, 3)
 
 # 4. Create integrator (NVE ensemble)
 init_fn, apply_fn = simulate.nve(energy_fn, shift_fn, dt=0.005)
-state = init_fn(key, R, mass=1.0)
+state = init_fn(key, R, kT=1.0, mass=1.0)
 
 # 5. Run simulation
 @jax.jit
@@ -64,8 +64,8 @@ for _ in range(10000):
     state = step_fn(state)
 
 # 6. Compute observables
-kinetic_energy = quantity.kinetic_energy(state)
-temperature = quantity.temperature(state, kB=1.0)
+kinetic_energy = quantity.kinetic_energy(momentum=state.momentum, mass=state.mass)
+temperature = quantity.temperature(momentum=state.momentum, mass=state.mass)
 ```
 
 **Validation**: Energy drift < 0.01%, momentum ≈ 0, RDF matches expected structure.
@@ -263,7 +263,7 @@ Open the one the task needs; paths are relative to this file.
 - API quick reference across the libraries: [api_reference](references/api_reference.md)
 - By method: [jax_md_advanced](references/jax_md_advanced.md), [jax_cfd_advanced](references/jax_cfd_advanced.md), [pinns_advanced](references/pinns_advanced.md), [quantum_jax](references/quantum_jax.md)
 - Before trusting a result: [physics_validation](references/physics_validation.md)
-- Complete scripts in `scripts/`: `md_lennard_jones.py`, `cfd_taylor_green.py`, `pinn_heat_equation.py` (10,000 epochs, slow on a CPU), `vqe_hydrogen.py`
+- Complete scripts in `scripts/`: `md_lennard_jones.py`, `cfd_taylor_green.py`, `pinn_heat_equation.py` (10,000 epochs, a few minutes on a CPU), `vqe_hydrogen.py`
 - Text diagrams of workflows and multi-physics coupling, and a short checklist: `assets/`
 
 ## Checklist

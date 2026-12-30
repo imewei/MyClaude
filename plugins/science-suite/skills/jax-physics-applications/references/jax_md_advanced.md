@@ -1,457 +1,306 @@
 # Advanced JAX-MD Patterns
 
+The blocks run in order as one program: later blocks use names from the setup block. Reduced Lennard-Jones units (σ = ε = m = k_B = 1) throughout.
+
 ## Table of Contents
-1. [Neighbor Lists for Large Systems](#neighbor-lists)
-2. [Custom Potentials](#custom-potentials)
-3. [Thermostats and Barostats](#thermostats-barostats)
-4. [Coarse-Grained Models](#coarse-grained-models)
+1. [Setup](#setup)
+2. [Neighbor Lists for Large Systems](#neighbor-lists)
+3. [Custom Potentials](#custom-potentials)
+4. [Thermostats and Barostats](#thermostats-barostats)
+5. [Coarse-Grained Models](#coarse-grained-models)
+
+## Setup {#setup}
+
+```python
+import jax
+import jax.numpy as jnp
+from jax_md import energy, quantity, simulate, space
+
+jax.config.update("jax_enable_x64", True)
+
+# 512 particles on a lattice. Uniform random positions overlap, and the LJ energy then overflows.
+box = 10.0
+grid = (jnp.arange(8) + 0.5) * box / 8
+R = jnp.stack(jnp.meshgrid(grid, grid, grid), axis=-1).reshape(-1, 3)
+key = jax.random.PRNGKey(0)
+
+displacement_fn, shift_fn = space.periodic(box)
+```
 
 ## Neighbor Lists for Large Systems {#neighbor-lists}
 
-For systems with many particles (N > 1000), computing all pairwise interactions becomes O(N²), which is prohibitively expensive. Neighbor lists reduce this to O(N) by only considering particles within a cutoff distance.
-
-### Verlet Neighbor List
+All pairs cost O(N²); a neighbor list brings this to O(N). `lennard_jones_neighbor_list` returns the list and the energy together, so both use the same cutoff.
 
 ```python
-import jax
-from jax_md import space, partition
-
-jax.config.update("jax_enable_x64", True)
-
-# Define displacement and neighbor list
-displacement_fn, shift_fn = space.periodic(box_size=10.0)
-
-# Create neighbor list (update every 20 steps)
-neighbor_fn = partition.neighbor_list(
+neighbor_fn, lj_nbr_energy = energy.lennard_jones_neighbor_list(
     displacement_fn,
-    box_size=10.0,
-    r_cutoff=3.0,  # Interaction cutoff
-    dr_threshold=0.5,  # Rebuild when particles move > 0.5
-    capacity_multiplier=1.25  # Allocate extra space
+    box,
+    r_cutoff=2.5,
+    dr_threshold=0.5,  # rebuild when a particle has moved more than half of this
+    capacity_multiplier=1.25,  # spare room; raise it for dense or clustering systems
 )
+init_fn, apply_fn = simulate.nve(lj_nbr_energy, shift_fn, dt=0.005)
 
-# Initialize neighbor list
-neighbors = neighbor_fn.allocate(R)
+neighbors = neighbor_fn.allocate(R)  # allocate outside jit: it chooses array sizes
+state = init_fn(key, R, kT=1.0, mass=1.0, neighbor=neighbors)
 
-# Energy function using neighbor list
-energy_fn = energy.lennard_jones_neighbor_list(
-    displacement_fn,
-    box_size=10.0,
-    sigma=1.0,
-    epsilon=1.0
-)
 
-# Simulation loop with neighbor list updates
-for step in range(10000):
-    # Update neighbor list if needed
-    neighbors = neighbors.update(R)
+@jax.jit
+def nve_steps(state, neighbors):
+    def body(_, carry):
+        state, neighbors = carry
+        neighbors = neighbors.update(state.position)
+        return apply_fn(state, neighbor=neighbors), neighbors
 
-    # Compute forces using neighbor list
-    force_fn = jax.grad(lambda r: energy_fn(r, neighbor=neighbors))
-    forces = force_fn(R)
+    return jax.lax.fori_loop(0, 100, body, (state, neighbors))
 
-    # Integrate equations of motion
-    R, V = velocity_verlet_step(R, V, forces, dt=0.005)
+
+for _ in range(20):
+    new_state, new_neighbors = nve_steps(state, neighbors)
+    if new_neighbors.did_buffer_overflow:  # the result is wrong: reallocate and repeat the chunk
+        neighbors = neighbor_fn.allocate(state.position)
+        continue
+    state, neighbors = new_state, new_neighbors
 ```
 
-### Cell List Optimization
-
-For extremely large systems (N > 100,000), cell lists provide additional speedup:
-
-```python
-import jax
-from jax_md import partition
-
-jax.config.update("jax_enable_x64", True)
-
-# Create cell list (divides space into cells)
-cell_size = 3.0  # Size of each cell
-cell_list_fn = partition.cell_list(
-    box_size=10.0,
-    r_cutoff=3.0,
-    cell_size=cell_size
-)
-
-# Energy function with cell list
-energy_fn = energy.lennard_jones_cell_list(
-    displacement_fn,
-    box_size=10.0,
-    sigma=1.0,
-    epsilon=1.0,
-    cell_size=cell_size
-)
-```
+The list is built from a cell list automatically when the box holds at least three cells per side; `disable_cell_list=True` turns that off. JAX-MD has no separate cell-list energy functions.
 
 ## Custom Potentials {#custom-potentials}
 
+An energy function takes positions and returns a scalar; forces come from `jax.grad`. Two rules keep the gradient finite:
+
+- Leave out `i == j`. The distance there is 0 and its gradient is NaN, even when `jnp.where` drops the value afterwards. Index the pairs instead.
+- When a term diverges at the cutoff, make the argument safe first and select the result second (see `v2`).
+
 ### Embedded Atom Method (EAM)
 
-Used for metallic systems where many-body effects are important:
+For metals: a pair term plus an embedding energy of the local electron density. The three functions are toy shapes, not a fitted element.
 
 ```python
 def eam_energy(R, rho_fn, phi_fn, F_fn, displacement_fn):
-    """
-    EAM potential: E = Σ F(ρᵢ) + ½ Σᵢⱼ φ(rᵢⱼ)
+    """E = Σᵢ F(ρᵢ) + Σ_{i<j} φ(rᵢⱼ), with ρᵢ = Σ_{j≠i} ρ(rᵢⱼ)"""
+    n = R.shape[0]
+    i, j = jnp.triu_indices(n, k=1)
+    r = space.distance(jax.vmap(displacement_fn)(R[i], R[j]))
+    rho_pair = rho_fn(r)
+    rho = jnp.zeros(n).at[i].add(rho_pair).at[j].add(rho_pair)
+    return jnp.sum(F_fn(rho)) + jnp.sum(phi_fn(r))
 
-    rho_fn: Electron density function
-    phi_fn: Pair potential
-    F_fn: Embedding function
-    """
-    N = R.shape[0]
 
-    # Compute electron density at each atom
-    def compute_rho_i(i):
-        rho = 0.0
-        for j in range(N):
-            if i != j:
-                dr = space.distance(displacement_fn(R[i], R[j]))
-                rho += rho_fn(dr)
-        return rho
+def eam_toy(R):
+    return eam_energy(
+        R,
+        rho_fn=lambda r: jnp.exp(-3.0 * r),
+        phi_fn=lambda r: jnp.exp(-2.0 * r) / r,
+        F_fn=lambda rho: -jnp.sqrt(rho),
+        displacement_fn=displacement_fn,
+    )
 
-    rho = jax.vmap(compute_rho_i)(jnp.arange(N))
 
-    # Embedding energy
-    embedding_energy = jnp.sum(jax.vmap(F_fn)(rho))
-
-    # Pair energy
-    def pair_energy_ij(i, j):
-        dr = space.distance(displacement_fn(R[i], R[j]))
-        return jnp.where(i < j, phi_fn(dr), 0.0)
-
-    i_indices, j_indices = jnp.meshgrid(jnp.arange(N), jnp.arange(N), indexing='ij')
-    pair_energy = jnp.sum(jax.vmap(jax.vmap(pair_energy_ij))(i_indices, j_indices))
-
-    return embedding_energy + pair_energy
-
-# Example: Aluminum EAM potential
-def al_rho(r):
-    """Electron density for Al"""
-    return jnp.exp(-3.0 * r) * (1.0 + 0.5 * r)
-
-def al_phi(r):
-    """Pair potential for Al"""
-    return 1.0 / r - 2.0 * jnp.exp(-2.0 * r)
-
-def al_F(rho):
-    """Embedding function for Al"""
-    return -jnp.sqrt(rho)
-
-energy_fn = lambda R: eam_energy(R, al_rho, al_phi, al_F, displacement_fn)
+eam_forces = -jax.grad(eam_toy)(R)
 ```
 
 ### Stillinger-Weber Potential
 
-Three-body potential for silicon and other tetrahedral systems:
+Three-body potential for silicon (Stillinger and Weber 1985; Å and eV). Both terms go smoothly to zero at `r = aσ`, with `a = 1.8`.
 
 ```python
-def stillinger_weber_energy(R, displacement_fn):
-    """
-    SW potential: E = Σᵢⱼ v₂(rᵢⱼ) + Σᵢⱼₖ v₃(rᵢⱼ, rᵢₖ, θⱼᵢₖ)
-    """
-    N = R.shape[0]
+def stillinger_weber_energy(R, displacement_fn, sigma=2.0951, epsilon=2.1683):
+    A, B, a = 7.049556277, 0.6022245584, 1.80
+    lam, gamma = 21.0, 1.20
+    n = R.shape[0]
 
-    # Two-body term
-    def v2(r, A=7.05, B=0.602, p=4, q=0, sigma=2.095, epsilon=2.17):
-        """SW two-body potential"""
+    def tail(x, strength):
+        """exp(strength / (x - a)) inside the cutoff, 0 outside"""
+        inside = x < a
+        return jnp.where(inside, jnp.exp(strength / (jnp.where(inside, x, 0.0) - a)), 0.0)
+
+    def v2(r):
         x = r / sigma
-        return epsilon * A * (B * x**(-p) - x**(-q)) * jnp.exp(1.0 / (x - 1.0))
+        return epsilon * A * (B * x**-4 - 1.0) * tail(x, 1.0)
 
-    # Three-body term
-    def v3(rij, rik, theta, lambda_=21.0, gamma=1.2, sigma=2.095, epsilon=2.17):
-        """SW three-body potential"""
-        xij = rij / sigma
-        xik = rik / sigma
-        cos_theta0 = -1.0 / 3.0  # Tetrahedral angle
+    i, j = jnp.triu_indices(n, k=1)
+    two_body = jnp.sum(v2(space.distance(jax.vmap(displacement_fn)(R[i], R[j]))))
 
-        h = (jnp.cos(theta) - cos_theta0)**2
-        cutoff_ij = jnp.exp(gamma / (xij - 1.0))
-        cutoff_ik = jnp.exp(gamma / (xik - 1.0))
+    # Triplets (centre c, ends p < q). O(N³): for small cells only; use a neighbor list beyond a few hundred atoms.
+    c, p, q = jnp.meshgrid(jnp.arange(n), jnp.arange(n), jnp.arange(n), indexing="ij")
+    keep = (p < q) & (p != c) & (q != c)
+    c, p, q = c[keep], p[keep], q[keep]
+    dp = jax.vmap(displacement_fn)(R[p], R[c])
+    dq = jax.vmap(displacement_fn)(R[q], R[c])
+    rp, rq = space.distance(dp), space.distance(dq)
+    cos_theta = jnp.sum(dp * dq, axis=-1) / (rp * rq)
+    three_body = epsilon * lam * jnp.sum(
+        (cos_theta + 1 / 3) ** 2 * tail(rp / sigma, gamma) * tail(rq / sigma, gamma)
+    )
+    return two_body + three_body
 
-        return epsilon * lambda_ * h * cutoff_ij * cutoff_ik
 
-    # Compute total energy
-    total_energy = 0.0
-
-    # Two-body contributions
-    for i in range(N):
-        for j in range(i+1, N):
-            rij = space.distance(displacement_fn(R[i], R[j]))
-            total_energy += v2(rij)
-
-    # Three-body contributions
-    for i in range(N):
-        for j in range(N):
-            if i == j:
-                continue
-            for k in range(j+1, N):
-                if i == k:
-                    continue
-
-                rij = space.distance(displacement_fn(R[i], R[j]))
-                rik = space.distance(displacement_fn(R[i], R[k]))
-
-                # Compute angle θⱼᵢₖ
-                Rij = displacement_fn(R[i], R[j])
-                Rik = displacement_fn(R[i], R[k])
-                cos_theta = jnp.dot(Rij, Rik) / (rij * rik)
-                theta = jnp.arccos(jnp.clip(cos_theta, -1.0, 1.0))
-
-                total_energy += v3(rij, rik, theta)
-
-    return total_energy
+# Diamond silicon, one cubic cell repeated 2x2x2. Expected: -4.3366 eV per atom (= -2ε) at a = 5.431 Å.
+a0 = 5.431
+fcc = jnp.array([[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]])
+basis = jnp.concatenate([fcc, fcc + 0.25])
+cells = jnp.stack(jnp.meshgrid(*[jnp.arange(2)] * 3), axis=-1).reshape(-1, 1, 3)
+R_si = ((cells + basis).reshape(-1, 3)) * a0
+si_displacement, _ = space.periodic(2 * a0)
+energy_per_atom = stillinger_weber_energy(R_si, si_displacement) / len(R_si)
 ```
 
 ## Thermostats and Barostats {#thermostats-barostats}
 
+```python
+lj_energy = energy.lennard_jones_pair(displacement_fn)
+
+
+def run(apply_fn, state, n_steps):
+    return jax.lax.fori_loop(0, n_steps, lambda _, s: apply_fn(s), state)
+
+
+def temperature(state):
+    return quantity.temperature(momentum=state.momentum, mass=state.mass)
+```
+
 ### Nosé-Hoover Thermostat (NVT Ensemble)
 
-Maintains constant temperature through a dynamic friction term:
+Deterministic; keeps useful dynamics when `tau` is long compared with the collision time.
 
 ```python
-import jax
-from jax_md import simulate
-
-jax.config.update("jax_enable_x64", True)
-
-# Create NVT integrator with Nosé-Hoover thermostat
-init_fn, apply_fn = simulate.nvt_nose_hoover(
-    energy_fn,
-    shift_fn,
-    dt=0.005,
-    kT=1.0,  # Target temperature
-    tau=0.5  # Thermostat relaxation time
-)
-
-# Initialize with thermostat variables
-state = init_fn(key, R, mass=1.0)
-
-# Run NVT simulation
-for step in range(10000):
-    state = apply_fn(state)
-
-    # Monitor instantaneous temperature
-    T_inst = quantity.temperature(state, kB=1.0)
-    print(f"Step {step}: T = {T_inst:.3f}")
+init_fn, apply_fn = simulate.nvt_nose_hoover(lj_energy, shift_fn, dt=0.005, kT=1.0, tau=0.5)
+nvt_state = run(apply_fn, init_fn(key, R, mass=1.0), 2000)
 ```
 
 ### Langevin Thermostat (Stochastic)
 
-Couples system to heat bath through friction and random forces:
+The state carries its own random key, so do not pass one per step. Friction changes the dynamics: do not read diffusion or relaxation times from a strongly damped run.
 
 ```python
-# Langevin dynamics with friction
-init_fn, apply_fn = simulate.nvt_langevin(
-    energy_fn,
-    shift_fn,
-    dt=0.005,
-    kT=1.0,
-    gamma=0.1  # Friction coefficient
-)
-
-state = init_fn(key, R, mass=1.0)
-
-# Run with stochastic thermostat
-for step in range(10000):
-    key, subkey = jax.random.split(key)
-    state = apply_fn(state, key=subkey)
+init_fn, apply_fn = simulate.nvt_langevin(lj_energy, shift_fn, dt=0.005, kT=1.0, gamma=0.1)
+langevin_state = run(apply_fn, init_fn(key, R, mass=1.0), 2000)
 ```
 
-### Parrinello-Rahman Barostat (NPT Ensemble)
+### Nosé-Hoover Barostat (NPT Ensemble)
 
-Allows box size to fluctuate to maintain constant pressure:
+The box changes, so positions are fractional (`periodic_general`) and the energy function must accept `box`.
 
 ```python
-import jax
-from jax_md import simulate
+npt_displacement, npt_shift = space.periodic_general(box, fractional_coordinates=True)
+npt_energy = energy.lennard_jones_pair(npt_displacement)
+init_fn, apply_fn = simulate.npt_nose_hoover(npt_energy, npt_shift, dt=0.005, pressure=1.0, kT=1.0)
+npt_state = init_fn(key, R / box, box=jnp.array(box), mass=1.0)
 
-jax.config.update("jax_enable_x64", True)
 
-# NPT integrator with Parrinello-Rahman barostat
-init_fn, apply_fn = simulate.npt_nose_hoover(
-    energy_fn,
-    shift_fn,
-    dt=0.005,
-    kT=1.0,        # Target temperature
-    pressure=1.0,  # Target pressure
-    tau_T=0.5,     # Thermostat time constant
-    tau_P=5.0      # Barostat time constant
+def pressure(state):
+    ke = quantity.kinetic_energy(momentum=state.momentum, mass=state.mass)
+    return quantity.pressure(npt_energy, state.position, simulate.npt_box(state), ke)
+
+
+npt_state = run(apply_fn, npt_state, 5000)  # equilibrate, then average
+npt_state, pressures = jax.lax.scan(
+    lambda s, _: ((s := run(apply_fn, s, 10)), pressure(s)), npt_state, length=1000
 )
-
-# Initialize with barostat variables
-state = init_fn(key, R, mass=1.0, box=box)
-
-# Run NPT simulation with variable box
-for step in range(10000):
-    state = apply_fn(state)
-
-    # Monitor pressure and volume
-    P_inst = quantity.pressure(state, energy_fn)
-    volume = jnp.prod(state.box)
-    print(f"Step {step}: P = {P_inst:.3f}, V = {volume:.3f}")
+mean_pressure = pressures.mean()  # single values fluctuate widely; compare the mean with the target
 ```
 
 ## Coarse-Grained Models {#coarse-grained-models}
 
 ### Dissipative Particle Dynamics (DPD)
 
-Mesoscale simulation method for complex fluids:
+Soft repulsion plus pairwise friction and noise. Friction and noise act along the pair axis with equal and opposite force, so momentum is conserved, and `σ² = 2γkT` sets the temperature (Groot and Warren 1997).
 
 ```python
-def dpd_force(R, V, displacement_fn, rc=1.0, a=25.0, gamma=4.5, sigma=3.0, dt=0.01):
-    """
-    DPD force: F = F_conservative + F_dissipative + F_random
-    """
-    N = R.shape[0]
+def dpd_forces(R, V, key, displacement_fn, dt, kT=1.0, a=25.0, gamma=4.5, rc=1.0):
+    n = R.shape[0]
+    i, j = jnp.triu_indices(n, k=1)  # one random number per pair
+    d = jax.vmap(displacement_fn)(R[i], R[j])
+    r = space.distance(d)
+    e = d / r[:, None]
+    w = jnp.where(r < rc, 1.0 - r / rc, 0.0)
+    noise = jnp.sqrt(2 * gamma * kT / dt) * jax.random.normal(key, r.shape)
+    friction = -gamma * w**2 * jnp.sum(e * (V[i] - V[j]), axis=-1)
+    F = (a * w + friction + w * noise)[:, None] * e
+    return jnp.zeros_like(R).at[i].add(F).at[j].add(-F)
 
-    def force_on_i(i):
-        F_total = jnp.zeros(3)
 
-        for j in range(N):
-            if i == j:
-                continue
+def dpd_step(carry, key, displacement_fn, shift_fn, dt=0.02):
+    """Groot-Warren modified velocity Verlet with λ = 1/2; m = 1"""
+    R, V, F = carry
+    R = shift_fn(R, V * dt + 0.5 * F * dt**2)
+    F_new = dpd_forces(R, V + 0.5 * F * dt, key, displacement_fn, dt)
+    V = V + 0.5 * (F + F_new) * dt
+    return (R, V, F_new), jnp.mean(V**2)  # kT from equipartition
 
-            # Distance and unit vector
-            Rij = displacement_fn(R[i], R[j])
-            rij = space.distance(Rij)
-            eij = Rij / rij
 
-            # Weight function
-            w = jnp.where(rij < rc, 1.0 - rij / rc, 0.0)
-
-            # Conservative force (soft repulsion)
-            F_C = a * w * eij
-
-            # Dissipative force (friction)
-            Vij = V[i] - V[j]
-            F_D = -gamma * w**2 * jnp.dot(Vij, eij) * eij
-
-            # Random force (thermal fluctuations)
-            # Note: Proper implementation requires correlated random numbers
-            # sigma = sqrt(2 * gamma * kT / dt)
-            xi = jax.random.normal(key, ())
-            F_R = sigma * w * xi * eij
-
-            F_total += F_C + F_D + F_R
-
-        return F_total
-
-    return jax.vmap(force_on_i)(jnp.arange(N))
-
-# DPD simulation loop
-for step in range(10000):
-    forces = dpd_force(R, V, displacement_fn)
-
-    # Velocity Verlet integration
-    R = R + V * dt + 0.5 * forces * dt**2
-    V_half = V + 0.5 * forces * dt
-
-    forces_new = dpd_force(R, V_half, displacement_fn)
-    V = V_half + 0.5 * forces_new * dt
+dpd_displacement, dpd_shift = space.periodic(4.0)  # density 3: 192 beads in a box of side 4
+key, k1, k2 = jax.random.split(key, 3)
+R_dpd = jax.random.uniform(k1, (192, 3)) * 4.0  # overlap is fine here: the repulsion is soft
+start = (R_dpd, jnp.zeros_like(R_dpd), jnp.zeros_like(R_dpd))
+(R_dpd, V_dpd, _), kT_history = jax.lax.scan(
+    lambda c, k: dpd_step(c, k, dpd_displacement, dpd_shift), start, jax.random.split(k2, 4000)
+)
+dpd_kT = kT_history[1000:].mean()  # about 1.0; the excess grows with dt
 ```
 
-### MARTINI Coarse-Grained Force Field
+### Typed Beads with Bonds and Angles
 
-Widely used for lipid bilayers and proteins:
+The form of MARTINI-style force fields: a type matrix for the non-bonded term, harmonic bonds, and cosine-harmonic angles. The numbers are placeholders. For published MARTINI parameters, exclusions and electrostatics, run GROMACS or OpenMM and use this form for differentiable or inverse problems.
 
 ```python
-def martini_energy(R, bonds, angles, dihedrals, displacement_fn):
-    """
-    MARTINI force field with bonded and non-bonded interactions
-    """
+species = jnp.arange(len(R)) % 2
+sigma_matrix = jnp.array([[1.0, 1.0], [1.0, 1.0]])
+epsilon_matrix = jnp.array([[1.0, 0.5], [0.5, 1.0]])  # symmetric
+nonbonded = energy.lennard_jones_pair(displacement_fn, species=species, sigma=sigma_matrix, epsilon=epsilon_matrix)
 
-    # Non-bonded: Lennard-Jones with types
-    def lj_typed(ri, rj, type_i, type_j):
-        sigma, epsilon = get_martini_params(type_i, type_j)
-        dr = space.distance(displacement_fn(ri, rj))
-        sigma_over_r = sigma / dr
-        return 4 * epsilon * (sigma_over_r**12 - sigma_over_r**6)
 
-    # Bonded: Harmonic bonds
-    def bond_energy(i, j, r0=0.47, kb=1250):
-        dr = space.distance(displacement_fn(R[i], R[j]))
-        return 0.5 * kb * (dr - r0)**2
+def bonded_energy(R, bonds, angles, r0=1.25, kb=100.0, theta0=jnp.pi, ka=25.0):
+    disp = jax.vmap(displacement_fn)
+    r = space.distance(disp(R[bonds[:, 0]], R[bonds[:, 1]]))
+    u, v = disp(R[angles[:, 0]], R[angles[:, 1]]), disp(R[angles[:, 2]], R[angles[:, 1]])
+    cos_theta = jnp.sum(u * v, axis=-1) / (space.distance(u) * space.distance(v))
+    return jnp.sum(0.5 * kb * (r - r0) ** 2) + jnp.sum(0.5 * ka * (cos_theta - jnp.cos(theta0)) ** 2)
 
-    # Angle: Cosine angle potential
-    def angle_energy(i, j, k, theta0=2.0, ka=25.0):
-        Rij = displacement_fn(R[i], R[j])
-        Rkj = displacement_fn(R[k], R[j])
-        rij = space.distance(Rij)
-        rkj = space.distance(Rkj)
 
-        cos_theta = jnp.dot(Rij, Rkj) / (rij * rkj)
-        theta = jnp.arccos(jnp.clip(cos_theta, -1.0, 1.0))
+bonds = jnp.array([[0, 1], [1, 2]])  # each row: bead indices
+angles = jnp.array([[0, 1, 2]])  # middle index is the vertex
 
-        return 0.5 * ka * (jnp.cos(theta) - jnp.cos(theta0))**2
 
-    # Dihedral: Proper dihedral angle
-    def dihedral_energy(i, j, k, l, phi0=jnp.pi, kd=50.0):
-        # Compute dihedral angle φ
-        # (implementation details omitted for brevity)
-        return kd * (1 + jnp.cos(phi - phi0))
+def cg_energy(R):
+    return nonbonded(R) + bonded_energy(R, bonds, angles)
 
-    # Total energy
-    E_nonbonded = compute_nonbonded_energy(R, lj_typed)
-    E_bonds = sum(bond_energy(i, j) for i, j in bonds)
-    E_angles = sum(angle_energy(i, j, k) for i, j, k in angles)
-    E_dihedrals = sum(dihedral_energy(i, j, k, l) for i, j, k, l in dihedrals)
 
-    return E_nonbonded + E_bonds + E_angles + E_dihedrals
+cg_forces = -jax.grad(cg_energy)(R)
 ```
 
-### Adaptive Resolution Scheme (AdResS)
+`nonbonded` still acts between bonded beads. Subtract those pairs if the force field excludes them.
 
-Couples atomistic and coarse-grained regions:
+### Adaptive Resolution (H-AdResS)
+
+Mixes the two energies of each molecule: `E = Σ_m [w_m E_m^atomistic + (1 - w_m) E_m^CG]`. Both inputs are per molecule, so a system total does not work here.
 
 ```python
-def adress_energy(R, R_cg, atomistic_region, cg_region, transition_region):
-    """
-    AdResS: E = w(r) * E_atomistic + (1 - w(r)) * E_coarse_grained
+def resolution_weight(x, center, r_inner, r_outer):
+    """1 in the atomistic region, 0 in the coarse-grained region, smooth in between"""
+    s = jnp.clip((space.distance(x - center) - r_inner) / (r_outer - r_inner), 0.0, 1.0)
+    return 1.0 - 3 * s**2 + 2 * s**3
 
-    w(r): Weighting function (1 in atomistic, 0 in CG, smooth transition)
-    """
 
-    def weighting_function(r, r_center, r_inner, r_outer):
-        """Smooth transition from atomistic (1) to CG (0)"""
-        dist = jnp.linalg.norm(r - r_center)
-
-        if dist < r_inner:
-            return 1.0
-        elif dist > r_outer:
-            return 0.0
-        else:
-            # Smooth interpolation
-            x = (dist - r_inner) / (r_outer - r_inner)
-            return 1.0 - 3*x**2 + 2*x**3
-
-    # Compute weights for each particle
-    weights = jax.vmap(lambda r: weighting_function(r, atomistic_region.center,
-                                                     atomistic_region.r_inner,
-                                                     atomistic_region.r_outer))(R)
-
-    # Atomistic energy
-    E_atomistic = compute_atomistic_energy(R)
-
-    # Coarse-grained energy
-    E_cg = compute_cg_energy(R_cg)
-
-    # Hybrid energy
-    E_total = jnp.sum(weights * E_atomistic) + jnp.sum((1 - weights) * E_cg)
-
-    return E_total
+def h_adress_energy(R_com, e_atomistic, e_cg, center, r_inner=2.0, r_outer=4.0):
+    w = resolution_weight(R_com, center, r_inner, r_outer)
+    return jnp.sum(w * e_atomistic + (1 - w) * e_cg)
 ```
+
+The gradient of `w` adds a drift force that pushes molecules through the transition region. Compensate it with a free-energy correction, and check that the density profile is flat. (Force-based AdResS interpolates forces instead; it conserves momentum but has no Hamiltonian.)
 
 ## Performance Tips
 
-1. **Use neighbor lists** for systems with N > 1000 particles
-2. **Compile with JIT** for 10-100x speedup
-3. **Use vmap** for vectorized operations over particles
-4. **Enable XLA optimizations** with `jax.config.update('jax_enable_x64', True)` for precision
-5. **Profile memory** using `jax.profiler.save_device_memory_profile()` for large systems
-6. **Shard across devices** with `jax.pmap` for multi-GPU scaling
+1. **Use a neighbor list** above about 1,000 particles
+2. **Put many steps in one `jit`** with `lax.fori_loop` or `lax.scan`; a Python loop pays dispatch cost on every step
+3. **Keep float64** (`jax_enable_x64`) for energy conservation and long runs; it costs speed on a GPU
+4. **Profile memory** with `jax.profiler.save_device_memory_profile()` for large systems
+5. **Run independent replicas** with `jax.vmap` on one device, or sharded over several
 
 ## Common Pitfalls
 
-- **Neighbor list overflow**: Set `capacity_multiplier > 1.25` for dense systems
-- **Energy drift**: Reduce timestep or use better integrators (e.g., velocity Verlet)
-- **Thermostat oscillations**: Increase `tau` (relaxation time) for stability
-- **Precision issues**: Use `jnp.float64` for long simulations
+- **Neighbor list overflow**: `did_buffer_overflow` is the only sign; check it after every compiled chunk
+- **Energy drift in NVE**: reduce `dt`, or lower `dr_threshold` if the list goes stale
+- **Thermostat oscillations**: increase `tau`
+- **NaN forces**: look for `i == j` pairs, or a term that diverges at its cutoff

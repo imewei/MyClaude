@@ -39,21 +39,23 @@ result = fast_fn(x)  # Fast execution only
 
 ### Static Arguments
 
-When functions have arguments that change shape/dtype, mark them as static to avoid recompilation:
+An argument that sets an array shape must be static. JAX then compiles once per distinct value:
 
 ```python
+from functools import partial
+
 @jax.jit
 def bad_dynamic_fn(x, n):
-    # Recompiles every time n changes
+    # Raises TypeError: n is traced, and a shape cannot depend on it
     return jnp.concatenate([x] * n)
 
-@jax.partial(jax.jit, static_argnums=(1,))
+@partial(jax.jit, static_argnums=(1,))
 def good_static_fn(x, n):
     # Only compiles once per unique n value
     return jnp.concatenate([x] * n)
 
 # Alternative: static_argnames for keyword args
-@jax.partial(jax.jit, static_argnames=['n'])
+@partial(jax.jit, static_argnames=['n'])
 def good_static_fn_kwargs(x, n=3):
     return jnp.concatenate([x] * n)
 ```

@@ -153,10 +153,9 @@ ess = az.ess(idata)
 
 # Model comparison
 loo = az.loo(idata, pointwise=True)
-waic = az.waic(idata)
 ```
 
-> **ArviZ v1.0 (2025) is a major-version bump.** Function names (`from_numpyro`, `rhat`, `ess`, `summary`, `loo`, `waic`, `plot_*`) are preserved but internal behavior changed — verify compatibility for pipelines written against `arviz<1.0` before upgrading. See `mcmc-diagnostics` for the full Python-workflow diagnostics block.
+> **ArviZ v1.0 (2025) is a major-version bump.** `from_numpyro`, `rhat`, `ess`, `summary` and `loo` keep their names, but `waic` and `plot_kde` are gone (use `loo` and `plot_dist`) and internal behavior changed — verify compatibility for pipelines written against `arviz<1.0` before upgrading. See `mcmc-diagnostics` for the full Python-workflow diagnostics block.
 
 ---
 
@@ -266,7 +265,7 @@ Open the one the task needs; paths are relative to this file.
 - References: [distribution_catalog](references/distribution_catalog.md), [effect_handlers_guide](references/effect_handlers_guide.md), [mcmc_diagnostics](references/mcmc_diagnostics.md), [variational_inference_guide](references/variational_inference_guide.md)
 - Templates to copy: `assets/bayesian_workflow_template.py`, `assets/hierarchical_model_template.py`; how to adapt them: [assets/README](assets/README.md)
 - Scripts in `scripts/`: `numpyro_example.py` (smallest full run), `prior_predictive_check.py`, `mcmc_diagnostics.py`, `model_comparison.py` (PSIS-LOO), `benchmark_mcmc_vi.py`
-- 24 worked models from the NumPyro project (hierarchical, time series, GP, BNN, VAE, reparameterization): [index](scripts/examples/README.md)
+- 23 worked models from the NumPyro project (hierarchical, time series, GP, BNN, VAE, reparameterization): [index](scripts/examples/README.md)
 
 ## Checklist
 

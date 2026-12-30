@@ -277,17 +277,17 @@ svi_samples = guide.sample_posterior(rng_key, params, (2000,))
 mcmc_samples = mcmc.get_samples()
 
 # Compare marginals
-import arviz as az
+import matplotlib.pyplot as plt
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 
-az.plot_kde(svi_samples['alpha'], ax=axes[0], label='VI')
-az.plot_kde(mcmc_samples['alpha'], ax=axes[0], label='MCMC')
+axes[0].hist(svi_samples['alpha'], bins=60, density=True, histtype='step', label='VI')
+axes[0].hist(mcmc_samples['alpha'], bins=60, density=True, histtype='step', label='MCMC')
 axes[0].legend()
 axes[0].set_title('Alpha')
 
-az.plot_kde(svi_samples['beta'], ax=axes[1], label='VI')
-az.plot_kde(mcmc_samples['beta'], ax=axes[1], label='MCMC')
+axes[1].hist(svi_samples['beta'], bins=60, density=True, histtype='step', label='VI')
+axes[1].hist(mcmc_samples['beta'], bins=60, density=True, histtype='step', label='MCMC')
 axes[1].legend()
 axes[1].set_title('Beta')
 ```

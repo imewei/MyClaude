@@ -70,7 +70,7 @@ from jax_md import space, energy, simulate
 
 jax.config.update("jax_enable_x64", True)
 
-displacement_fn, shift_fn = space.periodic(box_size=10.0)
+displacement_fn, shift_fn = space.periodic(10.0)
 energy_fn = energy.lennard_jones_pair(displacement_fn)
 init_fn, apply_fn = simulate.nve(energy_fn, shift_fn, dt=0.005)
 ```

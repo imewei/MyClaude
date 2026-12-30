@@ -1,19 +1,16 @@
 Changelog
 =========
 
-v4.2.0 (2026-12-29)
+v4.2.1 (2026-12-30)
 -------------------
 
-**dev-suite: herdr-tui-* skills removed**
-
-- Breaking: removed ``herdr-tui-plan``, ``herdr-tui-build`` and ``herdr-tui-review`` (21 → 18 registered skills).
-  No herdr skill runs under the Herdr TUI any more; the three GUI skills are unchanged in use.
+The version is bumped because 4.2.0 was already installed from ``main``: ``claude plugin update`` compares versions and would have skipped these fixes.
 
 **All suites: integrity**
 
 - ``app-developer``, ``automation-engineer`` and ``python-pro`` no longer declare ``isolation: worktree``. Their copy branched from the default branch, so on a feature branch they saw neither its commits nor uncommitted work, and no workflow brought their edits back.
 - About 90 bundled reference files, scripts and templates in seven skills (``numpyro-core-mastery``, ``jax-physics-applications``, ``jax-core-programming``, ``neural-network-mathematics``, ``training-diagnostics``, ``jax-optimization-pro``, ``research-quality-assessment``) are now linked from their ``SKILL.md``; before, nothing led Claude to them. ``make validate`` fails when a reference file cannot be reached.
-- Removed 38 stale ``Version: 1.0.x`` footers. The descriptions are unchanged; the trigger evals were not run after the routing-tree and hand-off edits.
+- Removed 38 stale ``Version: 1.0.x`` footers. The descriptions are unchanged. After the routing-tree and hand-off edits, all 89 trigger evals passed in one run each.
 
 **dev-suite**
 
@@ -35,6 +32,19 @@ v4.2.0 (2026-12-29)
 - ``vqe_hydrogen.py`` compares with the ground state of its own Hamiltonian; it used a value for real H2, so a converged run reported a 0.4 Ha error. ``md_lennard_jones.py`` finds the first g(r) peak (1.09; before, its search window ended at 0.985).
 - Hand-offs corrected: CUDA to ``simulation-expert``, PINNs to ``pinn-engineer``, symbolic math to ``python-pro``, normalizing flows to ``neural-network-master``, Julia profiling to ``julia-implementer``, XPCS data in ``/analyze-data`` to ``correlation-experimental-data``.
 - ``/run-experiment`` explains ``--seed`` and ``--trials``. The NumPyro example index lists only files that exist, and an unfilled template was removed.
+- ``jax_md_advanced.md`` is rewritten: half of its examples failed, some calling functions or arguments that do not exist. The Stillinger-Weber potential had the wrong cutoff, and the DPD forces did not conserve momentum. Every block now runs, and silicon gives the expected -4.3366 eV per atom. The JAX-MD parts of three other files are corrected too.
+- ``pinn_heat_equation.py`` compiles its training step: 1 to 3 minutes on a CPU, before about an hour.
+- NumPyro examples: ``hsgp.py`` uses the standard deviation of the periodic term again (it had lost a square root; its default run still does not converge), ``prodlda.py`` runs with current NumPyro, and ``cvae.py``, which held only a description, is removed.
+- Replaced calls that do not exist or were removed: ``jax.partial``, ``sympy.stats.cumulant``, ``az.waic``, ``az.plot_kde``, and ``feature_names`` in the PySINDy constructor.
+- The ``py-pde`` Fokker-Planck example gave NaN; its box and time step now fit the drift, and probability is conserved.
+
+v4.2.0 (2026-12-29)
+-------------------
+
+**dev-suite: herdr-tui-* skills removed**
+
+- Breaking: removed ``herdr-tui-plan``, ``herdr-tui-build`` and ``herdr-tui-review`` (21 → 18 registered skills).
+  No herdr skill runs under the Herdr TUI any more; the three GUI skills are unchanged in use.
 
 **Development**
 

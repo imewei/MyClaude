@@ -11,10 +11,9 @@ import numpy as np
 # Basic SINDy
 model = ps.SINDy(
     optimizer=ps.STLSQ(threshold=0.1),
-    feature_library=ps.PolynomialLibrary(degree=3),
-    feature_names=["x", "y"]
+    feature_library=ps.PolynomialLibrary(degree=3)
 )
-model.fit(X, t=t)
+model.fit(X, t=t, feature_names=["x", "y"])
 model.print()  # Display discovered equations
 
 # Custom library with GeneralizedLibrary
