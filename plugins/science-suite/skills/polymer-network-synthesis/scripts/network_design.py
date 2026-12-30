@@ -27,7 +27,7 @@ def gel_conversion(f_w: float, g_w: float, r: float = 1.0) -> float:
     return float(1.0 / np.sqrt(r * (f_w - 1.0) * (g_w - 1.0)))
 
 
-def equilibrium_conversion(K: np.ndarray, c0: float) -> np.ndarray:
+def equilibrium_conversion(K: np.ndarray | float, c0: float) -> np.ndarray:
     """A + B <=> AB with equal initial group concentration c0 (mol/L), K in L/mol."""
     b = 1.0 + 0.5 / (np.asarray(K, np.float64) * c0)
     return 1.0 / (

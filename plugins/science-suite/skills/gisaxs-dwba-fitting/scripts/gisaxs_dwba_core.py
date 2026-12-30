@@ -85,6 +85,7 @@ def island_amplitude(alpha_i: float, alpha_f: Arr, delta: float, beta: float, wl
 
 def angles_to_q(alpha_i: Arr | float, alpha_f: Arr | float, tth_f: Arr | float, wl: float) -> tuple[Arr, Arr, Arr]:
     k = 2 * np.pi / wl
+    alpha_i, alpha_f, tth_f = np.asarray(alpha_i), np.asarray(alpha_f), np.asarray(tth_f)
     return (k * (np.cos(tth_f) * np.cos(alpha_f) - np.cos(alpha_i)), k * np.sin(tth_f) * np.cos(alpha_f),
             k * (np.sin(alpha_i) + np.sin(alpha_f)))
 
