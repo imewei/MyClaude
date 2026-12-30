@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A project install now stops when the repository root has a non-empty `AGENTS.override.md`, as a user install already did for the Codex directory: Codex reads that file instead of `AGENTS.md`.
+- Installer fixes from a review by Claude, Codex and Antigravity: an edit saved while the backup is made is no longer overwritten; a closed output pipe no longer stops a rollback; a rollback keeps an `AGENTS.md`, user or project, that a `CLAUDE.md` it left alone still imports; undoing a removal restores the file's permissions; a failed run that could not undo everything keeps a record for `rollback`; stamps use UTC, so they sort correctly when clocks change. Preflight now also reports two targets that are one file (a `CLAUDE.md` linked to `AGENTS.md`), a parent path that is not a folder, an unreadable `CLAUDE.md` during removal, a read-only file it would change, and an empty `--only`, which used to mean every tool.
+- The size budgets count the block markers. The installed mixed profile was 24,074 bytes, over the 24,000-byte limit, and the estimated Codex load was over 32 KiB; four reference links went to make room.
+- A symlinked destination blocks only when it would be written, and a dry run with blocking findings says that `--apply` will refuse.
+- The validator rejects a rule that no generated file contains, accepts only defined probes (not names in comments or prefixes of testset names) and rejects an `EVIDENCE.md` row with the wrong number of columns.
+- JX-06 describes clamping at both ends and limits `mode="fill"` to reads; JX-11 allows an intended event stop; JL-04 no longer says Enzyme has number types; U-31 has the same exemptions as SC-13; UC-04 and UA-03 allow a settings change that is itself the task.
+- The Diffrax probes run in float64, and the complex128 and `lax.cond` probes check values, not only dtype and finiteness.
 - AG-05 names herdr-core and its `hc` command, so agents do not look for the `herdr` command it replaced.
 - Precision and simplicity rules tightened in 17 project-level rules, with no new IDs. SC-05 and SC-11 name the machinery an agent must justify and require deleting what the task did not need; SC-14 moves dtype checks to public entry points; VF-04 asks for a few independent checks. JX-09 no longer says x64-off narrowing always warns: `jnp.asarray` and `jit` arguments narrow silently. JX-12 rejects epsilon floors, and JX-17 requires `precision='highest'` for an authorized float32 matrix product.
 - U-31 now allows a narrower stored output that the user has authorized, as SC-16 already did.
@@ -12,10 +19,10 @@
 - Backups moved from beside each file to `~/.config/agent-standards/backups/<stamp>/`.
 - Rollback compares bytes, leaves a file deleted since the install alone, and can be rerun after a partial rollback. A failed record write now rolls the run back.
 - An interrupt right after a file is replaced now rolls that file back too, and `rollback` refuses a backup whose bytes changed since the install (the record stores its SHA-256).
-- Replacing a file keeps its permissions (it became owner-only before), a rollback interrupted after restoring a backed-up file can be rerun, and a failed run leaves no install record.
+- Replacing a file keeps its permissions (it became owner-only before), a rollback interrupted after restoring a backed-up file can be rerun, and a failed run that undid everything leaves no install record.
 - The validator rejects an empty probe name in an `EVIDENCE.md` row, and a probe name that is only a prefix of a real one.
 - The drift check compares bytes, so a generated file with CRLF line endings is stale; `.gitattributes` keeps `generated/` at LF on checkout and the generator always writes LF.
-- MX-02 has a Julia probe for the Float64 default (status is PARTIAL until the Julia suite runs), and the JL-11 GPU probe now asserts that an unsynchronized timing is shorter than a synchronized one.
+- MX-02 has a Julia probe for the Float64 default (status PASS), and the JL-11 GPU probe now asserts that an unsynchronized timing is shorter than a synchronized one.
 - Root `make test` without `uv` runs the same checks with plain `pytest` and no longer hides a failure.
 
 - **float64, complex128 and int64 are now mandatory for scientific computation.** New SC-16 covers storage: computed results are written at 64-bit too, with no downcast, lossy filter or truncated text digits, and raw acquired data keeps its native dtype and is widened on read; U-31 says the same. New SC-13: float64, complex128 and int64 or wider, tests and reference solutions included; narrow values built only to test that a guard detects or widens them are exempt; float32, float16, bfloat16, complex64, integers below 64 bits and reduced-precision modes (TF32, autocast) are allowed only when the user explicitly authorizes them for a named component, with a float64 reference comparison and a disclosed error. The agent's own judgment does not authorize an exception. New SC-14 (set or assert dtypes where values enter a computation, assert result dtypes) and SC-15 (int64 arithmetic wraps without an error, so bound it). New user-level U-31, paired with SC-13 in the overlap table and `EQUIVALENTS`. SC-03 and NI-02 now point at SC-13.

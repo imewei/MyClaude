@@ -252,7 +252,7 @@ Removing and rolling back
   that holds nothing else, is deleted. A file that was yours keeps your content.
 - At the user level, ``--remove`` without ``--only`` also checks the OMP file.
 - The shared ``~/.config/agent-standards/AGENTS.md`` is deleted when ``~/.claude/CLAUDE.md`` no
-  longer has an ``@`` import of ``.config/agent-standards/AGENTS.md``, in any spelling. Only
+  longer has an ``@`` import of ``.config/agent-standards/AGENTS.md`` (home, relative or absolute path). Only
   that one file is checked: if you import the shared file from somewhere else, remove that
   import yourself.
 - Each ``--apply`` run that changes something prints a stamp. ``rollback <stamp>`` puts back
@@ -262,8 +262,9 @@ Removing and rolling back
   have dealt with those files, the same ``rollback`` command can be run again: it handles only
   the files it left alone.
 - If an ``--apply`` run fails partway (or you press Ctrl-C), it undoes its own changes at once
-  and prints no stamp, so there is nothing to roll back. A file you changed while it ran is
-  reported and left as it is; its earlier content is in the backups folder.
+  and there is nothing to roll back. A file you changed while it ran is reported and left as it
+  is; its earlier content is in the backups folder. If any file could not be undone, the run
+  prints a ``rollback`` command to finish once you have sorted it out.
 
 Exit codes
 ----------
@@ -278,13 +279,14 @@ For scripts that call the installer:
    * - 0
      - Done, nothing to change, or a dry run that found no errors
    * - 1
-     - Nothing written: a preflight error, an unknown rollback stamp, or a rollback that left
-       files alone
+     - Nothing written: a preflight error or an unknown rollback stamp. Or a partial rollback: it
+       undid what it could and left the reported files alone; rerun it once they are sorted out
    * - 2
      - Nothing written: a blocking finding without ``--force``, or a command line the
        installer could not parse
    * - 3
-     - A write failed or was interrupted, and the run undid its own changes
+     - A write failed or was interrupted, and the run undid its own changes, except any file it
+       reported as ``ROLLBACK PROBLEM``
 
 How the two levels combine
 --------------------------
@@ -292,8 +294,8 @@ How the two levels combine
 No tool gives user-level rules priority over project rules, so keep the two from disagreeing.
 
 - **Claude Code** loads user files and then project files; neither overrides the other.
-- **Codex** joins the global file and the project file, and reads 32,768 bytes of the result by
-  default.
+- **Codex** joins the global file and the project files. By default it reads 32,768 bytes of
+  project files, and shows a warning when all of them together with the global file are larger.
 - **Antigravity** combines every rule file it finds, with a limit of 24,000 bytes per file.
 
 The installer warns when a file would be larger than its tool's limit after the change: 24,000
@@ -305,12 +307,18 @@ Troubleshooting
 ---------------
 
 ``BLOCKING: ... AGENTS.override.md exists``
-   Codex reads ``~/.codex/AGENTS.override.md`` instead of ``AGENTS.md``, so the installed rules
+   Codex reads ``AGENTS.override.md`` instead of the ``AGENTS.md`` beside it, in ``~/.codex`` or in
+   the repository root, so the installed rules
    would be ignored. Remove or empty the override file, or pass ``--force`` to install anyway.
 
 ``BLOCKING: ... is a symlink``
    Installing would replace the link with a regular file. Edit the link's target yourself, or
    pass ``--force`` if replacing the link is what you want.
+
+``error: ... are the same file``
+   Two targets are one file on disk, most often a ``CLAUDE.md`` that links to ``AGENTS.md``.
+   Delete the link and rerun: the installer then creates a ``CLAUDE.md`` that imports
+   ``AGENTS.md``. The other cause is ``CODEX_HOME`` set to another tool's folder.
 
 ``error: ... expected one begin marker followed by one end marker``
    A marker line was deleted, duplicated or edited. Open the file, make sure there is exactly

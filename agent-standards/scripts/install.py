@@ -19,6 +19,7 @@ Codex uses $CODEX_HOME when it is set. OMP's global location is unverified, so i
 only with --include-omp or --only omp.
 """
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -55,8 +56,10 @@ def sha(data: bytes) -> str:
 
 
 def select_tools(only: str | None, include_omp: bool) -> list[str]:
-    if only:
+    if only is not None:
         names = [n.strip() for n in only.split(",") if n.strip()]
+        if not names:  # e.g. an unset shell variable: must not mean "every tool"
+            raise SystemExit(f"error: --only is empty; choose from {sorted(TOOLS)}")
         unknown = set(names) - set(TOOLS)
         if unknown:
             raise SystemExit(f"error: unknown tool(s) {sorted(unknown)}; choose from {sorted(TOOLS)}")
@@ -75,9 +78,9 @@ def destination(home: Path, rel: str) -> Path:
 
 def writable(path: Path) -> bool:
     p = path.parent
-    while not p.exists():
+    while not (p.exists() or p.is_symlink()):
         p = p.parent
-    return os.access(p, os.W_OK)
+    return p.is_dir() and os.access(p, os.W_OK)  # a file or a dangling link in the way is not a folder
 
 
 def user_targets(home: Path, tools: list[str], remove: bool = False) -> list[Target]:
@@ -94,12 +97,26 @@ def project_targets(repo: Path, profile: str | None) -> list[Target]:
                    limit=min(LIMITS.values()) if name == "AGENTS.md" else None) for name in ("AGENTS.md", "CLAUDE.md")]
 
 
+def say(*args) -> None:
+    """print, except that a closed pipe must not stop an install or a rollback halfway."""
+    try:
+        print(*args)
+    except OSError:
+        pass
+
+
+def codex_override(folder: Path) -> list[str]:
+    """Codex looks for AGENTS.override.md before AGENTS.md in its home and in every project directory."""
+    override = folder / "AGENTS.override.md"
+    if override.is_file() and override.stat().st_size:
+        return [f"{override} exists: Codex reads it INSTEAD of AGENTS.md, so the installed file would be ignored"]
+    return []
+
+
 def user_checks(home: Path, tools: list[str]) -> tuple[list[str], list[str]]:
     """Findings that only make sense for a home directory. Returns (blocking, warnings)."""
-    blocking, warnings = [], []
-    override = destination(home, "codex/AGENTS.md").parent / "AGENTS.override.md"
-    if "codex" in tools and override.is_file() and override.stat().st_size:
-        blocking.append(f"{override} exists: Codex reads it INSTEAD of AGENTS.md, so the installed file would be ignored")
+    blocking = codex_override(destination(home, "codex/AGENTS.md").parent) if "codex" in tools else []
+    warnings = []
     # Antigravity and Claude Code combine every rule file they find, so these load alongside ours.
     cumulative = [home / ".gemini/GEMINI.md", home / ".gemini/config/AGENTS.md", home / ".gemini/config/GEMINI.md",
                   *sorted((home / ".gemini/config/rules").glob("*.md")),  # Antigravity scans this flat
@@ -127,7 +144,7 @@ def created_by_installer(home: Path, dest: Path) -> bool:
 
 
 def imports_canonical(text: str) -> bool:
-    """Any spelling of the path counts (@~/..., @../..., absolute), anywhere in a line."""
+    """A home (@~/...), relative (@../...) or absolute path counts, anywhere in a line."""
     return re.search(r"@\S*" + re.escape(USER_TARGETS["agent-standards/AGENTS.md"]), text) is not None
 
 
@@ -155,9 +172,16 @@ def preflight(targets: list[Target], home: Path, remove: bool):
     """Everything that can be known before writing. Returns (plan, errors, blocking, warnings)."""
     plan, errors, blocking, warnings = [], [], [], []
     version = (ROOT / "VERSION").read_text().strip()
-    canonical = None
+    canonical, seen = None, {}
+    if remove:  # real files before links, so that a link to one of them is the target skipped below
+        targets = sorted(targets, key=lambda t: t.dest.is_symlink())
     for t in targets:
         dest = t.dest
+        if first := seen.get(os.path.realpath(dest)):  # one links to the other, or CODEX_HOME is another tool's folder
+            if not remove or first.is_symlink():  # when removing, the real file is enough, if there is one here
+                errors.append(f"{dest} and {first} are the same file (a link, or CODEX_HOME set to another tool's folder): make them separate, then rerun")
+            continue
+        seen[os.path.realpath(dest)] = dest
         if not remove:
             if not t.src.is_file():
                 errors.append(f"{t.src} is missing: run scripts/generate_templates.py")
@@ -168,10 +192,6 @@ def preflight(targets: list[Target], home: Path, remove: bool):
         if not writable(dest):
             errors.append(f"{dest} is not writable")
             continue
-        if dest.is_symlink():
-            blocking.append(f"{dest} is a symlink to {os.readlink(dest)}: installing would replace the link "
-                            "with a file (a later rollback restores the content, not the link). "
-                            "Update the link's target yourself, or rerun with --force.")
         before = current = None
         if dest.exists() or dest.is_symlink():
             if not dest.is_file():
@@ -205,17 +225,29 @@ def preflight(targets: list[Target], home: Path, remove: bool):
             if not remove and t.limit and size > t.limit:
                 warnings.append(f"{dest} would be {size:,} bytes, over the {t.limit:,}-byte limit; "
                                 "rules at the end of the file may be cut off")
+        if action != "unchanged" and before is not None and not os.access(dest, os.W_OK):
+            errors.append(f"{dest} is read-only")
+        if dest.is_symlink() and action != "unchanged":
+            blocking.append(f"{dest} is a symlink to {os.readlink(dest)}: this would replace the link "
+                            "with a file (a later rollback restores the content, not the link). "
+                            "Update the link's target yourself, or rerun with --force.")
         plan.append({"dest": dest, "action": action, "note": note, "before": before,
                      "text": None if text is None else text.encode()})
 
-    if canonical:  # kept while ~/.claude/CLAUDE.md, as this run leaves it, still imports it
+    if canonical and not errors:  # kept while ~/.claude/CLAUDE.md, as this run leaves it, still imports it
         claude = destination(home, "claude/CLAUDE.md")
         planned = next((i for i in plan if i["dest"] == claude), None)
-        left = (planned["text"] or b"") if planned else claude.read_bytes() if claude.is_file() else b""
+        try:
+            left = (planned["text"] or b"") if planned else claude.read_bytes() if claude.is_file() else b""
+        except OSError as exc:
+            return plan, [f"{claude}: {exc}"], blocking, warnings
         keep = imports_canonical(left.decode(errors="replace"))
         if keep and canonical["before"] is not None:
             warnings.append(f"{claude} still imports {canonical['dest']}; it was kept")
         gone = canonical["before"] is None
+        if canonical["dest"].is_symlink() and not keep and not gone:
+            blocking.append(f"{canonical['dest']} is a symlink to {os.readlink(canonical['dest'])}: removing it deletes the link. "
+                            "Delete it yourself, or rerun with --force.")
         plan.insert(0, {**canonical, "note": "", "action": "unchanged" if keep or gone else "remove",
                         "text": canonical["before"] if keep else None})
     return plan, errors, blocking, warnings
@@ -225,10 +257,10 @@ UMASK = os.umask(0)
 os.umask(UMASK)
 
 
-def atomic_write(dest: Path, data: bytes) -> None:
+def atomic_write(dest: Path, data: bytes, new_mode: int = 0o666 & ~UMASK) -> None:
+    """new_mode is for a file that does not exist yet; an existing one keeps its own."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    # mkstemp makes an owner-only file: keep the mode the file had, or what a plain create would give
-    mode = dest.stat().st_mode & 0o7777 if dest.is_file() else 0o666 & ~UMASK
+    mode = dest.stat().st_mode & 0o7777 if dest.is_file() else new_mode  # mkstemp's own is owner-only
     fd, tmp = tempfile.mkstemp(dir=dest.parent, prefix=f".{dest.name}.tmp-")
     try:
         with os.fdopen(fd, "wb") as f:
@@ -247,6 +279,18 @@ def as_left(dest: Path, installed_sha256: str | None) -> bool:
     if installed_sha256 is None:
         return not dest.exists() and not dest.is_symlink()
     return dest.is_file() and not dest.is_symlink() and sha(dest.read_bytes()) == installed_sha256
+
+
+def still_imported_by(dest: Path, left: list[Path]) -> Path | None:
+    """The CLAUDE.md that needs dest. left: the files this undo left alone. Entries put the imported file
+    first, so undo reaches it after the CLAUDE.md."""
+    rel = Path(USER_TARGETS["agent-standards/AGENTS.md"])
+    if dest.parts[-len(rel.parts):] != rel.parts:  # not the canonical file, so perhaps a project's
+        claude = dest.with_name("CLAUDE.md")
+        needs = dest.name == "AGENTS.md" and claude in left and claude.is_file()
+        return claude if needs and re.search(r"@(\./)?AGENTS\.md", claude.read_text(errors="replace")) else None
+    claude = dest.parents[len(rel.parts) - 1] / USER_TARGETS["claude/CLAUDE.md"]
+    return claude if claude.is_file() and imports_canonical(claude.read_text(errors="replace")) else None
 
 
 def restore(entries: list[dict], same_run: bool = False) -> list[tuple[dict, str]]:
@@ -272,61 +316,81 @@ def restore(entries: list[dict], same_run: bool = False) -> list[tuple[dict, str
                 if e.get("backup_sha256") and sha(original) != e["backup_sha256"]:  # records before this field have none
                     problems.append((e, f"backup {e['backup']} changed since the install; {dest} not restored"))
                     continue
-                atomic_write(dest, original)
-                print(f"restored   {dest}")
+                atomic_write(dest, original, Path(e["backup"]).stat().st_mode & 0o7777)
+                say(f"restored   {dest}")
             elif dest.is_file():
+                left = [Path(p["dest"]) for p, _ in problems]
+                if importer := still_imported_by(dest, left):
+                    problems.append((e, f"{importer} still imports {dest}; left as is"))
+                    continue
                 dest.unlink()
-                print(f"removed    {dest}")
+                say(f"removed    {dest}")
         except OSError as exc:
             problems.append((e, f"{dest}: {exc}"))
     return problems
 
 
+def write_record(path: Path, stamp: str, entries: list[dict]) -> None:
+    record = {"stamp": stamp, "version": (ROOT / "VERSION").read_text().strip(), "entries": entries}
+    atomic_write(path, json.dumps(record, indent=2).encode())
+
+
 def apply(plan: list[dict], home: Path) -> int:
-    now = time.time_ns()  # one reading: stamps must sort in the order they were made
-    stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now // 1_000_000_000)) + f"-{now % 1_000_000_000:09d}"
+    now = time.time_ns()  # one reading, in UTC: stamps must sort in the order they were made
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime(now // 1_000_000_000)) + f"-{now % 1_000_000_000:09d}"
     base = home / ".config/agent-standards"
     changed = [i for i in plan if i["action"] != "unchanged"]
     entries: list[dict] = []
+    record_file = base / "installs" / f"{stamp}.json"
     try:
         for item in changed:
-            dest, backup = item["dest"], None
-            now = dest.read_bytes() if dest.is_file() else None
-            if now != item["before"]:
-                raise OSError(f"{dest} changed since it was checked")
-            if now is not None:
+            dest, before, backup = item["dest"], item["before"], None
+            if before is not None:
                 backup = base / "backups" / stamp / f"{sum(1 for e in entries if e['backup']) + 1}-{dest.name}"
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(dest, backup, follow_symlinks=True)
-                if backup.read_bytes() != now:
+            # shortcut: an edit saved during the write itself is still lost; closing that needs file locks
+            if (dest.read_bytes() if dest.is_file() else None) != before:
+                raise OSError(f"{dest} changed since it was checked")
+            if backup:
+                if backup.read_bytes() != before:
                     raise OSError(f"backup of {dest} did not verify")
-                print(f"backup     {dest} -> {backup}")
+                say(f"backup     {dest} -> {backup}")
             # Recorded before the write: an interrupt between the write and the record would leave a
             # changed file that the rollback does not know about.
             entries.append({"dest": str(dest), "backup": str(backup) if backup else None,
-                            "backup_sha256": sha(now) if backup else None, "action": item["action"],
+                            "backup_sha256": None if before is None else sha(before), "action": item["action"],
                             "installed_sha256": None if item["text"] is None else sha(item["text"])})
             if item["text"] is None:
                 dest.unlink()
             else:
                 atomic_write(dest, item["text"])
-            print(f"{item['action']:<12} {dest}")
+            say(f"{item['action']:<12} {dest}")
         for e in entries:
             if not as_left(Path(e["dest"]), e["installed_sha256"]):
                 raise OSError(f"{e['dest']} did not verify after writing")
         if entries:
-            record = {"stamp": stamp, "version": (ROOT / "VERSION").read_text().strip(), "entries": entries}
-            atomic_write(base / "installs" / f"{stamp}.json", json.dumps(record, indent=2).encode())
+            write_record(record_file, stamp, entries)
     except (Exception, KeyboardInterrupt) as exc:  # noqa: BLE001 - any failure, Ctrl-C included, must roll back what was written
-        print(f"error: {exc or type(exc).__name__}\nrolling back this run's changes")
-        for _, p in restore(entries, same_run=True):
-            print("ROLLBACK PROBLEM:", p)
-        (base / "installs" / f"{stamp}.json").unlink(missing_ok=True)  # an interrupt can land just after the record is written
+        say(f"error: {exc or type(exc).__name__}\nrolling back this run's changes")
+        problems = restore(entries, same_run=True)
+        for _, p in problems:
+            say("ROLLBACK PROBLEM:", p)
+        if not problems:
+            with contextlib.suppress(OSError):
+                record_file.unlink()  # an interrupt can land just after the record is written
+        else:  # keep what is needed to finish the job later, in the order it was recorded
+            left = [e for e, _ in problems]
+            try:
+                write_record(record_file, stamp, [e for e in entries if e in left])
+                say(f"{len(problems)} file(s) not undone; sort them out and run: python scripts/install.py rollback {stamp}")
+            except OSError as err:
+                say(f"could not record them ({err}); the original files are in {base / 'backups' / stamp}")
         return 3
     if entries:
-        print(f"done; undo with: python scripts/install.py rollback {stamp}")
+        say(f"done; undo with: python scripts/install.py rollback {stamp}")
     else:
-        print("nothing to change")
+        say("nothing to change")
     return 0
 
 
@@ -338,13 +402,13 @@ def rollback(home: Path, stamp: str) -> int:
     data = json.loads(record.read_text())
     problems = restore(data["entries"])
     for _, p in problems:
-        print("ROLLBACK PROBLEM:", p)
+        say("ROLLBACK PROBLEM:", p)
     if not problems:
         record.rename(record.with_suffix(".rolled-back.json"))
         return 0
     left = [e for e, _ in problems]  # keep only these, so a retry handles just what was left alone
     atomic_write(record, json.dumps({**data, "entries": [e for e in data["entries"] if e in left]}, indent=2).encode())
-    print(f"{len(left)} file(s) left alone; sort them out and rerun: python scripts/install.py rollback {stamp}")
+    say(f"{len(left)} file(s) left alone; sort them out and rerun: python scripts/install.py rollback {stamp}")
     return 1
 
 
@@ -379,6 +443,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {repo} is not a directory")
             return 1
         targets = project_targets(repo, None if args.remove else args.profile)
+        if not args.remove:
+            blocking = codex_override(repo)
     else:
         tools = select_tools(args.only, args.include_omp or (args.remove and not args.only))
         targets = user_targets(args.home, tools, args.remove)
@@ -397,7 +463,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Preflight failed: nothing written.")
         return 1
     if not args.apply:
-        print("Dry run: nothing written. Rerun with --apply to make these changes.")
+        print("Dry run: nothing written. " + ("Resolve the blocking findings first; --apply alone will refuse."
+              if blocking or more_blocking else "Rerun with --apply to make these changes."))
         return 0
     if (blocking or more_blocking) and not args.force:
         print("Nothing written. Resolve the blocking findings, or rerun with --force.")
