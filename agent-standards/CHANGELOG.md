@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Claude settings adapter allows `git push`, `git rebase`, `git reset` and `gh release` without a prompt. Force-pushes are still denied or asked about, and a push that deletes a remote branch still asks.
+- The project profiles are 1.0 to 1.9 kB shorter, so a repository's own rules fit beside them under Antigravity's 24,000-byte limit. Reference links are only in `EVIDENCE.md`, and repeated or explanatory wording is gone. No rule or ID was removed.
 - A project install now stops when the repository root has a non-empty `AGENTS.override.md`, as a user install already did for the Codex directory: Codex reads that file instead of `AGENTS.md`.
 - Installer fixes from a review by Claude, Codex and Antigravity: an edit saved while the backup is made is no longer overwritten; a closed output pipe no longer stops a rollback; a rollback keeps an `AGENTS.md`, user or project, that a `CLAUDE.md` it left alone still imports; undoing a removal restores the file's permissions; a failed run that could not undo everything keeps a record for `rollback`; stamps use UTC, so they sort correctly when clocks change. Preflight now also reports two targets that are one file (a `CLAUDE.md` linked to `AGENTS.md`), a parent path that is not a folder, an unreadable `CLAUDE.md` during removal, a read-only file it would change, and an empty `--only`, which used to mean every tool.
 - The size budgets count the block markers. The installed mixed profile was 24,074 bytes, over the 24,000-byte limit, and the estimated Codex load was over 32 KiB; four reference links went to make room.

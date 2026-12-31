@@ -65,15 +65,19 @@ Run with `] test` from the activated environment.
 
 ## Bridging to the Python validation harness
 
-`../../numerical-prototype/scripts/convergence_study.py` and `../../numerical-prototype/scripts/limit_recovery_check.py` are language-agnostic: they call a Python callable and compare array-likes. Bridge Julia into them with a thin `juliacall` shim instead of reimplementing the scripts:
+`../../numerical-prototype/scripts/convergence_study.py` and `../../numerical-prototype/scripts/limit_recovery_check.py` are language-agnostic: they call a Python callable. The convergence study needs one number per step size; the limit check compares arrays. Bridge Julia into them with a thin `juliacall` shim instead of reimplementing the scripts:
 
 ```python
 # bridge.py - imported by convergence_study.py / limit_recovery_check.py
+import numpy as np
 from juliacall import Main as jl
 jl.seval('include("src/MyPackage.jl"); using .MyPackage')
 
-def run(dt: float):
-    return jl.MyPackage.run_prototype(dt)  # juliacall converts the Julia array to NumPy
+def run(dt: float):         # limit_recovery_check.py: an array
+    return np.asarray(jl.MyPackage.run_prototype(dt))
+
+def run_final(dt: float):   # convergence_study.py: one number, here the last value
+    return float(run(dt).ravel()[-1])
 ```
 
 No changes to the validation scripts are needed. `observable_extractor.py`'s array-to-list conversion already handles juliacall-wrapped arrays through its iterable fallback.

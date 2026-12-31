@@ -30,7 +30,8 @@ def detect_stiffness_heuristic(jacobian_fn, y0):
     real_parts = jnp.real(eigenvalues)
 
     # Stiffness ratio: spread of eigenvalues
-    ratio = jnp.abs(jnp.max(real_parts) / jnp.min(real_parts))
+    rates = jnp.abs(real_parts)
+    ratio = jnp.max(rates) / jnp.min(rates)  # inf if a mode does not decay (zero eigenvalue)
 
     if ratio > 1000:
         print(f"Highly stiff (ratio={ratio:.0f}) → Use Kvaerno5")
@@ -92,6 +93,7 @@ controller = diffrax.ConstantStepSize()
 solution = diffrax.diffeqsolve(
     term, solver, t0, t1,
     dt0=0.001,  # Fixed step
+    y0=y0,
     stepsize_controller=diffrax.ConstantStepSize(),
 )
 ```
@@ -119,9 +121,6 @@ import lineax as lx
 # Custom linear solver for Newton steps
 linear_solver = lx.LU()  # LU decomposition (default)
 
-# For large sparse systems
-linear_solver = lx.CG(rtol=1e-6, atol=1e-8)  # Conjugate gradient
-
 # For ill-conditioned systems
 linear_solver = lx.QR()  # QR decomposition
 
@@ -140,16 +139,6 @@ solver = diffrax.Kvaerno5(
 ```python
 # Automatic (default): JAX autodiff computes Jacobian
 solver = diffrax.Kvaerno5()
-
-# Provide analytical Jacobian for speed
-def vector_field(t, y, args):
-    return -args['k'] * y
-
-def jacobian(t, y, args):
-    return -args['k'] * jnp.eye(len(y))
-
-term = diffrax.ODETerm(vector_field)
-# Jacobian provided through VJP structure
 ```
 
 ## Optimistix: Root Finding & Steady States
@@ -291,13 +280,16 @@ Detect and respond to discontinuities while maintaining differentiability.
 ### Basic Event Detection
 
 ```python
+import optimistix as optx
+
 def event_fn(t, y, args, **kwargs):
     """Return 0 when event occurs (e.g., stress exceeds yield)."""
     yield_stress = args['yield_stress']
     current_stress = y[0]
     return current_stress - yield_stress  # Zero crossing = event
 
-event = diffrax.Event(event_fn)
+# Without a root finder the solve stops at the end of the step, after the event
+event = diffrax.Event(event_fn, optx.Newton(1e-8, 1e-8))
 
 solution = diffrax.diffeqsolve(
     term, solver, t0, t1, dt0, y0,
@@ -321,11 +313,14 @@ def solve_with_yield(vector_field, y0, args):
     # Solve until yield
     term = diffrax.ODETerm(vector_field)
     solver = diffrax.Tsit5()
+    # Fixed steps of 0.01 up to t = 100 would exceed the default max_steps (4096)
+    controller = diffrax.PIDController(rtol=1e-6, atol=1e-8)
 
     sol = diffrax.diffeqsolve(
         term, solver, 0.0, 100.0, 0.01, y0,
         args=args,
-        event=diffrax.Event(event_fn),
+        event=diffrax.Event(event_fn, optx.Newton(1e-8, 1e-8)),
+        stepsize_controller=controller,
     )
 
     if sol.event_mask:
@@ -337,6 +332,7 @@ def solve_with_yield(vector_field, y0, args):
         sol2 = diffrax.diffeqsolve(
             term, solver, sol.ts[-1], 100.0, 0.01, y_post_yield,
             args=args,
+            stepsize_controller=controller,
         )
 
         return sol, sol2

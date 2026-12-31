@@ -135,12 +135,12 @@ Stratonovich (physics convention):
 # Convert to Itō: dy = [f(t,y) + 0.5 * g(t,y) * g'(t,y)] dt + g(t,y) dW
 
 def stratonovich_to_ito(drift_strat, diffusion, y):
-    """Convert Stratonovich drift to Itō drift."""
+    """Convert Stratonovich drift to Itō drift (diagonal noise: `diffusion` returns the vector g)."""
     # Noise-induced drift correction
     g = diffusion(0.0, y, None)
     # dg/dy (Jacobian of diffusion)
     dg_dy = jax.jacobian(lambda y: diffusion(0.0, y, None))(y)
-    correction = 0.5 * jnp.sum(g[:, None] * dg_dy, axis=0)
+    correction = 0.5 * g * jnp.diag(dg_dy)  # one Brownian motion shared by all components: 0.5 * dg_dy @ g
     return drift_strat(0.0, y, None) + correction
 
 # Or use Diffrax's Stratonovich solver
@@ -171,7 +171,7 @@ terms = diffrax.MultiTerm(
 
 solution = diffrax.diffeqsolve(
     terms, diffrax.Euler(),
-    t0=0.0, t1=100.0, dt0=0.01,
+    t0=0.0, t1=10.0, dt0=0.01,  # `brownian` must cover [t0, t1]
     y0=initial_positions,
     args={'k': 1.0, 'gamma': 1.0, 'kT': 1.0},
 )
@@ -285,12 +285,11 @@ class ThixotropicModel(eqx.Module):
         yield_stress = args['tau_y0'] * structure
 
         # Stress evolution
-        if stress < yield_stress:
-            # Below yield: elastic
-            d_stress = args['G'] * shear_rate
-        else:
-            # Above yield: viscoplastic
-            d_stress = (args['eta'] * shear_rate - (stress - yield_stress)) / args['lambda']
+        d_stress = jnp.where(  # a Python `if` cannot test a traced value
+            stress < yield_stress,
+            args['G'] * shear_rate,  # Below yield: elastic
+            (args['eta'] * shear_rate - (stress - yield_stress)) / args['lambda'],  # Above yield: viscoplastic
+        )
 
         # Structure evolution: breakdown under shear, rebuild at rest
         d_structure = args['k_b'] * (1 - structure) - args['k_d'] * structure * shear_rate
@@ -321,29 +320,17 @@ def colloidal_diffusion(t, positions, args):
     kT = args['kT']
     gamma = args['gamma']
     D = kT / gamma  # Einstein relation
-    return jnp.sqrt(2 * D) * jnp.ones_like(positions)
+    return lx.DiagonalLinearOperator(jnp.sqrt(2 * D) * jnp.ones_like(positions))
 
 def compute_pairwise_forces(positions, args):
     """Compute forces from pairwise potential."""
-    n = positions.shape[0]
-
-    def force_on_i(i):
-        def pair_force(j):
-            r = positions[i] - positions[j]
-            dist = jnp.linalg.norm(r) + 1e-10
-            # Lennard-Jones derivative
-            f_mag = 24 * args['epsilon'] * (
-                2 * (args['sigma'] / dist) ** 12 -
-                (args['sigma'] / dist) ** 6
-            ) / dist
-            return f_mag * r / dist
-
-        # Sum over all j ≠ i
-        forces = jax.vmap(pair_force)(jnp.arange(n))
-        mask = jnp.arange(n) != i
-        return jnp.sum(jnp.where(mask[:, None], forces, 0), axis=0)
-
-    return jax.vmap(force_on_i)(jnp.arange(n))
+    r = positions[:, None] - positions[None]
+    off_diagonal = ~jnp.eye(positions.shape[0], dtype=bool)
+    r2 = jnp.where(off_diagonal, jnp.sum(r ** 2, axis=-1), 1.0)  # masked before the division: keeps gradients finite
+    s6 = (args['sigma'] ** 2 / r2) ** 3
+    # Lennard-Jones derivative
+    f = jnp.where(off_diagonal, 24 * args['epsilon'] * (2 * s6 ** 2 - s6) / r2, 0.0)
+    return jnp.sum(f[..., None] * r, axis=1)
 ```
 
 ## Continuous-Discrete Hybrids
@@ -408,7 +395,7 @@ def reproducible_simulation(seed, params):
     # 2. VirtualBrownianTree for reproducible Brownian path
     brownian = diffrax.VirtualBrownianTree(
         t0=0.0, t1=params['t_final'],
-        tol=1e-3,
+        tol=5e-5,  # below dtmin: steps shorter than tol see too little noise
         shape=params['state_shape'],
         key=key,
     )
@@ -418,6 +405,7 @@ def reproducible_simulation(seed, params):
     controller = diffrax.PIDController(
         rtol=params['rtol'],
         atol=params['atol'],
+        dtmin=1e-4,
     )
 
     # 4. Explicit saveat for output times
@@ -436,6 +424,7 @@ def reproducible_simulation(seed, params):
         args=params['args'],
         stepsize_controller=controller,
         saveat=saveat,
+        max_steps=1_000_000,  # the default 4096 is too few here
     )
 
     return solution

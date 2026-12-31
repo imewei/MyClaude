@@ -99,7 +99,7 @@ end
 R_loc = local_order_param(theta_history, 5)
 fig = Figure(size=(800, 400))
 ax = Axis(fig[1,1]; xlabel="Time", ylabel="Oscillator index")
-heatmap!(ax, R_loc; colormap=:viridis, colorrange=(0, 1))
+heatmap!(ax, permutedims(R_loc); colormap=:viridis, colorrange=(0, 1))
 Colorbar(fig[1,2]; colormap=:viridis, label="R_local")
 save("chimera_spacetime.png", fig)
 ```
@@ -116,10 +116,12 @@ def detect_chimera(R_local_snapshot, prominence=0.3, bins=30):
     The histogram range is fixed to [0, 1] (R_local is bounded); with the data
     range instead, a narrow unimodal sample is stretched over all bins and noise
     peaks appear. Peak counting is sample-size dependent: on synthetic data
-    (600 oscillators, 200 seeds) a two-lobe sample was flagged 200/200, a narrow
-    unimodal one 0/200 and a wide unimodal one (mean 0.6, sd 0.15) 16/200.
+    (600 oscillators, 200 seeds) a two-lobe sample was flagged 200/200, also with
+    the coherent lobe at R = 1, a synchronous or narrow unimodal one 0/200 and a
+    wide unimodal one (mean 0.6, sd 0.15) 7/200.
     """
     hist, _ = np.histogram(R_local_snapshot, bins=bins, range=(0.0, 1.0))
+    hist = np.pad(np.sqrt(hist), 1)  # pad: find_peaks ignores edge bins (R = 1); sqrt: keeps the broad lobe visible
     peaks, _ = find_peaks(hist, prominence=prominence * hist.max())
     return len(peaks) >= 2  # bimodal => chimera candidate only; check persistence and spatial domains
 ```

@@ -8,19 +8,20 @@ installed version before relying on it.
 Overdamped FP in 2D: `∂ₜ P = -∇·(μF P) + D ∇²P` with a scalar drift `F = -∇U`.
 
 ```python
-# illustrative, not run
 from pde import PDE, ScalarField, CartesianGrid
 
-grid = CartesianGrid([[-5, 5], [-5, 5]], [128, 128], periodic=False)
+# Explicit steps need dt < dx / max|F|. The cubic drift is 120 at x = 5 and gives NaN there; at 2.5 it is 13.
+grid = CartesianGrid([[-2.5, 2.5], [-2.5, 2.5]], [64, 64], periodic=False)
 P0   = ScalarField.from_expression(grid, "exp(-(x**2+y**2)/0.2) / (0.2*pi)")  # initial delta-ish
 
 # U(x,y) = -x^2/2 + x^4/4 + y^2/2  (double well in x, harmonic in y)
 # F = -grad U = (x - x^3, -y); FP = -div(F*P) + D*lap(P)
 eq = PDE(
     {"P": "-d_dx((x - x**3) * P) + d_dy(y * P) + 0.1 * laplace(P)"},
-    bc=[{"value": 0}, {"value": 0}],   # Dirichlet=0 on all sides
+    bc={"value": 0},   # Dirichlet=0 on all sides
 )
-result = eq.solve(P0, t_range=5.0, dt=1e-3, tracker=["progress"])
+result = eq.solve(P0, t_range=5.0, dt=1e-3, tracker=None)
+assert abs(result.integral - 1) < 1e-3   # almost no probability reaches the absorbing walls
 ```
 
 `py-pde` exposes `d_dx`, `d_dy`, `laplace`, `divergence`, `gradient` as operator shorthand. For non-Cartesian geometries use `PolarGrid`, `CylindricalSymGrid`, `SphericalSymGrid`. See `numerical-methods-implementation` for the full `py-pde` interface.

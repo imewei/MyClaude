@@ -97,7 +97,7 @@ result = classifier("This movie was fantastic!")
 tokenizer = AutoTokenizer.from_pretrained("distilbert-base-uncased")
 model = AutoModelForSequenceClassification.from_pretrained("distilbert-base-uncased", num_labels=2)
 
-dataset = load_dataset("imdb")
+dataset = load_dataset("stanfordnlp/imdb")
 
 def tokenize_fn(examples):
     return tokenizer(examples["text"], padding="max_length", truncation=True, max_length=512)

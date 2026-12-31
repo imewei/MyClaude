@@ -41,6 +41,9 @@ y_class = predict_mode(mach, X_test)   # Hard classification
 ```julia
 using MLJ
 
+RandomForestClassifier = @load RandomForestClassifier pkg=DecisionTree
+PCA = @load PCA pkg=MultivariateStats
+
 # Standardize -> PCA -> Classifier
 pipe = Standardizer() |> PCA(maxoutdim=10) |> RandomForestClassifier(n_trees=200)
 
@@ -49,33 +52,29 @@ fit!(mach)
 y_pred = predict(mach, X_test)
 ```
 
-### Learning Networks with `@from_network`
+### Learning Networks
+
+Current MLJ (0.24) no longer defines `@from_network`. Export a network by giving a composite type a `prefit` method:
 
 ```julia
 using MLJ
+import MLJ.MLJBase
 
-# Define a reusable composite model
-Xs = source()
-ys = source()
+mutable struct PCAForest <: ProbabilisticNetworkComposite
+    pca
+    classifier
+end
 
-# Preprocessing
-stand = machine(Standardizer(), Xs)
-X_stand = transform(stand, Xs)
+function MLJBase.prefit(composite::PCAForest, verbosity, X, y)
+    Xs, ys = source(X), source(y)
+    X_stand = transform(machine(Standardizer(), Xs), Xs)
+    X_pca = transform(machine(:pca, X_stand), X_stand)      # a Symbol names the field, so it stays tunable
+    y_hat = predict(machine(:classifier, X_pca, ys), X_pca)
+    return (; predict = y_hat)
+end
 
-# Feature selection
-pca = machine(PCA(maxoutdim=15), X_stand)
-X_pca = transform(pca, X_stand)
-
-# Model
-clf = machine(RandomForestClassifier(), X_pca, ys)
-y_hat = predict(clf, X_pca)
-
-# Export as reusable model type
-@from_network mach = PCAForest(
-    standardizer = stand,
-    pca = pca,
-    classifier = clf
-) <= y_hat
+model = PCAForest(PCA(maxoutdim=15), RandomForestClassifier())
+mach = machine(model, X, y)
 ```
 
 ## Hyperparameter Tuning
@@ -232,7 +231,8 @@ for params in all_params
 end
 
 # Load or produce (caching)
-data, file = produce_or_load(params, datadir("sims")) do params
+# Use another folder than the loop above: the file names are equal, and an existing file is returned as is
+data, file = produce_or_load(params, datadir("cache")) do params
     result = expensive_computation(params)
     return Dict("result" => result, "params" => params)
 end
@@ -241,7 +241,7 @@ end
 ## DataFrames Integration
 
 ```julia
-using DrWatson, DataFrames
+using DrWatson, DataFrames, CSV
 
 # Collect all results into a DataFrame
 df = collect_results(datadir("sims"))

@@ -1,14 +1,14 @@
 ---
 name: docs
 description: Use when asked to generate an API reference page, README or Sphinx docs for a module, a pasted snippet or a whole project, to update docs after code changes, or to sync CLAUDE.md with recent commits. Actions are generate (default), update and sync.
-argument-hint: "<action> [--api] [--readme] [--sphinx] [--full]"
+argument-hint: "<action> [--api] [--readme] [--sphinx] [--full] [--force] [--summary] [--dry-run]"
 allowed-tools: [Bash, Edit, Read, Write, Task]
 ---
 
 # Documentation Management
 
 Routes to `documentation-expert`; also engage `software-architect` when `--full` is passed or more than 50 files are in
-scope.
+scope. That agent has no Bash: run the git, make and Sphinx commands of the action in this session and pass it their output.
 
 $ARGUMENTS
 

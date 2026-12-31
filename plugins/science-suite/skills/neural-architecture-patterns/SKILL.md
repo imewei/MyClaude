@@ -138,7 +138,3 @@ output = attention_weights @ V
 - [ ] Attention if long-range dependencies needed
 - [ ] Considered pretrained models
 - [ ] Balanced depth/width for task complexity
-
----
-
-**Version**: 1.0.5

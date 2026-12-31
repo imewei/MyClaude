@@ -11,24 +11,24 @@ This reference covers HMC/NUTS internals, mass matrix tuning, divergence diagnos
 HMC simulates Hamiltonian dynamics using the leapfrog (Störmer-Verlet) integrator:
 
 ```python
-def leapfrog_step(q, p, grad_log_prob, step_size):
+def leapfrog_step(q, p, grad_log_prob, step_size, inverse_mass_matrix):
     """Single leapfrog step."""
     # Half-step momentum
     p = p + 0.5 * step_size * grad_log_prob(q)
 
     # Full-step position
-    q = q + step_size * p
+    q = q + step_size * (inverse_mass_matrix @ p)
 
     # Half-step momentum
     p = p + 0.5 * step_size * grad_log_prob(q)
 
     return q, p
 
-def hmc_trajectory(q0, p0, grad_log_prob, step_size, num_steps):
+def hmc_trajectory(q0, p0, grad_log_prob, step_size, num_steps, inverse_mass_matrix):
     """Complete HMC trajectory."""
     q, p = q0, p0
     for _ in range(num_steps):
-        q, p = leapfrog_step(q, p, grad_log_prob, step_size)
+        q, p = leapfrog_step(q, p, grad_log_prob, step_size, inverse_mass_matrix)
     return q, p
 ```
 
@@ -88,11 +88,12 @@ def estimate_mass_matrix(samples, method='diagonal'):
         # Better for correlated posteriors
         return jnp.cov(samples.T)
     elif method == 'regularized':
-        # Shrinkage estimator for stability
+        # Shrinkage estimator for stability (OAS: independent of the units of the samples)
         n, p = samples.shape
         S = jnp.cov(samples.T)
         trace_S = jnp.trace(S) / p
-        shrinkage = min(1.0, (1 - 2/p) / jnp.sum((S - trace_S * jnp.eye(p))**2))
+        shrinkage = jnp.minimum(1.0, ((1 - 2/p) * jnp.sum(S**2) + jnp.trace(S)**2)
+                                / ((n + 1 - 2/p) * jnp.sum((S - trace_S * jnp.eye(p))**2)))
         return shrinkage * trace_S * jnp.eye(p) + (1 - shrinkage) * S
 ```
 
@@ -117,7 +118,7 @@ warmup = blackjax.window_adaptation(
 
 # Inspect adapted parameters
 print(f"Step size: {params['step_size']}")
-print(f"Mass matrix diag: {jnp.diag(params['inverse_mass_matrix'])}")
+print(f"Mass matrix diag: {params['inverse_mass_matrix']}")
 ```
 
 ## Diagnosing Divergences
@@ -190,7 +191,8 @@ def centered_model(data):
     mu = numpyro.sample('mu', dist.Normal(0, 10))
     sigma = numpyro.sample('sigma', dist.HalfNormal(1))
     with numpyro.plate('data', len(data)):
-        y = numpyro.sample('y', dist.Normal(mu, sigma), obs=data)
+        y = numpyro.sample('y', dist.Normal(mu, sigma))
+        numpyro.sample('obs', dist.Normal(y, 0.1), obs=data)
 
 # NON-CENTERED (better):
 # z_i ~ N(0, 1)  # Standard normal
@@ -337,46 +339,37 @@ def bayesian_ode_model(observations, ts):
 
 ## Soft Matter Applications
 
-### Neighbor Lists for Pairwise Interactions
+### Pairwise Interactions
 
 ```python
 def compute_pairwise_energy(positions, box_size, cutoff, epsilon, sigma):
-    """Lennard-Jones energy with neighbor lists."""
-    n_particles = positions.shape[0]
+    """Lennard-Jones energy over all pairs, O(N^2); use JAX-MD neighbor lists for large N."""
+    i, j = jnp.triu_indices(positions.shape[0], k=1)  # each pair once: a zero distance would spoil the gradient
+    delta = positions[i] - positions[j]
+    delta = delta - box_size * jnp.round(delta / box_size)  # PBC
+    r2 = jnp.sum(delta ** 2, axis=-1)
+    r6 = (sigma ** 2 / r2) ** 3
+    return jnp.sum(jnp.where(r2 < cutoff ** 2, 4 * epsilon * (r6 ** 2 - r6), 0.0))
 
-    # Compute all pairwise distances (with PBC)
-    def pairwise_distance(pos_i, pos_j):
-        delta = pos_i - pos_j
-        delta = delta - box_size * jnp.round(delta / box_size)  # PBC
-        return jnp.sqrt(jnp.sum(delta ** 2))
+def soft_matter_log_prob(params, observed_positions, box_size, log_partition):
+    """Log-prob for soft matter system.
 
-    # Vectorize over all pairs
-    distances = jax.vmap(lambda i: jax.vmap(lambda j: pairwise_distance(positions[i], positions[j]))(jnp.arange(n_particles)))(jnp.arange(n_particles))
-
-    # Mask diagonal and beyond cutoff
-    mask = (distances > 0) & (distances < cutoff)
-
-    # LJ potential
-    r6 = (sigma / distances) ** 6
-    energy = 4 * epsilon * (r6 ** 2 - r6)
-    energy = jnp.where(mask, energy, 0.0)
-
-    return 0.5 * jnp.sum(energy)  # Factor of 0.5 for double-counting
-
-def soft_matter_log_prob(params, observed_positions, box_size):
-    """Log-prob for soft matter system."""
+    log_partition(epsilon, sigma) returns ln Z at this N and box size, e.g. from thermodynamic integration.
+    Z depends on the inferred parameters: without it, the result is not the Boltzmann posterior.
+    """
     epsilon = params['epsilon']
     sigma = params['sigma']
 
-    # Prior
+    # Log-normal priors; the last two terms are the Jacobian from ln(x) to x
     log_prior = (
         jax.scipy.stats.norm.logpdf(jnp.log(epsilon), 0, 1) +
-        jax.scipy.stats.norm.logpdf(jnp.log(sigma), 0, 0.5)
+        jax.scipy.stats.norm.logpdf(jnp.log(sigma), 0, 0.5) -
+        jnp.log(epsilon) - jnp.log(sigma)
     )
 
     # Likelihood: Boltzmann distribution
     energy = compute_pairwise_energy(observed_positions, box_size, 2.5 * sigma, epsilon, sigma)
-    log_lik = -energy  # At T=1
+    log_lik = -energy - log_partition(epsilon, sigma)  # At T=1
 
     return log_prior + log_lik
 ```
@@ -389,11 +382,12 @@ def parallel_walkers(log_prob_fn, initial_walkers, n_steps, rng_key):
 
     @jax.pmap
     def run_walker(init_pos, key):
+        warmup_key, sample_key = jax.random.split(key)
         warmup = blackjax.window_adaptation(blackjax.nuts, log_prob_fn)
-        (state, params), _ = warmup.run(key, init_pos, num_steps=100)
+        (state, params), _ = warmup.run(warmup_key, init_pos, num_steps=100)
 
         kernel = blackjax.nuts(log_prob_fn, **params).step
-        keys = jax.random.split(key, n_steps)
+        keys = jax.random.split(sample_key, n_steps)
 
         def step(state, key):
             state, info = kernel(key, state)

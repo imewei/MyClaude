@@ -1,5 +1,57 @@
 # Changelog
 
+## v4.2.1 (2026-12-30)
+The version is bumped because 4.2.0 was already installed from `main`: `claude plugin update` compares versions and would have skipped these fixes.
+
+### All suites: integrity
+- `app-developer`, `automation-engineer` and `python-pro` no longer declare `isolation: worktree`. Their copy branched from the default branch, so on a feature branch they saw neither its commits nor uncommitted work, and no workflow brought their edits back.
+- About 90 bundled reference files, scripts and templates in seven skills (`numpyro-core-mastery`, `jax-physics-applications`, `jax-core-programming`, `neural-network-mathematics`, `training-diagnostics`, `jax-optimization-pro`, `research-quality-assessment`) are now linked from their `SKILL.md`; before, nothing led Claude to them. `make validate` fails when a reference file cannot be reached.
+- Documentation checked against the code: skill counts, agent hand-offs, manifest and command fields, and validator flags corrected.
+- Removed 38 stale `Version: 1.0.x` footers. Two skill descriptions are corrected (Julia reinforcement learning and neural architectures); the rest are unchanged. After the routing-tree and hand-off edits, all 89 trigger evals passed in one run each.
+
+### dev-suite
+- `/git-branch` runs in the current session. `clean` and `rollback` preview and then ask; before, a dry run was the default and the only way past it was `--yes`, which skips the question. `clean --base` can delete a branch merged into that base, and `finish` removes a worktree before its branch.
+- `/fix-commit-errors` turns a PR number or commit SHA into a run ID, which is all its engine accepts, and stops when no commit is found instead of listing failures from every branch. PR reviews read files at the head commit, not by branch name.
+- The `SessionEnd` progress file no longer makes a clean repository look dirty.
+- `jev-skill-router`: the calibration set no longer expects the removed `herdr-tui-*` skills, and was measured again: 62 of 70 requests as labelled, none sent to a wrong skill, one sent to a skill it did not need.
+- The REST and SQL examples mark HTTP and SQL text as such instead of as Python.
+- Three examples fixed: the GraphQL cost limit let `first: $n` and `last` requests of any size through, the exactly-once consumer updated a `revenue` table that had no row, and a failure in the shadow system could fail the live request.
+
+### research-suite
+- The review check reads Word headings; a complete `.docx` review was reported as missing its summary and recommendation. It also ignores projects that sit inside a folder named `reviews`.
+- With several research-spark projects in one workspace, completed tasks are no longer logged to the first one.
+- `/paper-implement` and `/replicate` say what to do when a named suite is not installed, and `research-spark` says how to resolve `${CLAUDE_PLUGIN_ROOT}` in sub-skill commands.
+- The mass-conservation test example indexed the stacked trajectory wrongly, and the Julia bridge returned an array where the convergence study needs one number.
+
+### science-suite
+- The NaN/Inf check no longer fires on prose such as "NaN/Inf check", and no longer skips result lines that contain "find" or "FD". It still catches a metric in running text, such as "loss nan, lr 1e-3" or "Loss is nan, stopping training".
+- Prompt hints ignore `.md` file names and "pay attention to".
+- Fixed reused random keys in three examples; `numpyro_example.py` now recovers its true parameters (sigma 0.49 for 0.5; before 0.00, with 362 divergences).
+- `vqe_hydrogen.py` compares with the ground state of its own Hamiltonian; it used a value for real H2, so a converged run reported a 0.4 Ha error. `md_lennard_jones.py` finds the first g(r) peak (1.09; before, its search window ended at 0.985).
+- Hand-offs corrected: CUDA to `simulation-expert`, PINNs to `pinn-engineer`, symbolic math to `python-pro`, normalizing flows to `neural-network-master`, Julia profiling to `julia-implementer`, XPCS data in `/analyze-data` to `correlation-experimental-data`.
+- `/run-experiment` explains `--seed` and `--trials`. The NumPyro example index lists only files that exist, and an unfilled template was removed.
+- `jax_md_advanced.md` is rewritten: half of its examples failed, some calling functions or arguments that do not exist. The Stillinger-Weber potential had the wrong cutoff, and the DPD forces did not conserve momentum. Every block now runs, and silicon gives the expected -4.3366 eV per atom. The JAX-MD parts of three other files are corrected too.
+- `pinn_heat_equation.py` compiles its training step: 1 to 3 minutes on a CPU, before about an hour.
+- NumPyro examples: `hsgp.py` converges (R-hat 1.01, 4 chains, no divergences; before 2.3). It had lost a square root, its Bessel terms gave wrong gradients at short length scales, and the sampler now uses a non-centred day-of-year effect and a dense mass matrix. `gaussian_shells.py` needs `jaxns<3`, not an old JAX, `prodlda.py` runs with current NumPyro, and `cvae.py`, which held only a description, is removed.
+- Replaced calls that do not exist or were removed: `jax.partial`, `sympy.stats.cumulant`, `az.waic`, `az.plot_kde`, and `feature_names` in the PySINDy constructor.
+- Examples that ran but gave wrong results: the bidirectional LSTM dropped most of what its backward pass had read, the JAX-MD quick reference had the force sign reversed, and the Wiener-Khinchin example was off by the sampling rate. Continuous-action PPO and DDPG now clamp actions, the Stillinger-Weber energy works under `jit`, and H-AdResS uses the nearest periodic image.
+- `point-processes` names Julia packages that exist: `PointProcesses.jl` can be installed but has no Hawkes process, and `MultivariateHawkesProcesses.jl` was never registered (`NetworkHawkesProcesses.jl` is). It no longer promises EM kernel estimation. The JAX-CFD convergence check says to reduce the time step with the grid.
+- `jax-md` 0.2.29 needs `jax<0.11`. The JAX-MD references say so and give an install line for JAX 0.12.1, on which every block was run.
+- The `py-pde` Fokker-Planck example gave NaN; its box and time step now fit the drift, and probability is conserved.
+- Python and Julia code blocks in the skills were run against current packages, and the errors found are fixed. Excerpts, and blocks that need a service, credentials or your data, were not run in full:
+  - Rewritten: `jax_cfd_advanced.md` and the JAX-CFD section of `api_reference.md`, `orbax_checkpointing.md` (exact resume tested), the Hawkes process fit (`tick` no longer works on current Python; the Bayesian version also sampled one name twice and could not run), and the Julia reinforcement-learning agents (DQN and PPO in Lux; `ReinforcementLearning.jl` 0.11 dropped the old ones).
+  - Julia calls corrected: piecewise-deterministic processes, Lux recurrent layers, learning-rate schedules, MLJ learning networks, Genie JSON requests, polynomial chaos, and equilibrium networks.
+  - Python calls corrected in the Optax, Flax NNX, JAX transformation, Diffrax, NumPyro, ArviZ, LangChain, SageMaker, Albumentations and fairchem examples. The JAX-Julia examples no longer unroll long loops inside `jit`.
+- Every Python and Julia example block was then read line by line. Examples that ran but gave wrong results are corrected, and most were checked against exact values or a second library:
+  - Bayesian: swapped negative-binomial and zero-inflated Poisson arguments, `LocScaleReparam` that did not decenter, posterior predictive samples that were the observed data, a custom distribution without its normalisation, and a mixed HMC/Gibbs sampler that ignored the discrete state (also in `blackjax-custom-sampler.py`).
+  - Neural networks: backpropagation gradients scaled by the output size over the batch size, the convolution kernel gradient, FFT convolution that wrapped around, power iteration that did one step, and a dead-neuron count (also in `analyze_activations.py`) that flagged healthy ReLU layers.
+  - JAX: parameter freezing that did not freeze, layer checkpointing that saved no memory, event times, the Stratonovich correction, implicit differentiation of a fixed point, and NaN gradients in the Lennard-Jones examples. The QAOA and quantum-classifier examples are rewritten in plain JAX; QAOA minimised the cut.
+  - Statistical physics and data: the structure-factor normalisation and grid, the correlation bootstrap, the DLS fit start value, the chimera detector, and per-chunk data cleaning.
+  - Julia: `@distributed` loops that returned before the work was done, shadow prices, SymbolicRegression output, Zarr/YAXArrays calls, and layers without parameters in gradient code.
+
+### agent-standards
+- The Claude settings adapter allows `git push`, `git rebase`, `git reset` and `gh release` without a prompt; force-pushes and remote branch deletion still ask or are denied. The project profiles are 1.0 to 1.9 kB shorter, with every rule kept.
+
 ## v4.2.0 (2026-12-29)
 ### dev-suite: herdr-tui-* skills removed
 - Breaking: removed `herdr-tui-plan`, `herdr-tui-build` and `herdr-tui-review` (dev-suite: 21 → 18 registered skills). No herdr skill runs under the Herdr TUI (`HERDR_ENV=1`) any more; `herdr-plan`, `herdr-build` and `herdr-review` work in the Herdr GUI and still refuse to start under the TUI.
@@ -7,6 +59,12 @@
 
 ### Development
 - `uv.lock` refreshed: anyio 4.17.0, coverage 7.18.1, imagesize 2.0.2, numpy 2.6.0 and types-pyyaml 6.0.12.20261229.
+- Each suite has an icon (`.claude-plugin/icon.png`).
+- `make validate` runs `claude plugin validate --strict` on every plugin, not only on the marketplace, so a malformed agent file now fails it.
+- The documentation checker reports only real TODO markers (`TODO:` and `TODO(name)`).
+
+### agent-standards
+- New coding-behavior rules, tighter precision rules and installer fixes; see `agent-standards/CHANGELOG.md`.
 
 ## v4.1.8 (2026-12-25)
 ### research-suite: `daily-research-journal`

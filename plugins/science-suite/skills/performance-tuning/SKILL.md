@@ -23,7 +23,7 @@ Profiling and optimizing Julia code for maximum performance.
 using BenchmarkTools, ProfileView
 
 # Benchmark
-@benchmark my_function(args)
+@benchmark my_function($args)  # $: without it the global lookup is timed too
 
 # Profile (flame graph)
 @profview my_function(large_input)
@@ -65,7 +65,3 @@ using BenchmarkTools, ProfileView
 - [ ] Allocations minimized
 - [ ] @inbounds used in safe loops
 - [ ] Benchmarked improvements
-
----
-
-**Version**: 1.0.5

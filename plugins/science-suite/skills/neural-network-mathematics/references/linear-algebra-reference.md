@@ -86,7 +86,7 @@ Only exists if A is square and non-singular (det(A) ≠ 0)
 
 **Neural Network Context:**
 ```python
-# Solving normal equations: Wᵀ(Wx - y) = 0
+# Solving normal equations: Xᵀ(XW - y) = 0
 # → W = (XᵀX)⁻¹Xᵀy
 
 # Pseudo-inverse for non-square matrices
@@ -289,22 +289,18 @@ def estimate_max_lr(model, loss_fn, data, tolerance=1e-6):
 
     Max LR ≈ 2 / λ_max(Hessian)
     """
-    # Compute gradient
+    params = list(model.parameters())
     loss = loss_fn(model(data))
-    grads = torch.autograd.grad(loss, model.parameters(), create_graph=True)
+    grads = torch.autograd.grad(loss, params, create_graph=True)
 
-    # Random vector for power iteration
-    v = [torch.randn_like(p) for p in model.parameters()]
-
-    # Hessian-vector product: Hv
-    grad_v = sum((g * v_i).sum() for g, v_i in zip(grads, v))
-    Hv = torch.autograd.grad(grad_v, model.parameters())
-
-    # Rayleigh quotient: vᵀHv / vᵀv
-    numerator = sum((hv * v_i).sum() for hv, v_i in zip(Hv, v))
-    denominator = sum((v_i ** 2).sum() for v_i in v)
-
-    lambda_max = (numerator / denominator).item()
+    # Power iteration: converges to the eigenvalue of largest magnitude
+    v = [torch.randn_like(p) for p in params]
+    for _ in range(20):
+        norm = torch.sqrt(sum((v_i ** 2).sum() for v_i in v))
+        v = [v_i / norm for v_i in v]
+        Hv = torch.autograd.grad(grads, params, grad_outputs=v, retain_graph=True)  # Hessian-vector product
+        lambda_max = sum((hv * v_i).sum() for hv, v_i in zip(Hv, v)).item()  # vᵀHv with |v| = 1
+        v = list(Hv)
 
     max_lr = 2.0 / (lambda_max + tolerance)
     return max_lr

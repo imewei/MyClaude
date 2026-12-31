@@ -41,17 +41,21 @@ def missing_sections(text: str) -> list[str]:
 
 
 def read_docx_text(path: Path) -> str:
-    """Returns the docx body text. Raises ImportError if python-docx isn't
+    """Returns the docx body text, headings marked with `# ` as in Markdown. Raises ImportError if python-docx isn't
     installed, or any other exception on a real parse failure — the caller
     handles both explicitly rather than treating a corrupt/unparsable file
     as a silent clean pass."""
     import docx  # python-docx
 
-    return "\n".join(p.text for p in docx.Document(str(path)).paragraphs)
+    return "\n".join(
+        f"# {p.text}" if (p.style.name or "").lower().startswith("heading") else p.text
+        for p in docx.Document(str(path)).paragraphs
+    )
 
 
-def check_review_file(path: Path) -> str | None:
-    if "reviews" not in path.parts or path.suffix not in (".md", ".docx"):
+def check_review_file(path: Path, root: Path) -> str | None:
+    # From the workspace folder down: a parent folder of the project may itself be called "reviews".
+    if "reviews" not in (root.name, *path.relative_to(root).parts) or path.suffix not in (".md", ".docx"):
         return None
     if not path.is_file():
         return None
@@ -118,17 +122,18 @@ def main() -> None:
 
         ctx = None
         cwd = _hook_io.get_field(payload, "cwd", default=os.getcwd())
+        root = Path(cwd).resolve()
         if file_path:
             # The path came from the tool call, not from us. Only inspect it if
             # it resolves inside the workspace; a path that escapes cwd is not a
             # review file this hook should be opening.
-            candidate = (Path(cwd) / file_path).resolve()
-            if candidate.is_relative_to(Path(cwd).resolve()):
-                ctx = check_review_file(candidate)
+            candidate = (root / file_path).resolve()
+            if candidate.is_relative_to(root):
+                ctx = check_review_file(candidate, root)
         if ctx is None:
             recent = find_recent_docx(cwd) if cwd else None
-            if recent:
-                ctx = check_review_file(recent)
+            if recent and recent.resolve().is_relative_to(root):
+                ctx = check_review_file(recent.resolve(), root)
 
         if ctx:
             result = _hook_io.wrap_context("PostToolUse", ctx)

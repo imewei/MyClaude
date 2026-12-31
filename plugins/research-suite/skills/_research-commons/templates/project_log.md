@@ -22,7 +22,7 @@ One entry per line. YAML-compatible block entries for decisions.
 - Artifact version bumps, with one-line reason
 - Decisions at named decision points (see `_state.yaml`)
 - Abandoned directions (why they were abandoned; useful when the same wall gets hit again in 6 months)
-- Every override of a pipeline invariant (e.g., "kept only 3 candidates at Stage 3, below the 5-10 default, because the notes genuinely supported no more")
+- Every override of a pipeline invariant (e.g., "stopped the Stage 4 search at the time box, below the planned source depth, because the user needed the decision this week")
 
 ## What not to log
 

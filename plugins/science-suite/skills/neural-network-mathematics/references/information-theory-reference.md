@@ -284,7 +284,7 @@ class LabelSmoothingCrossEntropy(torch.nn.Module):
         log_probs = torch.log_softmax(predictions, dim=-1)
 
         # Create smoothed targets
-        # (1-ε) on correct class, ε/(K-1) on others
+        # (1-ε) + ε/K on correct class, ε/K on others
         # Equivalent to: (1-ε) * one_hot + ε * uniform
         targets_one_hot = torch.zeros_like(predictions)
         targets_one_hot.scatter_(1, targets.unsqueeze(1), 1)

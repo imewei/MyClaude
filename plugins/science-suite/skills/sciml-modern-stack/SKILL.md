@@ -245,42 +245,44 @@ Quantify parametric uncertainty via polynomial chaos expansions and global sensi
 
 ```julia
 using UncertaintyQuantification
+using UncertaintyQuantification: mean, var
 
 # Define uncertain parameters
-p1 = RandomVariable(Uniform(0.8, 1.2), :k1)
-p2 = RandomVariable(Normal(1.0, 0.1), :k2)
+inputs = [RandomVariable(Uniform(0.8, 1.2), :k1), RandomVariable(Normal(1.0, 0.1), :k2)]
 
 # Separate two-parameter ODE (the UDE above expects the network parameter object in p, not a 2-vector)
 function lv!(du, u, p, t)
     du[1] = p[1] * u[1] - u[1] * u[2]
     du[2] = -p[2] * u[2] + u[1] * u[2]
 end
-prob_lv = ODEProblem(lv!, [1.0, 1.0], (0.0, 10.0), [1.0, 1.0])
+prob_lv = ODEProblem(lv!, [1.0, 1.5], (0.0, 5.0), [1.0, 1.0])
 
-# Model function (wraps ODE solve)
-function model_response(inputs)
-    p = [inputs[:k1], inputs[:k2]]
-    sol = solve(remake(prob_lv, p=p), Tsit5(), saveat=1.0)
-    sol.t[end] ≈ prob_lv.tspan[2] || error("ODE solve stopped early: $(sol.retcode)")  # no draw from a truncated solve
-    return sol[end][1]  # final state
+function response_vec(p)
+    sol = solve(remake(prob_lv; p), Tsit5(); reltol=1e-8, abstol=1e-8)
+    SciMLBase.successful_retcode(sol) || error("ODE solve stopped early: $(sol.retcode)")  # no draw from a truncated solve
+    return sol.u[end][1]
 end
 
-# Polynomial chaos expansion
-pce = PolynomialChaosExpansion([p1, p2], 4)  # degree 4
-sample!(pce, model_response)
+# Model: receives a DataFrame of samples and returns one output per row
+model = Model(:x_end) do df
+    [response_vec([row.k1, row.k2]) for row in eachrow(df)]
+end
+
+# Polynomial chaos expansion: Legendre for uniform inputs, Hermite for normal ones, total degree 4
+basis = PolynomialChaosBasis([LegendreBasis(), HermiteBasis()], 4)
+pce, samples = polynomialchaos(inputs, model, basis, :x_end, GaussQuadrature())
 
 # Extract statistics
 mean_val = mean(pce)
-std_val = std(pce)
+std_val = sqrt(var(pce))
 ```
 
 ### Sobol Sensitivity Indices
 
 ```julia
 using GlobalSensitivity
-
-# gsa passes a parameter vector, so wrap the model above; one uniform [low, high] range per parameter
-response_vec(p) = model_response(Dict(:k1 => p[1], :k2 => p[2]))
+# `response_vec` from above; one [low, high] range per parameter. `gsa` samples both uniformly, so k2 differs from
+# the normal input of the expansion: do not read the two results as one analysis
 sobol = gsa(response_vec, Sobol(), [[0.8, 1.2], [0.8, 1.2]]; samples = 10_000)
 
 println("S1: ", sobol.S1)   # first-order indices (main effects)
@@ -294,13 +296,13 @@ println("ST: ", sobol.ST)   # total-order indices (includes interactions)
 Implicit layers that solve for fixed points instead of stacking explicit layers. Memory-efficient (O(1) in depth) via implicit differentiation.
 
 ```julia
-using DeepEquilibriumNetworks, Lux, Random
+using DeepEquilibriumNetworks, Lux, NonlinearSolve, Random
 
-# Define the implicit layer
+# Define the implicit layer: it solves z = f(z, x), so the inner model takes both z and the input x
 model = Chain(
     Dense(2 => 32),
     DeepEquilibriumNetwork(
-        Chain(Dense(32 => 32, tanh), Dense(32 => 32)),
+        Parallel(+, Dense(32 => 32, tanh; use_bias=false), Dense(32 => 32)),
         NewtonRaphson();           # or Broyden() for Jacobian-free
         maxiters=50,
         abstol=1e-6

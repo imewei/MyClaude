@@ -89,7 +89,3 @@ jobs:
 - [ ] Coverage reporting configured
 - [ ] Documentation auto-deploys
 - [ ] CompatHelper/TagBot enabled
-
----
-
-**Version**: 1.0.5

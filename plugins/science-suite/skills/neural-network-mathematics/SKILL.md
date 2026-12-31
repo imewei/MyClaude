@@ -245,6 +245,12 @@ assert np.allclose(analytical_grad, numerical_grad, rtol=1e-4)
 
 ---
 
+## Bundled Files
+
+Open the one the task needs; paths are relative to this file.
+
+Full derivations, one file per topic: [linear algebra](references/linear-algebra-reference.md), [calculus and backpropagation](references/calculus-backpropagation-reference.md), [probability and statistics](references/probability-statistics-reference.md), [optimization theory](references/optimization-theory-reference.md), [information theory](references/information-theory-reference.md), [numerical methods](references/numerical-methods-reference.md), [architecture-specific mathematics](references/architecture-specific-math-reference.md), [advanced topics](references/advanced-topics-reference.md). Index with the contents of each: [README](references/README.md).
+
 ## Checklist
 
 - [ ] Chain rule correctly applied in backprop
@@ -255,7 +261,3 @@ assert np.allclose(analytical_grad, numerical_grad, rtol=1e-4)
 - [ ] Gradient checked numerically for custom layers
 - [ ] Eigenvalue analysis for initialization
 - [ ] Information-theoretic metrics for model analysis
-
----
-
-**Version**: 1.0.5

@@ -198,16 +198,27 @@ def test_session_roundtrip_is_namespaced(tmp_path):
 
     progress = tmp_path / ".claude" / "progress" / "dev-suite.md"
     assert progress.exists(), "progress file not written to the namespaced path"
+    status = subprocess.run(["git", "status", "--porcelain"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    assert status.stdout == "", "the progress file must not make a clean repository look dirty"
 
     start = run_hook("session_start.py", cwd=tmp_path)
     context = hook_context(start)
     assert "## Session ended: " in context, "timestamp did not survive round trip"
 
 
+def test_session_end_keeps_an_existing_gitignore(tmp_path):
+    ignore = tmp_path / ".claude" / "progress" / ".gitignore"
+    ignore.parent.mkdir(parents=True)
+    ignore.write_text("local.md\n")
+    run_hook("session_end.py", {"reason": "clear"}, cwd=tmp_path)
+    assert (ignore.parent / "dev-suite.md").exists()
+    assert ignore.read_text() == "local.md\n"
+
+
 def test_session_start_reads_payload_cwd_not_just_pwd(tmp_path):
     """Regression guard: session_start.py used to read only the PWD env var,
-    ignoring the payload's own cwd field — breaking under isolation: worktree,
-    which several dev-suite agents declare."""
+    ignoring the payload's own cwd field — breaking for an agent
+    dispatched with isolation: worktree."""
     (tmp_path / "pyproject.toml").write_text("[project]\nname = 'x'\n")
 
     # PWD points somewhere else entirely; only the payload cwd is correct.

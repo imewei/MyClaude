@@ -60,7 +60,7 @@ What is the ML / data science task?
 +-- Explore and understand data (generic EDA)?
 |   --> science-suite:data-wrangling-communication
 |
-+-- Interpret DLS/SAXS/SANS/rheology/microscopy correlation data?
++-- Interpret DLS/SAXS/SANS/rheology/microscopy correlation data (XPCS or time-resolved series: science-suite:correlation-experimental-data)?
 |   --> science-suite:data-analysis
 |
 +-- Clean, transform, or merge datasets?

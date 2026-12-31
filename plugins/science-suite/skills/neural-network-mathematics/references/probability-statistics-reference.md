@@ -170,8 +170,7 @@ W = np.random.randn(fan_out, fan_in) * std
 
 **3. Dropout as Expectation:**
 ```python
-# During training: E[dropout(x)] = x * (1-p) + 0 * p = x * (1-p)
-# During inference: scale to match expectation
+# Inverted dropout: E[x * mask / (1-p)] = x, so inference needs no scaling
 if training:
     mask = (torch.rand_like(x) > dropout_rate).to(x.dtype)
     return x * mask / (1 - dropout_rate)  # Scale up
@@ -219,18 +218,19 @@ loss = -log P(D|θ) - log P(θ)
 
 ```python
 # Conceptual: distribution over weights
-class BayesianLinear:
+class BayesianLinear(torch.nn.Module):
     def __init__(self, in_features, out_features):
+        super().__init__()
         # Weight distribution parameters
-        self.weight_mu = Parameter(torch.randn(out_features, in_features))
-        self.weight_sigma = Parameter(torch.randn(out_features, in_features))
+        self.weight_mu = torch.nn.Parameter(torch.randn(out_features, in_features))
+        self.weight_sigma = torch.nn.Parameter(torch.randn(out_features, in_features))
 
     def forward(self, x):
         # Sample weights from distribution
         epsilon = torch.randn_like(self.weight_sigma)
         weight = self.weight_mu + self.weight_sigma * epsilon
 
-        return F.linear(x, weight)
+        return torch.nn.functional.linear(x, weight)
 
 # Prediction: marginalize over weight posterior
 def predict_bayesian(model, x, num_samples=100):

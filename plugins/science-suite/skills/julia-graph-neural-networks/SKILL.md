@@ -161,6 +161,7 @@ model = GNNChain(
     GlobalPool(mean),             # Aggregate node features to graph-level
     Dense(32, 2)                  # Binary graph classification
 )
+ps, st = f64(Lux.setup(rng, model))
 ```
 
 ## Mini-Batching
@@ -174,7 +175,7 @@ graphs = [rand_graph(n, 2n; ndata=(; x=randn(Float64, 16, n))) for n in [10, 20,
 batched_g = MLUtils.batch(graphs)
 
 # Forward pass on batch (nodes are concatenated, edges re-indexed)
-y, st = apply_chain(model, batched_g, batched_g.x, ps, st)
+y, st = apply_chain(model, batched_g, batched_g.x, ps, st)   # y: (2, 3), one column per graph
 
 # Unbatch results
 individual_graphs = unbatch(batched_g)

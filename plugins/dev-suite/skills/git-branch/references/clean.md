@@ -9,7 +9,7 @@ Identify and remove branches that are already merged or have gone stale, without
 | `--base <branch>` | Base branch to compare against (default: `main`/`master`, auto-detected) |
 | `--stale <days>` | Also flag branches with no commits in the last N days |
 | `--remote` | Also clean matching remote-tracking branches |
-| `--dry-run` | Preview only, make no changes (**default**) |
+| `--dry-run` | Preview only: stop after step 3 (without it: preview, then ask) |
 | `--yes` | Skip confirmation and delete |
 | `--force-unmerged` | Force-delete branches with unmerged commits (`git branch -D`) — deliberately not named `--force`: unlike `finish`'s `--force` (skip prompts only), this one can discard commits |
 
@@ -38,11 +38,11 @@ Identify and remove branches that are already merged or have gone stale, without
 4. **Confirm:** unless `--yes`, AskUserQuestion "Delete N branches?" with options "Proceed", "Abort", "Show details".
 5. **Execute:**
    ```bash
-   git branch -d <branch>                    # local
+   git merge-base --is-ancestor <branch> <base> && git branch -D <branch>   # local, merged: `-d` checks HEAD, not --base
    # remote, if --remote: only a merged tip (or --force-unmerged), and only if it still is the previewed commit
    git ls-remote origin refs/heads/<branch>  # compare with the previewed SHA; skip the branch if it moved
    git push origin --delete <branch>
-   git branch -D <branch>                    # unmerged, if --force-unmerged
+   git branch -D <branch>                    # local, unmerged, if --force-unmerged
    ```
    Track and report any deletion failures.
 

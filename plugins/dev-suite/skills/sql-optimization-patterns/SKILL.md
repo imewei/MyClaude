@@ -62,13 +62,15 @@ SELECT * FROM users WHERE email = 'user@example.com';
 users = db.query("SELECT * FROM users LIMIT 10")
 for user in users:
     orders = db.query("SELECT * FROM orders WHERE user_id = ?", user.id)
+```
 
-# ✅ Good: JOIN or batch
+```sql
+-- ✅ Good: JOIN or batch
 SELECT u.*, o.* FROM users u
 LEFT JOIN orders o ON u.id = o.user_id
 WHERE u.id IN (1, 2, 3);
 
-# Or batch load
+-- Or batch load
 SELECT * FROM orders WHERE user_id IN (1, 2, 3, 4, 5);
 ```
 

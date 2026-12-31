@@ -107,7 +107,7 @@ using SharedArrays
 
 S = SharedArray{Float64}(1000, 1000)
 
-@distributed for i in 1:1000
+@sync @distributed for i in 1:1000   # without @sync the loop returns before the workers finish and hides their errors
     for j in 1:1000
         S[i, j] = compute(i, j)
     end
@@ -148,7 +148,7 @@ MPI.Allreduce!(local_sum, global_sum, +, comm)
 Synchronize gradients across ranks using MPI AllReduce:
 
 ```julia
-using MPI, Lux, Zygote, Optimisers
+using MPI, Lux, Zygote, Optimisers, Functors
 
 function distributed_train_step!(model, ps, st, opt_state, x_local, y_local, comm)
     nranks = MPI.Comm_size(comm)
@@ -160,7 +160,8 @@ function distributed_train_step!(model, ps, st, opt_state, x_local, y_local, com
     end
 
     # AllReduce gradients (average across ranks)
-    for g in Functors.fleaves(grads)
+    for g in Functors.fleaves(grads[1])
+        g isa AbstractArray || continue   # layers without parameters have the gradient `nothing`
         MPI.Allreduce!(g, +, comm)
         g ./= nranks
     end
@@ -222,9 +223,7 @@ addprocs(SlurmManager(32);
          exeflags="--project=@.")
 
 # PBS
-addprocs(PBSManager(16);
-         queue="batch",
-         exeflags="--project=@.")
+addprocs_pbs(16; qsub_flags=`-q batch`, exeflags="--project=@.")
 ```
 
 ## Dagger.jl Task DAGs

@@ -252,7 +252,3 @@ trigger-child:
 - [ ] Security scanning enabled
 - [ ] Secrets in masked variables
 - [ ] Image tags pinned
-
----
-
-**Version**: 1.0.5

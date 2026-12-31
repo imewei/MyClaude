@@ -101,11 +101,11 @@ Determines stability of the synchronized state of identical, diffusively coupled
 using LinearAlgebra
 
 function check_msf_stability(L, sigma, msf_func)
-    eigvals_L = eigvals(Matrix(L))
-    sort!(eigvals_L)
+    issymmetric(L) || throw(ArgumentError("undirected networks only: a directed Laplacian needs the MSF at complex alpha"))
+    eigvals_L = eigvals(Symmetric(Matrix(L)))  # real, ascending
     # Skip lambda_1 = 0; check k >= 2
     for k in 2:length(eigvals_L)
-        alpha = sigma * real(eigvals_L[k])
+        alpha = sigma * eigvals_L[k]
         if msf_func(alpha) >= 0.0
             return false, k, alpha
         end

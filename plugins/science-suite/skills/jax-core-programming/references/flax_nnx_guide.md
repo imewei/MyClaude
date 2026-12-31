@@ -356,6 +356,7 @@ class ModelWithBN(nnx.Module):
         return self.bn(x)
 
 model = ModelWithBN(rngs=nnx.Rngs(0))
+x = jax.random.normal(jax.random.key(0), (32, 128), jnp.float64)
 
 # Training updates running statistics
 out = model(x, train=True)
@@ -435,7 +436,7 @@ def train_step(model, optimizer, batch):
 
         # L2 regularization
         l2_loss = 0.01 * sum(
-            jnp.sum(p ** 2) for p in jax.tree.leaves(nnx.state(model))
+            jnp.sum(p ** 2) for p in jax.tree.leaves(nnx.state(model, nnx.Param))
         )
         return loss + l2_loss, {'ce_loss': loss, 'l2_loss': l2_loss}
 
@@ -466,9 +467,11 @@ def forward(model, x):
 ### Vectorization (vmap)
 
 ```python
-# Per-example gradients
+# Per-example gradients: map over x and y, share the model
+import functools
+
 @nnx.jit
-@jax.vmap
+@functools.partial(nnx.vmap, in_axes=(None, 0, 0))
 def per_example_grad(model, x, y):
     def loss_fn(model):
         pred = model(x)
@@ -524,18 +527,18 @@ loss = sharded_train_step(model, optimizer, batch)
 ```python
 import orbax.checkpoint as ocp
 
-# Checkpoint model
-checkpointer = ocp.PyTreeCheckpointer()
-checkpointer.save(
-    '/tmp/checkpoint',
-    {'model': nnx.state(model), 'optimizer': optimizer.opt_state}
-)
+state = {'model': nnx.state(model), 'optimizer': nnx.state(optimizer)}
+with ocp.StandardCheckpointer() as checkpointer:
+    checkpointer.save('/tmp/nnx_checkpoint', state, force=True)  # absolute path; force overwrites
+    checkpointer.wait_until_finished()
+    target = jax.tree.map(ocp.utils.to_shape_dtype_struct, state)  # structure, dtypes, shardings
+    restored = checkpointer.restore('/tmp/nnx_checkpoint', target)
 
-# Restore model
-ckpt = checkpointer.restore('/tmp/checkpoint')
-model = nnx.merge(model, ckpt['model'])
-optimizer.opt_state = ckpt['optimizer']
+nnx.update(model, restored['model'])
+nnx.update(optimizer, restored['optimizer'])
 ```
+
+For numbered steps, cleanup and resuming a run, see [orbax_checkpointing](orbax_checkpointing.md).
 
 ---
 

@@ -96,7 +96,3 @@ Polynomial chaos expansions and global sensitivity analysis (Sobol indices) for 
 - [ ] Correct package for task selected
 - [ ] Integration patterns understood
 - [ ] Documentation reviewed
-
----
-
-**Version**: 1.0.6

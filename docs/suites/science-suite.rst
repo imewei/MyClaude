@@ -3,7 +3,7 @@ Scientific Computing Suite
 
 High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 19 hubs routing to 145 sub-skills.
 
-**Version:** 4.2.0 | **13 Agents** | **2 Registered Commands** | **21 Registered Skills → 145 Sub-skills** | **3 Hook Events**
+**Version:** 4.2.1 | **13 Agents** | **2 Registered Commands** | **21 Registered Skills → 145 Sub-skills** | **3 Hook Events**
 
 .. note::
 
@@ -15,67 +15,67 @@ Agents
 .. agent:: neural-network-master
    :description: Deep learning authority specializing in architecture design, theory, and implementation (Transformers, CNNs, diagnostics).
    :model: opus
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: nonlinear-dynamics-expert
    :description: Expert in bifurcation analysis, chaos, coupled networks, pattern formation, and equation discovery (SINDy/UDE).
    :model: opus
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: simulation-expert
    :description: Expert in molecular dynamics, statistical mechanics, and numerical methods (HPC/GPU).
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: statistical-physicist
    :description: Expert in correlation functions, non-equilibrium dynamics, and ensemble theory.
    :model: opus
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: jax-pro
    :description: JAX expert — jit/vmap/pmap, sharding, VJP/JVP, XLA/HLO, Optax, Diffrax, Pallas, NumPyro. Delegates MD, bifurcation, general Bayes, and productionization to peers.
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: julia-pro
    :description: Julia/SciML expert — dispatch, type stability, DiffEq.jl, ModelingToolkit, SciMLSensitivity, UDE, SINDy, Turing, Optimization.jl. Delegates ML/HPC to julia-ml-hpc and package engineering to julia-implementer.
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: julia-implementer
    :description: Julia package lifecycle lead: scaffolding, idiomatic code, tests, Documenter docs, exports, precompilation, profiling, debugging, audits, and releases.
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: julia-ml-hpc
    :description: Julia ML/HPC expert for Lux.jl, MLJ.jl, CUDA.jl, MPI.jl, and GNNLux. Delegates SciML/ODE to julia-pro.
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: pinn-engineer
    :description: Physics-informed AI for PINNs, NeuralPDE.jl, DeepXDE, BPINN/BNNODE, physics-constrained losses, and inverse PDEs.
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: python-pro
    :description: Python systems engineer for production Python, type-driven design, PyO3/Rust extensions, async, uv/ruff toolchain, and Zarr/HDF5 conversion jobs.
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: sci-workflow-engineer
    :description: Scientific LLM workflow engineer for JAX/Julia codegen prompts, experiment templates, scientific RAG, and AI-assisted pipelines.
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: ml-expert
    :description: Classical ML/MLOps with scikit-learn, XGBoost/LightGBM, Optuna, SHAP, and MLflow/W&B. Delegates DL to neural-network-master.
    :model: sonnet
-   :version: 4.2.0
+   :version: 4.2.1
 
 .. agent:: continuum-mechanics-engineer
    :description: Expert in FEM/FEA, constitutive modeling, DMA/rheology, transient networks (CAN/vitrimers), and nanocomposites.
    :model: opus
-   :version: 4.2.0
+   :version: 4.2.1
 
 Registered Commands
 -------------------
@@ -156,7 +156,7 @@ Routes to sub-hub: ``julia-mastery``
 - ``visualization-patterns`` — Makie.jl, Plots.jl, interactive and publication-quality figures
 - ``web-development-julia`` — Genie.jl, HTTP.jl, REST APIs
 - ``julia-hpc-distributed`` — Distributed.jl, MPI.jl, SLURM, multi-node parallelism
-- ``interop-patterns`` — PythonCall.jl, RCall.jl, ccall, cross-language data exchange
+- ``interop-patterns`` — PythonCall.jl, RCall.jl, CxxWrap.jl, cross-language data exchange
 - ``ecosystem-selection`` — Choosing optimal Julia packages for a domain
 - ``generating-julia-package`` — Project environments, package layouts, UUIDs, and pre-registration checks.
 - ``developing-julia-package`` — Idiomatic package code: module layout, dispatch, types, formatting, docstrings.
@@ -195,7 +195,7 @@ Routes to hubs: ``nonlinear-dynamics``, ``parallel-computing``
 - ``visualization-patterns`` — Makie.jl, Plots.jl, interactive and publication-quality figures
 - ``web-development-julia`` — Genie.jl, HTTP.jl, REST APIs
 - ``sciml-modern-stack`` — Lux.jl neural networks, SciMLSensitivity adjoint methods, UDEs, DEQ
-- ``interop-patterns`` — PythonCall.jl, RCall.jl, ccall, cross-language data exchange
+- ``interop-patterns`` — PythonCall.jl, RCall.jl, CxxWrap.jl, cross-language data exchange
 - ``ci-cd-patterns`` — GitHub Actions for Julia: test matrix, coverage, releases
 - ``compiler-patterns`` — PackageCompiler.jl, system images, standalone executables
 

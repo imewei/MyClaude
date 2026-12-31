@@ -174,7 +174,3 @@ affect!(integrator) = terminate!(integrator)
 cb = ContinuousCallback(condition, affect!)
 sol = solve(prob, Tsit5(), callback=cb)
 ```
-
----
-
-**Version**: 1.0.5

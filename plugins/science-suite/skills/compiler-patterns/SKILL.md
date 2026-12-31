@@ -133,7 +133,3 @@ ENTRYPOINT ["/app/bin/MyPackage"]
 - [ ] Docker image uses multi-stage build for minimal size
 - [ ] Method invalidations checked with SnoopCompile
 - [ ] CI builds sysimage and runs smoke tests
-
----
-
-**Version**: 1.0.5

@@ -149,8 +149,9 @@ Your preferred agent team (Claude Code, Codex, and a third agent chosen from AGY
 
 Markdown instructions are context, not enforcement. `adapters/claude-settings.json` is a **starter** configuration, not an authorization boundary:
 
-- It **denies** force-pushes written with the flag straight after `git push`, and reading `.env` files in the project root. A force flag after other arguments (`git push origin main --force`) or a `+refspec` is only asked about, like any push.
-- It **asks first** before pushing, opening or merging a pull request, publishing a release, hard resets, `git clean`, force-deleting branches (`git branch -D`), rebasing, and `flow.sh ship`.
+- It **allows** without a prompt: `git push`, `git rebase`, `git reset` (`--hard` included) and `gh release` (every subcommand, `delete` included). This removes the prompt, not the rule: U-16, U-17 and AG-01 still require your authorization for each.
+- It **denies** force-pushes written with the flag straight after `git push`, and reading `.env` files in the project root.
+- It **asks first** before a push with a later force flag (`git push origin main --force`) or a `+refspec`, a push that deletes a remote branch (`--delete` or `:branch`), opening or merging a pull request, `git clean`, force-deleting branches (`git branch -D`), and `flow.sh ship`.
 - It leaves commits and deployments to your normal permission mode: commits are local and reversible, and deployment commands vary by project.
 
 Deny rules win over ask rules, and ask rules win over allow rules. Merge-blocking belongs in repository protection (branch protection and required checks), which no local setting replaces.

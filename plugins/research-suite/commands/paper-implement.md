@@ -13,6 +13,8 @@ agent `science-suite:jax-pro` (general JAX numerics), agent `science-suite:julia
 transitions, correlations, glass/collective phenomena, physical learning), agent `science-suite:pinn-engineer` (physics-informed
 neural networks, NeuralPDE), or agent `science-suite:simulation-expert` (MD/HPC particle simulation).
 
+If a named agent is not installed (its suite is missing), say so and do that step in this session.
+
 **Arguments:** $ARGUMENTS
 
 ## Usage

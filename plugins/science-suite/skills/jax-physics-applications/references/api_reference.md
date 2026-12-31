@@ -7,7 +7,8 @@ Quick reference for key functions and modules in JAX-MD, JAX-CFD, and quantum co
 ### Core Modules
 ```python
 import jax
-from jax_md import space, energy, simulate, quantity, partition
+import jax.numpy as jnp
+from jax_md import space, energy, simulate, quantity, partition  # jax-md 0.2.29 needs jax<0.11; newer JAX: see jax_md_advanced.md
 
 jax.config.update("jax_enable_x64", True)
 ```
@@ -17,7 +18,7 @@ jax.config.update("jax_enable_x64", True)
 **Displacement and Shifting:**
 ```python
 # Periodic boundary conditions
-displacement_fn, shift_fn = space.periodic(box_size=10.0)
+displacement_fn, shift_fn = space.periodic(10.0)
 
 # Free boundary conditions
 displacement_fn, shift_fn = space.free()
@@ -25,8 +26,9 @@ displacement_fn, shift_fn = space.free()
 # Distance calculation
 r = space.distance(displacement_fn(R1, R2))
 
-# Random position initialization
-R = space.random_position(key, shape=(N, 3), box_size=10.0)
+# Start from a lattice: random points overlap, and the LJ energy then overflows
+grid = (jnp.arange(8) + 0.5) * 10.0 / 8
+R = jnp.stack(jnp.meshgrid(grid, grid, grid), axis=-1).reshape(-1, 3)
 ```
 
 ### energy - Potential Energy Functions
@@ -52,31 +54,23 @@ energy_fn = energy.soft_sphere_pair(
 
 **Neighbor Lists:**
 ```python
-import jax
-from jax_md import partition
-
-jax.config.update("jax_enable_x64", True)
-
-neighbor_fn = partition.neighbor_list(
+# Returns the list and the matching energy together
+neighbor_fn, nbr_energy_fn = energy.lennard_jones_neighbor_list(
     displacement_fn,
-    box_size=10.0,
-    r_cutoff=3.0,              # Interaction cutoff
+    10.0,                       # Box size
+    sigma=1.0,
+    epsilon=1.0,
+    r_cutoff=2.5,               # Interaction cutoff
     dr_threshold=0.5,           # Rebuild threshold
     capacity_multiplier=1.25    # Extra capacity
 )
 
-# Allocate and update neighbor list
-neighbors = neighbor_fn.allocate(R)
-neighbors = neighbors.update(R)
+neighbors = neighbor_fn.allocate(R)   # outside jit
+neighbors = neighbors.update(R)       # inside jit; then check neighbors.did_buffer_overflow
+energy_val = nbr_energy_fn(R, neighbor=neighbors)
 
-# Energy with neighbor list
-energy_fn = energy.lennard_jones_neighbor_list(
-    displacement_fn,
-    box_size=10.0,
-    sigma=1.0,
-    epsilon=1.0
-)
-energy_val = energy_fn(R, neighbor=neighbors)
+# For a custom potential, the list alone:
+neighbor_fn = partition.neighbor_list(displacement_fn, 10.0, r_cutoff=2.5, dr_threshold=0.5)
 ```
 
 ### simulate - Time Integration
@@ -89,7 +83,7 @@ init_fn, apply_fn = simulate.nve(
     dt=0.005           # Timestep
 )
 
-state = init_fn(key, R, mass=1.0)
+state = init_fn(key, R, kT=1.0, mass=1.0)  # kT draws the initial velocities
 state = apply_fn(state)  # Single step
 ```
 
@@ -115,33 +109,38 @@ init_fn, apply_fn = simulate.nvt_langevin(
 )
 ```
 
-**NPT Ensemble (Nose-Hoover Thermostat + Parrinello-Rahman Barostat):**
+**NPT Ensemble (Nose-Hoover Thermostat and Barostat):**
 ```python
+# The box changes: positions are fractional and the energy accepts `box`
+displacement_fn, shift_fn = space.periodic_general(10.0, fractional_coordinates=True)
+energy_fn = energy.lennard_jones_pair(displacement_fn)
 init_fn, apply_fn = simulate.npt_nose_hoover(
     energy_fn,
     shift_fn,
     dt=0.005,
     kT=1.0,
     pressure=1.0,
-    tau_T=0.5,         # Thermostat time constant
-    tau_P=5.0          # Barostat time constant
+    thermostat_kwargs={"tau": 0.5},  # Time constants
+    barostat_kwargs={"tau": 5.0}
 )
+state = init_fn(key, R / 10.0, box=jax.numpy.array(10.0), mass=1.0)
+box = simulate.npt_box(state)
 ```
 
 ### quantity - Observable Calculations
 
 ```python
 # Kinetic energy
-KE = quantity.kinetic_energy(state)
+KE = quantity.kinetic_energy(momentum=state.momentum, mass=state.mass)
 
 # Temperature
-T = quantity.temperature(state, kB=1.0)
+T = quantity.temperature(momentum=state.momentum, mass=state.mass)
 
-# Pressure
-P = quantity.pressure(state, energy_fn)
+# Pressure (energy_fn must accept `box`, as in the NPT example)
+P = quantity.pressure(energy_fn, state.position, box, KE)
 
 # Stress tensor
-stress = quantity.stress(state, energy_fn)
+stress = quantity.stress(energy_fn, state.position, box, mass=state.mass, velocity=state.velocity)
 ```
 
 ---
@@ -151,7 +150,9 @@ stress = quantity.stress(state, energy_fn)
 ### Core Modules
 ```python
 import jax
-from jax_cfd import grids, equations, spectral, finite_differences
+import jax.numpy as jnp
+import jax_cfd.base as cfd
+import jax_cfd.spectral as spectral
 
 jax.config.update("jax_enable_x64", True)
 ```
@@ -160,71 +161,48 @@ jax.config.update("jax_enable_x64", True)
 
 ```python
 # 2D grid
-grid = grids.Grid(
-    shape=(256, 256),
-    domain=((0, 2*jnp.pi), (0, 2*jnp.pi))
-)
+grid = cfd.grids.Grid((64, 64), domain=((0, 2 * jnp.pi), (0, 2 * jnp.pi)))
+x, y = grid.mesh()                  # cell centers; grid.mesh(offset=(1, 0.5)) gives the x-faces
+dx, dy = grid.step
 
 # 3D grid
-grid = grids.Grid(
-    shape=(128, 128, 128),
-    domain=((0, 1), (0, 1), (0, 1))
-)
-
-# Access mesh coordinates
-x, y = grid.mesh()        # 2D
-x, y, z = grid.mesh()     # 3D
-
-# Grid spacing
-dx, dy = grid.step        # Tuple of step sizes
+grid3 = cfd.grids.Grid((16, 16, 16), domain=((0, 1), (0, 1), (0, 1)))
 ```
 
-### equations - CFD Equations
+### Fields, Boundary Conditions and Operators
 
-**Advection:**
+A `GridVariable` carries its grid, offset and boundary condition, so the operators do not take a grid argument.
+
 ```python
-# Advect scalar: u·∇φ
-advection = equations.advect(
-    scalar,      # Scalar field to advect
-    velocity,    # Velocity field (tuple for 2D/3D)
-    grid
-)
+periodic = cfd.boundaries.periodic_boundary_conditions(ndim=2)
+velocity = cfd.initial_conditions.filtered_velocity_field(jax.random.PRNGKey(0), grid, maximum_velocity=1.0)
+scalar = cfd.grids.GridVariable(cfd.grids.GridArray(jnp.sin(x), grid.cell_center, grid), periodic)
+
+div = cfd.finite_differences.divergence(velocity)           # div u
+grad = cfd.finite_differences.central_difference(scalar)    # tuple of d(phi)/dx_i
+lap = cfd.finite_differences.laplacian(scalar)              # Laplacian of phi
+tendency = cfd.advection.advect_van_leer(scalar, velocity, dt=1e-3)  # -div(u phi)
 ```
 
-**Divergence:**
+### Time Stepping
+
 ```python
-# Compute ∇·u
-div = equations.divergence(velocity, grid)
+step = cfd.equations.semi_implicit_navier_stokes(density=1.0, viscosity=1e-2, dt=1e-3, grid=grid)
+velocity = jax.jit(cfd.funcutils.repeated(step, 10))(velocity)   # advection, diffusion, pressure projection
+velocity = cfd.pressure.projection(velocity)                     # the projection alone
 ```
 
-**Gradient:**
+### spectral - Periodic Boxes
+
 ```python
-# Compute ∇p
-grad_p = equations.gradient(pressure, grid)
+ns2d = spectral.equations.NavierStokes2D(1e-3, grid, smooth=True)
+spectral_step = jax.jit(spectral.time_stepping.crank_nicolson_rk4(ns2d, 1e-3))
+vorticity_hat = spectral_step(jnp.fft.rfftn(2 * jnp.sin(x) * jnp.sin(y)))   # state: rfft of the vorticity
+
+kx, ky = grid.rfft_mesh()   # cycles per unit length; multiply by 2*pi for wavenumbers
 ```
 
-**Laplacian:**
-```python
-# Compute ∇²u
-lap = equations.laplacian(velocity, grid)
-```
-
-### spectral - Spectral Methods
-
-**Poisson Solver:**
-```python
-# Solve ∇²p = rhs using FFT
-pressure = spectral.solve_cg(rhs, grid)
-
-# Alternative: direct FFT solver
-pressure = spectral.solve_fft(rhs, grid)
-```
-
-**Wavenumbers:**
-```python
-# Get wavenumber arrays for spectral methods
-kx, ky = spectral.wavenumbers(grid)
-```
+See `jax_cfd_advanced.md` for large eddy simulation, a Poisson solve and validation.
 
 ---
 
@@ -415,6 +393,7 @@ solver = diffrax.EulerHeun()       # Euler-Heun for SDEs
 
 ```python
 import cirq
+import numpy as np
 
 # Create qubits
 qubits = cirq.LineQubit.range(4)
@@ -427,7 +406,7 @@ circuit.append(cirq.ry(0.5)(qubits[2]))             # Ry rotation
 circuit.append(cirq.rz(0.3)(qubits[3]))             # Rz rotation
 
 # Simulate
-simulator = cirq.Simulator()
+simulator = cirq.Simulator(dtype=np.complex128)  # the default is complex64
 result = simulator.simulate(circuit)
 state_vector = result.final_state_vector
 ```
@@ -474,7 +453,7 @@ def md_step(state):
 
 # Automatic differentiation
 energy_fn = lambda R: compute_energy(R)
-force_fn = jax.grad(energy_fn)  # Forces = -∇E
+force_fn = lambda R: -jax.grad(energy_fn)(R)  # Forces = -∇E
 
 # Vectorization
 distances = jax.vmap(lambda R1, R2: space.distance(displacement_fn(R1, R2)))

@@ -217,6 +217,7 @@ else:  # Worker processes tasks
 ## 9. Dask (Python Distributed)
 
 ```python
+import dask.array as da
 from dask.distributed import Client
 client = Client(n_workers=4)
 x = da.random.random((100000, 100000), chunks=(10000, 10000))

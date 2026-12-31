@@ -200,9 +200,9 @@ def generate_insights(df):
     insights = []
 
     # Trend
-    recent = df[df['date'] >= df['date'].max() - pd.Timedelta(days=30)]['sales'].sum()
-    previous = df[(df['date'] >= df['date'].max() - pd.Timedelta(days=60)) &
-                  (df['date'] < df['date'].max() - pd.Timedelta(days=30))]['sales'].sum()
+    recent = df[df['date'] > df['date'].max() - pd.Timedelta(days=30)]['sales'].sum()
+    previous = df[(df['date'] > df['date'].max() - pd.Timedelta(days=60)) &
+                  (df['date'] <= df['date'].max() - pd.Timedelta(days=30))]['sales'].sum()
     change = (recent - previous) / previous * 100
     insights.append(f"Sales {'increased' if change > 0 else 'decreased'} by {abs(change):.1f}%")
 

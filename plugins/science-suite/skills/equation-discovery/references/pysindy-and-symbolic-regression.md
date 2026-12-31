@@ -11,10 +11,9 @@ import numpy as np
 # Basic SINDy
 model = ps.SINDy(
     optimizer=ps.STLSQ(threshold=0.1),
-    feature_library=ps.PolynomialLibrary(degree=3),
-    feature_names=["x", "y"]
+    feature_library=ps.PolynomialLibrary(degree=3)
 )
-model.fit(X, t=t)
+model.fit(X, t=t, feature_names=["x", "y"])
 model.print()  # Display discovered equations
 
 # Custom library with GeneralizedLibrary
@@ -62,9 +61,9 @@ hall_of_fame = equation_search(X, y;
 )
 
 # Pareto front: complexity vs accuracy
-for member in hall_of_fame
-    println("Complexity: $(member.complexity), Loss: $(member.loss)")
-    println("  Equation: $(member.equation)")
+for member in calculate_pareto_frontier(hall_of_fame)
+    println("Complexity: $(compute_complexity(member, options)), Loss: $(member.loss)")
+    println("  Equation: $(string_tree(member.tree, options))")
 end
 ```
 

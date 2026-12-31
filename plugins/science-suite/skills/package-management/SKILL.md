@@ -115,7 +115,3 @@ Pkg.free("Package")  # Back to registry version
 - [ ] Dependencies installed
 - [ ] Test dependencies in [extras]
 - [ ] Manifest.toml committed (for apps)
-
----
-
-**Version**: 1.0.5

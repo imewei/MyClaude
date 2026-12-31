@@ -71,14 +71,17 @@ class MigrationResult:
 
 def parallel_run(request):
     legacy = legacy_system.process(request)
-    new = new_system.process(request, shadow=True)  # shadow: isolated from production writes and external effects
-    result = MigrationResult(
-        legacy_result=legacy,
-        new_result=new,
-        matches=(legacy == new),
-    )
-    if not result.matches:
-        logger.warning("Migration mismatch", extra={"diff": diff(legacy, new)})
+    try:  # a failure in the new system must not fail the live request
+        new = new_system.process(request, shadow=True)  # shadow: isolated from production writes and external effects
+        result = MigrationResult(
+            legacy_result=legacy,
+            new_result=new,
+            matches=(legacy == new),
+        )
+        if not result.matches:
+            logger.warning("Migration mismatch", extra={"diff": diff(legacy, new)})
+    except Exception:
+        logger.exception("Shadow run failed")
     return legacy  # Return legacy until confidence threshold met
 ```
 

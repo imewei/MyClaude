@@ -70,6 +70,14 @@ def main():
     print("Starting training...")
     losses_history = {"total": [], "pde": [], "bc": [], "ic": []}
 
+    @nnx.jit
+    def train_step(model, optimizer, batch):
+        (total_loss, losses), grads = nnx.value_and_grad(pinn_loss, has_aux=True)(
+            model, *batch, alpha
+        )
+        optimizer.update(model, grads)
+        return total_loss, losses
+
     for epoch in range(n_epochs):
         # Sample collocation points
         key = jax.random.PRNGKey(epoch)
@@ -77,14 +85,8 @@ def main():
         x_bc, t_bc = sample_boundary_points(key, n_boundary)
         x_ic, t_ic, u_ic = sample_initial_conditions(key, n_initial)
 
-        # Compute loss and gradients
-        loss_grad_fn = nnx.value_and_grad(pinn_loss, has_aux=True)
-        (total_loss, losses), grads = loss_grad_fn(
-            model, x_pde, t_pde, x_bc, t_bc, x_ic, t_ic, u_ic, alpha
-        )
-
-        # Update parameters
-        optimizer.update(model, grads)
+        batch = (x_pde, t_pde, x_bc, t_bc, x_ic, t_ic, u_ic)
+        total_loss, losses = train_step(model, optimizer, batch)
 
         # Record losses
         losses_history["total"].append(total_loss)

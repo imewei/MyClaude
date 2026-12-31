@@ -39,9 +39,9 @@ For theoretical derivations, Green's function analysis, and fluctuation-dissipat
 
 ```python
 def structure_factor(positions, box_size, k_max=10):
-    bins = int(box_size * k_max / (2*np.pi))
+    bins = int(np.ceil(box_size * k_max / np.pi))  # Nyquist: the grid resolves up to pi * bins / box_size
     rho, _ = np.histogramdd(positions, bins=bins, range=[(0,box_size)]*3)
-    return radial_average(np.abs(np.fft.fftn(rho))**2)
+    return radial_average(np.abs(np.fft.fftn(rho - rho.mean()))**2 / len(positions))
 
 def spectral_density(time_series, dt):
     C = np.correlate(time_series - time_series.mean(),
@@ -165,15 +165,15 @@ Correlation-function theory is ecosystem-agnostic once the formalism is fixed, b
 ```python
 import numpy as np
 from scipy.signal import welch
-import sympy as sp
+from sympy.stats import Normal, cmoment
 
 # Numerical Wiener-Khinchin: C(t) ↔ S(ω) via FFT
 f, S = welch(signal, fs=fs, nperseg=2048, return_onesided=False)
-C_t  = np.fft.ifft(S).real                    # inverse FFT recovers C(t)
+C_t  = np.fft.ifft(S).real * fs               # S is a density per Hz: without fs, C(0) is not the variance
 
 # Symbolic sanity check: cumulants of a sympy.stats variable
-x = sp.stats.Normal("x", 0, 1)
-print(sp.stats.cumulant(x, 4))                # Gaussian: kappa_4 = 0
+x = Normal("x", 0, 1)
+print(cmoment(x, 4) - 3 * cmoment(x, 2) ** 2)  # Gaussian: kappa_4 = 0
 ```
 
 > **Stay in symbolic Julia / DynamicalSystems** when the goal is closed-form Wiener-Khinchin, Ornstein-Zernike closures, or Green's-function algebra where MTK / Symbolics gives cleaner derivations. **Drop to `sympy.stats` + `scipy.signal`** when the formalism is well-defined and you need a numerical baseline or sum-rule validation against measured data. The JAX path is the right call only when the correlator itself is a `jit`-compiled callable downstream of a simulation (see `correlation-computational-methods` for the GPU pattern).

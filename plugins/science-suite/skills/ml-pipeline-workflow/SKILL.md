@@ -143,7 +143,3 @@ stages:
 - [ ] Deployment strategy selected
 - [ ] Monitoring and alerting configured
 - [ ] Rollback mechanism tested
-
----
-
-**Version**: 1.0.5

@@ -93,7 +93,7 @@ Loss
        def __call__(self, val_loss):
            if self.best_loss is None:
                self.best_loss = val_loss
-           elif val_loss > self.best_loss - self.min_delta:
+           elif not val_loss < self.best_loss - self.min_delta:  # NaN counts as no improvement
                self.counter += 1
                if self.counter >= self.patience:
                    return True  # Stop training
@@ -332,8 +332,8 @@ optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
 # 2. Increase batch size
 train_loader = DataLoader(dataset, batch_size=128)  # Was 32
 
-# 3. Add batch normalization
-model.add_module('bn', nn.BatchNorm1d(features))
+# 3. Add batch normalization inside the block, then build the optimizer again
+block = nn.Sequential(nn.Linear(in_features, features), nn.BatchNorm1d(features), nn.ReLU())
 
 # 4. Use gradient clipping
 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
@@ -617,6 +617,7 @@ for epoch in range(num_epochs):
 
     if val_loss > 1.1 * min_val_loss:
         print("⚠️ Validation loss increasing - possible overfitting")
+    min_val_loss = min(min_val_loss, val_loss)  # start with float("inf") before the loop
 ```
 
 ---

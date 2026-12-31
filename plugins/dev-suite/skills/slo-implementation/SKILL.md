@@ -210,7 +210,3 @@ Budget-consumed figures assume a 30-day SLO window (burn rate = fraction consume
 - [ ] Error budget dashboard
 - [ ] Budget policy documented
 - [ ] Review cadence established
-
----
-
-**Version**: 1.0.5

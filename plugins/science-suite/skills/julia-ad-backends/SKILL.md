@@ -98,7 +98,7 @@ J = ForwardDiff.jacobian(x -> [x[1]^2, x[1]*x[2]], [3.0, 4.0])
 # Hessian
 H = ForwardDiff.hessian(f, [1.0, 2.0])
 
-# Chunk size for performance (controls SIMD width)
+# Chunk size for performance (controls SIMD width); it cannot exceed length(x)
 cfg = ForwardDiff.GradientConfig(f, x, ForwardDiff.Chunk{4}())
 ForwardDiff.gradient(f, x, cfg)
 ```
@@ -146,7 +146,7 @@ g = DifferentiationInterface.gradient(f, backend, x)
 
 # Available backends
 # AutoZygote(), AutoEnzyme(), AutoForwardDiff(),
-# AutoReverseDiff(), AutoTapir()
+# AutoReverseDiff(), AutoMooncake()
 ```
 
 ## Mixed-Mode AD for Hessians

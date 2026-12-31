@@ -86,12 +86,13 @@ class FederatedClient(fl.client.NumPyClient):
 def train_fedprox(model, trainloader, global_params, mu=0.01):
     optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
     criterion = torch.nn.CrossEntropyLoss()
-    global_tensors = [torch.tensor(p) for p in global_params]
+    # global_params follows state_dict(), which also holds BatchNorm buffers: match by name, not by position
+    global_tensors = dict(zip(model.state_dict().keys(), (torch.tensor(p) for p in global_params)))
 
     for images, labels in trainloader:
         optimizer.zero_grad()
         loss = criterion(model(images), labels)
-        prox = sum(((lp - gp) ** 2).sum() for lp, gp in zip(model.parameters(), global_tensors))
+        prox = sum(((lp - global_tensors[name]) ** 2).sum() for name, lp in model.named_parameters())
         (loss + (mu / 2) * prox).backward()
         optimizer.step()
 ```
@@ -154,7 +155,7 @@ def dirichlet_partition(labels: np.ndarray, num_clients: int, alpha: float, seed
         for cid, count in enumerate(splits):
             client_indices[cid].extend(idx[pos:pos + count])
             pos += count
-    return [np.array(ci) for ci in client_indices]
+    return [np.array(ci, dtype=np.int64) for ci in client_indices]  # an empty client stays a valid index
 ```
 
 ## Production Checklist

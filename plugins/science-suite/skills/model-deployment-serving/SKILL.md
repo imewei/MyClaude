@@ -126,6 +126,7 @@ spec:
 ## Prometheus Metrics
 
 ```python
+from fastapi import Response
 from prometheus_client import Counter, Histogram, generate_latest
 
 prediction_counter = Counter('model_predictions_total', 'Total predictions', ['status'])
@@ -200,12 +201,13 @@ class ABTest:
 
 ### AWS SageMaker
 ```python
-from sagemaker.pytorch import PyTorchModel
+from sagemaker.pytorch import PyTorchModel  # needs sagemaker<3; 3.x removed this module
 
 model = PyTorchModel(
     model_data="s3://bucket/model.tar.gz",
     role=role,
     framework_version="2.0",
+    py_version="py310",
     entry_point="inference.py"
 )
 predictor = model.deploy(

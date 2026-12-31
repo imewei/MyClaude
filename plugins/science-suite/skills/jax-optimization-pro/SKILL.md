@@ -34,10 +34,10 @@ def train_step(params, x, y):
     loss_history.append(loss)  # Side effect - breaks JIT
     return params
 
-# JAX-first: explicit state passing
-def train_step(params, x, y, loss_history):
+# JAX-first: return the value, collect it outside (or stack it with lax.scan)
+def train_step(params, x, y):
     loss = compute_loss(params, x, y)
-    return params, jnp.append(loss_history, loss)
+    return params, loss  # jnp.append here would change shape, and recompile, at every step
 ```
 
 ### Compiler-Aware
@@ -189,6 +189,7 @@ result = jax.lax.cond(
 For optimization engineering beyond basics, consult:
 
 - **`references/advanced-optimization.md`** - XLA/HLO analysis, memory hierarchy management, SPMD parallelism (sharding, pmap, shard_map), Pallas custom kernels
+- **`references/relaxation-fits.md`** - Weighted fits of g₂, stretched and compressed exponentials and Γ(q), with covariance
 - **`references/scientific-numerical.md`** - Numerical stability (float64 by default, reduced precision only when authorized, NaN handling), custom primitives, advanced control flow (lax.scan, lax.cond, lax.while_loop)
 
 ### Example Files

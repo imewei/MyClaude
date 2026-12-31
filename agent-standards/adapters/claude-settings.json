@@ -1,5 +1,11 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(git push *)",
+      "Bash(gh release *)",
+      "Bash(git reset *)",
+      "Bash(git rebase *)"
+    ],
     "deny": [
       "Bash(git push --force *)",
       "Bash(git push -f *)",
@@ -8,14 +14,15 @@
       "Read(./.env.*)"
     ],
     "ask": [
-      "Bash(git push *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push *--delete*)",
+      "Bash(git push * :*)",
       "Bash(gh pr create *)",
       "Bash(gh pr merge *)",
-      "Bash(gh release *)",
-      "Bash(git reset --hard *)",
       "Bash(git clean *)",
       "Bash(git branch -D *)",
-      "Bash(git rebase *)",
       "Bash(bash *flow.sh ship *)"
     ]
   }

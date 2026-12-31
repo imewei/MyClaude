@@ -31,21 +31,23 @@ def trivial_fn(x):
 ### Avoiding Recompilation
 
 ```python
-# BAD: Dynamic shapes cause recompilation
+from functools import partial
+
+# BAD: a shape cannot depend on a traced value
 @jax.jit
 def bad_fn(x, n):
-    return jnp.concatenate([x] * n)  # Recompiles for each n
+    return jnp.concatenate([x] * n)  # Raises TypeError
 
 # GOOD: Static arguments
-@jax.partial(jax.jit, static_argnums=(1,))
+@partial(jax.jit, static_argnums=(1,))
 def good_fn(x, n):
     return jnp.concatenate([x] * n)  # Compiles once per n
 
-# GOOD: Fixed shapes with padding
+# GOOD: Fixed shape with a mask, for x of shape (d,); one compilation for every n
 @jax.jit
 def padded_fn(x, n, max_n=10):
     padded = jnp.concatenate([x] * max_n)
-    return padded[:n * x.shape[0]]  # Dynamic slicing is fine
+    return jnp.where(jnp.arange(padded.size) < n * x.size, padded, 0.0)
 ```
 
 ### Compilation Cache
@@ -84,7 +86,7 @@ fastest_batch_fn = jax.jit(jax.vmap(expensive_fn))
 
 ```python
 # Minimize broadcasting
-@jax.vmap
+@partial(jax.vmap, in_axes=(0, None))  # from functools import partial
 def efficient_fn(x, shared_param):  # x batched, shared_param not
     return x * shared_param
 
@@ -113,12 +115,12 @@ def memory_heavy_model(x):
     x = large_layer3(x)  # Stored for backward
     return x
 
-# With remat: 2-5x less memory, ~30% slower
-@remat
+# With remat: less memory, more compute. Wrap each layer: remat around the whole model saves nothing,
+# because the backward pass then recomputes and stores every layer at once.
 def memory_efficient_model(x):
-    x = large_layer1(x)  # Recomputed in backward
-    x = large_layer2(x)  # Recomputed in backward
-    x = large_layer3(x)  # Recomputed in backward
+    x = remat(large_layer1)(x)  # Recomputed in backward
+    x = remat(large_layer2)(x)  # Recomputed in backward
+    x = remat(large_layer3)(x)  # Recomputed in backward
     return x
 
 # Selective remat (recompute every N layers)
@@ -201,13 +203,13 @@ def train_step(params, batch):
     # Downcast for forward/backward
     def loss_fn(params):
         params_bf16 = jax.tree.map(lambda x: x.astype(jnp.bfloat16), params)
-        logits = model(params_bf16, batch['x'])
+        logits = model(params_bf16, batch['x'].astype(jnp.bfloat16))  # a wider input would promote the whole pass
         return loss(logits, batch['y'])
 
     # Gradients computed in bf16, then upcast
-    loss, grads = jax.value_and_grad(loss_fn)(params)
+    loss_value, grads = jax.value_and_grad(loss_fn)(params)
     grads = jax.tree.map(lambda x: x.astype(jnp.float32), grads)
-    return loss, grads
+    return loss_value, grads
 ```
 
 ---
@@ -315,6 +317,7 @@ def profile_fn(fn, x, n_warmup=3, n_runs=10):
         jax.block_until_ready(result)  # Wait for GPU
         times.append(time.time() - start)
 
+    times = jnp.array(times)
     return {
         'mean': jnp.mean(times),
         'std': jnp.std(times),
@@ -392,13 +395,13 @@ def optimized_train_step(params, opt_state, batch):
         params_bf16 = jax.tree.map(lambda x: x.astype(jnp.bfloat16), params)
 
         # Vectorized batch processing
-        logits = jax.vmap(model, in_axes=(None, 0))(params_bf16, batch['x'])
+        logits = jax.vmap(model, in_axes=(None, 0))(params_bf16, batch['x'].astype(jnp.bfloat16))
 
         # Loss computation
         return jnp.mean((logits - batch['y']) ** 2)
 
-    # Gradient computation with remat
-    loss, grads = jax.value_and_grad(remat(loss_fn))(params)
+    # Put remat on the layers inside `model`: around loss_fn it saves no memory
+    loss, grads = jax.value_and_grad(loss_fn)(params)
 
     # Upcast gradients to fp32
     grads = jax.tree.map(lambda x: x.astype(jnp.float32), grads)

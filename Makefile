@@ -133,7 +133,7 @@ format: ## Format Python code with black and ruff
 	fi
 	@echo "✓ Formatting complete"
 
-validate: ## Validate plugin.json, command file structure, doc cross-links, skill context budget + agent prompt size
+validate: ## Validate plugin.json, command file structure, doc cross-links, skill context budget + agent prompt size, marketplace.json, trigger routing, and `claude plugin validate --strict`
 	@echo "Validating plugins..."
 	@if [ -f "tools/validation/metadata_validator.py" ]; then \
 		for dir in plugins/*/; do \

@@ -136,6 +136,8 @@ guide = AutoDelta(model)
 For specialized variational families:
 
 ```python
+from numpyro.distributions import constraints
+
 def custom_guide(x, y=None):
     # Variational parameters (optimized by SVI)
     alpha_loc = numpyro.param('alpha_loc', 0.0)
@@ -149,6 +151,11 @@ def custom_guide(x, y=None):
     # Variational distributions
     numpyro.sample('alpha', dist.Normal(alpha_loc, alpha_scale))
     numpyro.sample('beta', dist.Normal(beta_loc, beta_scale))
+
+    # Every latent of the model needs a site here; a missing one is drawn from its prior
+    sigma_loc = numpyro.param('sigma_loc', 0.0)
+    sigma_scale = numpyro.param('sigma_scale', 1.0, constraint=constraints.positive)
+    numpyro.sample('sigma', dist.LogNormal(sigma_loc, sigma_scale))
 ```
 
 ## ELBO Objectives
@@ -176,8 +183,8 @@ svi = SVI(model, guide, optimizer, loss=RenyiELBO(alpha=0.5))
 ```
 
 **Parameters**:
-- `alpha=0`: Maximum likelihood (mode-seeking)
-- `alpha=1`: Standard KL (default ELBO)
+- `alpha=0`: importance-weighted (IWAE) bound, mass-covering
+- `alpha→1`: standard ELBO; `RenyiELBO(alpha=1)` raises an error, use `Trace_ELBO`
 - `alpha=∞`: Zero-forcing
 
 **Use**: Experimenting with different divergences.
@@ -204,22 +211,15 @@ optimizer = optim.ClippedAdam(step_size=0.001, clip_norm=10.0)
 
 **Exponential decay**:
 ```python
-schedule = optim.exponential_decay(
-    init_step_size=0.01,
-    decay_rate=0.1,
-    decay_steps=1000
-)
+from jax.example_libraries import optimizers  # numpyro.optim accepts its schedules as step_size
+
+schedule = optimizers.exponential_decay(step_size=0.01, decay_steps=1000, decay_rate=0.1)
 optimizer = optim.Adam(step_size=schedule)
 ```
 
 **Polynomial decay**:
 ```python
-schedule = optim.polynomial_decay(
-    init_step_size=0.01,
-    final_step_size=0.0001,
-    power=1.0,
-    decay_steps=5000
-)
+schedule = optimizers.polynomial_decay(step_size=0.01, decay_steps=5000, final_step_size=0.0001, power=1.0)
 optimizer = optim.Adam(step_size=schedule)
 ```
 
@@ -273,21 +273,21 @@ params = svi.get_params(svi_state)
 
 ```python
 # Run both
-svi_samples = guide.sample_posterior(rng_key, params, (2000,))
+svi_samples = guide.sample_posterior(rng_key, params, sample_shape=(2000,))
 mcmc_samples = mcmc.get_samples()
 
 # Compare marginals
-import arviz as az
+import matplotlib.pyplot as plt
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 
-az.plot_kde(svi_samples['alpha'], ax=axes[0], label='VI')
-az.plot_kde(mcmc_samples['alpha'], ax=axes[0], label='MCMC')
+axes[0].hist(svi_samples['alpha'], bins=60, density=True, histtype='step', label='VI')
+axes[0].hist(mcmc_samples['alpha'], bins=60, density=True, histtype='step', label='MCMC')
 axes[0].legend()
 axes[0].set_title('Alpha')
 
-az.plot_kde(svi_samples['beta'], ax=axes[1], label='VI')
-az.plot_kde(mcmc_samples['beta'], ax=axes[1], label='MCMC')
+axes[1].hist(svi_samples['beta'], bins=60, density=True, histtype='step', label='VI')
+axes[1].hist(mcmc_samples['beta'], bins=60, density=True, histtype='step', label='MCMC')
 axes[1].legend()
 axes[1].set_title('Beta')
 ```
@@ -303,8 +303,8 @@ jax.config.update("jax_enable_x64", True)
 predictive = Predictive(model, posterior_samples=svi_samples)
 ppc = predictive(rng_key, x, y=None)
 
-plt.hist(ppc['obs'].flatten(), bins=50, alpha=0.5, label='VI Posterior Predictive')
-plt.hist(y, bins=50, alpha=0.5, label='Observed')
+plt.hist(ppc['obs'].flatten(), bins=50, density=True, alpha=0.5, label='VI Posterior Predictive')
+plt.hist(y, bins=50, density=True, alpha=0.5, label='Observed')
 plt.legend()
 ```
 
@@ -319,8 +319,8 @@ y_train, y_test = y[:800], y[800:]
 svi_result = svi.run(rng_key, 10000, x_train, y_train)
 
 # Evaluate on test set
-test_loss = svi.evaluate(svi.get_params(svi_result.state), x_test, y_test)
-print(f"Test ELBO: {test_loss:.2f}")
+test_loss = svi.evaluate(svi_result.state, x_test, y_test)  # the state, not the parameters
+print(f"Test ELBO: {-test_loss:.2f}")
 ```
 
 ## Common Issues
@@ -368,17 +368,20 @@ print(f"Test ELBO: {test_loss:.2f}")
 For inference on many datasets with shared structure:
 
 ```python
-def amortized_guide(x, y=None):
-    # Neural network maps data to variational parameters
-    hidden = numpyro.module('encoder_hidden', nn.Dense(50), (x,))
-    hidden = jax.nn.relu(hidden)
+from flax import linen as nn
+from numpyro.contrib.module import flax_module
 
-    alpha_loc = numpyro.module('alpha_loc', nn.Dense(1), (hidden,))
-    alpha_scale = jax.nn.softplus(
-        numpyro.module('alpha_scale', nn.Dense(1), (hidden,))
-    )
+def dense(name, features, inputs):
+    return flax_module(name, nn.Dense(features, param_dtype=jnp.float64), input_shape=inputs.shape)(inputs)
+
+def amortized_guide(x, y=None):
+    # Neural network maps one dataset (x: 1-D) to variational parameters
+    hidden = jax.nn.relu(dense('encoder_hidden', 50, x))
+    alpha_loc = dense('alpha_loc', 1, hidden)[0]
+    alpha_scale = jax.nn.softplus(dense('alpha_scale', 1, hidden)[0])
 
     numpyro.sample('alpha', dist.Normal(alpha_loc, alpha_scale))
+    # ... and likewise for every other latent of the model
 ```
 
 **Use when**: Many similar inference problems (e.g., per-user models).

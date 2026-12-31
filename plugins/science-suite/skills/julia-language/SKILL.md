@@ -59,7 +59,7 @@ Genie.jl, HTTP.jl, REST APIs, and web services in Julia.
 Multi-node Julia: Distributed.jl, MPI.jl, SLURM job management, and pmap/remotecall patterns.
 
 ### [Interop Patterns](../interop-patterns/SKILL.md)
-PyCall.jl, RCall.jl, ccall, and cross-language data exchange.
+PythonCall.jl, RCall.jl, CxxWrap.jl, and cross-language data exchange.
 
 ### [Julia Scientific Data](../julia-scientific-data/SKILL.md)
 CSV, Arrow, DataFrames, HDF5 and Zarr I/O, FFT/DSP and long-memory series, in Float64.

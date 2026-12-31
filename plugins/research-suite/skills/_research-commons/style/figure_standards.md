@@ -1,6 +1,6 @@
 # Figure standards
 
-Defaults for all figures produced in the research-spark stack: Stage 6 validation plots, Stage 7 plan figures, and any exploratory plots that may end up in a manuscript. Venue overrides take precedence when submitting.
+Defaults for all figures produced in the research-spark stack: Stage 8 plan figures, prototype-track validation plots, and any exploratory plots that may end up in a manuscript. Venue overrides take precedence when submitting.
 
 ## Fonts
 

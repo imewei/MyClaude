@@ -3,7 +3,7 @@ name: fix-commit-errors
 disable-model-invocation: true
 description: Automatically analyzes GitHub Actions failures, identifies root causes, applies intelligent solutions, validates, and reruns workflows with adaptive learning.
 allowed-tools: Bash(gh:*), Bash(git:*), Bash(npm:*), Bash(yarn:*), Bash(uv:*), Bash(cargo:*), Bash(go:*), Bash(python3:*), Read, Edit, ScheduleWakeup
-argument-hint: "[workflow-id|commit-sha|pr-number] [--auto-fix]"
+argument-hint: "[workflow-id|commit-sha|pr-number] [--auto-fix] [--allow-suppression]"
 ---
 
 # Intelligent GitHub Actions Failure Resolution
@@ -15,14 +15,17 @@ Phase 4.
 
 $ARGUMENTS
 
-**Flags:** `--auto-fix`. Learning is always on; depth is set by the engine's `--max-iterations`.
+**Flags:** `--auto-fix`; `--allow-suppression` (see Phase 3). Learning is always on; depth is set by the engine's `--max-iterations`.
 
 ## Phase 1: Detection
 
-Target: run ID, commit SHA, PR number, or latest failure
+Target: run ID, commit SHA, PR number, or latest failure. The engine takes only a run ID, so resolve the target to `RUN_ID` first;
+if several runs failed, list them and ask which one.
 
 ```bash
-gh run list --status failure --limit 10
+SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)       # PR number (without `PR#`)
+gh run list --commit "${SHA:?no commit found}" --status failure --json databaseId,workflowName   # that PR, or a commit SHA (full 40 characters); an empty SHA would list every branch
+gh run list --status failure --limit 10                                 # no target: the latest failure
 gh run view $RUN_ID --log-failed > error_logs.txt
 ```
 

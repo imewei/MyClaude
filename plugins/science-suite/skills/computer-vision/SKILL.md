@@ -85,7 +85,7 @@ for det in detections[0].boxes:
 ## DETR: End-to-End Object Detection
 
 ```python
-from transformers import DetrImageProcessor, DetrForObjectDetection
+from transformers import DetrImageProcessor, DetrForObjectDetection   # the ResNet backbone also needs `timm`
 from PIL import Image
 import torch
 
@@ -129,7 +129,7 @@ train_transform = A.Compose([
     A.RandomResizedCrop(size=(224, 224), scale=(0.8, 1.0)),
     A.HorizontalFlip(p=0.5),
     A.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.1),
-    A.GaussNoise(var_limit=(10, 50), p=0.3),
+    A.GaussNoise(std_range=(0.012, 0.028), p=0.3),
     A.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 

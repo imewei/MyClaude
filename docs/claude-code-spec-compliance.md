@@ -6,7 +6,7 @@ orphan: true
 
 **Audited against:** Claude Code v2.1.126 (full settings schema)
 **Audit method:** Gemini changelog search (4 tool uses) + Codex file audit (1 tool use) + settings schema inspection
-**Plugin suite version:** 4.2.0
+**Plugin suite version:** 4.2.1
 **Date:** 2026-05-04 (version references re-verified 2026-07-31; skill counts and description lengths 2026-12-25)
 
 ---
@@ -15,18 +15,18 @@ orphan: true
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 1 | Hook events — deprecated events absent from hooks.json | ✅ Compliant | PreSubagentUse, ExecutionError, PermissionPrompt, ContextOverflow, CostThreshold only appear in README docs, never in hooks.json |
+| 1 | Hook events — deprecated events absent from hooks.json | ✅ Compliant | PreSubagentUse, ExecutionError, PermissionPrompt, ContextOverflow, CostThreshold appear only in docs, the changelog and a test allow-list, never in hooks.json |
 | 2 | Hook events — all active events are valid | ✅ Compliant | All 7 events in use (PostToolUse, SessionEnd, SessionStart, Stop, TaskCompleted, UserPromptSubmit, SubagentStop) are confirmed valid in schema |
-| 3 | plugin.json required fields present | ✅ Compliant | name, version, description, author, homepage, repository, license, category, keywords present in all 3 manifests |
-| 4 | Version consistency across all plugin.json | ✅ Compliant | All at 4.2.0 |
+| 3 | plugin.json required fields present | ✅ Compliant | name, version, description, author, homepage, repository, license, keywords present in all 3 manifests; category is set in `marketplace.json` |
+| 4 | Version consistency across all plugin.json | ✅ Compliant | All at 4.2.1 |
 | 5 | Agent frontmatter — only valid fields used | ✅ Compliant | All fields confirmed valid by Codex audit; no unknown fields |
 | 6 | SKILL.md frontmatter — required fields present, only valid fields used | ✅ Compliant | All skills have name + description; optional fields in use: disable-model-invocation, argument-hint, allowed-tools, compatibility, metadata |
-| 7 | Command frontmatter — core fields valid | ✅ Compliant | Standard fields valid; extra fields (category, purpose, tags, external-docs) are unrecognized but benign |
+| 7 | Command frontmatter — core fields valid | ✅ Compliant | Only standard fields in use: name, description, argument-hint, allowed-tools, disable-model-invocation |
 | 8 | No wildcard tool permissions | ✅ Compliant | No `tools: "*"` in any agent |
 | 9 | README version references | ✅ Fixed | Updated v2.1.113 → v2.1.126 in dev-suite, science-suite READMEs (2026-05-02) |
 | 10 | v2.1.113→v2.1.126 delta | ✅ Compliant | Zero breaking changes. No new required fields. Three additive capabilities (see below). |
 | 11 | skillListingMaxDescChars compliance (default 1536) | ✅ Compliant | Longest skill description: 1215 chars (experiment-designer). Longest agent description: 638 chars (research-expert). Zero truncation risk. |
-| 12 | Hook event coverage vs full schema | ✅ Compliant | Using 7/28 valid events — 21 unused events are optional capabilities, not compliance issues |
+| 12 | Hook event coverage vs full schema | ✅ Compliant | Using 7/29 valid events — 22 unused events are optional capabilities, not compliance issues |
 
 **Overall: 12/12 compliant. Zero action items required.**
 
@@ -81,7 +81,7 @@ Currently used events marked ✅. Unused but available marked ○.
 | Hook `if` conditional filter | schema | Permission-rule syntax filter before subprocess spawns | Reduce hook overhead for non-matching commands |
 | Hook `once` option | schema | Hook auto-removes after first execution | One-shot setup hooks |
 | Hook `async` / `asyncRewake` | schema | Background hook execution; `asyncRewake` can re-wake model | Long-running post-processing without blocking |
-| `skillListingMaxDescChars` setting | schema | Caps description length in skill listing (default: 1536) | All 238 MyClaude skills are within limit ✅ (checked by `routing_checker.py`) |
+| `skillListingMaxDescChars` setting | schema | Caps description length in skill listing (default: 1536) | All 238 MyClaude skills are within limit ✅ (`routing_checker.py` checks the 42 model-invocable ones) |
 | `skillListingBudgetFraction` setting | schema | Context fraction for skill listing (default: 0.01) | Only 42 of the 44 registered skills are listed (`daily-research-journal` and `fix-commit-errors` are user-invoked; sub-skills opt out), so the default 1% suffices |
 | `skillOverrides` setting | schema | Per-skill: "name-only", "user-invocable-only", "off" | Not needed: sub-skills use `disable-model-invocation: true` instead |
 

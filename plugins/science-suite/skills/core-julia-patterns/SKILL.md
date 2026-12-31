@@ -142,7 +142,7 @@ end
 - **StaticArrays**: Use `SVector` for small, fixed-size vectors (< 100 elements).
 
 ```julia
-using StaticArrays
+using StaticArrays, LinearAlgebra   # LinearAlgebra provides cross
 
 function fast_math(a::SVector{3, Float64}, b::SVector{3, Float64})
     return cross(a, b) # No allocations
@@ -205,7 +205,3 @@ end
 - [ ] Allocations minimized (verified with `@btime`)
 - [ ] Views used for slicing
 - [ ] Column-major iteration order respected
-
----
-
-**Version**: 1.0.6

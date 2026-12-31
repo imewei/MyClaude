@@ -129,7 +129,7 @@ def wavelet_denoise(
     denoised_coeffs = [coeffs[0]]
     for c in coeffs[1:]:
         denoised_coeffs.append(pywt.threshold(c, uthresh, mode=threshold))
-    return pywt.waverec(denoised_coeffs, wavelet)
+    return pywt.waverec(denoised_coeffs, wavelet)[: len(signal)]  # waverec adds a sample to an odd length
 ```
 
 ## Spectral Estimation Methods
@@ -148,14 +148,16 @@ def compute_spectrogram(
 ## Resampling and Interpolation
 
 ```python
-from scipy.signal import resample, decimate
+from fractions import Fraction
+
+from scipy.signal import decimate, resample_poly
 
 def change_sample_rate(
     signal: np.ndarray, original_fs: float, target_fs: float
 ) -> np.ndarray:
     """Resample signal to new sample rate."""
-    num_samples = int(len(signal) * target_fs / original_fs)
-    return resample(signal, num_samples)
+    ratio = Fraction(target_fs / original_fs).limit_denominator(100_000)  # exact rate, not a rounded sample count
+    return resample_poly(signal, ratio.numerator, ratio.denominator)
 
 def downsample_safe(signal: np.ndarray, factor: int) -> np.ndarray:
     """Downsample with anti-aliasing filter."""

@@ -111,7 +111,7 @@ dist.Binomial(total_count=10, probs=0.5)
 
 ### Categorical
 ```python
-dist.Categorical(probs=[0.2, 0.3, 0.5])  # or logits
+dist.Categorical(probs=jnp.array([0.2, 0.3, 0.5]))  # or logits
 ```
 **Support**: {0, 1, ..., K-1}
 **Use**: Multiclass classification, discrete choices
@@ -126,7 +126,7 @@ dist.Poisson(rate=5)
 
 ### NegativeBinomial
 ```python
-dist.NegativeBinomial(mean=5, concentration=2)
+dist.NegativeBinomial2(mean=5, concentration=2)  # variance = mean + mean**2 / concentration
 ```
 **Support**: {0, 1, 2, ...}
 **Use**: Overdispersed counts (variance > mean)
@@ -165,7 +165,7 @@ dist.LKJ(dimension=3, concentration=2)
 
 ### Wishart
 ```python
-dist.Wishart(df=10, scale_matrix=S)
+dist.Wishart(concentration=10, scale_matrix=S)  # concentration = degrees of freedom
 ```
 **Support**: Positive definite matrices
 **Use**: Prior on covariance/precision matrices
@@ -175,7 +175,7 @@ dist.Wishart(df=10, scale_matrix=S)
 ### MixtureSameFamily
 ```python
 dist.MixtureSameFamily(
-    dist.Categorical(probs=[0.3, 0.7]),       # Mixture weights
+    dist.Categorical(probs=jnp.array([0.3, 0.7])),  # Mixture weights
     dist.Normal(jnp.array([-2, 2]), jnp.array([1, 1]))  # Components
 )
 ```
@@ -205,10 +205,10 @@ with numpyro.plate('groups', n_groups):
 count = numpyro.sample('obs', dist.Poisson(rate), obs=y)
 
 # Overdispersed counts
-count = numpyro.sample('obs', dist.NegativeBinomial(mean, conc), obs=y)
+count = numpyro.sample('obs', dist.NegativeBinomial2(mean, conc), obs=y)
 
 # Excess zeros
-count = numpyro.sample('obs', dist.ZeroInflatedPoisson(rate, gate), obs=y)
+count = numpyro.sample('obs', dist.ZeroInflatedPoisson(gate=gate, rate=rate), obs=y)
 ```
 
 ### Binary Data

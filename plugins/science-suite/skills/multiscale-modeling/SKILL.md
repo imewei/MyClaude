@@ -107,7 +107,3 @@ bootstrap rather than a diagonal likelihood.
 - [ ] Thermodynamic properties preserved
 - [ ] Backmapping tested if needed
 - [ ] Unit and time mapping recorded; a second dynamic observable checked under the same rescaling
-
----
-
-**Version**: 1.0.5

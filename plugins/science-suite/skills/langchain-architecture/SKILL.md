@@ -77,7 +77,7 @@ executor = AgentExecutor(agent=agent, tools=[search_documents], max_iterations=5
 ```python
 from langchain_community.vectorstores import FAISS
 from langchain_openai import OpenAIEmbeddings
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.runnables import RunnablePassthrough
 
 # Ingest

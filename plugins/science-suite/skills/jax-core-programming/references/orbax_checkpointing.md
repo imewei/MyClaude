@@ -1,476 +1,211 @@
-# Orbax Checkpointing - Complete Guide
+# Orbax Checkpointing
 
-## Overview
+The blocks run in order (tested with `orbax-checkpoint` 0.12.13, Flax 0.12 and JAX 0.8). Two entry points cover almost everything:
 
-Orbax provides robust checkpointing for JAX models with async saves, multi-host support, and disaster recovery.
+| Need | Use |
+|---|---|
+| One checkpoint, no history | `ocp.StandardCheckpointer` |
+| A training run: numbered steps, cleanup, best-metric tracking, several items | `ocp.CheckpointManager` with `ocp.args` |
+
+Paths must be absolute. Both save asynchronously: call `wait_until_finished()` before reading the files or exiting.
 
 ---
 
-## 1. Basic Checkpointing
-
-### Simple Save/Load
+## 1. Save and Restore One Checkpoint
 
 ```python
-import orbax.checkpoint as ocp
+import tempfile
+from pathlib import Path
+
 import jax
 import jax.numpy as jnp
-
-jax.config.update("jax_enable_x64", True)
-
-# Create checkpointer
-checkpointer = ocp.PyTreeCheckpointer()
-
-# Save checkpoint
-params = {'w': jnp.ones((10, 5)), 'b': jnp.zeros(10)}
-checkpointer.save('/tmp/checkpoint', params)
-
-# Restore checkpoint
-restored_params = checkpointer.restore('/tmp/checkpoint')
-```
-
-### With Metadata
-
-```python
-# Save with metadata
-checkpointer.save(
-    '/tmp/checkpoint',
-    params,
-    save_args=ocp.args.StandardSave(metadata={'step': 1000, 'loss': 0.123})
-)
-
-# Restore with metadata
-restored = checkpointer.restore(
-    '/tmp/checkpoint',
-    restore_args=ocp.args.StandardRestore()
-)
-```
-
----
-
-## 2. Async Checkpointing
-
-### Non-Blocking Saves
-
-```python
-from orbax.checkpoint import AsyncCheckpointer
-
-# Create async checkpointer (doesn't block training)
-checkpointer = AsyncCheckpointer(ocp.PyTreeCheckpointHandler())
-
-# Training loop
-for step in range(10000):
-    # Training step
-    params, loss = train_step(params, batch)
-
-    # Save checkpoint without blocking
-    if step % 1000 == 0:
-        checkpointer.save(
-            f'/checkpoints/step_{step}',
-            args=ocp.args.StandardSave(params)
-        )
-        # Training continues immediately
-
-# Wait for all saves to complete
-checkpointer.wait_until_finished()
-```
-
-### With Queue Management
-
-```python
-# Configure async behavior
-checkpointer = AsyncCheckpointer(
-    ocp.PyTreeCheckpointHandler(),
-    timeout_secs=300  # Max wait time
-)
-
-# Save with priority
-checkpointer.save(
-    '/checkpoints/important',
-    args=ocp.args.StandardSave(params),
-    force=True  # Higher priority
-)
-```
-
----
-
-## 3. Checkpoint Managers
-
-### Automatic Cleanup
-
-```python
-from orbax.checkpoint import CheckpointManager, CheckpointManagerOptions
-
-# Create manager with automatic cleanup
-options = CheckpointManagerOptions(
-    max_to_keep=3,  # Keep only 3 most recent checkpoints
-    keep_time_interval=3600,  # Keep checkpoints every hour
-    keep_period=5,  # Keep every 5th checkpoint
-    create=True
-)
-
-manager = CheckpointManager(
-    '/checkpoints',
-    checkpointer,
-    options=options
-)
-
-# Save checkpoint (automatic cleanup)
-for step in range(10000):
-    params, loss = train_step(params, batch)
-
-    if step % 1000 == 0:
-        manager.save(
-            step,
-            args=ocp.args.StandardSave(params),
-            metrics={'loss': float(loss)}
-        )
-
-# Restore latest checkpoint
-latest_step = manager.latest_step()
-params = manager.restore(latest_step)
-```
-
-### Best Checkpoint Tracking
-
-```python
-# Save best checkpoint based on metric
-manager = CheckpointManager(
-    '/checkpoints',
-    checkpointer,
-    options=CheckpointManagerOptions(
-        max_to_keep=3,
-        best_fn=lambda metrics: metrics['accuracy'],  # Keep best accuracy
-        best_mode='max'
-    )
-)
-
-# Save with metrics
-manager.save(step, args=ocp.args.StandardSave(params), metrics={'accuracy': 0.95})
-```
-
----
-
-## 4. Multi-Host Checkpointing
-
-### Distributed Save/Load
-
-```python
-import jax
-from jax.sharding import Mesh, PartitionSpec as P, NamedSharding
-from jax.experimental import mesh_utils
-
-jax.config.update("jax_enable_x64", True)
-
-# Setup distributed environment
-devices = mesh_utils.create_device_mesh((4, 2))
-mesh = Mesh(devices, axis_names=('data', 'model'))
-
-# Shard parameters
-sharding = NamedSharding(mesh, P('model', None))
-params_sharded = jax.device_put(params, sharding)
-
-# Multi-host checkpointer
-checkpointer = ocp.AsyncCheckpointer(ocp.PyTreeCheckpointHandler())
-
-# Save sharded parameters (each host saves its shard)
-checkpointer.save(
-    '/distributed_checkpoint',
-    args=ocp.args.StandardSave(params_sharded)
-)
-
-# Restore to same sharding
-restored_params = checkpointer.restore(
-    '/distributed_checkpoint',
-    args=ocp.args.StandardRestore(params_sharded)
-)
-```
-
----
-
-## 5. Flax NNX Integration
-
-### Save/Restore NNX Models
-
-```python
-import jax
-import jax.numpy as jnp
-from flax import nnx
-import orbax.checkpoint as ocp
-
-jax.config.update("jax_enable_x64", True)
-
-# Create model
-model = nnx.Linear(784, 10, param_dtype=jnp.float64, rngs=nnx.Rngs(0))
-optimizer = nnx.Optimizer(model, optax.adam(1e-3), wrt=nnx.Param)
-
-# Save model and optimizer
-checkpointer = ocp.PyTreeCheckpointer()
-checkpointer.save('/checkpoint', {
-    'model': nnx.state(model),
-    'optimizer': optimizer.opt_state,
-    'step': step
-})
-
-# Restore
-ckpt = checkpointer.restore('/checkpoint')
-model = nnx.merge(model, ckpt['model'])
-optimizer.opt_state = ckpt['optimizer']
-step = ckpt['step']
-```
-
----
-
-## 6. Advanced Patterns
-
-### Partial Restoration
-
-```python
-# Restore only specific parameters
-restore_args = ocp.args.StandardRestore(
-    item={'model': model_state},  # Only restore model, not optimizer
-)
-restored = checkpointer.restore('/checkpoint', restore_args=restore_args)
-```
-
-### Custom Serialization
-
-```python
-class CustomHandler(ocp.CheckpointHandler):
-    def save(self, directory, item):
-        # Custom save logic
-        pass
-
-    def restore(self, directory):
-        # Custom restore logic
-        pass
-
-checkpointer = ocp.Checkpointer(CustomHandler())
-```
-
-### Checkpoint Conversion
-
-```python
-# Convert between checkpoint formats
-old_ckpt = checkpointer.restore('/old_checkpoint')
-new_ckpt = convert_params(old_ckpt)
-checkpointer.save('/new_checkpoint', new_ckpt)
-```
-
----
-
-## 7. Production Patterns
-
-### Complete Training Setup
-
-```python
-import orbax.checkpoint as ocp
-import jax
-from flax import nnx
 import optax
+import orbax.checkpoint as ocp
+from flax import nnx
 
 jax.config.update("jax_enable_x64", True)
 
-def setup_checkpointing(checkpoint_dir, model, optimizer):
-    """Setup production checkpointing"""
+root = Path(tempfile.mkdtemp())  # use a persistent absolute path in a real run
 
-    # Async checkpointer
-    checkpointer = ocp.AsyncCheckpointer(ocp.PyTreeCheckpointHandler())
+params = {"w": jnp.ones((10, 5)), "b": jnp.zeros(10)}
+with ocp.StandardCheckpointer() as checkpointer:
+    checkpointer.save(root / "single", params)
+    checkpointer.wait_until_finished()
+    target = jax.tree.map(ocp.utils.to_shape_dtype_struct, params)  # shapes, dtypes and shardings
+    restored = checkpointer.restore(root / "single", target)
 
-    # Manager with automatic cleanup
-    options = ocp.CheckpointManagerOptions(
-        max_to_keep=3,
-        keep_time_interval=3600,  # Keep hourly
-        create=True
-    )
+assert restored["w"].dtype == jnp.float64
+```
 
-    manager = ocp.CheckpointManager(
-        checkpoint_dir,
-        checkpointer,
-        options=options
-    )
+Pass a target when restoring. It fixes the tree structure, the dtypes and the device placement; without it, custom containers such as
+Optax states come back as plain dictionaries and lists.
 
-    # Restore if checkpoint exists
-    if manager.latest_step() is not None:
-        latest_step = manager.latest_step()
-        ckpt = manager.restore(latest_step)
+---
 
-        model = nnx.merge(model, ckpt['model'])
-        optimizer.opt_state = ckpt['optimizer']
-        start_step = ckpt['step']
-        print(f"Restored from step {start_step}")
-    else:
-        start_step = 0
+## 2. Training Runs with CheckpointManager
 
-    return manager, start_step
+`StandardSave` holds arrays, `JsonSave` holds configuration and other metadata, and `Composite` groups them under names.
 
+```python
+options = ocp.CheckpointManagerOptions(
+    save_interval_steps=100,  # save() skips other steps
+    max_to_keep=3,  # keep the newest 3
+    keep_period=500,  # and also every 500th step
+)
 
-# Usage in training
-manager, start_step = setup_checkpointing('/checkpoints', model, optimizer)
-
-for step in range(start_step, num_steps):
-    params, loss = train_step(params, batch)
-
-    # Periodic checkpoint
-    if step % 1000 == 0:
+with ocp.CheckpointManager(root / "run", options=options) as manager:
+    for step in range(1001):
+        # params, loss = train_step(params, batch)
         manager.save(
             step,
-            args=ocp.args.StandardSave({
-                'model': nnx.state(model),
-                'optimizer': optimizer.opt_state,
-                'step': step
-            }),
-            metrics={'loss': float(loss)}
+            args=ocp.args.Composite(
+                params=ocp.args.StandardSave(params),
+                meta=ocp.args.JsonSave({"step": step, "loss": 0.123}),
+            ),
         )
+    manager.wait_until_finished()
+    assert manager.all_steps() == [0, 500, 800, 900, 1000]
 
-manager.wait_until_finished()
+    out = manager.restore(
+        manager.latest_step(),
+        args=ocp.args.Composite(params=ocp.args.StandardRestore(target), meta=ocp.args.JsonRestore()),
+    )
+assert out.meta["step"] == 1000
 ```
 
-### Disaster Recovery
+`keep_time_interval`, if used, takes a `datetime.timedelta`, not a number of seconds.
+
+### Keep the Best Checkpoints
 
 ```python
-def safe_checkpoint_save(manager, step, params, max_retries=3):
-    """Save with retry logic"""
-    for attempt in range(max_retries):
-        try:
-            manager.save(
-                step,
-                args=ocp.args.StandardSave(params)
-            )
-            return True
-        except Exception as e:
-            print(f"Checkpoint save failed (attempt {attempt + 1}): {e}")
-            if attempt == max_retries - 1:
-                # Save to backup location
-                backup_path = f'/backup/emergency_checkpoint_{step}'
-                manager.save(backup_path, args=ocp.args.StandardSave(params))
-    return False
+best = ocp.CheckpointManagerOptions(max_to_keep=2, best_fn=lambda metrics: metrics["accuracy"], best_mode="max")
+with ocp.CheckpointManager(root / "best", options=best) as manager:
+    for step, accuracy in enumerate([0.70, 0.95, 0.80, 0.90]):
+        manager.save(step, args=ocp.args.StandardSave(params), metrics={"accuracy": accuracy})
+    manager.wait_until_finished()
+    assert manager.best_step() == 1
+    assert sorted(manager.all_steps()) == [1, 3]
 ```
 
 ---
 
-## 8. Performance Optimization
+## 3. Flax NNX: Save and Resume Model and Optimizer
 
-### Checkpoint Size Reduction
-
-```python
-# Use compression
-checkpointer = ocp.AsyncCheckpointer(
-    ocp.PyTreeCheckpointHandler(),
-    compression='zstd'  # Fast compression
-)
-
-# Save only trainable params
-trainable_params = extract_trainable(model)
-checkpointer.save('/checkpoint', trainable_params)
-```
-
-### Faster Saves
+Save `nnx.state(...)` of both objects and load it back with `nnx.update`. (`nnx.merge` needs a graph definition from `nnx.split`; it does
+not accept a model.)
 
 ```python
-# Optimize I/O
-options = ocp.CheckpointManagerOptions(
-    max_to_keep=3,
-    create=True,
-    enable_async_checkpointing=True,  # Enable async
-    write_tree_metadata=False  # Skip metadata for speed
-)
+def build():
+    model = nnx.Linear(784, 10, param_dtype=jnp.float64, rngs=nnx.Rngs(0))
+    return model, nnx.Optimizer(model, optax.adam(1e-3), wrt=nnx.Param)
+
+
+def loss_fn(model, x, y):
+    return jnp.mean((model(x) - y) ** 2)
+
+
+@nnx.jit
+def train_step(model, optimizer, x, y):
+    loss, grads = nnx.value_and_grad(loss_fn)(model, x, y)
+    optimizer.update(model, grads)
+    return loss
+
+
+def save(manager, step, model, optimizer):
+    manager.save(
+        step,
+        args=ocp.args.Composite(
+            model=ocp.args.StandardSave(nnx.state(model)),
+            optimizer=ocp.args.StandardSave(nnx.state(optimizer)),
+        ),
+    )
+
+
+def resume(manager, model, optimizer):
+    """Load the latest checkpoint into model and optimizer; return the next step to run."""
+    step = manager.latest_step()
+    if step is None:
+        return 0
+    abstract = lambda module: jax.tree.map(ocp.utils.to_shape_dtype_struct, nnx.state(module))
+    out = manager.restore(
+        step,
+        args=ocp.args.Composite(
+            model=ocp.args.StandardRestore(abstract(model)),
+            optimizer=ocp.args.StandardRestore(abstract(optimizer)),
+        ),
+    )
+    nnx.update(model, out.model)
+    nnx.update(optimizer, out.optimizer)
+    return step + 1
+
+
+x, y = jnp.ones((8, 784)), jnp.zeros((8, 10))
+model, optimizer = build()
+with ocp.CheckpointManager(root / "nnx") as manager:
+    for step in range(resume(manager, model, optimizer), 3):
+        train_step(model, optimizer, x, y)
+        save(manager, step, model, optimizer)
+expected = train_step(model, optimizer, x, y)
+
+# a new process: same code, resumes with the optimizer moments intact
+model, optimizer = build()
+with ocp.CheckpointManager(root / "nnx") as manager:
+    assert resume(manager, model, optimizer) == 3
+assert train_step(model, optimizer, x, y) == expected
 ```
 
 ---
 
-## 9. Common Patterns
+## 4. Restore Part of a Checkpoint
 
-### Resume Training
-
-```python
-def resume_training(checkpoint_dir, model, optimizer):
-    """Resume from latest checkpoint or start fresh"""
-    manager = ocp.CheckpointManager(
-        checkpoint_dir,
-        ocp.AsyncCheckpointer(ocp.PyTreeCheckpointHandler())
-    )
-
-    if manager.latest_step() is not None:
-        step = manager.latest_step()
-        ckpt = manager.restore(step)
-        model = nnx.merge(model, ckpt['model'])
-        optimizer.opt_state = ckpt['optimizer']
-        print(f"Resumed from step {step}")
-        return model, optimizer, step + 1
-
-    print("Starting fresh training")
-    return model, optimizer, 0
-```
-
-### Export to SavedModel
+Each item of a `Composite` is stored separately, so ask only for the ones needed. This is the reason to save model and optimizer as two items.
 
 ```python
-# Export for serving
-from orbax.export import ExportManager
-
-export_manager = ExportManager(model, serving_config)
-export_manager.save('/serving/model')
+abstract_model = jax.tree.map(ocp.utils.to_shape_dtype_struct, nnx.state(model))
+with ocp.CheckpointManager(root / "nnx") as manager:
+    out = manager.restore(2, args=ocp.args.Composite(model=ocp.args.StandardRestore(abstract_model)))
+nnx.update(model, out.model)
 ```
 
 ---
 
-## 10. Best Practices
+## 5. Sharded and Multi-Host Checkpoints
 
-### Checklist
-
-```python
-"""
-Checkpointing Best Practices:
-
-1. Use AsyncCheckpointer for non-blocking saves
-2. Use CheckpointManager for automatic cleanup
-3. Save every N steps and at end of training
-4. Keep both recent and best checkpoints
-5. Save optimizer state for exact resumption
-6. Test restoration logic regularly
-7. Use multi-host for distributed training
-8. Monitor checkpoint size and save time
-9. Implement retry logic for reliability
-10. Version checkpoint formats
-"""
-```
-
-### Configuration Template
+The same calls work on sharded arrays: every host writes its own shards, and all hosts must call `save` and `restore`. Call
+`jax.distributed.initialize()` first, and use a path that every host can reach. The sharding of the target decides the placement, so a
+checkpoint can be restored onto a different mesh.
 
 ```python
-CHECKPOINT_CONFIG = {
-    'checkpoint_dir': '/checkpoints',
-    'save_interval_steps': 1000,
-    'max_to_keep': 3,
-    'keep_time_interval': 3600,  # 1 hour
-    'async_checkpointing': True,
-    'compression': 'zstd',
-    'timeout_secs': 600,
-}
+from jax.sharding import NamedSharding, PartitionSpec as P
 
-def create_checkpoint_manager(config):
-    options = ocp.CheckpointManagerOptions(
-        max_to_keep=config['max_to_keep'],
-        keep_time_interval=config['keep_time_interval'],
-        create=True
-    )
+n = jax.device_count()
+mesh = jax.make_mesh((n,), ("model",))
+sharding = NamedSharding(mesh, P(None, "model"))
+sharded = {"w": jax.device_put(jnp.arange(8.0 * n).reshape(8, n), sharding)}
 
-    checkpointer = ocp.AsyncCheckpointer(
-        ocp.PyTreeCheckpointHandler(),
-        timeout_secs=config['timeout_secs']
-    )
-
-    return ocp.CheckpointManager(
-        config['checkpoint_dir'],
-        checkpointer,
-        options=options
-    )
+with ocp.StandardCheckpointer() as checkpointer:
+    checkpointer.save(root / "sharded", sharded)
+    checkpointer.wait_until_finished()
+    replicated = {"w": jax.ShapeDtypeStruct((8, n), jnp.float64, sharding=NamedSharding(mesh, P()))}
+    restored = checkpointer.restore(root / "sharded", replicated)
+assert restored["w"].is_fully_replicated and (restored["w"] == sharded["w"]).all()
 ```
 
 ---
 
-## References
+## 6. Failures and Recovery
 
-- [Orbax Documentation](https://orbax.readthedocs.io/)
-- [Orbax GitHub](https://github.com/google/orbax)
-- [JAX Checkpointing Guide](https://jax.readthedocs.io/en/latest/jax-101/06-checkpointing.html)
+- An interrupted save leaves a temporary directory that `latest_step()` ignores, so a crash during a save cannot corrupt the older steps.
+- An error in a background save is raised by the next `save`, by `wait_until_finished()` or by `check_for_errors()`. Do not catch and drop it.
+- Retry only errors that can pass, such as a network file system time-out. A full disk will fail again.
+- To write a copy elsewhere, use a second `CheckpointManager` with its own directory; `save` takes a step number, not a path.
+- Test the resume path before a long run: train 3 steps, resume, and compare the next loss as section 3 does.
+
+---
+
+## 7. Size and Speed
+
+- Checkpoints are compressed already; `StandardCheckpointer` has no argument to change that.
+- Raise `save_interval_steps` before anything else. The training loop still waits for the copy from the device to the host.
+- Save only what a restart needs: parameters, optimizer state, step, random key and the data position.
+- To serve a model from TensorFlow, see the separate package `orbax-export` (it needs TensorFlow).

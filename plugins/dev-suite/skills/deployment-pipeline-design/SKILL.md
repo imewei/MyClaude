@@ -270,7 +270,3 @@ kubectl rollout undo deployment/my-app --to-revision=3
 - [ ] Automated rollback configured
 - [ ] Health checks after deployment
 - [ ] DORA metrics tracked
-
----
-
-**Version**: 1.0.5

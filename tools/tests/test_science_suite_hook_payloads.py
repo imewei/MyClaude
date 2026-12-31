@@ -69,9 +69,15 @@ class TestUserPromptSubmit:
         assert "science-suite:bayesian-inference" in context
         assert "science-hub" in context
 
-    @pytest.mark.parametrize("prompt", ["what time is it", "thanks", "/benchmark"])
+    @pytest.mark.parametrize("prompt", ["what time is it", "thanks", "/benchmark", "fix the typo in README.md", "Pay attention to the commit message format"])
     def test_silent_on_unrelated_or_command_prompts(self, prompt):
         assert run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}) == {}
+
+    @pytest.mark.parametrize(
+        "prompt", ["why does self-attention scale quadratically", "add an attention head", "explain scaled dot-product attention"]
+    )
+    def test_attention_prompts_hint_deep_learning(self, prompt):
+        assert "science-suite:deep-learning" in hook_context(run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}))
 
     def test_two_time_theory_is_not_measured_data(self):
         payload = {**self.PAYLOAD, "prompt": "derive the two-time covariance of an Ornstein-Uhlenbeck process"}
@@ -211,6 +217,10 @@ class TestPostToolUse:
             "r_hat  nan",
             "nan",
             "energy=nan",
+            "FD residual = nan",
+            "Could not find root: residual = nan",
+            "epoch 3 loss nan",
+            "[nan nan nan]",
         ],
         ids=[
             "numpy-1d-repr",
@@ -220,6 +230,10 @@ class TestPostToolUse:
             "arviz-rhat",
             "bare-nan-line",
             "key-equals-nan",
+            "finite-difference-line",
+            "line-containing-find",
+            "value-at-line-end",
+            "all-nan-array",
         ],
     )
     def test_warns_on_real_diverged_output_formats(self, stdout):
@@ -240,11 +254,56 @@ class TestPostToolUse:
     @pytest.mark.parametrize(
         "stdout",
         [
+            "step 100 nan (diverged)",
+            "loss: nan at step 3",
+            "nan 1.0 2.0",
+            "mean  nan  0.01",
+            "[nan inf]",
+            "loss nan, acc 0.1",
+            "step 10 loss nan (lr=0.001)",
+            "Loss is NaN.",
+            "train_loss nan  val_loss 0.3",
+            "(nan+nanj)",
+            "Loss is nan, stopping training",
+            "step 4: the loss is nan, aborting",
+            "Training loss is NaN (step 4)",
+            "result nan",
+            "[1.0, nan, 2.0]",
+            "(nan, 0.3)",
+            "[0.1, 0.2, nan]",
+        ],
+    )
+    def test_warns_per_token(self, stdout):
+        """One row per branch of the numeric-context rule; nan and inf are reported separately."""
+        context = hook_context(run_hook("post_tool_use.py", {"tool_name": "Bash", "tool_response": {"stdout": stdout}}))
+        assert "'nan' appears" in context
+        assert ("'inf' appears" in context) is ("inf" in stdout)
+
+    @pytest.mark.parametrize(
+        "stdout",
+        [
             "grep -rn nan src/\ntools/tests/test_nan_handling.py",
             "commit a1b2c3d fix nan handling in the solver",
             "collected 12 items\ntest_nan_guard.py .... [100%]",
             "modernize  nan-debug  reach-caching",
             "branches: fix-nan, inf-loop",
+            "$ cat log | grep nan",
+            "NaN/Inf check on compute job output (numerical integrity)",
+            "- Diagnose training instability (NaN loss, exploding gradients)",
+            "description: diagnosing nan, inf or diverging loss",
+            "Guard against NaN.",
+            "git grep -n nan",
+            "cat files | xargs -n1 grep nan",
+            "time rg nan",
+            "  grep nan",
+            "The distance is 0 and its gradient is NaN, even when jnp.where drops it.",
+            "If the loss is NaN, lower the step size",
+            "Check for NaN/Inf",
+            "- Validation at boundaries (shape, dtype, NaN, units)",
+            "Debug numerical code (NaN, tracing)",
+            "edge values, no inf/nan",
+            "- Parameters become NaN",
+            "propagate through the ODE solver without NaN",
         ],
     )
     def test_no_warning_on_unrelated_text(self, stdout):

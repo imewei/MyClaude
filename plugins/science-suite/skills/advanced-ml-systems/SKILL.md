@@ -105,10 +105,12 @@ def train_ddp(rank, world_size):
 ```python
 ds_config = {
     "train_batch_size": 64,
+    "optimizer": {"type": "AdamW", "params": {"lr": 1e-4}},  # ZeRO needs an optimizer
     "zero_optimization": {"stage": 2, "offload_optimizer": {"device": "cpu"}},
     "fp16": {"enabled": False, "initial_scale_power": 16}  # True only for general ML (see Precision above)
 }
-model_engine, optimizer, _, _ = deepspeed.initialize(model=model, config=ds_config)
+model_engine, optimizer, _, _ = deepspeed.initialize(
+    model=model, model_parameters=model.parameters(), config=ds_config)
 ```
 
 ## Hyperparameter Optimization

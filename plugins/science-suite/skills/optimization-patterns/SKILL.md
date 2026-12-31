@@ -65,7 +65,3 @@ result = solve(opt_prob, BFGS())
 - [ ] Initial parameters set
 - [ ] Appropriate algorithm selected
 - [ ] Result validated against data
-
----
-
-**Version**: 1.0.5

@@ -272,7 +272,3 @@ jobs:
 - [ ] Security scanning enabled
 - [ ] Production uses environments
 - [ ] Notifications configured
-
----
-
-**Version**: 1.0.5

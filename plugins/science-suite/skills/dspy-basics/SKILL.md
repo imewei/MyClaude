@@ -57,7 +57,7 @@ class RAGProgram(dspy.Module):
 
 program = RAGProgram(my_retriever)
 prediction = program(question="When was the transformer paper published?")
-print(prediction.rationale, prediction.answer)
+print(prediction.reasoning, prediction.answer)
 ```
 
 The `Signature` docstring and field descriptions are part of the prompt. The optimizer will later rewrite the instruction, swap in better few-shot exemplars, or add a rationale template — without touching the `forward` method.
@@ -76,6 +76,8 @@ trainset = [dspy.Example(question=q, answer=a).with_inputs("question")
             for q, a in train_pairs]
 valset   = [dspy.Example(question=q, answer=a).with_inputs("question")
             for q, a in val_pairs]
+testset  = [dspy.Example(question=q, answer=a).with_inputs("question")
+            for q, a in test_pairs]  # MIPROv2 selects on valset, so score on data it never saw
 
 optimizer = dspy.MIPROv2(
     metric          = em_metric,
@@ -84,7 +86,7 @@ optimizer = dspy.MIPROv2(
 )
 compiled = optimizer.compile(program, trainset=trainset, valset=valset)
 
-evaluate = Evaluate(devset=valset, metric=em_metric, num_threads=8)
+evaluate = Evaluate(devset=testset, metric=em_metric, num_threads=8)
 print(evaluate(compiled))
 compiled.save("rag_compiled.json")         # persistable, version-controllable
 ```

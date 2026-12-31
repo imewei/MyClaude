@@ -284,7 +284,11 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from diagnose_gradients import compute_gradient_stats, diagnose_gradient_pathology
-from analyze_activations import register_activation_hooks, analyze_activation_statistics
+from analyze_activations import (
+    analyze_activation_statistics,
+    diagnose_activation_pathologies,
+    register_activation_hooks,
+)
 
 torch.set_default_dtype(torch.float64)
 
@@ -314,7 +318,7 @@ for epoch in range(num_epochs):
 
         # 1. Check gradients
         grad_stats = compute_gradient_stats(
-            model, train_loader, criterion
+            model, train_loader, criterion=criterion
         )
         grad_diagnosis = diagnose_gradient_pathology(grad_stats)
 

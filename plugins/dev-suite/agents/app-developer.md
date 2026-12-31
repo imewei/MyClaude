@@ -6,7 +6,6 @@ color: green
 effort: medium
 memory: project
 maxTurns: 35
-isolation: worktree
 background: true
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---

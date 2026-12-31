@@ -173,8 +173,8 @@ numpyro.sample('obs', dist.Poisson(rate), obs=y)
 # Binary data → Bernoulli
 numpyro.sample('obs', dist.Bernoulli(logits=logits), obs=y)
 
-# Overdispersed counts → NegativeBinomial
-numpyro.sample('obs', dist.NegativeBinomial(mean, concentration), obs=y)
+# Overdispersed counts → NegativeBinomial2 (mean, concentration)
+numpyro.sample('obs', dist.NegativeBinomial2(mean, concentration), obs=y)
 ```
 
 ### Performance Tuning
@@ -188,7 +188,7 @@ nuts_kernel = NUTS(model, target_accept_prob=0.95)  # Was 0.8
 **If slow mixing (low ESS)**:
 ```python
 # Run more samples
-mcmc = MCMC(kernel, num_samples=5000)  # Was 2000
+mcmc = MCMC(kernel, num_warmup=1000, num_samples=5000)  # Was 2000
 
 # Or use non-centered parameterization (hierarchical models)
 ```
@@ -319,7 +319,7 @@ def model(y=None):
     rho = numpyro.sample('rho', dist.Uniform(-1, 1))
     sigma = numpyro.sample('sigma', dist.HalfNormal(1))
 
-    y_pred = [numpyro.sample('y_0', dist.Normal(0, sigma))]
+    y_pred = [numpyro.sample('y_0', dist.Normal(0, sigma), obs=y[0] if y is not None else None)]
 
     for t in range(1, T):
         mu_t = rho * y_pred[t-1]

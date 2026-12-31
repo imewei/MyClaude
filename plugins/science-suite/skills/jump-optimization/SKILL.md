@@ -52,7 +52,7 @@ function production_optimization()
 
     if termination_status(model) == MOI.OPTIMAL
         return (x₁=value(x₁), x₂=value(x₂), profit=objective_value(model),
-                shadow_prices=(labor=dual(labor), material=dual(material)))
+                shadow_prices=(labor=shadow_price(labor), material=shadow_price(material)))  # dual() is <= 0 for a <= constraint
     end
 end
 ```
@@ -221,7 +221,3 @@ end
 - [ ] Constraints named for debugging
 - [ ] Solution status checked
 - [ ] Warm starts for iterative problems
-
----
-
-**Version**: 1.0.6

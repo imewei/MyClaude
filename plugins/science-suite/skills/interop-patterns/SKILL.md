@@ -88,7 +88,3 @@ end
 - [ ] Data transfers minimized
 - [ ] Zero-copy views used where possible
 - [ ] Performance profiled across boundaries
-
----
-
-**Version**: 1.0.5

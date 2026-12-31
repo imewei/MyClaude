@@ -242,7 +242,3 @@ secret-scan:
 - [ ] Secret scanning in CI
 - [ ] Audit logging enabled
 - [ ] Least-privilege access
-
----
-
-**Version**: 1.0.5

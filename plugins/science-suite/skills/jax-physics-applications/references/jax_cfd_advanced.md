@@ -1,289 +1,241 @@
 # Advanced JAX-CFD Patterns
 
-## Compressible Flow Solvers
+The blocks run in order (tested with `jax-cfd` 0.2.1 and JAX 0.8). `jax_cfd` holds three solvers: `jax_cfd.base` (finite volumes on a
+staggered grid), `jax_cfd.collocated` (not covered here) and `jax_cfd.spectral` (periodic boxes). It covers incompressible flow on uniform grids. It has no compressible solver, no
+interface tracking and no adaptive mesh refinement; the compressible and immersed-boundary blocks below are plain JAX.
 
-Implement compressible Navier-Stokes equations with shock capturing:
+Fields are `GridVariable` objects that carry their offset on the cell and their boundary condition, so operators take the field alone:
+`cfd.finite_differences.divergence(v)`, not `divergence(v, grid)`.
 
-```python
-import jax
-from jax_cfd import grids, equations
-
-jax.config.update("jax_enable_x64", True)
-
-def compressible_euler_step(rho, momentum, energy, grid, gamma=1.4):
-    """
-    Compressible Euler equations:
-    ∂ρ/∂t + ∇·(ρu) = 0
-    ∂(ρu)/∂t + ∇·(ρu⊗u + pI) = 0
-    ∂E/∂t + ∇·((E+p)u) = 0
-    """
-    # Extract velocity
-    u = momentum / rho
-
-    # Compute pressure from equation of state
-    p = (gamma - 1) * (energy - 0.5 * rho * jnp.sum(u**2, axis=-1))
-
-    # Flux computation (Roe approximate Riemann solver)
-    flux_mass = equations.advect(rho, u, grid)
-    flux_momentum = equations.advect(momentum, u, grid) + equations.gradient(p, grid)
-    flux_energy = equations.advect((energy + p) * u, u, grid)
-
-    return flux_mass, flux_momentum, flux_energy
-
-# WENO shock capturing
-def weno5_reconstruction(q, axis=0):
-    """5th-order WENO reconstruction for shock waves"""
-    # Implementation of WENO scheme
-    pass
-```
-
-## Multiphase Flow
-
-### Volume of Fluid (VOF) Method
-
-```python
-def vof_advection(alpha, velocity, grid, dt):
-    """
-    Transport volume fraction α ∈ [0,1]
-    ∂α/∂t + ∇·(αu) = 0
-    """
-    # Geometric reconstruction of interface
-    interface_normal = compute_interface_normal(alpha, grid)
-
-    # PLIC (Piecewise Linear Interface Calculation)
-    flux = plic_flux(alpha, velocity, interface_normal, dt)
-
-    # Update volume fraction
-    alpha_new = alpha - dt * equations.divergence(flux, grid)
-
-    # Ensure bounds [0, 1]
-    alpha_new = jnp.clip(alpha_new, 0.0, 1.0)
-
-    return alpha_new
-
-# Two-phase flow solver
-@jax.jit
-def two_phase_step(alpha, velocity, rho1, rho2, mu1, mu2):
-    """Incompressible two-phase flow"""
-    # Mixture properties
-    rho = alpha * rho1 + (1 - alpha) * rho2
-    mu = alpha * mu1 + (1 - alpha) * mu2
-
-    # Navier-Stokes with variable density/viscosity
-    advection = equations.advect(velocity * rho, velocity, grid) / rho
-    pressure = solve_pressure_variable_density(velocity, rho, grid)
-    diffusion = equations.laplacian(mu * velocity, grid) / rho
-
-    # Surface tension (CSF model)
-    kappa = compute_curvature(alpha, grid)
-    surface_tension = sigma * kappa * equations.gradient(alpha, grid)
-
-    velocity_new = velocity + dt * (-advection - pressure + diffusion + surface_tension / rho)
-
-    return velocity_new
-```
-
-## Adaptive Mesh Refinement (AMR)
+## Incompressible Flow, Checked Against Taylor-Green
 
 ```python
 import jax
-from jax_cfd import grids
+import jax.numpy as jnp
+import jax_cfd.base as cfd
 
 jax.config.update("jax_enable_x64", True)
 
-def amr_refine(grid, solution, refinement_criterion):
-    """
-    Adapt grid based on solution gradients
-    """
-    # Compute refinement indicator
-    indicator = jnp.linalg.norm(equations.gradient(solution, grid), axis=-1)
+fd = cfd.finite_differences
+nu, dt = 0.05, 5e-3
+grid = cfd.grids.Grid((64, 64), domain=((0, 2 * jnp.pi), (0, 2 * jnp.pi)))
+periodic = cfd.boundaries.periodic_boundary_conditions(2)
 
-    # Mark cells for refinement
-    refine_mask = indicator > refinement_criterion
 
-    # Create refined grid in marked regions
-    refined_grid = grid.refine(refine_mask, factor=2)
+def taylor_green(t):
+    """Exact solution; component i lives on the faces normal to axis i."""
+    decay = jnp.exp(-2 * nu * t)
+    xu, yu = grid.mesh(offset=(1, 0.5))
+    xv, yv = grid.mesh(offset=(0.5, 1))
+    arrays = (jnp.cos(xu) * jnp.sin(yu) * decay, -jnp.sin(xv) * jnp.cos(yv) * decay)
+    return cfd.initial_conditions.wrap_variables(arrays, grid, (periodic, periodic))
 
-    # Interpolate solution to refined grid
-    solution_refined = interpolate_to_refined(solution, grid, refined_grid)
 
-    return refined_grid, solution_refined
+step = cfd.equations.semi_implicit_navier_stokes(density=1.0, viscosity=nu, dt=dt, grid=grid)
+v = jax.jit(cfd.funcutils.repeated(step, 200))(taylor_green(0.0))
 
-# Multigrid solver for efficiency
-def multigrid_solver(A, b, grid, levels=4):
-    """V-cycle multigrid for Poisson equation"""
-    if levels == 0:
-        # Coarsest level: direct solve
-        return jnp.linalg.solve(A, b)
-
-    # Smooth on current level
-    x = jacobi_smooth(A, b, iterations=5)
-
-    # Restrict residual to coarser grid
-    residual = b - A @ x
-    residual_coarse = restrict(residual, grid)
-
-    # Solve on coarser grid
-    A_coarse = galerkin_operator(A, grid)
-    correction_coarse = multigrid_solver(A_coarse, residual_coarse, grid.coarsen(), levels-1)
-
-    # Prolongate correction and update
-    correction = prolongate(correction_coarse, grid)
-    x = x + correction
-
-    # Post-smoothing
-    x = jacobi_smooth(A, b, x0=x, iterations=5)
-
-    return x
+error = max(float(jnp.abs(a.data - b.data).max()) for a, b in zip(v, taylor_green(200 * dt)))
+assert error < 2e-3
+assert float(jnp.abs(fd.divergence(v).data).max()) < 1e-10  # mass conservation
 ```
 
-## Turbulence Modeling
+The time step must satisfy both `cfd.equations.stable_time_step(max_velocity, max_courant_number, nu, grid)` and the accuracy needed.
 
-### Large Eddy Simulation (LES)
+## Large Eddy Simulation (Smagorinsky)
+
+`subgrid_models` builds the strain rate, the filter width and the eddy viscosity `(cs * delta)**2 * |S|` at the right offsets.
 
 ```python
-def smagorinsky_model(velocity, grid, Cs=0.1):
-    """Smagorinsky subgrid-scale model"""
-    # Strain rate tensor
-    S = 0.5 * (equations.gradient(velocity, grid) +
-               jnp.transpose(equations.gradient(velocity, grid), (0, 2, 1)))
+from jax_cfd.base import subgrid_models
 
-    # Magnitude of strain rate
-    S_magnitude = jnp.sqrt(2 * jnp.sum(S * S, axis=(-2, -1)))
+# jax-cfd 0.2.1 still calls aliases that JAX removed in 0.6
+for name in ("tree_flatten", "tree_leaves", "tree_map", "tree_structure", "tree_unflatten"):
+    setattr(jax, name, getattr(jax.tree_util, name))
 
-    # Filter width
-    delta = grid.cell_size
+v0 = cfd.initial_conditions.filtered_velocity_field(jax.random.PRNGKey(0), grid, maximum_velocity=2.0, peak_wavenumber=4)
+les_step = subgrid_models.explicit_smagorinsky_navier_stokes(
+    dt=dt, cs=0.2, forcing=None, density=1.0, viscosity=1e-3, grid=grid
+)
+dns_step = cfd.equations.semi_implicit_navier_stokes(density=1.0, viscosity=1e-3, dt=dt, grid=grid)
 
-    # Eddy viscosity
-    nu_t = (Cs * delta)**2 * S_magnitude
 
-    return nu_t
+def kinetic_energy(v):
+    return 0.5 * sum(float(jnp.mean(u.data**2)) for u in v)
 
-# Dynamic Smagorinsky model
-def dynamic_smagorinsky(velocity, grid):
-    """Germano dynamic procedure"""
-    # Test filter (2x grid filter)
-    velocity_test = box_filter(velocity, width=2*grid.cell_size)
 
-    # Compute Germano identity
-    L = compute_leonard_stress(velocity, velocity_test)
-    M = compute_subgrid_stress_difference(velocity, grid)
-
-    # Least-squares optimal Cs²
-    Cs_sq = jnp.sum(L * M) / jnp.sum(M * M)
-    Cs_sq = jnp.maximum(Cs_sq, 0.0)  # Ensure positive
-
-    # Eddy viscosity
-    S_magnitude = compute_strain_magnitude(velocity, grid)
-    nu_t = Cs_sq * grid.cell_size**2 * S_magnitude
-
-    return nu_t
+les = jax.jit(cfd.funcutils.repeated(les_step, 200))(v0)
+dns = jax.jit(cfd.funcutils.repeated(dns_step, 200))(v0)
+assert kinetic_energy(les) < kinetic_energy(dns) < kinetic_energy(v0)  # the model removes extra energy
 ```
 
-## Boundary Conditions
+## Scalar and Volume-Fraction Transport
 
-### Immersed Boundary Method
-
-```python
-def immersed_boundary_force(velocity, boundary_points, grid):
-    """
-    Force to enforce no-slip on immersed boundary
-    """
-    # Interpolate velocity to boundary points
-    u_boundary = interpolate_velocity(velocity, boundary_points, grid)
-
-    # Desired velocity (zero for no-slip)
-    u_desired = jnp.zeros_like(u_boundary)
-
-    # Force density
-    force_density = (u_desired - u_boundary) / dt
-
-    # Spread force back to grid
-    force_on_grid = spread_force(force_density, boundary_points, grid)
-
-    return force_on_grid
-
-# Moving boundary
-def moving_boundary_step(velocity, boundary_points, boundary_velocity):
-    """Moving immersed boundary"""
-    # Update boundary position
-    boundary_points = boundary_points + dt * boundary_velocity
-
-    # Compute IB force
-    force = immersed_boundary_force(velocity, boundary_points, grid)
-
-    # Update fluid velocity
-    velocity = velocity + dt * force
-
-    return velocity, boundary_points
-```
-
-## Performance Optimization
-
-### GPU-Optimized Kernels
+`advect_van_leer` limits the flux, so a volume fraction stays in [0, 1] (up to round-off) and its total is conserved. It still smears the
+interface over a few cells. For a sharp interface use a dedicated volume-of-fluid or level-set code.
 
 ```python
-# Use spectral methods for periodic domains
-import jax
-from jax_cfd import spectral
+xc, yc = grid.mesh()
+disk = ((xc - jnp.pi) ** 2 + (yc - jnp.pi / 2) ** 2 < 0.6**2).astype(jnp.float64)
+alpha0 = cfd.grids.GridVariable(cfd.grids.GridArray(disk, grid.cell_center, grid), periodic)
+carrier = taylor_green(0.0)
 
-jax.config.update("jax_enable_x64", True)
 
 @jax.jit
-def spectral_poisson_solve(rhs, grid):
-    """Fast Fourier transform Poisson solver"""
-    # FFT of right-hand side
-    rhs_hat = jnp.fft.fft2(rhs)
+def transport(alpha, _):
+    tendency = cfd.advection.advect_van_leer(alpha, carrier, dt)
+    return alpha.bc.impose_bc(alpha.array + dt * tendency), None
 
-    # Solve in Fourier space
-    kx, ky = spectral.wavenumbers(grid)
-    laplacian_eigenvalues = -(kx**2 + ky**2)
-    solution_hat = rhs_hat / laplacian_eigenvalues
 
-    # Inverse FFT
-    solution = jnp.fft.ifft2(solution_hat).real
-
-    return solution
-
-# Memory-efficient time stepping
-@jax.checkpoint
-def rk4_step_checkpointed(velocity, dt):
-    """4th-order Runge-Kutta with checkpointing"""
-    k1 = compute_rhs(velocity)
-    k2 = compute_rhs(velocity + 0.5*dt*k1)
-    k3 = compute_rhs(velocity + 0.5*dt*k2)
-    k4 = compute_rhs(velocity + dt*k3)
-
-    return velocity + dt/6 * (k1 + 2*k2 + 2*k3 + k4)
+alpha, _ = jax.lax.scan(transport, alpha0, length=400)
+assert abs(float(alpha.data.sum() / alpha0.data.sum()) - 1) < 1e-10
+assert -1e-8 < float(alpha.data.min()) and float(alpha.data.max()) < 1 + 1e-8
 ```
 
-## Validation Tests
+## Spectral Poisson Solve
+
+The k = 0 eigenvalue is zero. Dividing by it turns the whole field into NaN, so set that mode to zero (the solution then has zero mean).
+`grid.rfft_mesh()` returns frequencies in cycles per unit length: multiply by 2π.
 
 ```python
-def validate_cfd_solver():
-    """Comprehensive validation suite"""
+@jax.jit
+def poisson(rhs):
+    kx, ky = grid.rfft_mesh()
+    k2 = (2 * jnp.pi) ** 2 * (kx**2 + ky**2)
+    k2_safe = jnp.where(k2 == 0, 1.0, k2)
+    return jnp.fft.irfftn(jnp.where(k2 == 0, 0.0, -jnp.fft.rfftn(rhs) / k2_safe), s=rhs.shape)
 
-    # 1. Taylor-Green vortex (analytical solution)
-    velocity_exact = taylor_green_analytical(t=1.0, Re=100)
-    velocity_computed = run_simulation(initial_conditions, t=1.0)
-    error_l2 = jnp.linalg.norm(velocity_computed - velocity_exact)
-    assert error_l2 < 1e-3, "Taylor-Green test failed"
 
-    # 2. Poiseuille flow (parabolic profile)
-    u_profile = extract_velocity_profile(velocity_computed)
-    u_analytical = poiseuille_profile(y_coords, Re=100)
-    assert jnp.max(jnp.abs(u_profile - u_analytical)) < 1e-4
-
-    # 3. Mass conservation (divergence-free)
-    div_u = equations.divergence(velocity_computed, grid)
-    assert jnp.max(jnp.abs(div_u)) < 1e-10
-
-    # 4. Energy decay rate
-    ke_t0 = compute_kinetic_energy(velocity_initial)
-    ke_t1 = compute_kinetic_energy(velocity_computed)
-    decay_rate = (ke_t0 - ke_t1) / (ke_t0 * dt)
-    expected_decay = 2 * viscosity * compute_enstrophy(velocity_initial)
-    assert jnp.abs(decay_rate - expected_decay) / expected_decay < 0.1
-
-    return True
+exact = jnp.sin(2 * xc) * jnp.cos(3 * yc)
+assert float(jnp.abs(poisson(-13 * exact) - exact).max()) < 1e-12
 ```
+
+## Compressible Euler with Shock Capturing (plain JAX)
+
+A minimal second-order scheme: minmod-limited reconstruction, HLL flux, SSP-RK2. The check is the Sod shock tube, whose exact densities
+are 0.4263 left of the contact and 0.2656 right of it.
+
+```python
+GAMMA = 1.4
+
+
+def primitive(U):
+    rho, mom, E = U
+    u = mom / rho
+    return jnp.stack([rho, u, (GAMMA - 1) * (E - 0.5 * rho * u**2)])
+
+
+def conserved(W):
+    rho, u, p = W
+    return jnp.stack([rho, rho * u, p / (GAMMA - 1) + 0.5 * rho * u**2])
+
+
+def flux(W):
+    rho, u, p = W
+    E = p / (GAMMA - 1) + 0.5 * rho * u**2
+    return jnp.stack([rho * u, rho * u**2 + p, (E + p) * u])  # the energy flux is (E + p) u
+
+
+def hll(WL, WR):
+    cL, cR = jnp.sqrt(GAMMA * WL[2] / WL[0]), jnp.sqrt(GAMMA * WR[2] / WR[0])
+    sL = jnp.minimum(jnp.minimum(WL[1] - cL, WR[1] - cR), 0.0)
+    sR = jnp.maximum(jnp.maximum(WL[1] + cL, WR[1] + cR), 0.0)
+    return (sR * flux(WL) - sL * flux(WR) + sL * sR * (conserved(WR) - conserved(WL))) / (sR - sL)
+
+
+def minmod(a, b):
+    return jnp.where(a * b > 0, jnp.sign(a) * jnp.minimum(jnp.abs(a), jnp.abs(b)), 0.0)
+
+
+def euler_rhs(U, dx):
+    W = jnp.pad(primitive(U), ((0, 0), (2, 2)), mode="edge")  # outflow boundaries
+    slope = minmod(W[:, 1:-1] - W[:, :-2], W[:, 2:] - W[:, 1:-1])
+    center = W[:, 1:-1]
+    F = hll((center + 0.5 * slope)[:, :-1], (center - 0.5 * slope)[:, 1:])
+    return -(F[:, 1:] - F[:, :-1]) / dx
+
+
+n = 800
+dx, dt_euler = 1.0 / n, 0.4 / n / 2.2  # CFL 0.4; the fastest wave of the Sod problem is about 2.2
+xs = (jnp.arange(n) + 0.5) * dx
+sod = conserved(jnp.where(xs < 0.5, jnp.array([[1.0], [0.0], [1.0]]), jnp.array([[0.125], [0.0], [0.1]])))
+
+
+@jax.jit
+def euler_step(U, _):
+    U1 = U + dt_euler * euler_rhs(U, dx)
+    return 0.5 * (U + U1 + dt_euler * euler_rhs(U1, dx)), None
+
+
+U, _ = jax.lax.scan(euler_step, sod, length=round(0.2 / dt_euler))
+rho = primitive(U)[0]
+assert abs(float(rho[int(0.60 * n)]) - 0.4263) < 2e-3
+assert abs(float(rho[int(0.75 * n)]) - 0.2656) < 2e-3
+```
+
+## Immersed Boundary Method (plain JAX)
+
+Interpolation and spreading use the same regularized delta function (Peskin's 4-point kernel). Its weights sum to one, so spreading
+conserves the total force and interpolation reproduces a uniform flow.
+
+```python
+h = 2 * jnp.pi / 64
+
+
+def peskin(r):
+    r = jnp.abs(r)
+    inner = (3 - 2 * r + jnp.sqrt(jnp.maximum(1 + 4 * r - 4 * r**2, 0.0))) / 8
+    outer = (5 - 2 * r - jnp.sqrt(jnp.maximum(-7 + 12 * r - 4 * r**2, 0.0))) / 8
+    return jnp.where(r < 1, inner, jnp.where(r < 2, outer, 0.0))
+
+
+def weights(points, xg, yg):
+    """(n_points, nx, ny) kernel weights on a periodic box of side 2*pi."""
+    wrap = lambda d: (d + jnp.pi) % (2 * jnp.pi) - jnp.pi
+    dx = wrap(points[:, 0, None, None] - xg) / h
+    dy = wrap(points[:, 1, None, None] - yg) / h
+    return peskin(dx) * peskin(dy)
+
+
+def interpolate(field, w):
+    return jnp.einsum("pij,ij->p", w, field)
+
+
+def spread(force, w):
+    """Force per point -> force density on the grid."""
+    return jnp.einsum("p,pij->ij", force, w) / h**2
+
+
+theta = jnp.linspace(0, 2 * jnp.pi, 100, endpoint=False)
+points = jnp.stack([jnp.pi + jnp.cos(theta), jnp.pi + jnp.sin(theta)], axis=-1)
+w = weights(points, xc, yc)
+assert jnp.allclose(interpolate(jnp.ones_like(xc), w), 1.0)
+assert abs(float(spread(jnp.cos(theta) + 0.3, w).sum() * h**2) - 30.0) < 1e-10
+```
+
+For no-slip, apply the direct-forcing density `spread((u_target - interpolate(u, w)) * ds * h / dt, w)` before the pressure projection, with
+`ds` the spacing of the boundary points (about `h`). On a staggered grid compute separate weights for each velocity component from
+`grid.mesh(offset)`.
+
+## Memory: Checkpoint the Time Loop
+
+Reverse-mode differentiation stores every step. Checkpointing inner segments of a scan cuts memory from O(steps) to about
+O(sqrt(steps)) for one extra forward pass.
+
+```python
+def rollout_loss(v0, outer=10, inner=10):
+    segment = jax.checkpoint(cfd.funcutils.repeated(step, inner))
+    final, _ = jax.lax.scan(lambda v, _: (segment(v), None), v0, length=outer)
+    return sum(jnp.sum(u.data**2) for u in final)
+
+
+gradient = jax.grad(rollout_loss)(taylor_green(0.0))
+assert all(bool(jnp.isfinite(g.data).all()) for g in gradient)
+```
+
+## Validation Checklist
+
+- Taylor-Green error falls by about 4 when the grid spacing halves and `dt` falls by 4 (second order in space, first order in time). At a fixed
+  `dt = 5e-3` it stops falling at 128 cells, and 256 cells are unstable.
+- `divergence(v)` stays at round-off after each projection.
+- Without forcing, kinetic energy decays, and for Taylor-Green it follows `exp(-4 * nu * t)`.
+- Channel flow (`cfd.boundaries.channel_flow_boundary_conditions(2)`) relaxes to the parabolic profile.

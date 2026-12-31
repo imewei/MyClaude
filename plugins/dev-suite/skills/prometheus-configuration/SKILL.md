@@ -267,7 +267,3 @@ curl 'http://localhost:9090/api/v1/query?query=up'
 - [ ] Service discovery for dynamic targets
 - [ ] Configuration validated with promtool
 - [ ] Retention and storage configured
-
----
-
-**Version**: 1.0.5

@@ -96,15 +96,15 @@ y_pred, _ = model(x_test |> gdev, ps, st_test)  # same device as ps/st
 ### Learning Rate Schedules with ParameterSchedulers.jl
 
 ```julia
-using ParameterSchedulers
+import ParameterSchedulers as PS   # PS.Constant is not exported
 
-schedule = Sequence(
-    SinExp(lr0=1e-3, lr1=1e-5, period=20) => 80,
-    Constant(1e-5) => 20
+schedule = PS.Sequence(
+    PS.CosAnneal(l0=1e-3, l1=1e-5, period=80) => 80,
+    PS.Constant(1e-5) => 20
 )
 
-# Or cosine annealing
-schedule = CosAnneal(lr0=1e-3, lr1=1e-6, period=100)
+# Or cosine annealing with a warm restart every 100 steps
+schedule = PS.CosAnneal(l0=1e-3, l1=1e-6, period=100)
 ```
 
 ## Data Loading with MLUtils.jl
@@ -128,8 +128,8 @@ transformed = mapobs(x -> x ./ 255.0, X)
 using Lux, Statistics
 
 # Built-in losses
-loss_ce = CrossEntropyLoss()          # Classification
-loss_bce = BinaryCrossEntropyLoss()   # Binary classification
+loss_ce = CrossEntropyLoss(; logits=Val(true))         # Classification, raw model outputs
+loss_bce = BinaryCrossEntropyLoss(; logits=Val(true))  # Binary classification, raw model outputs
 loss_mse = MSELoss()                  # Regression
 loss_mae = MAELoss()                  # Robust regression
 

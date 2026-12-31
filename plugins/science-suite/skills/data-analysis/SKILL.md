@@ -38,7 +38,9 @@ def fit_dls_correlation(tau, g1, q):
     def model(tau, D):
         return np.exp(-q**2 * D * tau)
 
-    popt, pcov = curve_fit(model, tau, g1)
+    # Start from the 1/e time: with the default D = 1, SI data give a zero gradient and the fit never moves
+    D0 = 1 / (q**2 * tau[np.argmin(np.abs(g1 - np.exp(-1)))])
+    popt, pcov = curve_fit(model, tau, g1, p0=[D0])
     D, D_err = popt[0], np.sqrt(pcov[0, 0])
     # Stokes-Einstein: R = kT / (6πηD)
     return D, D_err

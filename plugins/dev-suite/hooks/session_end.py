@@ -103,6 +103,10 @@ def main() -> None:
         saved = False
         try:
             progress_path.parent.mkdir(parents=True, exist_ok=True)
+            # The project may not ignore this folder; an untracked file would make a clean tree look dirty.
+            ignore = progress_path.parent / ".gitignore"
+            if not ignore.exists():
+                ignore.write_text("*\n", encoding="utf-8")
             progress_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
             saved = True
         except OSError as e:

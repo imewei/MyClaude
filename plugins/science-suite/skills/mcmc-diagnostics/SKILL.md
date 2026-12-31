@@ -86,7 +86,7 @@ from numpyro.infer import Predictive
 pp = Predictive(model, mcmc.get_samples())(rng_key_pp, x, obs=None)  # same predictor rows x as the fit; obs=None so "obs" is sampled, not conditioned
 
 # Convert to ArviZ InferenceData
-idata = az.from_numpyro(mcmc, posterior_predictive=pp)
+idata = az.from_numpyro(mcmc, posterior_predictive=pp, log_likelihood=True)  # az.loo_pit and az.compare need it
 
 az.summary(idata)                 # R-hat, ESS bulk/tail, MCSE, HDI
 az.rhat(idata)                    # Target < 1.01
@@ -99,7 +99,7 @@ az.plot_energy(idata)             # HMC energy / BFMI
 **Model comparison** (PSIS-LOO):
 ```python
 az.compare({"model_a": idata_a, "model_b": idata_b})  # ArviZ 1.x: no ic= argument (TypeError); build each idata with az.from_numpyro(mcmc, log_likelihood=True)
-az.loo_pit(idata, y="obs")        # arviz 0.x keyword (arviz 1.x: var_names="obs" instead of y=); "obs" = observed site name; needs posterior_predictive above
+az.loo_pit(idata, y="obs")        # arviz 0.x keyword (arviz 1.x: var_names="obs" instead of y=); "obs" = observed site name; needs posterior_predictive and log_likelihood above
 ```
 
 > **ArviZ v1.0 (2025) is a major-version bump**. The `az.rhat`, `az.ess`, `az.summary`, and `from_numpyro` function names are preserved but internal behavior changed — verify compatibility of pipelines written against `arviz<1.0` before upgrading.
@@ -113,7 +113,3 @@ az.loo_pit(idata, y="obs")        # arviz 0.x keyword (arviz 1.x: var_names="obs
 - [ ] Trace plots show good mixing
 - [ ] No divergent transitions
 - [ ] BFMI > 0.3 per chain (`az.bfmi(idata)`; needs `extra_fields=("energy",)` in `mcmc.run`)
-
----
-
-**Version**: 1.0.5

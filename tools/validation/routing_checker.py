@@ -5,8 +5,8 @@ Routing Checker
 Descriptions are the router, so this checks what decides triggering, statically:
 frontmatter that parses as YAML, descriptions within the 1,536-char listing cap,
 sub-skills opted out of the session listing, agents that do not preload skills,
-descriptions that send the model to a skill it cannot invoke, and look-alike entries
-that do not name each other. It cannot tell whether routing is *good*; measure that
+descriptions that send the model to a skill it cannot invoke, look-alike entries
+that do not name each other, and reference files no text in their skill leads to. It cannot tell whether routing is *good*; measure that
 with a prompt eval.
 
 Usage:
@@ -54,6 +54,7 @@ def check(root: Path) -> list[str]:
         if data is None:
             problems.append(f"{rel}: frontmatter is not valid YAML")
             continue
+        problems += [f"{rel}: nothing leads to references/{f.name}" for f in _unreachable_references(path)]
         if data.get("disable-model-invocation") is True:
             hidden.add(name)
         else:
@@ -94,6 +95,16 @@ def check(root: Path) -> list[str]:
             if a in visible and not re.search(rf"(?<![\w-]){re.escape(b)}(?![\w-])", visible[a]):
                 problems.append(f"{a}: description should name its look-alike {b}")
     return problems
+
+
+def _unreachable_references(skill: Path) -> list[Path]:
+    """References named neither in SKILL.md nor in a reference that is itself reachable: Claude never opens them."""
+    text = skill.read_text(encoding="utf-8")
+    pending = [f for f in sorted(skill.parent.glob("references/*.md")) if f.name != "README.md"]
+    while found := [f for f in pending if re.search(rf"(?<![\w-]){re.escape(f.name)}", text)]:
+        text += "".join(f.read_text(encoding="utf-8") for f in found)
+        pending = [f for f in pending if f not in found]
+    return pending
 
 
 def _handoff_problems(root: Path) -> list[str]:

@@ -33,7 +33,7 @@ tools/
 │   ├── skill_validator.py         # Registered-skill inventory and frontmatter
 │   ├── xref_validator.py          # Cross-plugin reference validation
 │   ├── marketplace_validator.py   # marketplace.json vs plugin.json: versions, listed paths, unlisted agents/commands, release note
-│   ├── routing_checker.py         # Trigger routing: YAML parse, description cap, hidden-skill references, look-alike pairs, preloads
+│   ├── routing_checker.py         # Trigger routing: YAML parse, description cap, hidden-skill references, look-alike pairs, preloads, unreachable references
 │   ├── doc_checker.py             # Documentation completeness checker
 │   └── plugin_review_script.py    # Full automated plugin review
 ├── maintenance/           # Ecosystem maintenance
@@ -94,12 +94,22 @@ python3 tools/validation/metadata_validator.py plugins/<suite>
 
 Checks: JSON schema compliance, required fields, semantic versioning, agent/command/skill structure, file-path references.
 
+### command_file_linter.py
+
+Checks the structure of command files: code fences, headings and `Step` references.
+
+```bash
+python3 tools/validation/command_file_linter.py plugins/ [--max-severity {error,warning,info}]
+```
+
+Exits non-zero when an issue at or above `--max-severity` (default `error`) is found.
+
 ### context_budget_checker.py
 
 Ensures all skills fit within the 2% context window budget.
 
 ```bash
-python3 tools/validation/context_budget_checker.py [--plugins-dir DIR] [--context-size N]
+python3 tools/validation/context_budget_checker.py [--plugins-dir DIR] [--output FILE]
 ```
 
 Flags skills at >80% budget as at-risk, >90% as needing refactoring, >3000 bytes as requiring review.
@@ -109,7 +119,7 @@ Flags skills at >80% budget as at-risk, >90% as needing refactoring, >3000 bytes
 Loads every registered skill and reports frontmatter problems (missing name/description, loader errors). It does not score triggering; see `routing_checker.py` and the routing eval in `docs/guides/skill-routing.rst`.
 
 ```bash
-python3 tools/validation/skill_validator.py [--plugins-dir DIR] [--plugin NAME]
+python3 tools/validation/skill_validator.py [--plugins-dir DIR] [--plugin NAME] [--output FILE]
 ```
 
 ### marketplace_validator.py
@@ -122,7 +132,7 @@ python3 tools/validation/marketplace_validator.py [--root DIR]
 
 ### routing_checker.py
 
-Static checks on what decides triggering: frontmatter parses as YAML, descriptions within the 1,536-char listing cap, only registered hubs are model-invocable, agents do not preload skills, descriptions never name a skill the model cannot invoke, and look-alike entries name each other. It cannot tell whether routing is good; measure that with a prompt eval.
+Static checks on what decides triggering: frontmatter parses as YAML, descriptions within the 1,536-char listing cap, only registered hubs are model-invocable, agents do not preload skills, descriptions never name a skill the model cannot invoke, look-alike entries name each other, and every `references/*.md` file can be reached from its `SKILL.md`. It cannot tell whether routing is good; measure that with a prompt eval.
 
 ```bash
 python3 tools/validation/routing_checker.py [--root DIR]
@@ -133,7 +143,7 @@ python3 tools/validation/routing_checker.py [--root DIR]
 Validates cross-plugin references and broken links.
 
 ```bash
-python3 tools/validation/xref_validator.py [--plugins-dir DIR]
+python3 tools/validation/xref_validator.py [--plugins-dir DIR] [--output FILE] [--export-json FILE]
 ```
 
 Checks all `../` relative links in hub skills, agent delegation tables, and cross-suite references.

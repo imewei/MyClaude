@@ -334,6 +334,17 @@ def test_task_completed_reads_task_from_stdin(tmp_path):
     assert json.loads(logged)["task"] == "Stage 7 plan"
 
 
+def test_task_completed_does_not_guess_between_projects(tmp_path):
+    for project in ("a_old", "p"):
+        (tmp_path / project).mkdir()
+        (tmp_path / project / "_state.yaml").write_text(STATE_FILE, encoding="utf-8")
+
+    out = run_hook("task_completed.py", {"cwd": str(tmp_path), "task": "finish p stage 3"})
+
+    assert "nothing was logged" in hook_context(out)
+    assert not list(tmp_path.rglob(".research-log.jsonl"))
+
+
 def test_task_completed_does_not_pollute_non_research_repo(tmp_path):
     out = run_hook("task_completed.py", {"cwd": str(tmp_path), "task": "unrelated"})
 
@@ -645,6 +656,43 @@ def test_post_tool_use_accepts_journal_adapted_recommendation_synonym(tmp_path):
     review.write_text("# Summary\nGood paper.\n# Decision\nAccept.\n", encoding="utf-8")
 
     assert run_hook("post_tool_use.py", {"cwd": str(tmp_path), "tool_input": {"file_path": str(review)}}) == {}
+
+
+def test_post_tool_use_ignores_project_inside_a_reviews_folder(tmp_path):
+    project = tmp_path / "reviews" / "proj"
+    project.mkdir(parents=True)
+    readme = project / "README.md"
+    readme.write_text("# Install\n", encoding="utf-8")
+
+    assert run_hook("post_tool_use.py", {"cwd": str(project), "tool_input": {"file_path": str(readme)}}) == {}
+
+
+def test_post_tool_use_checks_a_review_when_the_workspace_is_the_reviews_folder(tmp_path):
+    reviews = tmp_path / "reviews"
+    reviews.mkdir()
+    (reviews / "paper.md").write_text("# Intro\n", encoding="utf-8")
+
+    out = run_hook("post_tool_use.py", {"cwd": str(reviews), "tool_input": {"file_path": "paper.md"}})
+    assert "recommendation" in hook_context(out)
+
+
+@pytest.mark.parametrize(
+    ("headings", "complete"), [(["Summary", "Recommendation"], True), (["Major Issues"], False)]
+)
+def test_post_tool_use_reads_docx_headings(tmp_path, headings, complete):
+    """Word headings carry no `#`, so a complete .docx used to be reported as incomplete."""
+    docx = pytest.importorskip("docx")
+    (tmp_path / "reviews").mkdir()
+    review = tmp_path / "reviews" / "paper.docx"
+    document = docx.Document()
+    for heading in headings:
+        document.add_heading(heading, 1)
+        document.add_paragraph("In summary, my recommendation follows.")
+    document.save(str(review))
+
+    out = run_hook("post_tool_use.py", {"cwd": str(tmp_path), "tool_input": {"file_path": str(review)}})
+
+    assert (out == {}) is complete
 
 
 def test_post_tool_use_malformed_docx_reports_parse_failure(tmp_path):

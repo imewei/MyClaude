@@ -18,7 +18,7 @@ from numpyro.diagnostics import summary
 
 jax.config.update("jax_enable_x64", True)
 
-summary_dict = summary(posterior_samples, prob=0.95)
+summary_dict = summary(mcmc.get_samples(group_by_chain=True), prob=0.95)  # needs the chain axis
 
 for param, stats in summary_dict.items():
     print(f"{param}:")
@@ -57,7 +57,7 @@ numpyro.enable_x64()
 mcmc = MCMC(kernel, num_warmup=2000, num_samples=2000)  # Was 1000
 
 # 2. Run more chains
-mcmc = MCMC(kernel, num_chains=8)  # Was 4
+mcmc = MCMC(kernel, num_warmup=1000, num_samples=2000, num_chains=8)  # Was 4
 
 # 3. Better initialization
 from numpyro.infer import init_to_median, init_to_sample
@@ -88,10 +88,10 @@ az.plot_trace(az.from_numpyro(mcmc))
 **Solutions**:
 ```python
 # 1. Run more samples
-mcmc = MCMC(kernel, num_samples=5000)  # Was 2000
+mcmc = MCMC(kernel, num_warmup=1000, num_samples=5000)  # Was 2000
 
 # 2. Thin samples (trade storage for independence)
-mcmc = MCMC(kernel, thinning=2)  # Keep every 2nd sample
+mcmc = MCMC(kernel, num_warmup=1000, num_samples=2000, thinning=2)  # Keep every 2nd sample
 
 # 3. Reparameterize (non-centered for hierarchical models)
 def noncentered_model():
@@ -177,13 +177,15 @@ sigma = numpyro.sample('sigma', dist.HalfNormal(5))  # Constrains reasonable ran
 ```python
 import jax
 from numpyro.handlers import reparam
+from numpyro.infer import MCMC, NUTS
 from numpyro.infer.reparam import LocScaleReparam
 
 jax.config.update("jax_enable_x64", True)
 
 # Automatically reparameterize location-scale distributions
-with reparam(config={'theta': LocScaleReparam()}):
-    mcmc.run(rng_key, x, y)
+nuts = NUTS(reparam(model, config={'theta': LocScaleReparam(0)}))  # wrap the model, not mcmc.run; 0 = non-centered
+mcmc = MCMC(nuts, num_warmup=1000, num_samples=2000)
+mcmc.run(rng_key, x, y)
 ```
 
 ## Trace Plots
@@ -260,7 +262,7 @@ Autocorrelation should decay quickly. Slow decay = high correlation = low ESS.
 
 ```python
 az.plot_pair(idata, var_names=['alpha', 'beta', 'sigma'],
-             divergences=True, kind='hexbin')
+             visuals={"scatter": False, "hexbin": True, "divergence": True})  # ArviZ 1.x
 ```
 
 Divergences often cluster in regions of high curvature.
@@ -269,7 +271,7 @@ Divergences often cluster in regions of high curvature.
 
 **Step 1**: Check R-hat and ESS
 ```python
-summary(posterior_samples)
+summary(mcmc.get_samples(group_by_chain=True))
 ```
 
 **Step 2**: If R-hat > 1.01 or ESS < 400:
@@ -340,7 +342,7 @@ nuts_kernel = NUTS(model, init_strategy=init_to_median())
 import time
 
 start = time.time()
-mcmc.run(rng_key, x, y)
+mcmc.run(rng_key, x, y, extra_fields=("num_steps",))  # num_steps is used below
 elapsed = time.time() - start
 
 samples_per_sec = (mcmc.num_samples * mcmc.num_chains) / elapsed

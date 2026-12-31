@@ -145,7 +145,3 @@ sol = solve(prob_sparse, TRBDF2())  # Exploit sparsity for stiff systems
 - [ ] Component models tested independently before composition
 - [ ] Conservation laws verified in algebraic constraints
 - [ ] Units consistent across all equations (use Unitful.jl if needed)
-
----
-
-**Version**: 1.0.5

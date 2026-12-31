@@ -139,6 +139,7 @@ import arviz as az
 
 # Convert to InferenceData
 idata = az.from_numpyro(mcmc,
+    log_likelihood=True,  # az.loo needs it
     dims={"obs": ["time"]},
     coords={"time": np.arange(len(y))})
 
@@ -153,10 +154,9 @@ ess = az.ess(idata)
 
 # Model comparison
 loo = az.loo(idata, pointwise=True)
-waic = az.waic(idata)
 ```
 
-> **ArviZ v1.0 (2025) is a major-version bump.** Function names (`from_numpyro`, `rhat`, `ess`, `summary`, `loo`, `waic`, `plot_*`) are preserved but internal behavior changed — verify compatibility for pipelines written against `arviz<1.0` before upgrading. See `mcmc-diagnostics` for the full Python-workflow diagnostics block.
+> **ArviZ v1.0 (2025) is a major-version bump.** `from_numpyro`, `rhat`, `ess`, `summary` and `loo` keep their names, but `waic` and `plot_kde` are gone (use `loo` and `plot_dist`) and internal behavior changed — verify compatibility for pipelines written against `arviz<1.0` before upgrading. See `mcmc-diagnostics` for the full Python-workflow diagnostics block.
 
 ---
 
@@ -230,8 +230,9 @@ def noncentered():
 from numpyro.handlers import reparam
 from numpyro.infer.reparam import LocScaleReparam
 
-with reparam(config={'theta': LocScaleReparam()}):
-    mcmc.run(rng_key, x, y, extra_fields=("energy",))
+nuts = NUTS(reparam(model, config={'theta': LocScaleReparam(0)}), target_accept_prob=0.95)  # 0 = non-centered
+mcmc = MCMC(nuts, num_warmup=1000, num_samples=2000, num_chains=4)
+mcmc.run(rng_key, x, y, extra_fields=("energy",))
 ```
 
 ---
@@ -259,6 +260,15 @@ with reparam(config={'theta': LocScaleReparam()}):
 
 ---
 
+## Bundled Files
+
+Open the one the task needs; paths are relative to this file.
+
+- References: [distribution_catalog](references/distribution_catalog.md), [effect_handlers_guide](references/effect_handlers_guide.md), [mcmc_diagnostics](references/mcmc_diagnostics.md), [variational_inference_guide](references/variational_inference_guide.md)
+- Templates to copy: `assets/bayesian_workflow_template.py`, `assets/hierarchical_model_template.py`; how to adapt them: [assets/README](assets/README.md)
+- Scripts in `scripts/`: `numpyro_example.py` (smallest full run), `prior_predictive_check.py`, `mcmc_diagnostics.py`, `model_comparison.py` (PSIS-LOO), `benchmark_mcmc_vi.py`
+- 23 worked models from the NumPyro project (hierarchical, time series, GP, BNN, VAE, reparameterization): [index](scripts/examples/README.md)
+
 ## Checklist
 
 - [ ] Model specified with sample/plate/deterministic
@@ -268,7 +278,3 @@ with reparam(config={'theta': LocScaleReparam()}):
 - [ ] Posterior predictive validates model fit
 - [ ] Results saved with params and samples
 - [ ] PRNG keys documented for reproducibility
-
----
-
-**Version**: 1.0.6

@@ -36,8 +36,7 @@ print(lowered.compile().as_text())
 
 ```python
 # Enable compilation logging
-import os
-os.environ["JAX_LOG_COMPILES"] = "1"
+jax.config.update("jax_log_compiles", True)  # the JAX_LOG_COMPILES variable is read only when JAX is imported
 
 # Use JAX's built-in profiler
 with jax.profiler.trace("/tmp/jax-trace"):
@@ -87,7 +86,8 @@ def accumulate_gradients(params, batches):
 
     init_grads = jax.tree.map(jnp.zeros_like, params)
     total_grads, _ = jax.lax.scan(scan_fn, init_grads, batches)
-    return jax.tree.map(lambda g: g / len(batches), total_grads)
+    n_batches = jax.tree.leaves(batches)[0].shape[0]  # len(batches) would count the fields of a dict or tuple
+    return jax.tree.map(lambda g: g / n_batches, total_grads)
 ```
 
 ### Avoiding Host-Device Transfers
@@ -239,6 +239,8 @@ def pallas_add(x, y):
 
 ```python
 def matmul_kernel(x_ref, y_ref, o_ref, *, block_k):
+    if x_ref.shape[1] % block_k:
+        raise ValueError("the inner dimension must be a multiple of block_k")
     row_idx = pl.program_id(axis=0)
     col_idx = pl.program_id(axis=1)
 

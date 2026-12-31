@@ -19,8 +19,8 @@ Design and execute a reproducible scientific experiment.
 
 1. **Hypothesis**: State the hypothesis clearly. Define null and alternative hypotheses.
 2. **Controls**: Identify independent, dependent, and control variables. Define baseline.
-3. **Setup**: Configure environment with explicit random seeds, version-locked dependencies, and structured logging.
-4. **Execution**: Run trials with proper error handling and intermediate checkpointing.
+3. **Setup**: Configure environment with explicit random seeds (`--seed` is the root seed; without it, choose one and log it), version-locked dependencies, and structured logging.
+4. **Execution**: Run `--trials` trials per condition (without it, justify the number from the expected effect and noise), with proper error handling and intermediate checkpointing.
 5. **Analysis**: Apply appropriate statistical tests (t-test, ANOVA, bootstrap). Compute effect sizes and confidence
    intervals.
 6. **Report**: Generate figures, tables, and a summary with reproducibility metadata (seeds, versions, hardware).

@@ -37,7 +37,7 @@ Shared assets for the research-spark skill stack. Not a standalone workflow.
   - `uncertainty.py`: checks the shared `## Weakest assumption` block every Stage 4-9 artifact ends with
   - `latex_sanity.py`: LaTeX compilation and undefined-reference check
   - `artifact_diff.py`: compares iterations of an artifact across stages
-  - `concept_extractor.py`: extracts key concepts from Stage 1 for Stage 2 handoff
+  - `concept_extractor.py`: extracts key concepts from the Stage 1 or 3 artifact to seed the Stage 4 literature queries
   - `formalism_code_reconcile.py`: checks symbol correspondence between T2_formalism.tex and prototype-track code
 
 ## How other skills use this directory

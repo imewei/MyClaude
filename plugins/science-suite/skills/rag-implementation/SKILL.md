@@ -34,7 +34,7 @@ Retrieval-Augmented Generation for accurate, grounded LLM responses.
 | text-embedding-ada-002 | 1536 | General purpose |
 | all-MiniLM-L6-v2 | 384 | Fast, lightweight |
 | BAAI/bge-large-en | 1024 | SOTA performance |
-| e5-large-v2 | 1024 | Multilingual |
+| multilingual-e5-large | 1024 | Multilingual (e5-large-v2 is English only) |
 
 ## Quick Start
 
@@ -184,7 +184,8 @@ Confidence:"""
 ```python
 # Add metadata during indexing
 for chunk in chunks:
-    chunk.metadata = {"category": "technical", "source": chunk.metadata["source"]}
+    chunk.metadata["category"] = "technical"  # before the chunks are stored
+vectorstore = Chroma.from_documents(chunks, embeddings, collection_name="with_metadata")
 
 # Filter during retrieval
 results = vectorstore.similarity_search(

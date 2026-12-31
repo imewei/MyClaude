@@ -196,7 +196,7 @@ jax.config.update("jax_enable_x64", True)
 A = jnp.array([[4.0, 1.0], [1.0, 3.0]])
 b = jnp.array([1.0, 2.0])
 solution = lx.linear_solve(lx.MatrixLinearOperator(A), b)
-x = solution.value  # [0.1, 0.6333...]
+x = solution.value  # [0.0909..., 0.6363...] = [1/11, 7/11]
 ```
 
 | Solver | Use Case |
@@ -246,6 +246,15 @@ params = sol.value
 All solvers are JIT-compatible and differentiable via implicit differentiation.
 
 For I/O-boundary validation (dtype, NaN/Inf, monotonic axes, `checkify` / `error_if`, out-of-range interpolation) see [input-validation](references/input-validation.md).
+
+## Bundled Files
+
+Open the one the task needs; paths are relative to this file.
+
+- Transformations and their composition: [jax_transformations](references/jax_transformations.md); memory, profiling and multi-device scaling: [performance_optimization](references/performance_optimization.md)
+- Libraries: [flax_nnx_guide](references/flax_nnx_guide.md), [optax_optimizers](references/optax_optimizers.md), [orbax_checkpointing](references/orbax_checkpointing.md), [numpyro_bayesian](references/numpyro_bayesian.md)
+- Runnable demos: `scripts/debug_jax.py` (tracing and NaN debugging), `scripts/profile_jax.py` (timing and memory), and in `scripts/examples/`: `01_quick_prototyping.py`, `02_production_training.py`, `03_multi_device_scaling.py`, `04_bayesian_inference.py`
+- Text diagrams of transformations, sharding and a training pipeline: `assets/`
 
 ## Checklist
 

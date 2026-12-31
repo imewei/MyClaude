@@ -8,7 +8,7 @@ allowed-tools: [Bash, Read, Task, AskUserQuestion]
 
 # Git Branch
 
-Routes to `automation-engineer` via `dev-suite:dev-workflows` → `git-workflow`; `finish` invokes `/code-review` (no-PR/MR path) or `/review-pr` (PR/MR path) as its review gate.
+Run every action in this session: it needs the current checkout and the user's confirmations, which a subagent does not have. Background on branching strategy: `dev-suite:dev-workflows` → `git-workflow`. `finish` invokes `/code-review` (no-PR/MR path) or `/review-pr` (PR/MR path) as its review gate.
 
 One command for a branch's full lifecycle. The first argument selects the action; everything after it is that action's own flags. If the first token starts with `-` or is absent, there is no action word — treat it as `finish` and pass every argument through as `finish`'s own flags (e.g. bare `/git-branch --dry-run` runs `finish --dry-run`).
 
@@ -19,8 +19,8 @@ One command for a branch's full lifecycle. The first argument selects the action
 | Action | Default? | Purpose |
 |--------|----------|---------|
 | `finish` | Yes — used when the first argument isn't `clean`, `rollback`, or `worktree` | Review, commit, push, and merge the current (or `--all`) branch, then sync main and clean up |
-| `clean` | | Sweep merged/stale local and remote branches, dry-run by default |
-| `rollback` | | Interactively reset or revert a branch to a prior commit or tag, dry-run by default |
+| `clean` | | Sweep merged/stale local and remote branches; previews and asks before deleting |
+| `rollback` | | Interactively reset or revert a branch to a prior commit or tag; previews and asks before changing anything |
 | `worktree` | | Manage Git worktrees: `add`/`list`/`remove`/`prune`/`migrate` |
 
 ## Load the action

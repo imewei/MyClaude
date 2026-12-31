@@ -56,8 +56,8 @@ Expert guide for maintaining a clean, navigable code history and optimizing coll
 
 - **`/git-branch`**: full branch lifecycle, four actions. Run only when the user explicitly asks for it: `finish` commits, pushes, merges, and deletes branches, so never route to it from an advisory task.
   - `finish` (default) — commit, push, and merge (direct to main with no PR/MR open, or reviewed + rebased + merged via `gh`/`glab` if one is), then sync main and clean up.
-  - `clean` — periodic sweep of merged/stale local and remote branches, dry-run by default.
-  - `rollback` — interactive reset/revert of a branch to a prior commit or tag, dry-run by default.
+  - `clean` — periodic sweep of merged/stale local and remote branches; previews and asks before deleting.
+  - `rollback` — interactive reset/revert of a branch to a prior commit or tag; previews and asks before changing anything.
   - `worktree` — structured worktree management (`add`/`list`/`remove`/`prune`/`migrate`) with IDE integration.
 
 ## Checklist

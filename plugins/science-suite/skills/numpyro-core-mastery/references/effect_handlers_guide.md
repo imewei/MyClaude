@@ -25,7 +25,7 @@ jax.config.update("jax_enable_x64", True)
 
 # Fix alpha=5, sample rest
 with substitute(data={'alpha': 5.0}):
-    trace = numpyro.handlers.trace(model).get_trace(x, y)
+    trace = numpyro.handlers.trace(numpyro.handlers.seed(model, rng_seed=0)).get_trace(x, y)
 ```
 **Use**: Sensitivity analysis, conditional sampling
 
@@ -49,7 +49,7 @@ from numpyro.handlers import trace
 
 jax.config.update("jax_enable_x64", True)
 
-trace_data = trace(model).get_trace(x, y)
+trace_data = trace(numpyro.handlers.seed(model, rng_seed=0)).get_trace(x, y)
 for name, site in trace_data.items():
     if site['type'] == 'sample':
         print(f"{name}: {site['fn']}, shape: {site['value'].shape}")
@@ -60,13 +60,15 @@ for name, site in trace_data.items():
 ```python
 import jax
 from numpyro.handlers import reparam
+from numpyro.infer import MCMC, NUTS
 from numpyro.infer.reparam import LocScaleReparam
 
 jax.config.update("jax_enable_x64", True)
 
 # Auto-reparameterize location-scale distributions
-with reparam(config={'theta': LocScaleReparam()}):
-    mcmc.run(rng_key, x, y)
+nuts = NUTS(reparam(model, config={'theta': LocScaleReparam(0)}))  # wrap the model, not mcmc.run; 0 = non-centered
+mcmc = MCMC(nuts, num_warmup=1000, num_samples=2000)
+mcmc.run(rng_key, x, y)
 ```
 **Use**: Fixing divergences, improving posterior geometry
 
@@ -79,8 +81,8 @@ Transforms `X ~ Normal(loc, scale)` to `X = loc + scale * Z, Z ~ Normal(0, 1)`
 # BEFORE (centered - may diverge)
 theta = numpyro.sample('theta', dist.Normal(mu, sigma))
 
-# AFTER (auto non-centered)
-with reparam(config={'theta': LocScaleReparam()}):
+# AFTER (auto non-centered; without the 0, `centered` is a parameter that MCMC never optimizes)
+with reparam(config={'theta': LocScaleReparam(0)}):
     theta = numpyro.sample('theta', dist.Normal(mu, sigma))
 ```
 
@@ -135,8 +137,9 @@ treatment_effect = y_counterfactual.mean() - y_factual.mean()
 # Fix problematic parameters, sample rest
 fixed_params = {'sigma': 1.0, 'beta_0': 0.0}
 
-with substitute(data=fixed_params):
-    mcmc.run(rng_key, x, y)
+# condition, not substitute: NUTS would still sample a substituted site
+mcmc = MCMC(NUTS(condition(model, data=fixed_params)), num_warmup=1000, num_samples=2000)
+mcmc.run(rng_key, x, y)
 
 # Only alpha, beta_1, ... are sampled
 ```
@@ -144,8 +147,7 @@ with substitute(data=fixed_params):
 ### Debugging Non-Convergence
 ```python
 # Check which parameters cause issues
-with trace(model) as tr:
-    tr.get_trace(x, y)
+tr = trace(numpyro.handlers.seed(model, rng_seed=0)).get_trace(x, y)
 
 for name, site in tr.items():
     if site['type'] == 'sample':

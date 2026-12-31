@@ -127,7 +127,3 @@ model_int8 = torch.quantization.quantize_dynamic(
 - [ ] Alerting configured
 - [ ] Rollback mechanism tested
 - [ ] Model update pipeline ready
-
----
-
-**Version**: 1.0.5

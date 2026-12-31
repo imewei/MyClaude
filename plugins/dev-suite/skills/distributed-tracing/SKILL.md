@@ -224,7 +224,3 @@ def process_request():
 - [ ] Jaeger/Tempo collector deployed
 - [ ] Log correlation with trace IDs
 - [ ] Service dependency graph visible
-
----
-
-**Version**: 1.0.5

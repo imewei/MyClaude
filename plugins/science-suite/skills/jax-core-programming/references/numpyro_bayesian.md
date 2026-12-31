@@ -34,13 +34,12 @@ def linear_model(X, y=None):
 ### Hierarchical Model
 
 ```python
-def hierarchical_model(group_idx, y=None):
+def hierarchical_model(group_idx, n_groups, y=None):  # n_groups is static: jnp.unique cannot be traced
     # Hyperpriors
     mu_mu = numpyro.sample('mu_mu', dist.Normal(0, 10))
     sigma_mu = numpyro.sample('sigma_mu', dist.HalfNormal(10))
 
     # Group-level parameters
-    n_groups = len(jnp.unique(group_idx))
     with numpyro.plate('groups', n_groups):
         group_mu = numpyro.sample('group_mu', dist.Normal(mu_mu, sigma_mu))
 
@@ -48,7 +47,7 @@ def hierarchical_model(group_idx, y=None):
     mu = group_mu[group_idx]
     sigma = numpyro.sample('sigma', dist.HalfNormal(1))
 
-    with numpyro.plate('data', len(y)):
+    with numpyro.plate('data', len(group_idx)):
         numpyro.sample('y', dist.Normal(mu, sigma), obs=y)
 ```
 
@@ -78,27 +77,25 @@ mcmc.run(jax.random.PRNGKey(0), X, y)
 
 # Get samples
 samples = mcmc.get_samples()
-print(samples['w'].shape)  # (2000, n_features)
+print(samples['w'].shape)  # (8000, n_features): 4 chains x 2000
 ```
 
 ### With JAX Optimizations
 
 ```python
-# JIT-compiled MCMC
+# JIT-compiled MCMC (progress_bar=False: the progress bar cannot be traced)
 @jax.jit
 def run_inference(rng_key, X, y):
     kernel = NUTS(linear_model)
-    mcmc = MCMC(kernel, num_warmup=1000, num_samples=2000)
+    mcmc = MCMC(kernel, num_warmup=1000, num_samples=2000, progress_bar=False)
     mcmc.run(rng_key, X, y)
     return mcmc.get_samples()
 
-# Vectorized prediction
-@jax.vmap
+# Vectorized prediction: map over the posterior samples, not over the rows of X
 def predict_sample(w, b, X):
     return X @ w + b
 
-# Use samples for prediction
-predictions = predict_sample(samples['w'], samples['b'], X_test)
+predictions = jax.vmap(predict_sample, in_axes=(0, 0, None))(samples['w'], samples['b'], X_test)
 ```
 
 ---
@@ -144,7 +141,7 @@ samples = guide.sample_posterior(
 @jax.vmap
 def batched_inference(rng_key, X, y):
     kernel = NUTS(linear_model)
-    mcmc = MCMC(kernel, num_warmup=500, num_samples=1000, num_chains=1)
+    mcmc = MCMC(kernel, num_warmup=500, num_samples=1000, num_chains=1, progress_bar=False)
     mcmc.run(rng_key, X, y)
     return mcmc.get_samples()
 
@@ -174,7 +171,8 @@ class CustomDist(Distribution):
 
     def log_prob(self, value):
         # JAX log probability computation
-        return -0.5 * ((value - self.loc) / self.scale) ** 2
+        # Keep the normalisation: without -log(scale) an inferred scale is wrong
+        return -0.5 * ((value - self.loc) / self.scale) ** 2 - jnp.log(self.scale) - 0.5 * jnp.log(2 * jnp.pi)
 ```
 
 ---
@@ -271,15 +269,17 @@ upper = jnp.percentile(predictions['y'], 97.5, axis=0)
 def bayesian_training_step(rng_key, X, y):
     """Complete Bayesian inference in one JIT-compiled function"""
 
+    mcmc_key, pred_key = jax.random.split(rng_key)
+
     # MCMC sampling
     kernel = NUTS(linear_model)
-    mcmc = MCMC(kernel, num_warmup=500, num_samples=1000, num_chains=1)
-    mcmc.run(rng_key, X, y)
+    mcmc = MCMC(kernel, num_warmup=500, num_samples=1000, num_chains=1, progress_bar=False)
+    mcmc.run(mcmc_key, X, y)
     samples = mcmc.get_samples()
 
     # Posterior predictive
     predictive = Predictive(linear_model, samples)
-    predictions = predictive(rng_key, X)
+    predictions = predictive(pred_key, X)
 
     return samples, predictions
 

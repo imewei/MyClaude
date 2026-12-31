@@ -158,7 +158,7 @@ class ABTest:
             "p_value": p_value,
             "significant": p_value < alpha,
             "effect_size": "small" if abs(cohens_d) < 0.5 else "large",
-            "winner": "B" if np.mean(self.b_scores) > np.mean(self.a_scores) else "A"
+            "winner": ("B" if cohens_d > 0 else "A") if p_value < alpha else None
         }
 ```
 

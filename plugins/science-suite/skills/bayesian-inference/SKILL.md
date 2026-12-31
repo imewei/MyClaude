@@ -49,7 +49,7 @@ Python / JAX counterpart: Diffrax + Equinox + NumPyro + Optax. Same staged pipel
 NeuralPDE's BNNODE (ODEs) and BayesianPINN (PDEs) discretizers — credible intervals on a purely-neural ODE/PDE surrogate via an internal AdvancedHMC sampler (no Turing).
 
 ### [Point Processes](../point-processes/SKILL.md)
-Parametric Hawkes with `tick`, Bayesian Hawkes with HSGP background via NumPyro, Julia `PointProcesses.jl`. Use for irregular event-time data (aftershocks, spikes, trades, cascades) rather than regularly-sampled series.
+Parametric Hawkes in SciPy, Bayesian Hawkes with HSGP background via NumPyro, Julia `PointProcesses.jl`. Use for irregular event-time data (aftershocks, spikes, trades, cascades) rather than regularly-sampled series.
 
 ### [Variational Inference Patterns](../variational-inference-patterns/SKILL.md)
 VI methods: ELBO optimization, mean-field approximations, normalizing flows, and amortized inference.

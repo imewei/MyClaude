@@ -1,6 +1,6 @@
 ## Verification
 
-Three levels, each answering a different question. Passing one does not establish the next.
+Three levels; passing one does not establish the next.
 
 1. Implementation verification: is the specified model implemented correctly? Unit tests, reference implementations, review.
 2. Numerical verification: is the mathematical problem solved accurately enough? Convergence studies, residuals, precision and tolerance refinement.
@@ -15,4 +15,4 @@ Three levels, each answering a different question. Passing one does not establis
 - **SHOULD** test stochastic claims statistically rather than by identical random draws across platforms. [VF-07]
 - **MUST** show that consequential numerical conclusions are stable under refinement of step size, mesh, tolerance, or precision. [VF-08]
 - **MUST** judge solution quality by residuals or invariants appropriate to the problem, not by solver success status alone. [VF-10]
-- **MUST**, before declaring completion, report changed files, mathematical implications, tests executed and their outcomes, the verification levels reached, remaining uncertainty, and untested platforms or configurations. Device-specific numerical or performance claims require runs on that device. **MUST** mark checks that do not apply as not applicable, with a reason, rather than as done. [VF-09]
+- **MUST**, before declaring completion, report changed files, mathematical implications, tests executed and their outcomes, the verification levels reached, remaining uncertainty, and untested platforms or configurations. Device-specific numerical or performance claims require runs on that device. **MUST** mark checks that do not apply as not applicable, with a reason. [VF-09]

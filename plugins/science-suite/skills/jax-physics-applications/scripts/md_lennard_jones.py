@@ -145,7 +145,7 @@ def main():
     print("\nComputing radial distribution function...")
     rdf, r_bins = compute_rdf(positions_trajectory[-1], box_size, displacement_fn)
 
-    first_peak_idx = jnp.argmax(rdf[:20])
+    first_peak_idx = jnp.argmax(jnp.where(r_bins < 1.6, rdf, 0.0))  # first coordination shell
     first_peak_position = r_bins[first_peak_idx]
     lj_minimum = 2 ** (1 / 6)  # Expected first peak for LJ potential
 

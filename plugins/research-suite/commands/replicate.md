@@ -13,6 +13,8 @@ agent `science-suite:statistical-physicist`, agent
 `science-suite:pinn-engineer`, or agent `science-suite:simulation-expert` — implementation) →
 `dev-suite:quality-specialist` (numerical validation gates).
 
+If a named agent is not installed (its suite is missing), say so and do that step in this session.
+
 **Arguments:** $ARGUMENTS
 
 ## Usage

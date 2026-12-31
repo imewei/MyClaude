@@ -59,5 +59,3 @@ average, not a recency-weighted history:
   a single lucky result cannot pin it at 100%.
 - Persisted to `.github/fix-knowledge-base.json` once an iteration's rerun reaches status evaluation. An iteration that
   stops earlier (commit or push failure, workflow not started, wait timed out) records nothing.
-
-**Version**: 1.0.5

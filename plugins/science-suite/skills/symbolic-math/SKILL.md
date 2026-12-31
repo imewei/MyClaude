@@ -119,7 +119,7 @@ b = sp.Symbol("b", real=True)
 # sqrt(a**2) simplifies to a (because a > 0)
 sp.sqrt(a**2)  # a
 
-# Without assumptions, result is Abs(b)
+# With only real=True, the result is Abs(b); with no assumptions it stays sqrt(b**2)
 sp.sqrt(b**2)  # Abs(b)
 
 # Query assumptions

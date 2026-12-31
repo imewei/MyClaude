@@ -138,12 +138,6 @@ lamb = optax.lamb(
     weight_decay=0.01
 )
 
-# Shampoo (second-order optimizer)
-shampoo = optax.shampoo(
-    learning_rate=1e-1,
-    block_size=256
-)
-
 # SM3 (memory-efficient for large embeddings)
 sm3 = optax.sm3(learning_rate=0.01)
 
@@ -255,7 +249,7 @@ optimizer = optax.adam(learning_rate=custom_schedule)
 clip_norm = optax.clip_by_global_norm(max_norm=1.0)
 
 # Clip by value (per-element)
-clip_value = optax.clip(min_delta=-1.0, max_delta=1.0)
+clip_value = optax.clip(max_delta=1.0)  # to [-1, 1]
 
 # Adaptive clipping (scales with parameter norm)
 adaptive_clip = optax.adaptive_grad_clip(clipping=0.01)
@@ -269,19 +263,13 @@ optimizer = optax.MultiSteps(
     optax.adam(1e-3),
     every_k_schedule=4  # Update every 4 batches
 )
-
-# Custom accumulation
-accumulator = optax.chain(
-    optax.scale(1.0 / 4),  # Scale by accumulation steps
-    optax.adam(1e-3)
-)
 ```
 
 ### Gradient Transformations
 
 ```python
 # Scale gradients
-scale = optax.scale(learning_rate=-1e-3)
+scale = optax.scale(step_size=-1e-3)
 
 # Scale by trust ratio (LARS/LAMB)
 scale_by_trust_ratio = optax.scale_by_trust_ratio()
@@ -312,10 +300,10 @@ weight_decay = optax.add_decayed_weights(
 # Masked weight decay (exclude biases and norms)
 def weight_decay_mask(params):
     # Don't apply to bias and norm parameters
-    return jax.tree.map(
-        lambda name: 'bias' not in name and 'norm' not in name,
-        params
-    )
+    def keep(path, _):
+        name = jax.tree_util.keystr(path).lower()
+        return 'bias' not in name and 'norm' not in name
+    return jax.tree_util.tree_map_with_path(keep, params)
 
 optimizer = optax.chain(
     optax.clip_by_global_norm(1.0),
@@ -333,18 +321,12 @@ optimizer = optax.chain(
 
 ```python
 # Different LR for different parameter groups
-def lr_multipliers(params):
-    return {
-        'embedding': 0.1,  # Smaller LR for embeddings
-        'decoder': 1.0,    # Normal LR for decoder
-    }
-
 optimizer = optax.multi_transform(
     {
-        'embedding': optax.adam(1e-4),
-        'decoder': optax.adam(1e-3),
+        'slow': optax.adam(1e-4),    # Smaller LR for embeddings
+        'normal': optax.adam(1e-3),
     },
-    param_labels=lr_multipliers(params)
+    param_labels={'embedding': 'slow', 'decoder': 'normal'}  # parameter subtree -> group name
 )
 ```
 
@@ -352,16 +334,10 @@ optimizer = optax.multi_transform(
 
 ```python
 # Freeze certain parameters
-def trainable_mask(params):
-    # Only train decoder, freeze encoder
-    return {
-        'encoder': False,
-        'decoder': True,
-    }
-
-optimizer = optax.masked(
-    optax.adam(1e-3),
-    mask=trainable_mask
+# optax.masked does not freeze: it passes the raw gradients of the unmasked parameters through
+optimizer = optax.multi_transform(
+    {'train': optax.adam(1e-3), 'freeze': optax.set_to_zero()},
+    param_labels={'encoder': 'freeze', 'decoder': 'train'}
 )
 ```
 
@@ -386,15 +362,12 @@ optimizer = optax.chain(
 Reduced precision needs the user's explicit authorization for a named model or component, a float64 reference comparison and a disclosed error; scientific code stays float64.
 
 ```python
-# Dynamic loss scaling for mixed precision
+# Static loss scaling for mixed precision
 optimizer = optax.chain(
     optax.scale_by_adam(),
     optax.scale_by_schedule(learning_rate_schedule),
     optax.scale(-1.0)
 )
-
-# With loss scaling
-loss_scale = optax.scale_gradient(scale=2.0**15)
 
 def train_step(params, opt_state, batch):
     def scaled_loss_fn(params):
@@ -597,8 +570,8 @@ finetune_optimizer = optax.sgd(
 def log_gradient_stats(grads):
     flat_grads = jax.tree.leaves(grads)
     grad_norm = jnp.sqrt(sum(jnp.sum(g**2) for g in flat_grads))
-    grad_mean = jnp.mean(jnp.array([jnp.mean(g) for g in flat_grads]))
-    grad_std = jnp.std(jnp.array([jnp.std(g) for g in flat_grads]))
+    all_grads = jnp.concatenate([g.ravel() for g in flat_grads])
+    grad_mean, grad_std = jnp.mean(all_grads), jnp.std(all_grads)
 
     print(f"Grad norm: {grad_norm:.4f}")
     print(f"Grad mean: {grad_mean:.6f}")
@@ -625,7 +598,7 @@ def check_grads(grads):
 ```python
 # Extract current LR from optimizer state
 def get_lr_from_opt_state(opt_state, optimizer):
-    # For scheduled optimizers
+    # Needs optax.inject_hyperparams(optax.adam)(learning_rate=schedule); a plain optax.adam(schedule) gives None
     if hasattr(opt_state, 'hyperparams'):
         return opt_state.hyperparams.get('learning_rate', None)
     return None

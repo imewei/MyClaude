@@ -60,7 +60,7 @@ Streamline Git operations with ``@automation-engineer``.
    # reviewed/rebased PR/MR), then sync main and clean up
    /dev-suite:git-branch finish
 
-   # Sweep merged/stale branches (dry-run by default)
+   # Sweep merged/stale branches (previews and asks before deleting)
    /dev-suite:git-branch clean
 
 Related
