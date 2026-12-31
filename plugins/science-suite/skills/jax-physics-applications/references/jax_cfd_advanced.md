@@ -1,7 +1,7 @@
 # Advanced JAX-CFD Patterns
 
-The blocks run in order (tested with `jax-cfd` 0.2.1 and JAX 0.8). `jax_cfd` holds two solvers: `jax_cfd.base` (finite volumes on a
-staggered grid) and `jax_cfd.spectral` (periodic boxes). It covers incompressible flow on uniform grids. It has no compressible solver, no
+The blocks run in order (tested with `jax-cfd` 0.2.1 and JAX 0.8). `jax_cfd` holds three solvers: `jax_cfd.base` (finite volumes on a
+staggered grid), `jax_cfd.collocated` (not covered here) and `jax_cfd.spectral` (periodic boxes). It covers incompressible flow on uniform grids. It has no compressible solver, no
 interface tracking and no adaptive mesh refinement; the compressible and immersed-boundary blocks below are plain JAX.
 
 Fields are `GridVariable` objects that carry their offset on the cell and their boundary condition, so operators take the field alone:
@@ -234,7 +234,8 @@ assert all(bool(jnp.isfinite(g.data).all()) for g in gradient)
 
 ## Validation Checklist
 
-- Taylor-Green error falls by at least 4 when the grid spacing halves (second order in space).
+- Taylor-Green error falls by about 4 when the grid spacing halves and `dt` falls by 4 (second order in space, first order in time). At a fixed
+  `dt = 5e-3` it stops falling at 128 cells, and 256 cells are unstable.
 - `divergence(v)` stays at round-off after each projection.
 - Without forcing, kinetic energy decays, and for Taylor-Green it follows `exp(-4 * nu * t)`.
 - Channel flow (`cfd.boundaries.channel_flow_boundary_conditions(2)`) relaxes to the parabolic profile.

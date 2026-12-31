@@ -1,7 +1,7 @@
 ---
 name: point-processes
 disable-model-invocation: true
-description: Model self-exciting event data with Hawkes processes (parametric and non-parametric EM/HawkesEM kernel estimation), mutually exciting multivariate processes, Bayesian Hawkes with non-parametric backgrounds (HSGP), renewal processes, and inhomogeneous Poisson / Cox processes with GP intensities. Use when the observations are irregular event timestamps rather than a regularly sampled series — earthquake aftershocks, trade arrivals, neuron spike trains, social-media cascades, infectious-disease events, or any clustered-in-time process. Use proactively when the user mentions Hawkes, self-exciting, point process, temporal point process, renewal process, inter-arrival, NRPP, branching ratio, excitation kernel, non-parametric Hawkes, EM Hawkes, or the `tick` library.
+description: Model self-exciting event data with Hawkes processes (parametric maximum-likelihood fits), mutually exciting multivariate processes, Bayesian Hawkes with non-parametric backgrounds (HSGP), renewal processes, and inhomogeneous Poisson / Cox processes with GP intensities. Use when the observations are irregular event timestamps rather than a regularly sampled series — earthquake aftershocks, trade arrivals, neuron spike trains, social-media cascades, infectious-disease events, or any clustered-in-time process. Use proactively when the user mentions Hawkes, self-exciting, point process, temporal point process, renewal process, inter-arrival, NRPP, branching ratio, excitation kernel, or the `tick` library.
 ---
 
 # Point Processes & Self-Exciting Dynamics
@@ -129,7 +129,7 @@ def hawkes_hsgp(event_times, T_end, M=20):
     # Log-likelihood on [0, T_end]: sum log lambda(t_i) - compensator, where the
     # compensator = background integral + sum_i (alpha/beta)(1 - exp(-beta (T_end - t_i)))
     compensator = jnp.trapezoid(mu_grid, grid) + (alpha / beta) * jnp.sum(
-        -jnp.expm1(-beta * (T_end - event_times))  # = 1 - exp(.), accurate for small beta*dt in float32
+        -jnp.expm1(-beta * (T_end - event_times))  # = 1 - exp(.), accurate for small beta*dt
     )
     numpyro.factor("loglik", jnp.sum(jnp.log(lam_t)) - compensator)
 ```
@@ -142,10 +142,10 @@ Sample with NUTS from `numpyro-core-mastery`, diagnose with `mcmc-diagnostics`. 
 
 | Package | Role |
 |---------|------|
-| **`PointProcesses.jl`** | Unified `AbstractPointProcess` interface — Poisson, Hawkes, marked processes; `simulate`, `logdensity`, `fit_mle`. Best starting point in Julia -- **caveat: registry tagging is pending** (per this repo's CLAUDE.md prohibited-package list), so it is **not currently installable/usable**. Use the SciPy fit above or this skill's other Julia packages instead. |
-| **`HawkesProcesses.jl`** | Lightweight Hawkes simulation and MLE fitting; focused on univariate / low-dimensional multivariate cases. |
-| **`MultivariateHawkesProcesses.jl`** | Large-dimensional mutually exciting Hawkes; branching-ratio estimation on graphs. |
-| **`Turing.jl` + `PointProcesses.jl`** | Fully-Bayesian Hawkes by wrapping the log-density in a `Turing.@model`. Compose with `consensus-mcmc-pigeons` for multimodal posteriors. **Blocked** while `PointProcesses.jl` registry tagging is pending -- see caveat above. |
+| **`PointProcesses.jl`** | Unified `AbstractPointProcess` interface: multivariate and marked Poisson processes, `simulate_ogata`, `logdensityof`, `fit`, `time_change` for residuals. Version 0.5.0 has no Hawkes process: define your own subtype, or use the SciPy fit above. |
+| **`HawkesProcesses.jl`** | Lightweight Hawkes package (0.1.4): `simulate`, `intensity`, `compensator`, `likelihood`, `fit`. |
+| **`NetworkHawkesProcesses.jl`** | Mutually exciting Hawkes processes on networks (0.1.0), in continuous or discrete time: `mle!`, `mcmc!`, `vb!`, `isstable`. |
+| **`Turing.jl` + `PointProcesses.jl`** | Fully-Bayesian Hawkes by wrapping the log-density in a `Turing.@model`. Compose with `consensus-mcmc-pigeons` for multimodal posteriors. You write the Hawkes intensity yourself (see above). |
 
 ---
 
@@ -157,7 +157,7 @@ Standard time-series diagnostics don't apply. The key tool is the **time-rescali
 - **QQ plot of rescaled residuals** — visual analog of the KS test.
 - **Autocorrelation of residuals** — should be flat if excitation is fully captured.
 
-For the fit above, the log-likelihood is minus the sum over nodes of `fit.fun`; return it from `fit_node` as well if you need it. For the Bayesian path, use posterior-predictive rescaled residuals and compare to the null via PSIS-LOO in ArviZ.
+For the fit above, the log-likelihood is minus the sum over nodes of `fit.fun`; return it from `fit_node` as well if you need it. For the Bayesian path, use posterior-predictive rescaled residuals. The likelihood here is one joint term, so PSIS-LOO has no pointwise values to work with; compare models by held-out time windows.
 
 ---
 
@@ -167,7 +167,7 @@ For the fit above, the log-likelihood is minus the sum over nodes of `fit.fun`; 
 - **NumPyro core mastery** — NUTS sampler, HSGP, `numpyro.factor` patterns. See `numpyro-core-mastery`.
 - **Turing model design** — Julia-side Bayesian Hawkes via `@model`. See `turing-model-design`.
 - **Consensus MCMC with Pigeons** — multimodal escape hatch for Bayesian Hawkes. See `consensus-mcmc-pigeons`.
-- **MCMC diagnostics** — R-hat / ESS / PSIS-LOO on Bayesian fits (the rescaled-residuals test itself is described under Diagnostics above). See `mcmc-diagnostics`.
+- **MCMC diagnostics** — R-hat / ESS on Bayesian fits (the rescaled-residuals test itself is described under Diagnostics above). See `mcmc-diagnostics`.
 - **Catalyst reactions** — Gillespie SSA on **biochemical reaction networks** specifically. See `catalyst-reactions`.
 - **Stochastic dynamics** — general physics **jump-diffusion SDEs** (dx = f dt + g dW + J dN) outside the reaction-network context (Lévy flights, shot noise, regime-switching Langevin). See `stochastic-dynamics`.
 - **Bayesian inference hub** — parent routing. See `bayesian-inference`.
@@ -181,5 +181,5 @@ For the fit above, the log-likelihood is minus the sum over nodes of `fit.fun`; 
 - [ ] Verified **spectral radius < 1** for stationarity on any fitted Hawkes adjacency
 - [ ] Used HSGP background (`numpyro.contrib.hsgp`) when μ(t) is non-parametric
 - [ ] Ran the rescaled-residuals KS test on the final fit
-- [ ] For Bayesian fits: checked R-hat / ESS and PSIS-LOO via `mcmc-diagnostics`
+- [ ] For Bayesian fits: checked R-hat / ESS via `mcmc-diagnostics`
 - [ ] If the posterior was multimodal, escalated to Pigeons via `consensus-mcmc-pigeons`

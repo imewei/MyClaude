@@ -40,6 +40,7 @@ The version is bumped because 4.2.0 was already installed from ``main``: ``claud
 - NumPyro examples: ``hsgp.py`` converges (R-hat 1.01, 4 chains, no divergences; before 2.3). It had lost a square root, its Bessel terms gave wrong gradients at short length scales, and the sampler now uses a non-centred day-of-year effect and a dense mass matrix. ``gaussian_shells.py`` needs ``jaxns<3``, not an old JAX, ``prodlda.py`` runs with current NumPyro, and ``cvae.py``, which held only a description, is removed.
 - Replaced calls that do not exist or were removed: ``jax.partial``, ``sympy.stats.cumulant``, ``az.waic``, ``az.plot_kde``, and ``feature_names`` in the PySINDy constructor.
 - Examples that ran but gave wrong results: the bidirectional LSTM dropped most of what its backward pass had read, the JAX-MD quick reference had the force sign reversed, and the Wiener-Khinchin example was off by the sampling rate. Continuous-action PPO and DDPG now clamp actions, the Stillinger-Weber energy works under ``jit``, and H-AdResS uses the nearest periodic image.
+- ``point-processes`` names Julia packages that exist: ``PointProcesses.jl`` can be installed but has no Hawkes process, and ``MultivariateHawkesProcesses.jl`` was never registered (``NetworkHawkesProcesses.jl`` is). It no longer promises EM kernel estimation. The JAX-CFD convergence check says to reduce the time step with the grid.
 - ``jax-md`` 0.2.29 needs ``jax<0.11``; the JAX-MD references say so.
 - The ``py-pde`` Fokker-Planck example gave NaN; its box and time step now fit the drift, and probability is conserved.
 - Python and Julia code blocks in the skills were run against current packages, and the errors found are fixed. Excerpts, and blocks that need a service, credentials or your data, were not run in full:
@@ -47,6 +48,10 @@ The version is bumped because 4.2.0 was already installed from ``main``: ``claud
   - Rewritten: ``jax_cfd_advanced.md`` and the JAX-CFD section of ``api_reference.md``, ``orbax_checkpointing.md`` (exact resume tested), the Hawkes process fit (``tick`` no longer works on current Python; the Bayesian version also sampled one name twice and could not run), and the Julia reinforcement-learning agents (DQN and PPO in Lux; ``ReinforcementLearning.jl`` 0.11 dropped the old ones).
   - Julia calls corrected: piecewise-deterministic processes, Lux recurrent layers, learning-rate schedules, MLJ learning networks, Genie JSON requests, polynomial chaos, and equilibrium networks.
   - Python calls corrected in the Optax, Flax NNX, JAX transformation, Diffrax, NumPyro, ArviZ, LangChain, SageMaker, Albumentations and fairchem examples. The JAX-Julia examples no longer unroll long loops inside ``jit``.
+
+**agent-standards**
+
+- The Claude settings adapter allows ``git push``, ``git rebase``, ``git reset`` and ``gh release`` without a prompt; force-pushes and remote branch deletion still ask or are denied. The project profiles are 1.0 to 1.9 kB shorter, with every rule kept.
 
 v4.2.0 (2026-12-29)
 -------------------

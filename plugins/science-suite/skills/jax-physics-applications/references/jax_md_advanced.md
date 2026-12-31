@@ -282,15 +282,15 @@ cg_forces = -jax.grad(cg_energy)(R)
 Mixes the two energies of each molecule: `E = Σ_m [w_m E_m^atomistic + (1 - w_m) E_m^CG]`. Both inputs are per molecule, so a system total does not work here.
 
 ```python
-def resolution_weight(x, center, r_inner, r_outer):
+def resolution_weight(x, center, displacement_fn, r_inner, r_outer):
     """1 in the atomistic region, 0 in the coarse-grained region, smooth in between"""
     r = space.distance(jax.vmap(displacement_fn, (0, None))(x, center))  # nearest periodic image
     s = jnp.clip((r - r_inner) / (r_outer - r_inner), 0.0, 1.0)
     return 1.0 - 3 * s**2 + 2 * s**3
 
 
-def h_adress_energy(R_com, e_atomistic, e_cg, center, r_inner=2.0, r_outer=4.0):
-    w = resolution_weight(R_com, center, r_inner, r_outer)
+def h_adress_energy(R_com, e_atomistic, e_cg, center, displacement_fn, r_inner=2.0, r_outer=4.0):
+    w = resolution_weight(R_com, center, displacement_fn, r_inner, r_outer)
     return jnp.sum(w * e_atomistic + (1 - w) * e_cg)
 ```
 
