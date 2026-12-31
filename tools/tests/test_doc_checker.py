@@ -90,6 +90,16 @@ class TestCheckLinksClaudePluginRoot(unittest.TestCase):
             errors = [i for i in result.issues if i.severity == "error"]
             self.assertEqual(errors, [])
 
+    def test_skill_files_are_checked_and_links_start_at_their_folder(self):
+        with tempfile.TemporaryDirectory() as td:
+            plugin = Path(td) / "test-plugin"
+            (plugin / "skills/a/references").mkdir(parents=True)
+            (plugin / "skills/a/references/r.md").write_text("# R\n[up](../SKILL.md)\n")
+            (plugin / "skills/a/SKILL.md").write_text("# A\n[ok](references/r.md#part) [bad](references/gone.md)\n")
+            result = DocumentationChecker().check_plugin_documentation(plugin)
+            broken = [i.message for i in result.issues if "Broken link" in i.message]
+            self.assertEqual(broken, ["Broken link: references/gone.md"])
+
     def test_claude_plugin_root_missing_target_flagged(self):
         errors = _check("[bad](${CLAUDE_PLUGIN_ROOT}/docs/missing.md)")
         self.assertEqual(len(errors), 1)

@@ -732,3 +732,24 @@ class TestDirtyTreeIsNotCommitted:
         kb.kb_file.unlink()
         kb.save()
         assert not kb.kb_file.exists()
+
+
+@pytest.mark.parametrize("workflow", ["ci.yml", "CI"])
+def test_a_fix_leaves_other_workflows_alone(repo: Path, workflow: str) -> None:
+    folder = repo / ".github" / "workflows"
+    text = "name: {}\njobs:\n  t:\n    runs-on: x\n    steps:\n      - run: npm install\n"
+    (folder / "ci.yml").write_text(text.format("CI"))
+    (folder / "release.yml").write_text(text.format("Release"))
+    fixer = engine.IterativeFixEngine(repo="o/r", workflow=workflow)
+    assert fixer.fix_npm_eresolve() == engine.FixResult.SUCCESS
+    assert "--legacy-peer-deps" in (folder / "ci.yml").read_text()
+    assert (folder / "release.yml").read_text() == text.format("Release")
+
+
+def test_an_ambiguous_or_unknown_workflow_edits_nothing_and_says_so(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    folder = repo / ".github" / "workflows"
+    for name in ("a.yml", "b.yml"):
+        (folder / name).write_text("name: CI\njobs: {}\n")
+    assert engine._workflow_files("CI") == [] and "2 files" in capsys.readouterr().out
+    assert engine._workflow_files("12345") == [] and "0 files" in capsys.readouterr().out
+    assert [f.name for f in engine._workflow_files("a.yml")] == ["a.yml"]

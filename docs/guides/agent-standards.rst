@@ -187,7 +187,7 @@ Claude Code permission rules
 ----------------------------
 
 The written rules ask agents to get approval before risky git operations. Claude Code can also
-enforce some of that. ``agent-standards/adapters/claude-settings.json`` is a starter set of
+enforce part of that. ``agent-standards/adapters/claude-settings.json`` is a starter set of
 permission rules; the installer does not apply it, so merge it by hand into the repository's
 ``.claude/settings.json``:
 
@@ -195,19 +195,24 @@ permission rules; the installer does not apply it, so merge it by hand into the 
 
    {
      "permissions": {
+       "allow": ["Bash(git push *)", "Bash(gh release *)", "Bash(git reset *)",
+                 "Bash(git rebase *)"],
        "deny": ["Bash(git push --force *)", "Bash(git push -f *)",
                 "Bash(git push --force-with-lease *)", "Read(./.env)", "Read(./.env.*)"],
-       "ask": ["Bash(git push *)", "Bash(gh pr create *)", "Bash(gh pr merge *)",
-               "Bash(gh release *)", "Bash(git reset --hard *)", "Bash(git clean *)",
-               "Bash(git branch -D *)", "Bash(git rebase *)", "Bash(bash *flow.sh ship *)"]
+       "ask": ["Bash(git push * --force*)", "Bash(git push * -f*)", "Bash(git push * +*)",
+               "Bash(git push *--delete*)", "Bash(git push * :*)", "Bash(gh pr create *)",
+               "Bash(gh pr merge *)", "Bash(git clean *)", "Bash(git branch -D *)",
+               "Bash(bash *flow.sh ship *)"]
      }
    }
 
 - ``deny`` rules are refused outright: force pushes and reading ``.env`` files.
-- ``ask`` rules stop for your confirmation each time: pushes, pull-request and release
-  commands, and the destructive local git commands.
+- ``ask`` rules stop for your confirmation each time: a push with a later force flag or one that
+  deletes a remote branch, opening or merging a pull request, ``git clean``, and ``git branch -D``.
+- ``allow`` rules run without a prompt: other pushes, ``git reset`` (``--hard`` included),
+  ``git rebase`` and ``gh release``. The written rules still require your authorization for each.
 
-If the file already has ``permissions.deny`` or ``permissions.ask`` lists, add these entries to
+If the file already has ``permissions.allow``, ``deny`` or ``ask`` lists, add these entries to
 them; do not replace the lists. These rules are a starter, not a security boundary: they match
 command text, so a differently spelled command is not caught.
 

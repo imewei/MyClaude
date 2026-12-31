@@ -130,7 +130,7 @@ def main() -> None:
             candidate = (root / file_path).resolve()
             if candidate.is_relative_to(root):
                 ctx = check_review_file(candidate, root)
-        if ctx is None:
+        if ctx is None and not file_path:  # a Bash call may have written the review; a Write names its own file
             recent = find_recent_docx(cwd) if cwd else None
             if recent and recent.resolve().is_relative_to(root):
                 ctx = check_review_file(recent.resolve(), root)

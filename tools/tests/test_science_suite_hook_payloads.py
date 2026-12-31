@@ -320,6 +320,31 @@ class TestPostToolUse:
             f"false positive on {stdout!r}: {out}"
         )
 
+    @pytest.mark.parametrize("command", [
+        "cd repo && /usr/bin/grep -n loss README.md | head -5", "git diff HEAD~1",
+        "sed -n 1,20p notes.md; echo ==", "head -n 5 a.md b.py 2>/dev/null", "git -C repo show HEAD 2>&1 | tail -3",
+    ])
+    def test_no_warning_when_the_command_only_shows_source(self, command):
+        payload = {"tool_input": {"command": command}, "tool_response": {"stdout": "| UDE loss = Inf | restart |\nloss: nan"}}
+        assert not hook_context(run_hook("post_tool_use.py", payload))
+
+    @pytest.mark.parametrize("command", [
+        "python train.py", "python train.py | grep loss", "grep loss train.log", "tail -3 train.log", "cat results",
+        "git diff; python train.py", "cat model.py | python", "git status && make run", "echo 'unclosed",
+        'echo "$(python simulate.py)"', "find . -name '*.py' -exec python {} +", "grep -rhn loss runs/", "grep loss results", "cat notes.md results", "tail -n 3 results",
+    ])
+    def test_still_warns_when_the_command_may_compute_or_reads_results(self, command):
+        payload = {"tool_input": {"command": command}, "tool_response": {"stdout": "loss: nan"}}
+        assert "nan" in hook_context(run_hook("post_tool_use.py", payload)).lower()
+
+    def test_a_folder_search_warns_only_for_matches_outside_source_files(self):
+        payload = {"tool_input": {"command": "grep -rn 'nan\\|loss' ."}, "tool_response": {"stdout": "src/a.py:3:loss: nan"}}
+        assert not hook_context(run_hook("post_tool_use.py", payload))
+        payload["tool_response"]["stdout"] += "\nruns/a/train.out:12: loss: nan"
+        for command in ("grep -rn 'nan\\|loss' .", "grep -rn loss README.md runs/", "grep -rn loss . 2>/dev/null", "git -C x grep -n loss"):
+            payload["tool_input"]["command"] = command
+            assert "nan" in hook_context(run_hook("post_tool_use.py", payload)).lower(), command
+
     def test_no_context_on_clean_output(self):
         """A regex scan can warn on a hit; it must not assert cleanliness on a miss."""
         out = run_hook(

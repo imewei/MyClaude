@@ -33,7 +33,8 @@ to fix it.
 User: Review this JAX loss function before I wrap it in jax.jit.
 Assistant: Reads `losses.py`. Line 18 uses a Python `if residual > tol:` on a traced array, which fails under `jit` and
 must become `jax.lax.cond`. Line 24 divides by `jnp.sum(weights)` unguarded, so an all-zero batch silently propagates
-NaN into the gradient; add an epsilon floor or an explicit check.
+NaN into the gradient; guard the denominator with `jnp.where` before dividing (an
+epsilon floor can still give a NaN gradient).
 </example>
 
 ## Related Skills

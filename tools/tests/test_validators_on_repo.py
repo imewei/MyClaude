@@ -90,3 +90,12 @@ def test_routing_catches_reference_nothing_leads_to(tmp_path: Path):
     assert [p for p in routing_checker.check(tmp_path) if "nothing leads to" in p] == [
         "plugins/s/skills/a/SKILL.md: nothing leads to references/lost.md"
     ]
+
+
+def test_marketplace_catches_a_skill_missing_from_one_list(tmp_path: Path):
+    root = _copy_marketplace(tmp_path)
+    path = root / ".claude-plugin/marketplace.json"
+    data = json.loads(path.read_text())
+    data["plugins"][0]["skills"].pop()
+    path.write_text(json.dumps(data))
+    assert any("skills list differs" in e for e in marketplace_validator.validate(root))

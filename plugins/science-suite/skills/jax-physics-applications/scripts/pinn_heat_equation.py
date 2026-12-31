@@ -80,10 +80,10 @@ def main():
 
     for epoch in range(n_epochs):
         # Sample collocation points
-        key = jax.random.PRNGKey(epoch)
-        x_pde, t_pde = sample_collocation_points(key, n_collocation)
-        x_bc, t_bc = sample_boundary_points(key, n_boundary)
-        x_ic, t_ic, u_ic = sample_initial_conditions(key, n_initial)
+        key_pde, key_bc, key_ic = jax.random.split(jax.random.PRNGKey(epoch), 3)
+        x_pde, t_pde = sample_collocation_points(key_pde, n_collocation)
+        x_bc, t_bc = sample_boundary_points(key_bc, n_boundary)
+        x_ic, t_ic, u_ic = sample_initial_conditions(key_ic, n_initial)
 
         batch = (x_pde, t_pde, x_bc, t_bc, x_ic, t_ic, u_ic)
         total_loss, losses = train_step(model, optimizer, batch)

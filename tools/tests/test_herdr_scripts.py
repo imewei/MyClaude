@@ -12,6 +12,7 @@ import pytest
 SKILLS = Path(__file__).parents[2] / "plugins/dev-suite/skills"
 CHECKS = [
     "herdr-review/scripts/test-tree-fingerprint.sh",
+    "herdr-review/scripts/test-trust-folder.sh",
     "herdr-build/scripts/test-herdr-flow.sh",
     "herdr-plan/scripts/test-herdr-flow.sh",
     "jev-skill-router/scripts/selftest.py",
@@ -30,3 +31,8 @@ def test_dev_suite_self_check(check):
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_the_three_herdr_skills_ship_the_same_trust_script():
+    copies = {(SKILLS / s / "scripts/trust-folder.sh").read_bytes() for s in ("herdr-plan", "herdr-build", "herdr-review")}
+    assert len(copies) == 1

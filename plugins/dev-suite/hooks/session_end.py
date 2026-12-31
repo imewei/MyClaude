@@ -102,6 +102,10 @@ def main() -> None:
         progress_path = Path(cwd) / ".claude" / "progress" / "dev-suite.md"
         saved = False
         try:
+            # A cloned repository can ship these paths as symlinks to a file outside it.
+            for path in (progress_path.parent.parent, progress_path.parent, progress_path, progress_path.parent / ".gitignore"):
+                if path.is_symlink():
+                    raise OSError(f"{path} is a symlink")
             progress_path.parent.mkdir(parents=True, exist_ok=True)
             # The project may not ignore this folder; an untracked file would make a clean tree look dirty.
             ignore = progress_path.parent / ".gitignore"

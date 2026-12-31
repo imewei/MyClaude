@@ -251,21 +251,34 @@ def convert_file(src, dst, group, a):
     try:
         root = zarr.open_group(dst, mode="a", zarr_format=a.zarr_format)
         if group:
-            if group in root and root[group].attrs.get(DONE) and not a.force:
+            if group in root and DONE not in root[group].attrs and not a.force:
+                res["status"] = "error"
+                res["error"] = f"group {group!r} exists but was not started by this tool; rerun with --force to replace it"
+                return res
+            if group in root and not a.force:
                 at = root[group].attrs
                 if (at.get("source_id"), at.get("source_bytes"), at.get("source_mtime")) != (_source_id(src), res["src_bytes"], os.path.getmtime(src)):
                     res["status"] = "error"
-                    res["error"] = f"group {group!r} was converted from a different or changed source; rerun with --force"
+                    res["error"] = f"group {group!r} was started from a different or changed source; rerun with --force"
                     return res
-                res["status"] = "skipped-complete"
-                return res
+                if at[DONE]:
+                    res["status"] = "skipped-complete"
+                    return res
+            with h5py.File(src, "r"):  # an unreadable source must not cost the old group
+                pass
             tgt = root.create_group(group, overwrite=True)
+            # A rerun may replace an unfinished group, but only from the same source.
+            started = {"source_id": _source_id(src), "source_bytes": res["src_bytes"],
+                       "source_mtime": os.path.getmtime(src), DONE: False}
+            tgt.attrs.update(started)
         else:
             tgt = root
         skipped, verify = res["skipped"], not a.no_verify
         # rdcc_nslots is allocated for every opened dataset, so keep it small (1M slots cost 8 MB each)
         with h5py.File(src, "r", rdcc_nbytes=int(a.rdcc_mb * 2**20), rdcc_nslots=10_007) as f:
             copy_attrs(f, tgt, "/", skipped)
+            if group:
+                tgt.attrs.update(started)  # the source may carry attributes with these names
             groups, dsets = collect(f)
             if not dsets:
                 skipped.append({"path": "/", "reason": "file contains no datasets (empty or truncated?)"})

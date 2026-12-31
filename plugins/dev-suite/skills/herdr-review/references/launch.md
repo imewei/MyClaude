@@ -36,7 +36,7 @@ No `--model` is passed, so OMP uses its own default. If OMP runs on an unexpecte
 ```bash
 REVIEW="<review worktree>"; RUN="$REVIEW/.run"
 OFF=(); for f in hooks apps plugins browser_use browser_use_external computer_use in_app_browser image_generation; do OFF+=(--disable $f); done
-json=$(codex mcp list --json) && jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; .name | type == "string"))' <<<"$json" >/dev/null ||
+json=$(codex "${OFF[@]}" mcp list --json) && jq -es 'length == 1 and (.[0] | type == "array" and all(.[]; .name | type == "string"))' <<<"$json" >/dev/null ||
   { echo "cannot read the MCP server list: nothing started"; exit 1; }
 MCP=(); for s in $(jq -r '.[].name' <<<"$json"); do case $s in *[!A-Za-z0-9_-]*) echo "unsafe MCP server name: $s"; exit 1;; esac; MCP+=(-c "mcp_servers.$s.enabled=false"); done
 hc run --bg --name "hr-codex-$HC_TERMINAL_ID" --label owner=herdr-review --cwd "$REVIEW" \
@@ -45,7 +45,7 @@ hc run --bg --name "hr-codex-$HC_TERMINAL_ID" --label owner=herdr-review --cwd "
 
 - `--no-daemon`: without it Codex runs its commands outside `hc`.
 - `--disable hooks`: a trusted Codex hook runs outside the read-only sandbox, and a new or changed one stops the launch at a trust question.
-- `--disable apps` and `plugins`, `web_search="disabled"`, `mcp_servers.<name>.enabled=false`: connectors (GitHub and Google Drive can write), web search and MCP servers all run outside the sandbox. Overriding the whole `mcp_servers` table does not remove them. If Codex rejects a feature name, check `codex features list`.
+- `--disable apps` and `plugins`, `web_search="disabled"`, `mcp_servers.<name>.enabled=false`: connectors (GitHub and Google Drive can write), web search and MCP servers all run outside the sandbox. Overriding the whole `mcp_servers` table does not remove them. The list is read with the same `--disable` flags, because Codex rejects an `enabled=false` for a server that only a disabled plugin or app provides ("invalid transport"). If Codex rejects a feature name, check `codex features list`.
 - If Codex's sandbox fails to start, do not switch to `danger-full-access`: tell the user and ask.
 
 A restriction that cannot be applied goes in the report. Never relaunch with fewer restrictions without telling the user.

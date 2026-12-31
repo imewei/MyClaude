@@ -68,7 +68,7 @@ There are no Codex, AGY, or OMP adapter files on purpose: an empty adapter is a 
 
 ## User level
 
-Project files say how a repository must be built. The user level (`user/`) says how agents work everywhere: evidence and honesty, risk-scaled autonomy, git authorization, trust boundaries, and multi-agent conduct. It holds no language or numerical rules (the validator rejects terms like Julia or JAX there), and it stays within a budget of about 2,000 tokens because it loads in every session.
+Project files say how a repository must be built. The user level (`user/`) says how agents work everywhere: evidence and honesty, risk-scaled autonomy, git authorization, trust boundaries, and multi-agent conduct. It holds no language rules (the validator rejects terms like Julia or JAX there) and only two scientific ones, U-29 and U-31, for repositories without the project files, and it stays within a budget of about 2,000 tokens because it loads in every session.
 
 | Generated file | Installed into | How the tool reads it |
 |---|---|---|
@@ -88,7 +88,7 @@ python scripts/install.py rollback <stamp>              # undo one run
 
 Each file gets the rules as a managed block between `<!-- agent-standards:begin user <version> -->` and `<!-- agent-standards:end -->`. An existing file keeps everything outside the block, byte for byte (a file with no trailing newline gains one); a missing file is created with only the block; a rerun replaces the block in place. The canonical file is the exception: the installer owns it and writes it whole.
 
-The installer checks everything before writing anything: generated files must match their sources, destinations must be separate, readable, writable regular files with well-formed markers, and conflicts are reported up front. Blocking findings stop the install unless you pass `--force`:
+The installer checks before it writes: generated files must match their sources, destinations must be separate, readable, writable regular files with well-formed markers, and conflicts are reported up front. Blocking findings stop the install unless you pass `--force`:
 
 - a non-empty `AGENTS.override.md` in the Codex directory (`~/.codex` or `$CODEX_HOME`) or, for a project install, in the repository root (Codex would ignore the installed file);
 - a destination that is a symlink and would be written (that would replace the link with a file).
@@ -139,6 +139,7 @@ Project files stay self-contained, so some universal rules appear in both layers
 | U-27 | AG-03 | Independent verification |
 | U-28 | AG-04 | Evidence over agreement |
 | U-25 | AG-05 | Jev and Herdr are advisory |
+| U-21, U-22 | AG-07 | Untrusted input, sandbox and settings |
 | U-30 | VF-09 | Completion reporting |
 | U-31 | SC-13 | 64-bit scientific computation |
 | U-31 | SC-16 | 64-bit stored results |

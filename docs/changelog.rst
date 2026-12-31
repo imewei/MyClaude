@@ -1,6 +1,37 @@
 Changelog
 =========
 
+v4.2.2 (2026-12-31)
+-------------------
+
+Fixes from a cross-analysis by Claude, Codex and Antigravity. Each one was checked against the code first.
+
+**dev-suite**
+
+- The ``SessionEnd`` hook no longer writes its progress file through a symlink. A cloned repository could plant one, and closing the session then overwrote any file the user could write.
+- ``/git-branch finish`` merges only if the checkout and pull succeeded, reviews commits that a rebase brought in before a direct merge, and recognizes a branch whose PR is already merged. It deletes a remote branch only while that branch is still at the merged commit.
+- ``/fix-commit-errors`` edits only the workflow named by ``--workflow``; before, some fixes changed and pushed every workflow file. The failed log goes to a temporary file, not into the repository.
+- ``herdr-plan``, ``herdr-build`` and ``herdr-review`` accept a reviewer's folder-trust question themselves, for a terminal they started in the current repository or its worktrees. Permission and login questions still go to the user.
+- ``herdr-review`` starts Codex when a Codex plugin provides an MCP server, and describes a cross-analysis without a diff.
+- ``quality-specialist`` no longer recommends an epsilon floor for a NaN gradient.
+
+**research-suite**
+
+- ``convergence_study.py`` no longer reports a diverging series as converged, and computes the order correctly for unequal refinement ratios.
+- The review check no longer repeats its warning after a write to an unrelated file.
+
+**science-suite**
+
+- ``h5_to_zarr.py`` no longer deletes an existing group that it did not start, and opens the source before replacing a group. Groups left unfinished by 4.2.1 or older need ``--force``.
+- The NaN/Inf hook ignores commands that only search or print source text, such as ``git diff`` or ``grep`` in a source folder. It still checks program output, data and log files, and matches a folder search finds in them.
+- The PINN example uses independent keys for its three samplers.
+- ``science-hub`` routes time series to ``time-series-analysis``.
+
+**Validators**
+
+- The marketplace validator compares the skill lists of ``marketplace.json`` and ``plugin.json``.
+- The doc checker now reads skill files. It had skipped all of them.
+
 v4.2.1 (2026-12-30)
 -------------------
 

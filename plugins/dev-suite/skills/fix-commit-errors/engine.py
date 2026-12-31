@@ -81,9 +81,25 @@ class IterationResult:
 
 TARGET_TIMEOUT_MINUTES = 60
 
-def _workflow_files() -> list[Path]:
-    workflows = Path(".github/workflows")
-    return sorted(workflows.glob("*.yml")) + sorted(workflows.glob("*.yaml"))
+def _workflow_files(workflow: str) -> list[Path]:
+    """The file that `--workflow` names, by file name or by its `name:`; never the other workflows."""
+    folder = Path(".github/workflows")
+    files = sorted(folder.glob("*.yml")) + sorted(folder.glob("*.yaml"))
+    if by_file := [f for f in files if f.name == Path(workflow).name]:
+        return by_file
+
+    def title(f: Path) -> object:
+        try:
+            data = yaml.safe_load(f.read_text())
+        except yaml.YAMLError:
+            return None
+        return data.get("name") if isinstance(data, dict) else None
+
+    by_title = [f for f in files if title(f) == workflow]
+    if len(by_title) == 1:
+        return by_title
+    print(f"⚠ {len(by_title)} files in {folder} match workflow {workflow!r}; edited none. Pass its file name to --workflow.")
+    return []
 
 
 def _validate_gh_arg(value: str, label: str) -> str:
@@ -578,7 +594,7 @@ class IterativeFixEngine:
         incompatibility is still present at runtime — treat it as a stopgap.
         """
         changed = False
-        for workflow_file in _workflow_files():
+        for workflow_file in _workflow_files(self.workflow):
             content = workflow_file.read_text()
 
             if "npm install" in content and "--legacy-peer-deps" not in content:
@@ -722,7 +738,7 @@ class IterativeFixEngine:
         that override is where to look.
         """
         changed = False
-        for workflow_file in _workflow_files():
+        for workflow_file in _workflow_files(self.workflow):
             content = workflow_file.read_text()
             if "NODE_OPTIONS" in content:
                 continue
@@ -771,7 +787,7 @@ class IterativeFixEngine:
     def fix_timeout_error(self) -> FixResult:
         """Raise CI timeouts. Only ever increases — never lowers a deliberate value."""
         changed = False
-        for workflow_file in _workflow_files():
+        for workflow_file in _workflow_files(self.workflow):
             content = workflow_file.read_text()
 
             if "timeout-minutes:" not in content:

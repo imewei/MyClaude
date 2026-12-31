@@ -48,6 +48,7 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 - [ML Deployment](../ml-deployment/SKILL.md) — Model serving, optimization, deployment pipelines
 - [Advanced Simulations](../advanced-simulations/SKILL.md) — MD setup (GROMACS/OpenMM/LAMMPS), force fields, trajectory analysis, multiscale, rare events
 - [Simulation & HPC](../simulation-and-hpc/SKILL.md) — GPU physics, numerical methods, signal processing, control
+- [Time Series Analysis](../time-series-analysis/SKILL.md) — Stationarity, ARIMA/GARCH, forecasting, change points
 - [Continuum Mechanics & Rheology](../continuum-mechanics-and-rheology/SKILL.md) — FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites
 - [Research & Domains](../research-and-domains/SKILL.md) — Bioinformatics, quantum
 - [Bayesian Inference](../bayesian-inference/SKILL.md) — NumPyro NUTS, Turing, MCMC diagnostics, variational inference
@@ -115,8 +116,11 @@ What is the primary task?
 +-- MD / GROMACS/OpenMM/LAMMPS / driven protocols / trajectory analysis / ML force fields / MDAnalysis / MACE / NequIP?
 |   --> science-suite:advanced-simulations
 |
-+-- Running or scaling Monte Carlo simulations / GPU physics / HPC (non-Julia; Julia distributed -> julia-language, Julia GPU kernels -> julia-ml-and-dl) / signal processing / FFT / time series / control theory / numerical methods / filtering / ARIMA / change-point detection / PID / LQR / MPC?
++-- Running or scaling Monte Carlo simulations / GPU physics / HPC (non-Julia; Julia distributed -> julia-language, Julia GPU kernels -> julia-ml-and-dl) / signal processing / FFT / control theory / numerical methods / filtering / PID / LQR / MPC?
 |   --> science-suite:simulation-and-hpc
+|
++-- Regularly sampled time series: stationarity / ARIMA / GARCH / forecasting / change-point or anomaly detection?
+|   --> science-suite:time-series-analysis
 |
 +-- FEM/FEA, constitutive modeling, DMA/rheology, transient networks, nanocomposites / weak forms / hyperelastic or viscoelastic laws / storage and loss modulus / WLF / time-temperature superposition / sticky Rouse / Halpin-Tsai / Mori-Tanaka / percolation?
 |   --> science-suite:continuum-mechanics-and-rheology

@@ -180,7 +180,7 @@ class DocumentationChecker:
         self, directory: Path, doc_type: str, result: DocCheckResult
     ):
         """Check all markdown files in a directory"""
-        for file_path in directory.glob("*.md"):
+        for file_path in sorted(directory.rglob("*.md")):
             self._check_markdown_file(file_path, doc_type, result)
 
         return result
@@ -439,6 +439,7 @@ class DocumentationChecker:
             if file_path.name == "README.md"
             else file_path.parent.parent
         )
+        base = file_path.parent if "skills" in file_path.relative_to(result.plugin_path).parts else plugin_path
 
         # --- Body scan ---
         # Strip fenced code blocks and inline code spans before scanning for
@@ -467,7 +468,7 @@ class DocumentationChecker:
                 link_url,
                 f"Broken link: {link_url}",
                 f"Link text: '{link_text}' - file not found",
-                plugin_path,
+                base,
                 result,
             )
 
@@ -493,7 +494,7 @@ class DocumentationChecker:
                         ref,
                         f"Broken frontmatter reference: {ref}",
                         "frontmatter path does not exist on disk",
-                        plugin_path,
+                        base,
                         result,
                     )
 
@@ -515,7 +516,7 @@ class DocumentationChecker:
 
         # Resolve ${CLAUDE_PLUGIN_ROOT} to the plugin root before existence
         # check — this is how Claude Code resolves the variable at runtime.
-        resolved = ref.replace("${CLAUDE_PLUGIN_ROOT}", str(plugin_path))
+        resolved = ref.split("#")[0].replace("${CLAUDE_PLUGIN_ROOT}", str(result.plugin_path))
 
         if resolved.startswith("/"):
             link_path = Path(resolved)

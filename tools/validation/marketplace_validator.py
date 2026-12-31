@@ -77,6 +77,8 @@ def validate(root: Path) -> list[str]:
         for rel in _listed(entry.get("skills")):
             if not (src / rel / "SKILL.md").is_file():
                 errors.append(f"{name}: skill {rel} has no SKILL.md")
+        if _listed(entry.get("skills")) != _listed(plugin.get("skills")):
+            errors.append(f"{name}: skills list differs between marketplace entry and plugin.json")
     return errors
 
 

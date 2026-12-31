@@ -460,7 +460,7 @@ next_line() {
     elif [ "$(st '.reviewers|length')" = 0 ]; then echo "ACT no reviewer is left: herdr-flow.sh rule $SLUG blocking, then round again (exit 3 means STOP-USER: tell the user coverage was lost)."
     elif [ -n "$m" ]; then
       slow=$(st '([.reviewers[]] - .collected) as $m | [(.tries // {}) | to_entries[] | select(.value >= 3 and ([.key] | inside($m))) | .key] | join(" ")')
-      if [ -n "$slow" ]; then echo "ACT $slow gave no complete reply in 3 collects: read its screen, classify it with references/failure-modes.md, then herdr-flow.sh failover $SLUG <backend> <STATE> \"<what the screen said>\". A trust or login question is a STOP-USER."
+      if [ -n "$slow" ]; then echo "ACT $slow gave no complete reply in 3 collects: read its screen, classify it with references/failure-modes.md, then herdr-flow.sh failover $SLUG <backend> <STATE> \"<what the screen said>\". A folder-trust question: run scripts/trust-folder.sh <terminal>, no failover. A login or permission question is a STOP-USER."
       else
         for b in $m; do hints="$hints | $(tp_wait_hint "$b" "END_FINDINGS_$(tag)" 2>/dev/null || true)"; done
         echo "WAIT for $m: herdr-flow.sh collect $SLUG <backend> first (a reply already on screen needs no wait). On exit 1, start its wait in a background Bash call (run_in_background) and yield:${hints# |}"

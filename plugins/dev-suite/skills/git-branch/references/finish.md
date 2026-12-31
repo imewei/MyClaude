@@ -63,7 +63,7 @@ On GitLab read `iid`, `draft` and `sha` in place of `number`, `isDraft` and `hea
 `target_project_id` comes from a fork.
 
 - Ignore an entry from a fork (`isCrossRepository: true`): its branch only happens to have the same name.
-- The command succeeds and no entry is left → **direct path** (step 5a).
+- The command succeeds and no entry is left → check for a PR/MR that is already merged: `git fetch --prune origin`, then `gh pr list --head <branch> --state merged --json number,headRefOid,baseRefName,isCrossRepository` (GitLab: `state=merged`). There is nothing left to merge, so go to step 6, only if it was merged into main from this repository, its head commit is the local branch tip, `origin/<branch>` is gone or at that same commit, and the tree is clean. With `--dry-run`, read the remote tip with `git ls-remote origin <branch>` instead of fetching, report this result and stop. Otherwise → **direct path** (step 5a).
 - The command fails (network, login, rate limit) → the answer is unknown, not "no PR": report the error and skip this branch.
 - Open result → **PR/MR path** (step 5b).
 - `isDraft: true` → warn and ask before proceeding down the PR/MR path, even under `--force`; a draft signals the author doesn't consider it ready.
@@ -93,7 +93,7 @@ Generate a conventional commit message from the changed files.
 git push -u origin <branch>
 ```
 
-On rejection (non-fast-forward): `git pull --rebase`, retry once; if it still fails, report and skip this branch (don't force-push without going through step 5b's explicit rebase-and-merge flow).
+On rejection (non-fast-forward): `git pull --rebase`, retry once; if it still fails, report and skip this branch (don't force-push without going through step 5b's explicit rebase-and-merge flow). On the direct path, commits that the rebase brought in are unreviewed: run step 3a again before step 5a.
 
 Push runs for the direct path too, not just PR/MR branches: it's a remote backup of the branch before the merge attempt in step 5a, which matters most under `--all` — if a later branch in the sweep hits an unresolvable conflict and the run is aborted, every branch already pushed is recoverable from its remote ref even if its local copy gets left mid-merge.
 
@@ -104,11 +104,11 @@ Push runs for the direct path too, not just PR/MR branches: it's a remote backup
 3. Confirm unless `--force`: AskUserQuestion "Merge `<branch>` into main?" with options "Proceed", "Abort", "Show details".
 4. Execute:
    ```bash
-   git checkout main && git pull --ff-only origin main
+   git checkout main && git pull --ff-only origin main &&
    git merge <branch> --no-ff -m "Merge branch '<branch>'"
    ```
-   On conflict: ask the user to resolve, skip this branch, or abort the whole run. Track the result.
-5. Push main: `git push origin main`.
+   If the checkout or the pull fails, nothing was merged: report it and skip this branch. On conflict: ask the user to resolve, skip this branch, or abort the whole run. Track the result.
+5. Only if the merge succeeded, push main: `git push origin main`.
 
 ### 5b. PR/MR Path — Review, Rebase, Platform Merge
 
@@ -142,8 +142,8 @@ git pull --ff-only origin main
 ### 7. Clean Up (skip if `--no-delete`)
 
 - **Local worktree:** if the branch had a worktree (`git worktree list --porcelain`), remove it first, because Git refuses to delete a branch that a worktree has checked out (see `remove` in `references/worktree.md`) and run `git worktree prune`.
-- **Local branch:** delete each successfully merged branch (`git branch -d`; already handled by `--delete-branch`/`--remove-source-branch` for platform merges, so only needed for the direct path or if the platform flag failed).
-- **Remote branch:** delete the remote ref if the platform merge didn't already remove it (`git push origin --delete <branch>`).
+- **Local branch:** delete each successfully merged branch (`git branch -d`; already handled by `--delete-branch`/`--remove-source-branch` for platform merges, so only needed for the direct path, for a PR/MR that was already merged, or if the platform flag failed). After a squash or rebase merge `-d` refuses; use `-D` only if the merged PR/MR's head commit is the branch tip.
+- **Remote branch:** delete the remote ref if the platform merge didn't already remove it (`git push origin --delete --force-with-lease=<branch>:<merged head commit> <branch>`). Git refuses with `stale info` if someone pushed to it after the merge: keep the branch and report it.
 
 ### 8. Report
 

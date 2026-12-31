@@ -48,7 +48,7 @@ uv run scripts/h5_to_zarr.py a.h5 -o out.zarr --chunks obs/temp=720,30,30 --zarr
 - **Chunks follow the source:** doubling the source chunks keeps each output chunk a multiple of whole source chunks. Override per dataset with `--chunks`.
 - **Bounded memory:** one output block at a time, about 100 MB plus 5–10× the block size (128 MB shards need about 1.3 GB per worker). Size `--jobs` from the reported `peak_rss_mb`.
 - **`--stack GROUP`:** merges same-shape, same-dtype datasets (hundreds of `c2_00001`-style maps) into `GROUP/stack`, keeping `members` and `member_attrs` attributes. Thousands of small objects become a few large ones.
-- **Parallel and resumable:** several inputs give one group per file (named from the file stem), so workers never share a chunk. Finished groups are marked complete and skipped on rerun (`--force` redoes). A failed file is reported and the rest continue.
+- **Parallel and resumable:** several inputs give one group per file (named from the file stem), so workers never share a chunk. Finished groups are marked complete and skipped on rerun (`--force` redoes). A group that the tool did not start is an error, not overwritten, unless `--force` is given. A failed file is reported and the rest continue.
 - **Verified and quiet:** every block is re-read and compared (`--no-verify` skips). Stdout is an aggregate plus only the files needing attention; the full per-dataset report goes to `--report FILE` (`--verbose` prints it, `--progress` adds a line per file). Exit 0 ok, 1 error or mismatch, 2 items skipped.
 
 Execute the script; do not read its source. Parallelism is by process because h5py serializes calls behind a global lock.

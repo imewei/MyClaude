@@ -30,7 +30,8 @@ EVIDENCE_REQUIRED = ("JL", "JX", "MX")
 # Deliberate overlaps between the standalone project policy and the user level (see README).
 EQUIVALENTS = [("U-02", "NI-01"), ("U-05", "NI-02"), ("U-09", "SC-05"), ("U-15", "AG-02"),
                ("U-16", "AG-01"), ("U-17", "AG-01"), ("U-27", "AG-03"), ("U-28", "AG-04"),
-               ("U-25", "AG-05"), ("U-30", "VF-09"), ("U-31", "SC-13"), ("U-31", "SC-16")]
+               ("U-25", "AG-05"), ("U-30", "VF-09"), ("U-31", "SC-13"), ("U-31", "SC-16"), ("U-21", "AG-07"),
+               ("U-22", "AG-07")]
 
 errors, warnings, ids = [], [], {}
 rel = lambda p: p.relative_to(ROOT)
@@ -41,8 +42,8 @@ SOURCES = [*ROOT.glob("policies/*.md"), *ROOT.glob("profiles/*.md"), *ROOT.glob(
 for src in sorted(SOURCES):
     for n, line in enumerate(src.read_text().splitlines(), 1):
         where = f"{rel(src)}:{n}"
-        if re.match(r"^(\* |\+ )", line):
-            errors.append(f"{where}: use '- ' for rule bullets")
+        if re.match(r"^(\s*[*+]|\s+-) ", line):
+            errors.append(f"{where}: use '- ' for rule bullets, not indented")
             continue
         if not line.startswith("- "):
             if BOLD_KEYWORD.search(line):
@@ -57,6 +58,10 @@ for src in sorted(SOURCES):
             errors.append(f"{where}: duplicate ID {m.group(1)} (also {ids[m.group(1)]})")
         else:
             ids[m.group(1)] = where
+
+for src in [*SOURCES, ROOT / "README.md", ROOT / "EVIDENCE.md"]:
+    for rid in sorted(set(re.findall(r"\b(?:[A-Z]{2}|U)-\d{2}\b", src.read_text())) - set(ids)):
+        errors.append(f"{rel(src)}: refers to {rid}, which is not a rule")
 
 for a, b in EQUIVALENTS:
     for rid in (a, b):
