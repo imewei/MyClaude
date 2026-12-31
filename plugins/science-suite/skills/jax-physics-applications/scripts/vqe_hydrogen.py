@@ -50,6 +50,7 @@ def main():
     hamiltonian = h2_hamiltonian()
     print(f"  Number of terms: {len(hamiltonian)}")
 
+    assert jnp.allclose(apply_pauli_y(jnp.array([1, 0], dtype=complex), 0, 1), jnp.array([0, 1j]))  # Y|0> = i|1>
     # Exact ground state of this illustrative Hamiltonian (not of real H2), by diagonalization
     basis = jnp.eye(2**n_qubits, dtype=complex)
     H = sum(c * jax.vmap(lambda s, p=p: apply_pauli_operator(s, p, n_qubits), out_axes=1)(basis) for p, c in hamiltonian.items())

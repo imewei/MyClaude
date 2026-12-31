@@ -24,7 +24,7 @@ if several runs failed, list them and ask which one.
 
 ```bash
 SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)       # PR number (without `PR#`)
-gh run list --commit "$SHA" --status failure --json databaseId,workflowName   # that PR, or a commit SHA (full 40 characters)
+gh run list --commit "${SHA:?no commit found}" --status failure --json databaseId,workflowName   # that PR, or a commit SHA (full 40 characters); an empty SHA would list every branch
 gh run list --status failure --limit 10                                 # no target: the latest failure
 gh run view $RUN_ID --log-failed > error_logs.txt
 ```

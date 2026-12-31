@@ -78,7 +78,10 @@ def fit_hawkes(events, beta, T):
         X = np.column_stack([np.ones((marks == i).sum()), R[marks == i]])
         c = np.concatenate([[T], compensator])
         nll = lambda x: (c @ x - np.log(X @ x).sum(), c - X.T @ (1 / (X @ x)))
-        return minimize(nll, np.full(d + 1, 0.1), jac=True, bounds=[(1e-8, None)] + [(0, None)] * d).x
+        fit = minimize(nll, np.full(d + 1, 0.1), jac=True, bounds=[(1e-8, None)] + [(0, None)] * d)
+        if not fit.success:
+            raise RuntimeError(f"node {i}: {fit.message}")
+        return fit.x
 
     x = np.array([fit_node(i) for i in range(d)])
     return x[:, 0], x[:, 1:]
@@ -111,7 +114,7 @@ numpyro.enable_x64()
 def hawkes_hsgp(event_times, T_end, M=20):
     length = numpyro.sample("length", dist.LogNormal(0.0, 1.0))
     alpha  = numpyro.sample("alpha",  dist.HalfNormal(1.0))       # excitation scale
-    beta   = numpyro.sample("beta",   dist.HalfNormal(1.0))       # excitation decay
+    beta   = numpyro.sample("decay",  dist.HalfNormal(1.0))       # excitation decay; the HSGP owns the site name "beta"
     # HSGP log-rate background on a grid covering the whole window [0, T_end]
     grid    = jnp.linspace(0.0, T_end, 512)
     mu_grid = jnp.exp(hsgp_squared_exponential(
@@ -139,7 +142,7 @@ Sample with NUTS from `numpyro-core-mastery`, diagnose with `mcmc-diagnostics`. 
 
 | Package | Role |
 |---------|------|
-| **`PointProcesses.jl`** | Unified `AbstractPointProcess` interface — Poisson, Hawkes, marked processes; `simulate`, `logdensity`, `fit_mle`. Best starting point in Julia -- **caveat: registry tagging is pending** (per this repo's CLAUDE.md prohibited-package list), so it is **not currently installable/usable**. Use Python `tick` (above) or this skill's other Julia packages instead. |
+| **`PointProcesses.jl`** | Unified `AbstractPointProcess` interface — Poisson, Hawkes, marked processes; `simulate`, `logdensity`, `fit_mle`. Best starting point in Julia -- **caveat: registry tagging is pending** (per this repo's CLAUDE.md prohibited-package list), so it is **not currently installable/usable**. Use the SciPy fit above or this skill's other Julia packages instead. |
 | **`HawkesProcesses.jl`** | Lightweight Hawkes simulation and MLE fitting; focused on univariate / low-dimensional multivariate cases. |
 | **`MultivariateHawkesProcesses.jl`** | Large-dimensional mutually exciting Hawkes; branching-ratio estimation on graphs. |
 | **`Turing.jl` + `PointProcesses.jl`** | Fully-Bayesian Hawkes by wrapping the log-density in a `Turing.@model`. Compose with `consensus-mcmc-pigeons` for multimodal posteriors. **Blocked** while `PointProcesses.jl` registry tagging is pending -- see caveat above. |
@@ -154,7 +157,7 @@ Standard time-series diagnostics don't apply. The key tool is the **time-rescali
 - **QQ plot of rescaled residuals** — visual analog of the KS test.
 - **Autocorrelation of residuals** — should be flat if excitation is fully captured.
 
-For the fit above, the log-likelihood is minus the sum over nodes of `minimize(...).fun`, which `fit_node` drops; return it as well if you need it. For the Bayesian path, use posterior-predictive rescaled residuals and compare to the null via PSIS-LOO in ArviZ.
+For the fit above, the log-likelihood is minus the sum over nodes of `fit.fun`; return it from `fit_node` as well if you need it. For the Bayesian path, use posterior-predictive rescaled residuals and compare to the null via PSIS-LOO in ArviZ.
 
 ---
 

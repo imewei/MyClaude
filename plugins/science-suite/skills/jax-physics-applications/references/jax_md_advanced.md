@@ -55,12 +55,14 @@ def nve_steps(state, neighbors):
     return jax.lax.fori_loop(0, 100, body, (state, neighbors))
 
 
-for _ in range(20):
+chunks = extra = 0
+while chunks < 20:
     new_state, new_neighbors = nve_steps(state, neighbors)
-    if new_neighbors.did_buffer_overflow:  # the result is wrong: reallocate and repeat the chunk
-        neighbors = neighbor_fn.allocate(state.position)
+    if new_neighbors.did_buffer_overflow:  # the result is wrong: enlarge the list and repeat the chunk
+        extra += 16
+        neighbors = neighbor_fn.allocate(state.position, extra_capacity=extra)
         continue
-    state, neighbors = new_state, new_neighbors
+    state, neighbors, chunks = new_state, new_neighbors, chunks + 1
 ```
 
 The list is built from a cell list automatically when the box holds at least three cells per side; `disable_cell_list=True` turns that off. JAX-MD has no separate cell-list energy functions.
@@ -154,10 +156,6 @@ lj_energy = energy.lennard_jones_pair(displacement_fn)
 
 def run(apply_fn, state, n_steps):
     return jax.lax.fori_loop(0, n_steps, lambda _, s: apply_fn(s), state)
-
-
-def temperature(state):
-    return quantity.temperature(momentum=state.momentum, mass=state.mass)
 ```
 
 ### Nosé-Hoover Thermostat (NVT Ensemble)
@@ -194,10 +192,13 @@ def pressure(state):
     return quantity.pressure(npt_energy, state.position, simulate.npt_box(state), ke)
 
 
+def sample(state, _):
+    state = run(apply_fn, state, 10)
+    return state, pressure(state)
+
+
 npt_state = run(apply_fn, npt_state, 5000)  # equilibrate, then average
-npt_state, pressures = jax.lax.scan(
-    lambda s, _: ((s := run(apply_fn, s, 10)), pressure(s)), npt_state, length=1000
-)
+npt_state, pressures = jax.lax.scan(sample, npt_state, length=1000)
 mean_pressure = pressures.mean()  # single values fluctuate widely; compare the mean with the target
 ```
 

@@ -142,8 +142,8 @@ function train_dqn!(env; steps=30_000, capacity=10_000, batch=64, γ=0.99, sync=
         idx = rand(rng, 1:min(t, capacity), batch)
         next = q(target, S′[:, idx])
         # Double DQN: the online network picks the action, the target network rates it
-        best = double ? map(c -> c[1], argmax(q(ps, S′[:, idx]); dims=1)) : map(c -> c[1], argmax(next; dims=1))
-        y = R[idx] .+ γ .* (1 .- D[idx]) .* [next[best[k], k] for k in 1:batch]
+        best = argmax(double ? q(ps, S′[:, idx]) : next; dims=1)
+        y = R[idx] .+ γ .* (1 .- D[idx]) .* next[vec(best)]
         at = CartesianIndex.(A[idx], 1:batch)
         grad = only(Zygote.gradient(p -> mean(abs2, q(p, S[:, idx])[at] .- y), ps))
         opt, ps = Optimisers.update(opt, ps, grad)

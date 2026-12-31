@@ -53,9 +53,9 @@ def read_docx_text(path: Path) -> str:
     )
 
 
-def check_review_file(path: Path, cwd: str) -> str | None:
-    # Relative to the workspace: a parent folder of the project may itself be called "reviews".
-    if "reviews" not in path.relative_to(Path(cwd).resolve()).parts or path.suffix not in (".md", ".docx"):
+def check_review_file(path: Path, root: Path) -> str | None:
+    # From the workspace folder down: a parent folder of the project may itself be called "reviews".
+    if "reviews" not in (root.name, *path.relative_to(root).parts) or path.suffix not in (".md", ".docx"):
         return None
     if not path.is_file():
         return None
@@ -122,17 +122,18 @@ def main() -> None:
 
         ctx = None
         cwd = _hook_io.get_field(payload, "cwd", default=os.getcwd())
+        root = Path(cwd).resolve()
         if file_path:
             # The path came from the tool call, not from us. Only inspect it if
             # it resolves inside the workspace; a path that escapes cwd is not a
             # review file this hook should be opening.
-            candidate = (Path(cwd) / file_path).resolve()
-            if candidate.is_relative_to(Path(cwd).resolve()):
-                ctx = check_review_file(candidate, cwd)
+            candidate = (root / file_path).resolve()
+            if candidate.is_relative_to(root):
+                ctx = check_review_file(candidate, root)
         if ctx is None:
             recent = find_recent_docx(cwd) if cwd else None
-            if recent and recent.resolve().is_relative_to(Path(cwd).resolve()):
-                ctx = check_review_file(recent.resolve(), cwd)
+            if recent and recent.resolve().is_relative_to(root):
+                ctx = check_review_file(recent.resolve(), root)
 
         if ctx:
             result = _hook_io.wrap_context("PostToolUse", ctx)

@@ -14,20 +14,23 @@ from _hook_io import read_payload, wrap_context
 # (e.g. "[ 1.  nan  2.]", "r_hat  nan") is caught. To avoid flagging
 # "grep -rn nan src/", lines that look like a search-command invocation are
 # skipped entirely rather than requiring nan/inf to sit next to punctuation.
-SEARCH_CMD_RE = re.compile(r"(?:^|[|;&$]\s*)(?:grep|rg|ripgrep|ag|ack|fd|find)\s")
+SEARCH_CMD_RE = re.compile(r"(?:^\s*|[|;&$]\s*|\b(?:git|xargs|time|sudo)(?:\s+-\S+)*\s+)(?:grep|rg|ripgrep|ag|ack|fd|find)\s")
 NAN_TOKEN = re.compile(r"(?<![\w.])(?<!\w-)-?nan\b(?!-\w)", re.IGNORECASE)
 INF_TOKEN = re.compile(r"(?<![\w.])(?<!\w-)-?inf(?:inity)?\b(?!-\w)", re.IGNORECASE)
 NUMERIC_BOUNDARY_CHARS = set("[](){}=:,.")
 NEIGHBOUR_LEFT = re.compile(r"(?<![\w.])-?(?:nan|inf(?:inity)?)$", re.IGNORECASE)
-NEIGHBOUR_RIGHT = re.compile(r"-?(?:nan|inf(?:inity)?)\b(?!-\w)", re.IGNORECASE)
+NEIGHBOUR_RIGHT = re.compile(r"[+-]?(?:\d|(?:nan|inf(?:inity)?)j?\b(?!-\w))", re.IGNORECASE)  # j: "(nan+nanj)"
+METRIC_LEFT = re.compile(
+    r"(?:^|[\s_/(])(?:loss|residual|energy|error|grad(?:ient)?|norm|acc(?:uracy)?|r_?hat|rmse|mse|mae|mean|std)(?:\s+is)?$",
+    re.IGNORECASE,
+)
 
 
 def _in_numeric_context(line: str, start: int, end: int) -> bool:
-    """A nan/inf token counts only if it sits in a numeric-looking context:
-    punctuation/digit/line-boundary immediately adjacent (ignoring
-    intervening whitespace), or a 2+ run of whitespace touching the token
-    (aligned tabular/array output). This excludes ordinary prose like
-    "fix nan handling", which flanks the token with a single space and words.
+    """A nan/inf token counts only if it sits in a numeric-looking context: end of line; a value slot
+    on the left (digit, "=", ":", aligned column); a metric name on the left with punctuation or a gap
+    on the right; or numeric-looking neighbours on both sides. This excludes ordinary prose like
+    "fix nan handling" and "(NaN loss, ...)".
     """
     left, right = line[:start], line[end:]
     ls, rs = left.rstrip(" \t"), right.lstrip(" \t")
@@ -35,8 +38,11 @@ def _in_numeric_context(line: str, start: int, end: int) -> bool:
     # other punctuation also occurs in prose ("(NaN loss", "NaN, tracer errors"), so it needs both sides.
     if not rs or (ls and (ls[-1].isdigit() or ls[-1] in "=:" or len(left) - len(ls) >= 2)):
         return True
+    gap_right = len(right) - len(rs) >= 2
+    if METRIC_LEFT.search(ls) and (gap_right or rs[0] in ",.;()"):  # "loss nan, lr 1e-3", "Loss is NaN (step 4)"
+        return True
     left_ok = not ls or ls[-1] in NUMERIC_BOUNDARY_CHARS or NEIGHBOUR_LEFT.search(ls)
-    right_ok = rs[0].isdigit() or rs[0] in NUMERIC_BOUNDARY_CHARS or len(right) - len(rs) >= 2 or NEIGHBOUR_RIGHT.match(rs)
+    right_ok = rs[0] in NUMERIC_BOUNDARY_CHARS or gap_right or NEIGHBOUR_RIGHT.match(rs)
     return bool(left_ok and right_ok)
 
 

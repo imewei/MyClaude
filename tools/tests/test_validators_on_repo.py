@@ -81,11 +81,12 @@ def test_routing_catches_reference_nothing_leads_to(tmp_path: Path):
     skill = tmp_path / "plugins/s/skills/a"
     (skill / "references").mkdir(parents=True)
     (skill / "SKILL.md").write_text(
-        "---\nname: a\ndescription: d\ndisable-model-invocation: true\n---\nSee [direct](references/direct.md).\n"
+        "---\nname: a\ndescription: d\ndisable-model-invocation: true\n---\nSee [direct](references/direct.md), [other](references/not-lost.md).\n"
     )
     (skill / "references/direct.md").write_text("Then [nested](nested.md).\n")
     (skill / "references/nested.md").write_text("n\n")
     (skill / "references/lost.md").write_text("l\n")
+    (skill / "references/not-lost.md").write_text("[direct](direct.md)\n")
     assert [p for p in routing_checker.check(tmp_path) if "nothing leads to" in p] == [
         "plugins/s/skills/a/SKILL.md: nothing leads to references/lost.md"
     ]

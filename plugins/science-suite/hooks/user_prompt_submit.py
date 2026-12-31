@@ -17,7 +17,7 @@ HUBS = {
     "julia-ml-and-dl": r"(?-i:\bLux\b)|\blux\.jl\b|flux\.jl|gnnlux|neuraloperators|kernelabstractions|cuda\.jl",
     "sciml-and-diffeq":r"differentialequations|diffeq|modelingtoolkit|sciml|universal differential|\bode\b|\bpde\b|neuralpde",
     "bayesian-inference": r"bayes|(?:parameter|structural|practical) identifiability|(?:structurally|practically) identifiable|(?<!personally[\s-])identifiable parameters?|profile likelihood|fisher information|\bmcmc\b|\bnuts\b|posterior|turing\.jl|numpyro|variational inference|pigeons|hierarchical model",
-    "deep-learning": r"neural net|transformer|\bcnn\b|\bgnn\b|backprop|(?:self|cross|multi-?head)[- ]attention|attention (?:head|layer|mechanism|block|weight|map)|training loop|diffusion model|pytorch|\blstm\b|autoencoder",
+    "deep-learning": r"neural net|transformer|\bcnn\b|\bgnn\b|backprop|(?:self|cross|multi-?head|dot[- ]?product)[- ]attention|attention (?:head|layer|mechanism|block|weight|map)|training loop|diffusion model|pytorch|\blstm\b|autoencoder",
     "ml-and-data-science": r"scikit|sklearn|xgboost|lightgbm|random forest|cross-valid|feature engineering|hyperparameter|mlflow|pandas|dataframe|curve fit|\bzarr\b|hdf5|netcdf|\.h5\b|\.hdf\b|\.nc\b|chunking",
     "ml-deployment": r"torchserve|model serving|\bonnx\b|quantiz|mlops|triton",
     "nonlinear-dynamics": r"bifurcation|chaos|lyapunov|attractor|synchroni[sz]|oscillators?\b|oscillatory (?:instabilit|regime|dynamics)|pattern formation|dynamical system|\bsindy\b",

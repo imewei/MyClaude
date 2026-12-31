@@ -667,6 +667,15 @@ def test_post_tool_use_ignores_project_inside_a_reviews_folder(tmp_path):
     assert run_hook("post_tool_use.py", {"cwd": str(project), "tool_input": {"file_path": str(readme)}}) == {}
 
 
+def test_post_tool_use_checks_a_review_when_the_workspace_is_the_reviews_folder(tmp_path):
+    reviews = tmp_path / "reviews"
+    reviews.mkdir()
+    (reviews / "paper.md").write_text("# Intro\n", encoding="utf-8")
+
+    out = run_hook("post_tool_use.py", {"cwd": str(reviews), "tool_input": {"file_path": "paper.md"}})
+    assert "recommendation" in hook_context(out)
+
+
 @pytest.mark.parametrize(
     ("headings", "complete"), [(["Summary", "Recommendation"], True), (["Major Issues"], False)]
 )

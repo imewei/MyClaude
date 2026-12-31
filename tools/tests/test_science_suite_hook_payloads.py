@@ -73,6 +73,12 @@ class TestUserPromptSubmit:
     def test_silent_on_unrelated_or_command_prompts(self, prompt):
         assert run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}) == {}
 
+    @pytest.mark.parametrize(
+        "prompt", ["why does self-attention scale quadratically", "add an attention head", "explain scaled dot-product attention"]
+    )
+    def test_attention_prompts_hint_deep_learning(self, prompt):
+        assert "science-suite:deep-learning" in hook_context(run_hook("user_prompt_submit.py", {**self.PAYLOAD, "prompt": prompt}))
+
     def test_two_time_theory_is_not_measured_data(self):
         payload = {**self.PAYLOAD, "prompt": "derive the two-time covariance of an Ornstein-Uhlenbeck process"}
         assert "science-hub" not in hook_context(run_hook("user_prompt_submit.py", payload)).split("before")[0]
@@ -248,6 +254,27 @@ class TestPostToolUse:
     @pytest.mark.parametrize(
         "stdout",
         [
+            "step 100 nan (diverged)",
+            "loss: nan at step 3",
+            "nan 1.0 2.0",
+            "mean  nan  0.01",
+            "[nan inf]",
+            "loss nan, acc 0.1",
+            "step 10 loss nan (lr=0.001)",
+            "Loss is NaN.",
+            "train_loss nan  val_loss 0.3",
+            "(nan+nanj)",
+        ],
+    )
+    def test_warns_per_token(self, stdout):
+        """One row per branch of the numeric-context rule; nan and inf are reported separately."""
+        context = hook_context(run_hook("post_tool_use.py", {"tool_name": "Bash", "tool_response": {"stdout": stdout}}))
+        assert "'nan' appears" in context
+        assert ("'inf' appears" in context) is ("inf" in stdout)
+
+    @pytest.mark.parametrize(
+        "stdout",
+        [
             "grep -rn nan src/\ntools/tests/test_nan_handling.py",
             "commit a1b2c3d fix nan handling in the solver",
             "collected 12 items\ntest_nan_guard.py .... [100%]",
@@ -258,6 +285,10 @@ class TestPostToolUse:
             "- Diagnose training instability (NaN loss, exploding gradients)",
             "description: diagnosing nan, inf or diverging loss",
             "Guard against NaN.",
+            "git grep -n nan",
+            "cat files | xargs -n1 grep nan",
+            "time rg nan",
+            "  grep nan",
         ],
     )
     def test_no_warning_on_unrelated_text(self, stdout):

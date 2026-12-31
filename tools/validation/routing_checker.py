@@ -101,7 +101,7 @@ def _unreachable_references(skill: Path) -> list[Path]:
     """References named neither in SKILL.md nor in a reference that is itself reachable: Claude never opens them."""
     text = skill.read_text(encoding="utf-8")
     pending = [f for f in sorted(skill.parent.glob("references/*.md")) if f.name != "README.md"]
-    while found := [f for f in pending if f.name in text]:
+    while found := [f for f in pending if re.search(rf"(?<![\w-]){re.escape(f.name)}", text)]:
         text += "".join(f.read_text(encoding="utf-8") for f in found)
         pending = [f for f in pending if f not in found]
     return pending

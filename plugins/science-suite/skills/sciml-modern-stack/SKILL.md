@@ -257,13 +257,15 @@ function lv!(du, u, p, t)
 end
 prob_lv = ODEProblem(lv!, [1.0, 1.5], (0.0, 5.0), [1.0, 1.0])
 
+function response_vec(p)
+    sol = solve(remake(prob_lv; p), Tsit5(); reltol=1e-8, abstol=1e-8)
+    SciMLBase.successful_retcode(sol) || error("ODE solve stopped early: $(sol.retcode)")  # no draw from a truncated solve
+    return sol.u[end][1]
+end
+
 # Model: receives a DataFrame of samples and returns one output per row
 model = Model(:x_end) do df
-    map(eachrow(df)) do row
-        sol = solve(remake(prob_lv; p=[row.k1, row.k2]), Tsit5(); reltol=1e-8, abstol=1e-8)
-        SciMLBase.successful_retcode(sol) || error("ODE solve stopped early: $(sol.retcode)")  # no draw from a truncated solve
-        sol.u[end][1]
-    end
+    [response_vec([row.k1, row.k2]) for row in eachrow(df)]
 end
 
 # Polynomial chaos expansion: Legendre for uniform inputs, Hermite for normal ones, total degree 4
@@ -279,12 +281,7 @@ std_val = sqrt(var(pce))
 
 ```julia
 using GlobalSensitivity
-# Same ODE as above; gsa passes a parameter vector. One [low, high] range per parameter
-function response_vec(p)
-    sol = solve(remake(prob_lv; p), Tsit5(); reltol=1e-8, abstol=1e-8)
-    SciMLBase.successful_retcode(sol) || error("ODE solve stopped early: $(sol.retcode)")
-    return sol.u[end][1]
-end
+# `response_vec` from above; one [low, high] range per parameter
 sobol = gsa(response_vec, Sobol(), [[0.8, 1.2], [0.8, 1.2]]; samples = 10_000)
 
 println("S1: ", sobol.S1)   # first-order indices (main effects)
