@@ -33,11 +33,12 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
-KEY = r"[A-Za-z][\w:-]*"
+# \w matches Chinese characters, which stand next to a key or a number without a space
+KEY = r"[A-Za-z][A-Za-z0-9_:-]*"
 GROUP_RE = re.compile(rf"\[(@{KEY}(?:,[^;\[\]]*)?(?:;\s*@{KEY}(?:,[^;\[\]]*)?)*)\]")
-NARRATIVE_RE = re.compile(rf"(?<![\w\[@;/.])@({KEY})")
+NARRATIVE_RE = re.compile(rf"(?<![A-Za-z0-9_\[@;/.])@({KEY})")
 TAG_RE = re.compile(r"\{(C\d+(?:,\s*C\d+)*)\}")
-NUMBER_RE = re.compile(r"(?<![\w.])[-−]?\d+(?:[.,]\d+)*")
+NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_.])[-−]?\d+(?:[.,]\d+)*")
 OPEN_RE = re.compile(r"\[(?:TBD|TODO|XXX|FILL IN|待补|待填)[^\]]*\]|\bTODO\b", re.IGNORECASE)
 CONFIRM_RE = re.compile(r"\[(?:TO CONFIRM|待确认)[^\]]*\]", re.IGNORECASE)
 _NAME = r"[A-ZÀ-ÖØ-Þ][\w'’-]+"
@@ -389,6 +390,8 @@ def check(ws: Path, online: bool = False) -> tuple[list[str], list[str]]:
                 fails.append(f"@{key} has been retracted")
         if record.get("read") not in ("full", "abstract"):
             warns.append(f"@{key} was cited without reading even its abstract")
+        if record.get("type") == "journal-article" and not record.get("page"):
+            warns.append(f"@{key} has no page or article number: look it up, a reader checking the list will miss it")
         warns += [f"@{key} carries a notice: {n}" for n in record.get("notices", []) if n]
     fails += check_claims(ws, draft, refs)
     science_fails, science_warns = check_science(ws)
@@ -549,7 +552,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--author", action="append", required=True, help='"Family, Given"; repeat for each author')
     p.add_argument("--year", type=int, required=True)
     p.add_argument("--type", required=True, help="book, thesis, report, journal-article, proceedings-article, posted-content (preprint)")
-    p.add_argument("--doi", default="", help="a DOI whose record is missing, blocked or wrong (common for Chinese articles)")
+    p.add_argument("--doi", default="", help="a DOI whose record is blocked, incomplete or in another language; one doi.org does not know is refused: leave it out and say so in --checked")
     for name in ("--volume", "--issue", "--page"):
         p.add_argument(name, default="")
     p.add_argument("--read", choices=("full", "abstract", "none"), default="none")

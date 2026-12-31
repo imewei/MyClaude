@@ -10,7 +10,7 @@ A new skill in research-suite that writes full research proposals.
 
 - ``/research-proposal`` writes or checks a PhD proposal, 开题报告, grant narrative or facility proposal, in English or Chinese. ``proposal.py`` fetches each reference from its DOI record, refuses invented, mismatched and retracted works, and writes the reference list. Sources without a usable record (books, many Chinese articles) are entered by hand and listed for the user to confirm. Numbers in the text trace to a source in ``claims.md``.
 - For physics topics the science-suite agents review the aims and then the methods, in two rounds, and an open blocker stops the final file. ``--science off|advice|checks|pilot`` sets the depth. A survey or other quantitative study outside physics gets one design review from ``research-expert``.
-- For funders that refuse AI-written applications (NSFC, NIH) it prepares the outline, checked references and review, and leaves the text to the applicant.
+- For funders that do not accept AI-written applications (NSFC, NIH) it prepares the outline, checked references and review, and leaves the text to the applicant.
 
 **science-suite**
 

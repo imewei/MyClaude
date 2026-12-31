@@ -16,7 +16,7 @@ Choose by what the argument would fall on. Take one **lead**, whose field carrie
 | Network architecture or training theory; classical ML | `science-suite:neural-network-master`; `science-suite:ml-expert` |
 | Study design, controls, sample size, statistics, diagnostic accuracy | `research-suite:research-expert` |
 
-Anything else (quantum, bioinformatics, spectroscopy, HPC): load the skill `science-suite:science-hub`, follow its route, and do the review here with that skill. If this session cannot start agents, do the same for each row that applies, and say in the delivery that the review was not independent.
+If no row fits exactly (imaging physics, for example), take the nearest agent for the part it covers and say in the delivery what nobody covered. For a field with no near agent (quantum, bioinformatics, spectroscopy, HPC), load the skill `science-suite:science-hub`, follow its route, and do the review here with that skill. If this session cannot start agents, do the same for each row that applies, and say in the delivery that the review was not independent.
 
 Useful pairs: statistical-physicist with simulation-expert for "does the simulated time reach the relaxation time"; continuum-mechanics-engineer with statistical-physicist for "is this memory or slow relaxation"; nonlinear-dynamics-expert with research-expert for "would the data distinguish these models".
 
@@ -38,11 +38,11 @@ Level: advice | checks | pilot
 
 Prompt for each agent, with absolute paths:
 
-> You review a research proposal before it is written. Read `<workspace>/science/brief-r1.md`. Your part: `<field and the aims it covers>`. Find what would make this plan fail; do not improve the prose. Write your reply to `<workspace>/science/r1-<agent>.md` with the headings below and return only a summary of at most ten lines. Write nothing outside `<workspace>/science/`. `<the level's rule>`
+> You review a research proposal before it is written. Read `<workspace>/science/brief-r1.md`. Your part: `<field and the aims it covers>`. Find what would make this plan fail; do not improve the prose. Write your reply to `<workspace>/science/r1-<agent>.md` with the headings below in at most 1,200 words plus the numbers table, and return only a summary of at most ten lines. Write nothing outside `<workspace>/science/`. `<the level's rule>`
 >
 > 1. **Model and regime.** The governing model, the dimensionless groups or time and length scales that decide the behaviour, their estimated values, and where the model stops being valid.
 > 2. **Expected signal.** Size of the effect each aim measures, against noise, resolution and competing effects.
-> 3. **Objections.** Each with severity (`blocker`: the aim fails as written; `major`; `minor`), the reasoning or number behind it, and the smallest change that removes it.
+> 3. **Objections.** Each with one severity (`blocker`: the aim fails as written; `major`; `minor`), the reasoning or number behind it, and the smallest change that removes it.
 > 4. **Discriminating test.** For each aim, the observation that would separate our explanation from the best alternative.
 > 5. **Feasibility.** Samples, time, computing cost, and the step most likely to fail.
 > 6. **Numbers.** A table: quantity, value with units, status (`computed` with the file, `estimated` with formula and inputs, `assumed`), sensitivity.
@@ -76,7 +76,7 @@ The level's rule:
 
 Write `science/brief-r2.md` with the paths of `draft.md` and `claims.md`, and what changed since round 1. Ask the same agents to reply in `r2-<agent>.md`:
 
-> Read the methods, timeline and claims. (a) Is each round 1 objection of yours really resolved? (b) Is any sentence wrong, or stronger than its evidence? Quote it. (c) What would a hostile expert reviewer attack first? (d) Which number would change the plan if it were off by a factor of three?
+> Read the methods, timeline and claims. (a) Is each round 1 objection of yours really resolved? (b) Is any sentence wrong, or stronger than its evidence? Quote it. (c) What would a hostile expert reviewer attack first? (d) Which number would change the plan if it were off by a factor of three? (e) What can be cut from the text without weakening the plan?
 
 Update `issues.md`. If round 2 brings a new blocker, fix it and ask only the agent that raised it. Rounds find faults in earlier advice too, so check that no fix rests on a number the agent has withdrawn. Stop after that; a blocker still open goes to the user with both positions.
 

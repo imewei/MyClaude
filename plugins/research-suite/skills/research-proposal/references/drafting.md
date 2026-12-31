@@ -67,4 +67,4 @@ Restore whatever it reports. It cannot see a changed meaning, so also read the e
 - Avoid "近年来，随着……的快速发展", "具有重要的理论意义和现实意义", "填补了国内外空白", "首次". Say what is unknown and who tried.
 - Expected results: "预期"、"拟"、"有望"，not "将证明".
 - Render with `--style numeric --lang zh`. Length counts characters.
-- Chinese journal articles often have no usable record at doi.org: use `add-manual` with the page that was opened (CNKI, Wanfang, the journal site), `--type journal-article`, and `--doi` if one is printed there.
+- Chinese journal articles: always `add-manual`, never `add`, which would print the record's English title and pinyin names. Name the page that was opened (CNKI, Wanfang, the journal site), with `--type journal-article`, and `--doi` if one is printed there. If doi.org does not know that DOI, leave it out and say so in `--checked`.

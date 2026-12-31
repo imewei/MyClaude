@@ -11,7 +11,7 @@ Before drafting for a funder, school or facility, look up its current rule on ge
 Read at the source on 2026-12-31; check again, they change:
 
 - **NSFC (国家自然科学基金)**, [2026 application notice](https://www.nsfc.gov.cn/p1/3381/2824/99667.html): "不得使用由生成式人工智能直接生成的申请书，不得使用未经核实的生成内容". Use for following the literature must be checked by a person, declared and marked. **Assist.**
-- **NIH**, [NOT-OD-25-132](https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-132.html): applications "substantially developed by AI", or with sections that are, will not be considered. **Assist.**
+- **NIH**, [NOT-OD-25-132](https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-132.html): NIH "will not consider applications that are either substantially developed by AI, or contain sections substantially developed by AI, to be original ideas of applicants", and AI use found after an award can go to the Office of Research Integrity. **Assist.**
 - Others differ, and a single call can add its own rule. No rule found: tell the user, use `full`, and advise asking the program officer or graduate school.
 
 **Assist mode** writes no proposal text. The deliverable is `outline.md`, rendered to `writing_guide.md`:
@@ -19,7 +19,7 @@ Read at the source on 2026-12-31; check again, they change:
 - the call's requirements as a checklist, with dates and limits;
 - for each section, the questions it must answer, its share of the length, and the evidence for each answer, cited by key;
 - the decisions only the applicant can make, with what follows from each choice;
-- what the first science round found. Resolve an objection with `applicant: <the decision>` when it is theirs to make; `check` accepts that in this mode only and lists it.
+- aims as candidates, in note form, each for the applicant to accept, change or reject, with what the first science round found. Resolve an objection with `applicant: <the decision>` when it is theirs to make; `check` accepts that in this mode only and lists it.
 
 Notes, not sentences to paste. Once the applicant has a draft, comment on it. If the user asks for full text anyway, quote the rule and say what is at risk. Do not help hide AI use.
 
@@ -33,7 +33,7 @@ Title; abstract (about 200 words); introduction with the question and aims (20%)
 
 Reader: a committee that decides whether the thesis may go ahead. The school's template fixes headings and length: ask for it. Without one, use the length the user gave; if there is none either, assume about 15,000 characters and say so.
 
-选题背景与意义；国内外研究现状与述评（often close to half; a third in a report under 5,000 characters）；研究目标、内容与拟解决的关键问题；研究方案、技术路线与可行性分析；研究基础与工作条件；进度安排与预期成果；参考文献。The review ends in 述评: what the cited work leaves open and why. 研究基础 holds only what the student really has; mark gaps `[待确认：…]`. The header names the right degree (硕士 or 博士).
+选题背景与意义；国内外研究现状与述评（often close to half; a third in a report under 5,000 characters）；研究目标、内容与拟解决的关键问题；研究方案、技术路线与可行性分析；研究基础与工作条件；进度安排与预期成果；参考文献。The review ends in 述评: what the cited work leaves open and why. 研究基础 holds only what the student really has; mark gaps `[待确认：…]`. The header names the right degree (硕士 or 博士). A master's thesis carries one main study that one student can finish in the time left; put a second one in as an option at most.
 
 ## Grant
 

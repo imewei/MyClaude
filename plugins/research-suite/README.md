@@ -69,7 +69,7 @@ evidence synthesis, gap identification), output as summary, table, or annotated 
 Chinese. A script fetches references from their DOI records and refuses invented, mismatched and retracted ones;
 sources without a usable record are entered by hand and listed for the user to confirm.
 `--science off|advice|checks|pilot` sets how far the science-suite agents review the physics; `checks`, which allows small
-calculations, is the default for physics topics. For funders that refuse AI-written text (NSFC and NIH, read on
+calculations, is the default for physics topics. For funders that do not accept AI-written text (NSFC and NIH, read on
 2026-12-31) it prepares the outline, references and review instead of the text. It uses the writing skills
 `science-research-writing`, `sci-ssci-polishing`, `academic-humanizer`, `humanizer` and `avoid-ai-writing` if they are
 installed; none is required.

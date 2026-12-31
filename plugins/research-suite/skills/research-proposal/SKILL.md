@@ -30,9 +30,9 @@ Read what the user gave first: notes, call text, a concept note, earlier drafts.
 
 Then read [references/proposal-kinds.md](references/proposal-kinds.md) and settle, asking in one round only for what is missing and changes the result:
 
-- **Kind, call and reader.** For a grant or facility proposal ask for the call text or its link; its headings, limits and criteria override everything here. Compare the deadline, page limit and eligibility the user states with the ones published; a wrong date is worth more than a good paragraph.
-- **Drafting mode.** `full` writes the text. `assist` does not: some funders refuse text written by AI (NSFC and NIH do). The kinds file says how to check and what assist mode delivers. Decide this before writing anything.
-- **Language and length** (the body, without the reference list, unless the call says otherwise), and what the applicant has: data, samples, instruments, code, computing time.
+- **Kind, call and reader.** For a grant or facility proposal ask for the call text or its link; its headings, limits and criteria override everything here. Compare the deadline, page limit and eligibility the user states with the ones published, and check that this institute or programme takes this type of application; finding a wrong date is worth more than a good paragraph.
+- **Drafting mode.** `full` writes the text. `assist` does not: some funders refuse text written by AI (NSFC) or do not accept it as the applicant's own ideas (NIH). The kinds file says how to check and what assist mode delivers. Decide this before writing anything.
+- **Language and length** (the body as `render` counts it: everything but the reference list, unless the call says otherwise), and what the applicant has: data, samples, instruments, code, computing time.
 - **Science review**, next section.
 
 If the question itself is still open (several ideas, no hypothesis), say so and offer `research-suite:research-spark` first. Without a user to ask, take the requirements from the request, write the rest into `brief.md` as assumptions, and list them in the delivery.
@@ -57,18 +57,18 @@ Search with the web tools, the user's library (Zotero, if connected) and `propos
 For each work worth citing:
 
 1. Open it, at least the abstract. `--read abstract` means you read the abstract itself, not a search snippet; a value from a figure, table or method needs `full`.
-2. `add <workspace> <key> <doi or arXiv:id> --title "<title>" --read full|abstract`. It stores the publisher's record and refuses a DOI that does not exist, that belongs to another work, or that is retracted. A refusal means the citation was wrong: search again; do not adjust the title until it passes.
-3. No usable DOI record: `add-manual ... --type <type> --checked "<page opened or library entry>"`. This covers books and theses, and many Chinese articles, whose DOI may be blocked or give swapped or English names: pass it with `--doi` and it says where your entry differs from the record. These stay on a list the user confirms.
+2. `add <workspace> <key> <doi or arXiv:id> --title "<title>" --read full|abstract`. It stores the publisher's record and refuses a DOI that does not exist, that belongs to another work, or that is retracted. A refusal means the citation was wrong: search again; do not adjust the title until it passes. If it shows a correction notice, read the notice and check that it leaves the value you use alone; if you cannot open it, tell the user.
+3. No usable DOI record: `add-manual ... --type <type> --checked "<page opened or library entry>"`. This covers books and theses, and every article published in Chinese, because its DOI record often holds an English title and pinyin names: pass the DOI with `--doi` and it says where your entry differs from the record. These stay on a list the user confirms.
 
 To correct an entry, `remove` it and add it again; do not edit `refs.json`.
 
-**Look for the same study before you claim a gap.** Search the exact question with the synonyms other groups would use, and again with the method or population changed. Name the closest one to three works in the brief and say what this proposal does that they did not. If one already did it, tell the user and change the design, not the wording. `find` knows few Chinese articles: use the journals' own sites, PubMed and NCPSSD, and say which databases (often CNKI and Wanfang) you could not search.
+**Look for the same study before you claim a gap.** Search the exact question with the synonyms other groups would use, and again with the method or population changed. Name the closest one to three works in the brief and say what this proposal does that they did not. If one already did it, tell the user and change the design, not the wording. For clinical topics search PubMed first. `find` knows few Chinese articles: use the journals' own sites, PubMed and NCPSSD, and say which databases (often CNKI and Wanfang) you could not search.
 
 Papers named by an agent, or remembered, are search leads and take the same path. There is no target number of references: cite what the argument needs, and include the work that argues against it. If the web is unavailable, stop here and say so; a proposal without checkable references is an outline.
 
 ## 4. Shape it, then get the outline approved
 
-Draft the question, the gap and 2 to 4 aims. Each aim says what would show it **wrong**. Run the first science round on them, and change the aims where an objection holds.
+Draft the question, the gap and 2 to 4 aims. Each aim says what would show it **wrong**. Run the first science round on them, and change the aims where an objection holds. The plan must stay one this applicant can finish: when a fix adds a study, an instrument or a sample, drop something else or make the addition optional.
 
 Show the user the outline: title, the question, the aims with their failure conditions, sections with lengths, what the science round changed, open objections, and the key references. **Wait for approval before drafting**: rewriting an outline takes a minute, rewriting a proposal takes a day. If the user leaves it to you, state the choices and go on. Without a user, record the outline in `brief.md` and go on.
 
@@ -95,13 +95,13 @@ After each section run `check <workspace>` and fix what it finds before the next
 
 ## 6. Second science round
 
-Send the methods, timeline and `claims.md` to the same agents and ask them to break the plan. Settle objections as the science-review file says. A blocker left open fails the check, on purpose: change the plan, answer it with evidence, or bring it to the user.
+Send the methods, timeline and `claims.md` to the same agents and ask them to break the plan. Leave `draft.md` alone until every reply is in, or they review a text that no longer exists. Settle objections as the science-review file says. A blocker left open fails the check, on purpose: change the plan, answer it with evidence, or bring it to the user.
 
-The review adds conditions and numbers, so the text is now longer and denser than its reader wants. Cut it back to length here, before the prose passes: move what only a specialist needs into `claims.md`, keep the numbers that decide something, and read it as the committee member from another field. They should find a plain definition of the central term, the governing relation or a sketch of the idea, and why each aim matters.
+**Then cut, whether or not this round ran.** Review adds conditions and numbers, so the text is now longer and denser than its reader wants. Bring it back to length before the prose passes: move what only a specialist needs into `claims.md`, keep the numbers that decide something, and read it as the committee member from another field. They should find a plain definition of the central term, the governing relation or a sketch of the idea, and why each aim matters.
 
 ## 7. Finish the prose
 
-Follow "Prose passes" in the drafting file. It assigns the installed writing skills one job each. After every pass run `compare <before> <after>`; it fails if a number, citation or tag was lost or added. A cut you planned also shows up there: check that the list is exactly that cut.
+Follow "Prose passes" in the drafting file. It assigns the installed writing skills one job each. After every pass run `compare <before> <after>`; it fails if a number, citation or tag was lost or added. Finish the changes of content first and take the `<before>` copy after them. A cut or addition you planned also shows up: check that the list is exactly that change.
 
 ## 8. Check, render, deliver
 
@@ -111,7 +111,7 @@ python3 <skill>/scripts/proposal.py render proposal_<slug> --online -o proposal_
 
 It checks every record against its DOI again, refuses to write while a check fails, then resolves citations, removes the tags and adds the reference list. Use `--style numeric` for GB/T 7714 (the default for Chinese). In assist mode it reads `outline.md`; write to `writing_guide.md`. Exit 2 means the check did not run, which is not a pass. For Word or PDF, convert `proposal.md` with `pandoc` if it is installed, or use a Word skill such as `document-skills:docx`, and look at the pages.
 
-Read the rendered file once from start to end as the reviewer the brief names. Then tell the user, in this order: where the file is; what they must confirm (`WARN` lines, assumptions, `[TO CONFIRM]` fields, manual references); what the science review changed and what it left open, or that it did not run; and the funder's rule on declaring AI use. The checks show that references exist and numbers have a source. They do not show that a paper says what the text claims, so ask the user to read the key ones.
+Read the rendered file once from start to end as the reviewer the brief names. Check each number in your message against it, and each quotation, there and in the file, against its source: mark what you left out. Then tell the user, in this order: where the file is; what they must confirm (`WARN` lines, assumptions, `[TO CONFIRM]` fields, manual references); what the science review changed and what it left open, or that it did not run; and the funder's rule on declaring AI use. In assist mode that rule comes first, because it is why there is no text to paste. The checks show that references exist and numbers have a source. They do not show that a paper says what the text claims, so ask the user to read the key ones.
 
 ## Afterwards
 

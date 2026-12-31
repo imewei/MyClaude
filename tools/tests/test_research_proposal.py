@@ -288,3 +288,20 @@ def test_a_rate_limit_is_retried_and_then_reported(monkeypatch):
     with pytest.raises(pr.CannotRun, match="429"):
         pr.fetch_json("https://doi.org/10.1039/x")
     assert len(calls) == 4
+
+
+def test_keys_and_numbers_may_touch_chinese_text(tmp_path):
+    assert pr.cited_keys("而@cui2025发现，@li2020也发现[@wu2021]。写信到a@b.cn。") == ["cui2025", "li2020", "wu2021"]
+    old, new = tmp_path / "a.md", tmp_path / "b.md"
+    old.write_text("计划招募约120人，持续14天。\n")
+    for change in (("120", "210"), ("14", "7")):
+        new.write_text(old.read_text().replace(*change))
+        assert pr.main(["compare", str(old), str(new)]) == 1, change
+
+
+def test_an_article_without_pages_is_pointed_out(ws, web):
+    web["10.1000/nopage"] = dict(KOGA, title="A paper without any page number", page=None)
+    assert add(ws, "nopage", "10.1000/nopage", "A paper without any page number") == 0
+    (ws / "draft.md").write_text("Seen before [@nopage; @koga2012].\n")
+    assert [w for w in pr.check(ws)[1] if "page" in w and "@koga2012" in w] == []
+    assert any("@nopage" in w and "article number" in w for w in pr.check(ws)[1])
