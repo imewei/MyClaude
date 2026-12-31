@@ -200,7 +200,7 @@ class ABTest:
 
 ### AWS SageMaker
 ```python
-from sagemaker.pytorch import PyTorchModel
+from sagemaker.pytorch import PyTorchModel  # needs sagemaker<3; 3.x removed this module
 
 model = PyTorchModel(
     model_data="s3://bucket/model.tar.gz",

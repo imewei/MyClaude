@@ -114,6 +114,13 @@ Measured once more the same day, after the dev-suite hub, `review-pr`, `test-gen
 
 Checked against the released 4.1.3 on 2026-12-25 (replies not recorded): 61 of 70, 24 of 25 and 18 of 22, the same totals (62 of 70 with the label change below). "Debug a JAX function that returns NaN" is a near tie between `jax-computing` and `dev-workflows`, three of six runs each. Both descriptions cover it, so the label now accepts both.
 
+Re-measured on 2026-12-30, after the three `herdr-tui-*` skills were removed. `calibration-raw.jsonl` holds this run (the other two raw files still hold the 2026-12-24 run): the same 70 intents, model `jev-1.14.0`, thresholds unchanged. The catalogue grew from 113 to 186 skills because more plugins are installed, so the totals do not compare directly with the earlier runs.
+
+- **Seven labels changed, all before the first request, by one rule:** expect a skill that is installed, otherwise `REVIEW`. The three Herdr TUI intents (65, 66, 69) and two QML intents (9, 30) became `REVIEW`; 26 accepts `impeccable` under its new id; 33 accepts `chrome-devtools-mcp:debug-optimize-lcp`.
+- **Result:** 32 of 35 correct on the tuning half and 30 of 35 on the held-out half, with no wrong `ROUTE`. Shortlist recall is 43 of 43.
+- **One needless `ROUTE`:** "Verify this fix against the issue in Herdr TUI" (69) goes to `herdr-review`, whose description excludes the TUI. The other two TUI intents end in `REVIEW`. One intent is no reason to move a threshold.
+- **A sweep again proposes only `need` 0.40** (one more correct on the tuning half, none on the held-out half), below the two-intent rule, so the defaults stay.
+
 Limits: one catalogue, one model version, 60 intents (70 since the re-measurement) labelled by the skill's author, and routing accuracy only (not whether the task then went better). Recalibrate after a large change to the installed skills or the model:
 
 ```bash

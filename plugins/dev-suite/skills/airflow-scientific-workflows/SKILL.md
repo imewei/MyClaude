@@ -80,7 +80,7 @@ with DAG('timeseries_pipeline', default_args=default_args,
 ```python
 from airflow.sdk import TaskGroup
 
-with DAG('distributed_simulations', ...) as dag:
+with DAG('distributed_simulations', schedule=None) as dag:
     with TaskGroup('parallel_simulations') as sim_group:
         for sim_id in range(100):
             PythonOperator(
@@ -119,7 +119,7 @@ def validate_data(data_path):
 def branch_on_validation(**context):
     return context['ti'].xcom_pull(task_ids='validate_data')
 
-with DAG('data_quality_pipeline', ...) as dag:
+with DAG('data_quality_pipeline', schedule=None) as dag:
     validate = validate_data('/data/latest')
     branch = BranchPythonOperator(task_id='check', python_callable=branch_on_validation)
     process = PythonOperator(task_id='process_data', python_callable=process_valid_data)

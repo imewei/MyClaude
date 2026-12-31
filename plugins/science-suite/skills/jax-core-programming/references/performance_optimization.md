@@ -86,7 +86,7 @@ fastest_batch_fn = jax.jit(jax.vmap(expensive_fn))
 
 ```python
 # Minimize broadcasting
-@jax.vmap
+@partial(jax.vmap, in_axes=(0, None))  # from functools import partial
 def efficient_fn(x, shared_param):  # x batched, shared_param not
     return x * shared_param
 
@@ -317,6 +317,7 @@ def profile_fn(fn, x, n_warmup=3, n_runs=10):
         jax.block_until_ready(result)  # Wait for GPU
         times.append(time.time() - start)
 
+    times = jnp.array(times)
     return {
         'mean': jnp.mean(times),
         'std': jnp.std(times),

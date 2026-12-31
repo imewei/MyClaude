@@ -92,6 +92,7 @@ controller = diffrax.ConstantStepSize()
 solution = diffrax.diffeqsolve(
     term, solver, t0, t1,
     dt0=0.001,  # Fixed step
+    y0=y0,
     stepsize_controller=diffrax.ConstantStepSize(),
 )
 ```

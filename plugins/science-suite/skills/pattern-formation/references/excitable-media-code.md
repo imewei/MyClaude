@@ -30,6 +30,7 @@ bcs = [u(0,x,y) ~ 0.1*cos(2pi*x/50)*cos(2pi*y/50),
        v(t,0,y) ~ v(t,50,y), v(t,x,0) ~ v(t,x,50)]
 ps = [D_u, D_v, a, b, epsilon]  # symbolic parameters; their values go in initial_conditions below (ModelingToolkit 11 PDESystem)
 
+# Compile time grows steeply with the grid: about a minute for a step of 5.0, over 20 minutes for 0.5. Start coarse.
 discretization = MOLFiniteDifference([x => 0.5, y => 0.5], t)
 @named pdesys = PDESystem(eqs, bcs, domains, [t,x,y],
                           [u(t,x,y), v(t,x,y)], ps;

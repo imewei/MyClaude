@@ -155,14 +155,14 @@ loss = batch_loss(params, batch_x, batch_y)
 def matmul_fn(A, B):
     return A @ B
 
-# Batch over first dim of A, second dim of B
-batched_matmul = jax.vmap(matmul_fn, in_axes=(0, 1))
+# Batch over first dim of A, last dim of B
+batched_matmul = jax.vmap(matmul_fn, in_axes=(0, 2))
 A = jnp.ones((10, 5, 3))  # Batch of 10 matrices
-B = jnp.ones((3, 4, 10))  # Batch of 10 matrices (transposed)
+B = jnp.ones((3, 4, 10))  # Batch of 10 matrices along the last axis
 C = batched_matmul(A, B)  # Shape: (10, 5, 4)
 
 # Control output batch dimension
-@jax.vmap(out_axes=1)  # Batch dimension becomes axis 1
+@partial(jax.vmap, out_axes=1)  # Batch dimension becomes axis 1; from functools import partial
 def fn(x):
     return x ** 2
 ```

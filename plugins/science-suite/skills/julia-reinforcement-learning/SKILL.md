@@ -1,14 +1,14 @@
 ---
 name: julia-reinforcement-learning
 disable-model-invocation: true
-description: Implement reinforcement learning in Julia with ReinforcementLearning.jl. Covers policy gradient methods (PPO, A2C), value-based methods (DQN, DDPG), custom environments, and Flux policy networks (Lux needs an explicit ps/st adapter, not shown). Use when building RL agents or custom environments in Julia.
+description: Implement reinforcement learning in Julia with ReinforcementLearning.jl. Covers policy gradient methods (PPO, A2C), value-based methods (DQN, DDPG), custom environments, and Lux policy networks. Use when building RL agents or custom environments in Julia.
 ---
 
 # Julia Reinforcement Learning
 
 > **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error.
 
-> **ReinforcementLearning.jl narrows internally.** The agent snippets below use the 0.10 API (`NeuralNetworkApproximator`, `CircularArraySARTTrajectory`), which does not resolve on Julia 1.13 (it needs CUDA.jl 3), so they have not been run. `f64` on the networks and `Float64` traces widen what your code controls; the 0.10 learners still keep discount, GAE, clipping, soft-update and loss-weight fields in `Float32`, and `DQNLearner`'s batch sampler writes the discounted rewards into a `Float32` vector, so `Float64` reward data does not reach the update in `Float64` (read in the 0.10 source). For a scientific model that needs your explicit authorization for the RL learner, a float64 reference comparison and a disclosed error.
+> **Package state.** `ReinforcementLearning.jl` 0.11 provides environments, spaces, hooks, stop conditions and `run`, but no longer the ready-made agents of 0.10 (`DQNLearner`, `PPOPolicy`, `NeuralNetworkApproximator`, `CircularArraySARTTrajectory`), and 0.10 does not install on Julia 1.13. The agents below are short Lux implementations that use its environments; they were run on 0.11.
 
 ## Expert Agent
 
@@ -27,7 +27,7 @@ using ReinforcementLearning
 env = CartPoleEnv()
 env = MountainCarEnv()
 env = PendulumEnv()
-env = AtariEnv("Pong")
+# AtariEnv("pong") also needs `using ArcadeLearningEnvironment`
 ```
 
 ### Environment API
@@ -38,7 +38,7 @@ as = action_space(env)             # Available actions
 r = reward(env)                    # Last reward
 done = is_terminated(env)          # Terminal state?
 reset!(env)                        # Reset to initial state
-env(action)                        # Step environment
+act!(env, action)                  # Step environment (0.10 used env(action))
 ```
 
 ## Custom GridWorld Environment
@@ -59,8 +59,8 @@ end
 GridWorldEnv(; size=5) = GridWorldEnv((1,1), (size,size), size, 0.0, false)
 
 # Required RLBase interface
-RLBase.state(env::GridWorldEnv) = [env.pos[1], env.pos[2]]
-RLBase.state_space(env::GridWorldEnv) = Space([1..env.size, 1..env.size])
+RLBase.state(env::GridWorldEnv) = env.pos
+RLBase.state_space(env::GridWorldEnv) = [(x, y) for x in 1:env.size, y in 1:env.size]
 RLBase.action_space(env::GridWorldEnv) = Base.OneTo(4)  # up, down, left, right
 RLBase.reward(env::GridWorldEnv) = env.reward
 RLBase.is_terminated(env::GridWorldEnv) = env.done
@@ -72,7 +72,7 @@ function RLBase.reset!(env::GridWorldEnv)
     nothing
 end
 
-function (env::GridWorldEnv)(action::Int)
+function RLBase.act!(env::GridWorldEnv, action::Int)
     dx, dy = [(0,1), (0,-1), (-1,0), (1,0)][action]
     x = clamp(env.pos[1] + dx, 1, env.size)
     y = clamp(env.pos[2] + dy, 1, env.size)
@@ -87,155 +87,142 @@ function (env::GridWorldEnv)(action::Int)
 end
 ```
 
-## DQN
-
-Deep Q-Network with experience replay:
+## Shared Setup for the Agents
 
 ```julia
-# NeuralNetworkApproximator wraps Flux models (the Chain/Dense below and in the PPO, A2C, and DDPG
-# snippets are Flux's). A Lux chain would need an explicit ps/st adapter, so it is not passed here.
-using ReinforcementLearning, Flux
+using ReinforcementLearning, Lux, Zygote, Optimisers, Random, Statistics
+using Lux: Chain, Dense   # ReinforcementLearning re-exports some layer names too
 
-env = CartPoleEnv()
-ns = length(state(env))
-na = length(action_space(env))
+const rng = Xoshiro(0)
+env = CartPoleEnv(; rng)                       # Float64 states, actions 1:2, 200 steps at most
+ns, na = length(state(env)), length(action_space(env))
 
-# Q-network
-q_net = Chain(Dense(ns, 128, relu), Dense(128, 128, relu), Dense(128, na)) |> f64   # Flux layers default to Float32
+mlp(nout; act=relu) = Chain(Dense(ns => 64, act), Dense(64 => 64, act), Dense(64 => nout))
+init(net) = Lux.f64(Lux.setup(rng, net))       # Lux initialises Float32; f64 converts parameters and states
 
-agent = Agent(
-    policy = QBasedPolicy(
-        learner = DQNLearner(
-            approximator = NeuralNetworkApproximator(
-                model = q_net,
-                optimizer = Adam(1e-3)
-            ),
-            target_update_freq = 100,
-            batch_size = 32,
-            min_replay_history = 100,
-            loss_func = huber_loss
-        ),
-        explorer = EpsilonGreedyExplorer(
-            kind = :exp,
-            epsilon_init = 1.0,
-            epsilon_stable = 0.01,
-            decay_steps = 1000
-        )
-    ),
-    trajectory = CircularArraySARTTrajectory(
-        capacity = 10_000,
-        state = Vector{Float64} => (ns,),
-        reward = Float64 => ()            # the default reward trace is Float32
-    )
-)
-
-# Train
-stop_condition = StopAfterEpisode(500)
-hook = ComposedHook(TotalRewardPerEpisode(), StepsPerEpisode())
-run(agent, env, stop_condition, hook)
+"Total reward of one episode under `policy(state) -> action`."
+function rollout!(env, policy)
+    reset!(env)
+    total = 0.0
+    while !is_terminated(env)
+        act!(env, policy(copy(state(env))))
+        total += reward(env)
+    end
+    return total
+end
 ```
 
-### Double DQN
+## DQN and Double DQN
+
+Experience replay, a target network and an exploration schedule. After 30,000 steps the greedy policy holds the pole for all 200 steps
+(a random policy: about 20).
 
 ```julia
-learner = DQNLearner(
-    approximator = NeuralNetworkApproximator(
-        model = q_net,
-        optimizer = Adam(1e-3)
-    ),
-    target_update_freq = 100,
-    method = :double,             # Use Double DQN
-    batch_size = 32
-)
+function train_dqn!(env; steps=30_000, capacity=10_000, batch=64, γ=0.99, sync=250, warmup=1_000, double=true)
+    net = mlp(na)
+    ps, st = init(net)
+    q(p, s) = first(net(s, p, st))
+    target, opt = deepcopy(ps), Optimisers.setup(Adam(5e-4), ps)
+
+    # Replay buffer: a ring of columns
+    S, S′ = zeros(ns, capacity), zeros(ns, capacity)
+    A, R, D = zeros(Int, capacity), zeros(capacity), zeros(capacity)
+
+    reset!(env)
+    for t in 1:steps
+        s = copy(state(env))                   # state(env) is mutated in place: copy it
+        ϵ = max(0.05, 1 - t / 10_000)
+        a = rand(rng) < ϵ ? rand(rng, 1:na) : argmax(q(ps, s))
+        act!(env, a)
+        i = mod1(t, capacity)
+        S[:, i], A[i], R[i], S′[:, i], D[i] = s, a, reward(env), state(env), is_terminated(env)
+        is_terminated(env) && reset!(env)
+        t < warmup && continue
+
+        idx = rand(rng, 1:min(t, capacity), batch)
+        next = q(target, S′[:, idx])
+        # Double DQN: the online network picks the action, the target network rates it
+        best = double ? map(c -> c[1], argmax(q(ps, S′[:, idx]); dims=1)) : map(c -> c[1], argmax(next; dims=1))
+        y = R[idx] .+ γ .* (1 .- D[idx]) .* [next[best[k], k] for k in 1:batch]
+        at = CartesianIndex.(A[idx], 1:batch)
+        grad = only(Zygote.gradient(p -> mean(abs2, q(p, S[:, idx])[at] .- y), ps))
+        opt, ps = Optimisers.update(opt, ps, grad)
+        t % sync == 0 && (target = deepcopy(ps))
+    end
+    return s -> argmax(q(ps, s))
+end
+
+greedy = train_dqn!(env)
+score = mean(rollout!(env, greedy) for _ in 1:20)
+random_score = mean(rollout!(env, _ -> rand(rng, 1:na)) for _ in 1:20)
+@assert score > 5 * random_score               # a random policy lasts about 20 steps
 ```
 
 ## PPO
 
-Proximal Policy Optimization with GAE:
+Clipped policy gradient with generalised advantage estimates. `CartPoleEnv` ends an episode at 200 steps and reports that as a terminal
+state; for an environment that separates time limits from failures, keep bootstrapping from `V` at a time limit.
 
 ```julia
-actor = Chain(Dense(ns, 64, tanh), Dense(64, 64, tanh), Dense(64, na)) |> f64
-critic = Chain(Dense(ns, 64, tanh), Dense(64, 64, tanh), Dense(64, 1)) |> f64
+"Generalised advantage estimates. `V` has one more entry than `r`: the value after the last step."
+function gae(r, V, done; γ=0.99, λ=0.95)
+    adv, acc = similar(r), 0.0
+    for t in reverse(eachindex(r))
+        δ = r[t] + γ * (1 - done[t]) * V[t + 1] - V[t]
+        acc = adv[t] = δ + γ * λ * (1 - done[t]) * acc
+    end
+    return adv
+end
 
-agent = Agent(
-    policy = PPOPolicy(
-        approximator = ActorCritic(
-            actor = NeuralNetworkApproximator(model=actor, optimizer=Adam(3e-4)),
-            critic = NeuralNetworkApproximator(model=critic, optimizer=Adam(1e-3))
-        ),
-        gamma = 0.99,
-        lambda = 0.95,            # GAE lambda
-        clip_range = 0.2,         # PPO clip range
-        n_epochs = 4,
-        n_microbatches = 4,
-        update_freq = 2048
-    ),
-    trajectory = CircularArraySARTTrajectory(
-        capacity = 2048, state = Vector{Float64} => (ns,), reward = Float64 => ())
-)
+function train_ppo!(env; iterations=30, horizon=2048, epochs=10, batch=64, clip=0.2, entropy_weight=0.01)
+    net = (actor=mlp(na; act=tanh), critic=mlp(1; act=tanh))
+    (pa, sa), (pc, sc) = init(net.actor), init(net.critic)
+    logπ(p, s) = logsoftmax(first(net.actor(s, p.actor, sa)); dims=1)
+    value(p, s) = vec(first(net.critic(s, p.critic, sc)))
+    ps = (actor=pa, critic=pc)
+    opt = Optimisers.setup(OptimiserChain(ClipNorm(0.5), Adam(3e-4)), ps)
 
-run(agent, env, StopAfterEpisode(1000))
+    reset!(env)
+    for _ in 1:iterations
+        S, A, R, D, L = zeros(ns, horizon + 1), zeros(Int, horizon), zeros(horizon), zeros(horizon), zeros(horizon)
+        for t in 1:horizon                     # collect on-policy data
+            S[:, t] = state(env)
+            lp = logπ(ps, S[:, t:t])[:, 1]
+            A[t] = something(findfirst(cumsum(exp.(lp)) .>= rand(rng)), na)
+            act!(env, A[t])
+            L[t], R[t], D[t] = lp[A[t]], reward(env), is_terminated(env)
+            is_terminated(env) && reset!(env)
+        end
+        S[:, end] = state(env)
+        V = value(ps, S)
+        adv = gae(R, V, D)
+        returns = adv .+ V[1:horizon]
+        adv = (adv .- mean(adv)) ./ (std(adv) + 1e-8)
+
+        for _ in 1:epochs, idx in Iterators.partition(randperm(rng, horizon), batch)
+            at = CartesianIndex.(A[idx], eachindex(idx))
+            grad = only(Zygote.gradient(ps) do p
+                lp = logπ(p, S[:, idx])
+                ratio = exp.(lp[at] .- L[idx])
+                policy = -mean(min.(ratio .* adv[idx], clamp.(ratio, 1 - clip, 1 + clip) .* adv[idx]))
+                entropy = -mean(sum(exp.(lp) .* lp; dims=1))
+                policy + 0.5 * mean(abs2, value(p, S[:, idx]) .- returns[idx]) - entropy_weight * entropy
+            end)
+            opt, ps = Optimisers.update(opt, ps, grad)
+        end
+    end
+    return s -> argmax(logπ(ps, reshape(s, :, 1))[:, 1])
+end
+
+ppo_policy = train_ppo!(env)
+@assert mean(rollout!(env, ppo_policy) for _ in 1:20) > 5 * random_score
 ```
 
-## A2C
+Variants:
 
-Advantage Actor-Critic with entropy bonus:
-
-```julia
-agent = Agent(
-    policy = A2CPolicy(
-        approximator = ActorCritic(
-            actor = NeuralNetworkApproximator(model=actor, optimizer=Adam(7e-4)),
-            critic = NeuralNetworkApproximator(model=critic, optimizer=Adam(7e-4))
-        ),
-        gamma = 0.99,
-        actor_loss_weight = 1.0,
-        critic_loss_weight = 0.5,
-        entropy_loss_weight = 0.01,  # Entropy bonus for exploration
-        n_actors = 8                  # Parallel environments
-    ),
-    trajectory = CircularArraySARTTrajectory(      # one column per parallel environment
-        capacity = 128, state = Matrix{Float64} => (ns, 8), action = Vector{Int} => (8,),
-        reward = Vector{Float64} => (8,), terminal = Vector{Bool} => (8,))
-)
-```
-
-## DDPG for Continuous Actions
-
-Deep Deterministic Policy Gradient:
-
-```julia
-env = PendulumEnv()
-ns = length(state(env))
-na = 1  # Continuous action dimension
-
-# Actor (deterministic policy)
-behavior_actor = Chain(Dense(ns, 64, relu), Dense(64, 64, relu), Dense(64, na, tanh)) |> f64
-target_actor = deepcopy(behavior_actor)
-
-# Critic Q(s, a)
-behavior_critic = Chain(Dense(ns + na, 64, relu), Dense(64, 64, relu), Dense(64, 1)) |> f64
-target_critic = deepcopy(behavior_critic)
-
-agent = Agent(
-    policy = DDPGPolicy(
-        behavior_actor = NeuralNetworkApproximator(model=behavior_actor, optimizer=Adam(1e-4)),
-        behavior_critic = NeuralNetworkApproximator(model=behavior_critic, optimizer=Adam(1e-3)),
-        target_actor = NeuralNetworkApproximator(model=target_actor),
-        target_critic = NeuralNetworkApproximator(model=target_critic),
-        gamma = 0.99,
-        rho = 0.005,                 # Soft update coefficient (tau)
-        batch_size = 64,
-        act_noise = 0.1
-    ),
-    trajectory = CircularArraySARTTrajectory(
-        capacity = 100_000,
-        state = Vector{Float64} => (ns,),
-        action = Vector{Float64} => (na,),
-        reward = Float64 => ()
-    )
-)
-```
+- **A2C** is this loop with `epochs=1`, one batch per rollout and the plain loss `-mean(lp[at] .* adv)`; run several environments side by side to decorrelate the data.
+- **Continuous actions** (`PendulumEnv(; continuous=true)`): let the actor return the mean, add a trainable `logσ`, sample `a = μ + exp(logσ) * randn(rng)` and use the Gaussian log density in `logπ`. The rest of PPO is unchanged.
+- **DDPG** adds a critic `Q(s, a)` to the DQN loop, trains the actor with `-mean(Q(s, actor(s)))`, explores with action noise, and moves both targets slowly: `target = (1 - ρ) * target + ρ * online` with `ρ = 0.005`.
 
 ## CommonRLInterface.jl Wrapper
 
@@ -265,30 +252,24 @@ CommonRLInterface.terminated(env::MyEnv) = env.done
 
 ## Training Hooks
 
-Monitor and control training:
+`run(policy, env, stop_condition, hook)` drives any `AbstractPolicy`. Combine hooks with `+`.
 
 ```julia
-hook = ComposedHook(
-    TotalRewardPerEpisode(),
-    StepsPerEpisode(),
-    DoEveryNEpisode(; n=100) do t, agent, env
-        @info "Episode $(t)" reward=hook[1].rewards[end]
-    end
-)
+hook = TotalRewardPerEpisode(; is_display_on_exit=false) + StepsPerEpisode()
+run(RandomPolicy(action_space(env)), env, StopAfterNEpisodes(10), hook)
 
-# Custom hook for saving best model
-mutable struct SaveBestModel <: AbstractHook
-    best_reward::Float64
-    path::String
+# A custom hook overloads push! for the stages it needs
+mutable struct BestReward <: AbstractHook
+    best::Float64
+    current::Float64
 end
+BestReward() = BestReward(-Inf, 0.0)
+Base.push!(h::BestReward, ::PostActStage, policy::AbstractPolicy, env::AbstractEnv) = (h.current += reward(env))
+Base.push!(h::BestReward, ::PostEpisodeStage, policy::AbstractPolicy, env::AbstractEnv) = (h.best = max(h.best, h.current); h.current = 0.0)
 
-function (h::SaveBestModel)(::PostEpisodeStage, agent, env)
-    r = sum(agent.trajectory[:reward])
-    if r > h.best_reward
-        h.best_reward = r
-        save_agent(h.path, agent)
-    end
-end
+best = BestReward()
+run(RandomPolicy(action_space(env)), env, StopAfterNEpisodes(10), best)
+@assert best.best > 0
 ```
 
 ## Reward Shaping
@@ -307,6 +288,6 @@ end
 - [ ] Use PPO as the default policy gradient method
 - [ ] Set up experience replay with sufficient capacity
 - [ ] Add epsilon decay schedule for exploration
-- [ ] Monitor with `TotalRewardPerEpisode` and custom hooks
+- [ ] Track the reward per episode, and evaluate the greedy policy separately
 - [ ] Use `CommonRLInterface.jl` for framework-agnostic environments
 - [ ] Save best model checkpoints during training

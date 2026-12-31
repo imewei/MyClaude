@@ -149,7 +149,9 @@ stress = quantity.stress(energy_fn, state.position, box, mass=state.mass, veloci
 ### Core Modules
 ```python
 import jax
-from jax_cfd import grids, equations, spectral, finite_differences
+import jax.numpy as jnp
+import jax_cfd.base as cfd
+import jax_cfd.spectral as spectral
 
 jax.config.update("jax_enable_x64", True)
 ```
@@ -158,71 +160,48 @@ jax.config.update("jax_enable_x64", True)
 
 ```python
 # 2D grid
-grid = grids.Grid(
-    shape=(256, 256),
-    domain=((0, 2*jnp.pi), (0, 2*jnp.pi))
-)
+grid = cfd.grids.Grid((64, 64), domain=((0, 2 * jnp.pi), (0, 2 * jnp.pi)))
+x, y = grid.mesh()                  # cell centers; grid.mesh(offset=(1, 0.5)) gives the x-faces
+dx, dy = grid.step
 
 # 3D grid
-grid = grids.Grid(
-    shape=(128, 128, 128),
-    domain=((0, 1), (0, 1), (0, 1))
-)
-
-# Access mesh coordinates
-x, y = grid.mesh()        # 2D
-x, y, z = grid.mesh()     # 3D
-
-# Grid spacing
-dx, dy = grid.step        # Tuple of step sizes
+grid3 = cfd.grids.Grid((16, 16, 16), domain=((0, 1), (0, 1), (0, 1)))
 ```
 
-### equations - CFD Equations
+### Fields, Boundary Conditions and Operators
 
-**Advection:**
+A `GridVariable` carries its grid, offset and boundary condition, so the operators do not take a grid argument.
+
 ```python
-# Advect scalar: u·∇φ
-advection = equations.advect(
-    scalar,      # Scalar field to advect
-    velocity,    # Velocity field (tuple for 2D/3D)
-    grid
-)
+periodic = cfd.boundaries.periodic_boundary_conditions(ndim=2)
+velocity = cfd.initial_conditions.filtered_velocity_field(jax.random.PRNGKey(0), grid, maximum_velocity=1.0)
+scalar = cfd.grids.GridVariable(cfd.grids.GridArray(jnp.sin(x), grid.cell_center, grid), periodic)
+
+div = cfd.finite_differences.divergence(velocity)           # div u
+grad = cfd.finite_differences.central_difference(scalar)    # tuple of d(phi)/dx_i
+lap = cfd.finite_differences.laplacian(scalar)              # Laplacian of phi
+tendency = cfd.advection.advect_van_leer(scalar, velocity, dt=1e-3)  # -div(u phi)
 ```
 
-**Divergence:**
+### Time Stepping
+
 ```python
-# Compute ∇·u
-div = equations.divergence(velocity, grid)
+step = cfd.equations.semi_implicit_navier_stokes(density=1.0, viscosity=1e-2, dt=1e-3, grid=grid)
+velocity = jax.jit(cfd.funcutils.repeated(step, 10))(velocity)   # advection, diffusion, pressure projection
+velocity = cfd.pressure.projection(velocity)                     # the projection alone
 ```
 
-**Gradient:**
+### spectral - Periodic Boxes
+
 ```python
-# Compute ∇p
-grad_p = equations.gradient(pressure, grid)
+ns2d = spectral.equations.NavierStokes2D(1e-3, grid, smooth=True)
+spectral_step = jax.jit(spectral.time_stepping.crank_nicolson_rk4(ns2d, 1e-3))
+vorticity_hat = spectral_step(jnp.fft.rfftn(2 * jnp.sin(x) * jnp.sin(y)))   # state: rfft of the vorticity
+
+kx, ky = grid.rfft_mesh()   # cycles per unit length; multiply by 2*pi for wavenumbers
 ```
 
-**Laplacian:**
-```python
-# Compute ∇²u
-lap = equations.laplacian(velocity, grid)
-```
-
-### spectral - Spectral Methods
-
-**Poisson Solver:**
-```python
-# Solve ∇²p = rhs using FFT
-pressure = spectral.solve_cg(rhs, grid)
-
-# Alternative: direct FFT solver
-pressure = spectral.solve_fft(rhs, grid)
-```
-
-**Wavenumbers:**
-```python
-# Get wavenumber arrays for spectral methods
-kx, ky = spectral.wavenumbers(grid)
-```
+See `jax_cfd_advanced.md` for large eddy simulation, a Poisson solve and validation.
 
 ---
 

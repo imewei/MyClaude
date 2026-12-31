@@ -18,7 +18,7 @@ REST APIs and web services with Genie.jl and HTTP.jl.
 ## Genie.jl REST API
 
 ```julia
-using Genie, Genie.Router, Genie.Renderer.Json
+using Genie, Genie.Router, Genie.Requests, Genie.Renderer.Json
 
 route("/") do
     "Welcome"
@@ -86,7 +86,7 @@ HTTP.serve(router, "0.0.0.0", 8080)
 
 ```julia
 # routes.jl
-using Genie.Router, Genie.Renderer.Json
+using Genie.Router, Genie.Requests, Genie.Renderer.Json
 
 route("/api/v1/models", method = GET) do
     models = SearchLight.all(SimulationModel)

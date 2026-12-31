@@ -6,12 +6,14 @@ The version is bumped because 4.2.0 was already installed from `main`: `claude p
 ### All suites: integrity
 - `app-developer`, `automation-engineer` and `python-pro` no longer declare `isolation: worktree`. Their copy branched from the default branch, so on a feature branch they saw neither its commits nor uncommitted work, and no workflow brought their edits back.
 - About 90 bundled reference files, scripts and templates in seven skills (`numpyro-core-mastery`, `jax-physics-applications`, `jax-core-programming`, `neural-network-mathematics`, `training-diagnostics`, `jax-optimization-pro`, `research-quality-assessment`) are now linked from their `SKILL.md`; before, nothing led Claude to them. `make validate` fails when a reference file cannot be reached.
-- Removed 38 stale `Version: 1.0.x` footers. The descriptions are unchanged. After the routing-tree and hand-off edits, all 89 trigger evals passed in one run each.
+- Removed 38 stale `Version: 1.0.x` footers. Two skill descriptions are corrected (Julia reinforcement learning and neural architectures); the rest are unchanged. After the routing-tree and hand-off edits, all 89 trigger evals passed in one run each.
 
 ### dev-suite
 - `/git-branch` runs in the current session. `clean` and `rollback` preview and then ask; before, a dry run was the default and the only way past it was `--yes`, which skips the question. `clean --base` can delete a branch merged into that base, and `finish` removes a worktree before its branch.
 - `/fix-commit-errors` turns a PR number or commit SHA into a run ID, which is all its engine accepts. PR reviews read files at the head commit, not by branch name.
 - The `SessionEnd` progress file no longer makes a clean repository look dirty.
+- `jev-skill-router`: the calibration set no longer expects the removed `herdr-tui-*` skills, and was measured again: 62 of 70 requests as labelled, none sent to a wrong skill, one sent to a skill it did not need.
+- The REST and SQL examples mark HTTP and SQL text as such instead of as Python.
 
 ### research-suite
 - The review check reads Word headings; a complete `.docx` review was reported as missing its summary and recommendation. It also ignores projects that sit inside a folder named `reviews`.
@@ -27,9 +29,13 @@ The version is bumped because 4.2.0 was already installed from `main`: `claude p
 - `/run-experiment` explains `--seed` and `--trials`. The NumPyro example index lists only files that exist, and an unfilled template was removed.
 - `jax_md_advanced.md` is rewritten: half of its examples failed, some calling functions or arguments that do not exist. The Stillinger-Weber potential had the wrong cutoff, and the DPD forces did not conserve momentum. Every block now runs, and silicon gives the expected -4.3366 eV per atom. The JAX-MD parts of three other files are corrected too.
 - `pinn_heat_equation.py` compiles its training step: 1 to 3 minutes on a CPU, before about an hour.
-- NumPyro examples: `hsgp.py` uses the standard deviation of the periodic term again (it had lost a square root; its default run still does not converge), `prodlda.py` runs with current NumPyro, and `cvae.py`, which held only a description, is removed.
+- NumPyro examples: `hsgp.py` converges (R-hat 1.01, 4 chains, no divergences; before 2.3). It had lost a square root, its Bessel terms gave wrong gradients at short length scales, and the sampler now uses a non-centred day-of-year effect and a dense mass matrix. `gaussian_shells.py` needs `jaxns<3`, not an old JAX, `prodlda.py` runs with current NumPyro, and `cvae.py`, which held only a description, is removed.
 - Replaced calls that do not exist or were removed: `jax.partial`, `sympy.stats.cumulant`, `az.waic`, `az.plot_kde`, and `feature_names` in the PySINDy constructor.
 - The `py-pde` Fokker-Planck example gave NaN; its box and time step now fit the drift, and probability is conserved.
+- Python and Julia code blocks in the skills were run against current packages, and the ones that failed are fixed:
+  - Rewritten: `jax_cfd_advanced.md` and the JAX-CFD section of `api_reference.md`, `orbax_checkpointing.md` (exact resume tested), the Hawkes process fit (`tick` no longer works on current Python), and the Julia reinforcement-learning agents (DQN and PPO in Lux; `ReinforcementLearning.jl` 0.11 dropped the old ones).
+  - Julia calls corrected: piecewise-deterministic processes, Lux recurrent layers, learning-rate schedules, MLJ learning networks, Genie JSON requests, polynomial chaos, and equilibrium networks.
+  - Python calls corrected in the Optax, Flax NNX, JAX transformation, Diffrax, NumPyro, ArviZ, LangChain, SageMaker, Albumentations and fairchem examples. The JAX-Julia examples no longer unroll long loops inside `jit`.
 
 ## v4.2.0 (2026-12-29)
 ### dev-suite: herdr-tui-* skills removed

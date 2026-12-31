@@ -524,18 +524,18 @@ loss = sharded_train_step(model, optimizer, batch)
 ```python
 import orbax.checkpoint as ocp
 
-# Checkpoint model
-checkpointer = ocp.PyTreeCheckpointer()
-checkpointer.save(
-    '/tmp/checkpoint',
-    {'model': nnx.state(model), 'optimizer': optimizer.opt_state}
-)
+state = {'model': nnx.state(model), 'optimizer': nnx.state(optimizer)}
+with ocp.StandardCheckpointer() as checkpointer:
+    checkpointer.save('/tmp/nnx_checkpoint', state, force=True)  # absolute path; force overwrites
+    checkpointer.wait_until_finished()
+    target = jax.tree.map(ocp.utils.to_shape_dtype_struct, state)  # structure, dtypes, shardings
+    restored = checkpointer.restore('/tmp/nnx_checkpoint', target)
 
-# Restore model
-ckpt = checkpointer.restore('/tmp/checkpoint')
-model = nnx.merge(model, ckpt['model'])
-optimizer.opt_state = ckpt['optimizer']
+nnx.update(model, restored['model'])
+nnx.update(optimizer, restored['optimizer'])
 ```
+
+For numbered steps, cleanup and resuming a run, see [orbax_checkpointing](orbax_checkpointing.md).
 
 ---
 

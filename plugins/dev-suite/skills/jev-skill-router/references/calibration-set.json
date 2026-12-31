@@ -82,11 +82,8 @@
  },
  {
   "intent": "Write a QML component for a settings page with correct property bindings.",
-  "expect": "ROUTE",
-  "accept": [
-   "qt-development-skills:qt-qml",
-   "qt-development-skills:qt-ui-design"
-  ],
+  "expect": "REVIEW",
+  "accept": [],
   "split": "held"
  },
  {
@@ -226,7 +223,7 @@
   "intent": "Polish the frontend of my dashboard: spacing, typography and motion.",
   "expect": "ROUTE",
   "accept": [
-   "impeccable:impeccable"
+   "impeccable"
   ],
   "split": "tune"
  },
@@ -261,10 +258,8 @@
  },
  {
   "intent": "My QML interface stutters; profile it and find the slow bindings.",
-  "expect": "ROUTE",
-  "accept": [
-   "qt-development-skills:qt-qml-profiler"
-  ],
+  "expect": "REVIEW",
+  "accept": [],
   "split": "tune"
  },
  {
@@ -288,7 +283,7 @@
   "intent": "The page takes six seconds to load; find the N+1 queries and improve Core Web Vitals.",
   "expect": "ROUTE",
   "accept": [
-   "performance-optimization"
+   "chrome-devtools-mcp:debug-optimize-lcp"
   ],
   "split": "held"
  },
@@ -502,18 +497,14 @@
  },
  {
   "intent": "On the cluster in Herdr TUI, brainstorm and plan a checkpoint-restart feature for the solver, with Codex checking the spec and plan until they are ready to implement.",
-  "expect": "ROUTE",
-  "accept": [
-   "dev-suite:herdr-tui-plan"
-  ],
+  "expect": "REVIEW",
+  "accept": [],
   "split": "held"
  },
  {
   "intent": "Implement docs/superpowers/plans/checkpoint.md task by task in Herdr TUI, with Codex reviewing each task and the heavy tests sent to SLURM.",
-  "expect": "ROUTE",
-  "accept": [
-   "dev-suite:herdr-tui-build"
-  ],
+  "expect": "REVIEW",
+  "accept": [],
   "split": "tune"
  },
  {
@@ -534,10 +525,8 @@
  },
  {
   "intent": "Verify this fix against the issue in Herdr TUI by having Codex check it read-only, and cross-analyse the findings.",
-  "expect": "ROUTE",
-  "accept": [
-   "dev-suite:herdr-tui-review"
-  ],
+  "expect": "REVIEW",
+  "accept": [],
   "split": "held"
  }
 ]

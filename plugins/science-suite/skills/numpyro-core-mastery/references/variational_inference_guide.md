@@ -204,22 +204,15 @@ optimizer = optim.ClippedAdam(step_size=0.001, clip_norm=10.0)
 
 **Exponential decay**:
 ```python
-schedule = optim.exponential_decay(
-    init_step_size=0.01,
-    decay_rate=0.1,
-    decay_steps=1000
-)
+from jax.example_libraries import optimizers  # numpyro.optim accepts its schedules as step_size
+
+schedule = optimizers.exponential_decay(step_size=0.01, decay_steps=1000, decay_rate=0.1)
 optimizer = optim.Adam(step_size=schedule)
 ```
 
 **Polynomial decay**:
 ```python
-schedule = optim.polynomial_decay(
-    init_step_size=0.01,
-    final_step_size=0.0001,
-    power=1.0,
-    decay_steps=5000
-)
+schedule = optimizers.polynomial_decay(step_size=0.01, decay_steps=5000, final_step_size=0.0001, power=1.0)
 optimizer = optim.Adam(step_size=schedule)
 ```
 

@@ -30,7 +30,7 @@ from fairchem.core import FAIRChemCalculator, pretrained_mlip
 from ase.build import fcc100, add_adsorbate, molecule
 from ase.optimize import LBFGS
 
-predictor = pretrained_mlip.get_predict_unit("uma-s-1p1", device="cuda")
+predictor = pretrained_mlip.get_predict_unit("uma-s-1p1", inference_settings="single_point_fp64", device="cuda")
 calc = FAIRChemCalculator(predictor, task_name="oc20")
 
 slab = fcc100("Cu", (3, 3, 3), vacuum=8, periodic=True)

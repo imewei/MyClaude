@@ -1,7 +1,7 @@
 ---
 name: julia-neural-architectures
 disable-model-invocation: true
-description: Design neural network architectures in Julia using Lux.jl. Covers Transformers (multi-head attention, positional encoding), CNNs, RNNs/LSTMs/GRUs (RecurrentLayers.jl), autoencoders, and custom layer design with explicit parameterization. Use when designing or implementing neural architectures in Julia.
+description: Design neural network architectures in Julia using Lux.jl. Covers Transformers (multi-head attention, positional encoding), CNNs, RNNs/LSTMs/GRUs, autoencoders, and custom layer design with explicit parameterization. Use when designing or implementing neural architectures in Julia.
 ---
 
 # Julia Neural Architectures
@@ -139,27 +139,28 @@ function positional_encoding(embed_dim::Int, max_len::Int)
 end
 ```
 
-## RNN / LSTM / GRU via RecurrentLayers.jl
+## RNN / LSTM / GRU
 
 ```julia
-using RecurrentLayers, Lux
+using Lux   # RecurrentLayers.jl offers more cell types, but for Flux
 
-# LSTM for sequence modeling
+# LSTM for sequence modeling: input is (features, time, batch), output is the last step
 lstm_model = Chain(
-    Recurrence(LSTMCell(128, 256)),
-    Dense(256, 10)
+    Recurrence(LSTMCell(128 => 256)),
+    Dense(256 => 10)
 )
 
 # GRU (lighter weight)
 gru_model = Chain(
-    Recurrence(GRUCell(128, 256)),
-    Dense(256, 10)
+    Recurrence(GRUCell(128 => 256)),
+    Dense(256 => 10)
 )
 
 # Bidirectional
 bilstm = Chain(
-    BidirectionalRNN(LSTMCell(128, 256)),
-    Dense(512, 10)   # 2x hidden for bidirectional
+    BidirectionalRNN(LSTMCell(128 => 256)),   # one output per time step
+    WrappedFunction(last),                    # keep the last step
+    Dense(512 => 10)                          # 2x hidden for bidirectional
 )
 ```
 
@@ -259,7 +260,7 @@ Dense(256, 128; init_weight=orthogonal)
 |------|-------------|------------|
 | Image classification | ResNet / CNN | Conv, BatchNorm, Residual |
 | Sequence modeling | Transformer | MultiHeadAttention, LayerNorm |
-| Time series | LSTM / GRU | RecurrentLayers.jl |
+| Time series | LSTM / GRU | Lux `Recurrence` |
 | Generation | VAE / GAN | Encoder-Decoder, reparameterization |
 | Graph data | GNN | GNNChain (GraphNeuralNetworks.jl) |
 | Point clouds | PointNet | Shared MLP, global pooling |
@@ -271,6 +272,6 @@ Dense(256, 128; init_weight=orthogonal)
 - [ ] Use `Parallel(+, ...)` for residual/skip connections
 - [ ] Apply appropriate weight initialization (Kaiming for ReLU, Glorot for tanh)
 - [ ] Add regularization (Dropout, BatchNorm) to prevent overfitting
-- [ ] Use RecurrentLayers.jl for sequence models (not raw cell implementations)
+- [ ] Use `Recurrence` / `BidirectionalRNN` for sequence models (not hand-written loops)
 - [ ] Test custom layers with `Lux.setup` and verify parameter shapes
 - [ ] Profile memory usage for large architectures before full training

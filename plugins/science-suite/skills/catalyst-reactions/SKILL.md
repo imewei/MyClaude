@@ -115,16 +115,25 @@ sol   = solve(jprob, SSAStepper(); seed = 1)
 For PDMP, define the continuous flow and rate separately:
 
 ```julia
-using PiecewiseDeterministicMarkovProcesses
+using PiecewiseDeterministicMarkovProcesses, OrdinaryDiffEq, Statistics
 # Continuous flow between jumps
-F!(ẋ, xc, xd, p, t) = (ẋ[1] = -0.1 * xc[1]; nothing)
-# Rate of the single jump channel (depends on continuous state)
-R!(rate, xc, xd, p, t, sum_rate) = (rate[1] = 0.5 * xc[1]; sum_rate ? 0.5 * xc[1] : 0.0)
-# Discrete state update when a jump fires
-DX!(xc, xd, p, t, ind_reaction) = (xd[1] += 1; nothing)
+F!(ẋ, xc, xd, p, t) = (ẋ[1] = -p.k * xc[1]; nothing)
+# Fill the rate of each jump channel, or return (total rate, upper bound). CHV does not use the bound.
+function R!(rate, xc, xd, p, t, sum_rate)
+    r = p.r0 + p.c * xc[1]                      # keep it above zero: CHV integrates in units of 1 / rate
+    sum_rate && return (r, 0.0)
+    rate[1] = r
+    return (0.0, 0.0)
+end
+ν = [1;;]                                      # one row per channel: change of the discrete state
 
-problem = PDMPProblem(F!, R!, DX!, 1, [1.0], [0], (0.0, 10.0))
-sol = solve(problem, CHV(Tsit5()))
+p = (k = 0.1, c = 0.5, r0 = 0.1)
+problem = PDMPProblem(F!, R!, ν, [1.0], [0], p, (0.0, 10.0))
+sol = solve(problem, CHV(Tsit5()); n_jumps = 100)
+
+# The rate is deterministic here, so the count is Poisson with mean r0 * T + c/k * (1 - exp(-k * T))
+counts = [solve(PDMPProblem(F!, R!, ν, [1.0], [0], p, (0.0, 10.0)), CHV(Tsit5()); n_jumps = 100).xd[1, end] for _ in 1:2000]
+@assert isapprox(mean(counts), 1 + 5 * (1 - exp(-1)); rtol = 0.05)
 ```
 
 > **When to use PDMP vs SDE vs pure SSA**: pure SSA when every reaction fires discretely and the population is small; SDE (`SDEProblem`) when chemical noise is approximately Gaussian and the population is large; **PDMP** when between jumps the dynamics are *deterministic* (e.g. receptor occupancy driven by an ODE, with stochastic binding/unbinding events) — PDMP is much cheaper than SSA and avoids the Gaussian approximation of chemical Langevin.

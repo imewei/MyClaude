@@ -138,12 +138,6 @@ lamb = optax.lamb(
     weight_decay=0.01
 )
 
-# Shampoo (second-order optimizer)
-shampoo = optax.shampoo(
-    learning_rate=1e-1,
-    block_size=256
-)
-
 # SM3 (memory-efficient for large embeddings)
 sm3 = optax.sm3(learning_rate=0.01)
 
@@ -255,7 +249,7 @@ optimizer = optax.adam(learning_rate=custom_schedule)
 clip_norm = optax.clip_by_global_norm(max_norm=1.0)
 
 # Clip by value (per-element)
-clip_value = optax.clip(min_delta=-1.0, max_delta=1.0)
+clip_value = optax.clip(max_delta=1.0)  # to [-1, 1]
 
 # Adaptive clipping (scales with parameter norm)
 adaptive_clip = optax.adaptive_grad_clip(clipping=0.01)
@@ -281,7 +275,7 @@ accumulator = optax.chain(
 
 ```python
 # Scale gradients
-scale = optax.scale(learning_rate=-1e-3)
+scale = optax.scale(step_size=-1e-3)
 
 # Scale by trust ratio (LARS/LAMB)
 scale_by_trust_ratio = optax.scale_by_trust_ratio()
@@ -386,15 +380,12 @@ optimizer = optax.chain(
 Reduced precision needs the user's explicit authorization for a named model or component, a float64 reference comparison and a disclosed error; scientific code stays float64.
 
 ```python
-# Dynamic loss scaling for mixed precision
+# Static loss scaling for mixed precision
 optimizer = optax.chain(
     optax.scale_by_adam(),
     optax.scale_by_schedule(learning_rate_schedule),
     optax.scale(-1.0)
 )
-
-# With loss scaling
-loss_scale = optax.scale_gradient(scale=2.0**15)
 
 def train_step(params, opt_state, batch):
     def scaled_loss_fn(params):

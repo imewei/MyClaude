@@ -156,7 +156,7 @@ For NN weights, sample a flat vector with `dist.MultivariateNormal` and repack i
 import arviz as az
 
 idata = az.from_numpyro(mcmc)
-az.summary(idata, hdi_prob=0.95)                # R-hat < 1.01, ESS bulk/tail, MCSE, HDI
+az.summary(idata, ci_prob=0.95)                 # ArviZ 1.x (0.x: hdi_prob); R-hat < 1.01, ESS bulk/tail, MCSE, HDI
 az.loo(idata, pointwise=True)                    # PSIS-LOO cross-validation
 az.plot_trace(idata, var_names=["alpha", "beta", "sigma"])
 ```
