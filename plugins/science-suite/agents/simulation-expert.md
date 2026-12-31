@@ -79,7 +79,7 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 | `advanced-simulations` | Production MD stack (OpenMM, LAMMPS, GROMACS, HOOMD-blue), Monte Carlo, replica exchange, umbrella sampling |
 | `stochastic-dynamics` (secondary, with `statistical-physicist`) | Langevin / Fokker-Planck / SDE implementation, JAX ensemble patterns, Green-Kubo transport |
 | `active-matter` (secondary, with `statistical-physicist`) | Active-particle MD on HOOMD / ESPResSo / LAMMPS; ABP / Vicsek / MIPS |
-| `point-processes` (secondary, with `statistical-physicist`) | Hawkes / Cox / Poisson simulation with `tick`, JumpProcesses.jl, time-rescaling diagnostics |
+| `point-processes` (secondary, with `statistical-physicist`) | Hawkes / Cox / Poisson simulation in SciPy or JumpProcesses.jl, time-rescaling diagnostics |
 | `md-simulation-setup` | System construction, force fields, equilibration protocols |
 | `vitrimer-bond-swap-simulation` | Exchange-rule choice and checks for bond-swap networks |
 | `polymer-network-synthesis` | Chemistry, stoichiometry and gel point behind a network model |

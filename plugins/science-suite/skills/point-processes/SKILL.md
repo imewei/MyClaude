@@ -154,7 +154,7 @@ Standard time-series diagnostics don't apply. The key tool is the **time-rescali
 - **QQ plot of rescaled residuals** — visual analog of the KS test.
 - **Autocorrelation of residuals** — should be flat if excitation is fully captured.
 
-For the fit above, minus the `fun` value that `minimize` returns, summed over nodes, is the log-likelihood. For the Bayesian path, use posterior-predictive rescaled residuals and compare to the null via PSIS-LOO in ArviZ.
+For the fit above, the log-likelihood is minus the sum over nodes of `minimize(...).fun`, which `fit_node` drops; return it as well if you need it. For the Bayesian path, use posterior-predictive rescaled residuals and compare to the null via PSIS-LOO in ArviZ.
 
 ---
 

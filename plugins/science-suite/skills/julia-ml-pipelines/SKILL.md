@@ -54,7 +54,7 @@ y_pred = predict(mach, X_test)
 
 ### Learning Networks
 
-MLJ 0.20 removed `@from_network`. Export a network by giving a composite type a `prefit` method:
+Current MLJ (0.24) no longer defines `@from_network`. Export a network by giving a composite type a `prefit` method:
 
 ```julia
 using MLJ

@@ -356,6 +356,7 @@ class ModelWithBN(nnx.Module):
         return self.bn(x)
 
 model = ModelWithBN(rngs=nnx.Rngs(0))
+x = jax.random.normal(jax.random.key(0), (32, 128), jnp.float64)
 
 # Training updates running statistics
 out = model(x, train=True)

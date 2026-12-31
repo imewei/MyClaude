@@ -4,8 +4,8 @@ Worked models adapted from the [NumPyro project](https://github.com/pyro-ppl/num
 download a data set on first run, and some need extra packages (Flax, TensorFlow Probability, JAXNS, matplotlib); read the imports first.
 
 Slow or special cases at the default settings on a CPU: `hmcecs.py` (try `--dataset mock --subsample_size 5 --num_blocks 5`) and
-`hmm_enum.py` (try `-n 100 --num-warmup 100 --num-sequences 6 -d 8`) take over 25 minutes. `hsgp.py` takes about 20 minutes
-for 4 chains and converges (R-hat 1.01, no divergences on 2026-12-30). `gaussian_shells.py` needs `jaxns<3` (NumPyro 0.23 does not support
+`hmm_enum.py` (try `-n 100 --num-warmup 100 --num-sequences 6 -d 8`) take over 25 minutes. `hsgp.py --num-chains 4` takes 7
+to 20 minutes and converges (R-hat 1.01, no divergences on 2026-12-30). `gaussian_shells.py` needs `jaxns<3` (NumPyro 0.23 does not support
 3.0; tested with 2.6.9 on current JAX), and `funsor` for `--enum`.
 
 ## basic

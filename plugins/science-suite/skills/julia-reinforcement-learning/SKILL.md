@@ -27,7 +27,7 @@ using ReinforcementLearning
 env = CartPoleEnv()
 env = MountainCarEnv()
 env = PendulumEnv()
-# AtariEnv("pong") also needs `using ArcadeLearningEnvironment`
+# AtariEnv(; name="pong") also needs `using ArcadeLearningEnvironment`
 ```
 
 ### Environment API
@@ -229,10 +229,10 @@ Variants:
 Use CommonRLInterface for cross-library compatibility:
 
 ```julia
-using CommonRLInterface
+import CommonRLInterface   # `using` would clash with the AbstractEnv of ReinforcementLearning.jl
 
 # Complete minimal environment: 1-D walk from cell 1 to the goal cell
-mutable struct MyEnv <: AbstractEnv
+mutable struct MyEnv <: CommonRLInterface.AbstractEnv
     pos::Int
     goal::Int
     done::Bool
@@ -290,4 +290,4 @@ run(RandomPolicy(action_space(env)), env, StopAfterNEpisodes(10), best)
 - [ ] Add epsilon decay schedule for exploration
 - [ ] Track the reward per episode, and evaluate the greedy policy separately
 - [ ] Use `CommonRLInterface.jl` for framework-agnostic environments
-- [ ] Save best model checkpoints during training
+- [ ] Save the best parameters during training (`jldsave` from JLD2)
