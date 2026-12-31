@@ -263,12 +263,6 @@ optimizer = optax.MultiSteps(
     optax.adam(1e-3),
     every_k_schedule=4  # Update every 4 batches
 )
-
-# Custom accumulation
-accumulator = optax.chain(
-    optax.scale(1.0 / 4),  # Scale by accumulation steps
-    optax.adam(1e-3)
-)
 ```
 
 ### Gradient Transformations
@@ -306,10 +300,10 @@ weight_decay = optax.add_decayed_weights(
 # Masked weight decay (exclude biases and norms)
 def weight_decay_mask(params):
     # Don't apply to bias and norm parameters
-    return jax.tree.map(
-        lambda name: 'bias' not in name and 'norm' not in name,
-        params
-    )
+    def keep(path, _):
+        name = jax.tree_util.keystr(path).lower()
+        return 'bias' not in name and 'norm' not in name
+    return jax.tree_util.tree_map_with_path(keep, params)
 
 optimizer = optax.chain(
     optax.clip_by_global_norm(1.0),
@@ -327,18 +321,12 @@ optimizer = optax.chain(
 
 ```python
 # Different LR for different parameter groups
-def lr_multipliers(params):
-    return {
-        'embedding': 0.1,  # Smaller LR for embeddings
-        'decoder': 1.0,    # Normal LR for decoder
-    }
-
 optimizer = optax.multi_transform(
     {
-        'embedding': optax.adam(1e-4),
-        'decoder': optax.adam(1e-3),
+        'slow': optax.adam(1e-4),    # Smaller LR for embeddings
+        'normal': optax.adam(1e-3),
     },
-    param_labels=lr_multipliers(params)
+    param_labels={'embedding': 'slow', 'decoder': 'normal'}  # parameter subtree -> group name
 )
 ```
 
@@ -346,16 +334,10 @@ optimizer = optax.multi_transform(
 
 ```python
 # Freeze certain parameters
-def trainable_mask(params):
-    # Only train decoder, freeze encoder
-    return {
-        'encoder': False,
-        'decoder': True,
-    }
-
-optimizer = optax.masked(
-    optax.adam(1e-3),
-    mask=trainable_mask
+# optax.masked does not freeze: it passes the raw gradients of the unmasked parameters through
+optimizer = optax.multi_transform(
+    {'train': optax.adam(1e-3), 'freeze': optax.set_to_zero()},
+    param_labels={'encoder': 'freeze', 'decoder': 'train'}
 )
 ```
 
@@ -588,8 +570,8 @@ finetune_optimizer = optax.sgd(
 def log_gradient_stats(grads):
     flat_grads = jax.tree.leaves(grads)
     grad_norm = jnp.sqrt(sum(jnp.sum(g**2) for g in flat_grads))
-    grad_mean = jnp.mean(jnp.array([jnp.mean(g) for g in flat_grads]))
-    grad_std = jnp.std(jnp.array([jnp.std(g) for g in flat_grads]))
+    all_grads = jnp.concatenate([g.ravel() for g in flat_grads])
+    grad_mean, grad_std = jnp.mean(all_grads), jnp.std(all_grads)
 
     print(f"Grad norm: {grad_norm:.4f}")
     print(f"Grad mean: {grad_mean:.6f}")
@@ -616,7 +598,7 @@ def check_grads(grads):
 ```python
 # Extract current LR from optimizer state
 def get_lr_from_opt_state(opt_state, optimizer):
-    # For scheduled optimizers
+    # Needs optax.inject_hyperparams(optax.adam)(learning_rate=schedule); a plain optax.adam(schedule) gives None
     if hasattr(opt_state, 'hyperparams'):
         return opt_state.hyperparams.get('learning_rate', None)
     return None

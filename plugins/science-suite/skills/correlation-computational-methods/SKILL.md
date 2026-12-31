@@ -146,7 +146,7 @@ def block_averaged_correlation(trajectory, block_size=10000, max_lag=1000):
         block = trajectory[i*block_size:(i+1)*block_size]
         C_blocks.append(fft_autocorrelation(block)[:max_lag])
 
-    return np.mean(C_blocks, axis=0), np.std(C_blocks, axis=0) / np.sqrt(num_blocks)
+    return np.mean(C_blocks, axis=0), np.std(C_blocks, axis=0, ddof=1) / np.sqrt(num_blocks)
 ```
 
 ## JAX GPU Acceleration
@@ -178,20 +178,23 @@ C_batch = jax_correlation_batch(data_batch)  # Parallel on GPU
 
 ### Bootstrap Error
 ```python
-def bootstrap_correlation(data, num_bootstrap=1000, block_size=None):
-    N = len(data)
-    if block_size is None:
-        C = fft_autocorrelation(data)
-        block_size = np.where(C < 1/np.e)[0][0] if any(C < 1/np.e) else N//10
-
-    num_blocks = N // block_size
-    C_bootstrap = []
-    for _ in range(num_bootstrap):
-        blocks = np.random.choice(num_blocks, size=num_blocks, replace=True)
-        resampled = np.concatenate([data[b*block_size:(b+1)*block_size] for b in blocks])
-        C_bootstrap.append(fft_autocorrelation(resampled))
-
-    return np.mean(C_bootstrap, axis=0), np.std(C_bootstrap, axis=0)
+def bootstrap_correlation(data, max_lag, num_bootstrap=1000, block_size=None, seed=0):
+    """Resample per-block sums of x(t) x(t+k). Joining shuffled blocks first would break the long lags."""
+    x = np.asarray(data, float)
+    x = x - x.mean()
+    n0 = len(x) - max_lag
+    if block_size is None:  # 10 correlation times
+        below = np.flatnonzero(fft_autocorrelation(x) < 1/np.e)
+        block_size = 10 * max(1, below[0]) if below.size else n0 // 10
+    num_blocks = n0 // block_size
+    if num_blocks < 2:
+        raise ValueError("series too short for this block size")
+    sums = np.array([[x[s:s+block_size] @ x[s+k:s+k+block_size] for k in range(max_lag)]
+                     for s in range(0, num_blocks * block_size, block_size)])
+    picks = np.random.default_rng(seed).integers(num_blocks, size=(num_bootstrap, num_blocks))
+    C = sums[picks].sum(axis=1)
+    C /= C[:, :1]
+    return C.mean(axis=0), C.std(axis=0, ddof=1)
 ```
 
 ### Convergence Test

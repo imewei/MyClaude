@@ -34,10 +34,10 @@ def train_step(params, x, y):
     loss_history.append(loss)  # Side effect - breaks JIT
     return params
 
-# JAX-first: explicit state passing
-def train_step(params, x, y, loss_history):
+# JAX-first: return the value, collect it outside (or stack it with lax.scan)
+def train_step(params, x, y):
     loss = compute_loss(params, x, y)
-    return params, jnp.append(loss_history, loss)
+    return params, loss  # jnp.append here would change shape, and recompile, at every step
 ```
 
 ### Compiler-Aware

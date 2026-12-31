@@ -149,9 +149,9 @@ class DataPipeline:
         df.to_parquet(self.destination, compression='snappy', index=False)
 
     def run(self) -> None:
-        chunks = [self.transform(chunk) for chunk in self.extract()]
-        final_df = pd.concat(chunks, ignore_index=True)
-        self.load(final_df)
+        # Clean the whole table: per chunk, duplicates across chunks survive and the medians differ.
+        # For model training, fit the medians on the training split only.
+        self.load(self.transform(pd.concat(self.extract(), ignore_index=True)))
 ```
 
 ## SQL Feature Extraction

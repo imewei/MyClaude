@@ -61,9 +61,9 @@ hall_of_fame = equation_search(X, y;
 )
 
 # Pareto front: complexity vs accuracy
-for member in hall_of_fame
-    println("Complexity: $(member.complexity), Loss: $(member.loss)")
-    println("  Equation: $(member.equation)")
+for member in calculate_pareto_frontier(hall_of_fame)
+    println("Complexity: $(compute_complexity(member, options)), Loss: $(member.loss)")
+    println("  Equation: $(string_tree(member.tree, options))")
 end
 ```
 

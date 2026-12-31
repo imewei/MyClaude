@@ -15,14 +15,16 @@ The version is bumped because 4.2.0 was already installed from `main`: `claude p
 - The `SessionEnd` progress file no longer makes a clean repository look dirty.
 - `jev-skill-router`: the calibration set no longer expects the removed `herdr-tui-*` skills, and was measured again: 62 of 70 requests as labelled, none sent to a wrong skill, one sent to a skill it did not need.
 - The REST and SQL examples mark HTTP and SQL text as such instead of as Python.
+- Three examples fixed: the GraphQL cost limit let `first: $n` and `last` requests of any size through, the exactly-once consumer updated a `revenue` table that had no row, and a failure in the shadow system could fail the live request.
 
 ### research-suite
 - The review check reads Word headings; a complete `.docx` review was reported as missing its summary and recommendation. It also ignores projects that sit inside a folder named `reviews`.
 - With several research-spark projects in one workspace, completed tasks are no longer logged to the first one.
 - `/paper-implement` and `/replicate` say what to do when a named suite is not installed, and `research-spark` says how to resolve `${CLAUDE_PLUGIN_ROOT}` in sub-skill commands.
+- The mass-conservation test example indexed the stacked trajectory wrongly, and the Julia bridge returned an array where the convergence study needs one number.
 
 ### science-suite
-- The NaN/Inf check no longer fires on prose such as "NaN/Inf check", and no longer skips result lines that contain "find" or "FD". It still catches a metric in running text, such as "loss nan, lr 1e-3".
+- The NaN/Inf check no longer fires on prose such as "NaN/Inf check", and no longer skips result lines that contain "find" or "FD". It still catches a metric in running text, such as "loss nan, lr 1e-3" or "Loss is nan, stopping training".
 - Prompt hints ignore `.md` file names and "pay attention to".
 - Fixed reused random keys in three examples; `numpyro_example.py` now recovers its true parameters (sigma 0.49 for 0.5; before 0.00, with 362 divergences).
 - `vqe_hydrogen.py` compares with the ground state of its own Hamiltonian; it used a value for real H2, so a converged run reported a 0.4 Ha error. `md_lennard_jones.py` finds the first g(r) peak (1.09; before, its search window ended at 0.985).
@@ -34,12 +36,18 @@ The version is bumped because 4.2.0 was already installed from `main`: `claude p
 - Replaced calls that do not exist or were removed: `jax.partial`, `sympy.stats.cumulant`, `az.waic`, `az.plot_kde`, and `feature_names` in the PySINDy constructor.
 - Examples that ran but gave wrong results: the bidirectional LSTM dropped most of what its backward pass had read, the JAX-MD quick reference had the force sign reversed, and the Wiener-Khinchin example was off by the sampling rate. Continuous-action PPO and DDPG now clamp actions, the Stillinger-Weber energy works under `jit`, and H-AdResS uses the nearest periodic image.
 - `point-processes` names Julia packages that exist: `PointProcesses.jl` can be installed but has no Hawkes process, and `MultivariateHawkesProcesses.jl` was never registered (`NetworkHawkesProcesses.jl` is). It no longer promises EM kernel estimation. The JAX-CFD convergence check says to reduce the time step with the grid.
-- `jax-md` 0.2.29 needs `jax<0.11`; the JAX-MD references say so.
+- `jax-md` 0.2.29 needs `jax<0.11`. The JAX-MD references say so and give an install line for JAX 0.12.1, on which every block was run.
 - The `py-pde` Fokker-Planck example gave NaN; its box and time step now fit the drift, and probability is conserved.
 - Python and Julia code blocks in the skills were run against current packages, and the errors found are fixed. Excerpts, and blocks that need a service, credentials or your data, were not run in full:
   - Rewritten: `jax_cfd_advanced.md` and the JAX-CFD section of `api_reference.md`, `orbax_checkpointing.md` (exact resume tested), the Hawkes process fit (`tick` no longer works on current Python; the Bayesian version also sampled one name twice and could not run), and the Julia reinforcement-learning agents (DQN and PPO in Lux; `ReinforcementLearning.jl` 0.11 dropped the old ones).
   - Julia calls corrected: piecewise-deterministic processes, Lux recurrent layers, learning-rate schedules, MLJ learning networks, Genie JSON requests, polynomial chaos, and equilibrium networks.
   - Python calls corrected in the Optax, Flax NNX, JAX transformation, Diffrax, NumPyro, ArviZ, LangChain, SageMaker, Albumentations and fairchem examples. The JAX-Julia examples no longer unroll long loops inside `jit`.
+- Every Python and Julia example block was then read line by line. Examples that ran but gave wrong results are corrected, and most were checked against exact values or a second library:
+  - Bayesian: swapped negative-binomial and zero-inflated Poisson arguments, `LocScaleReparam` that did not decenter, posterior predictive samples that were the observed data, a custom distribution without its normalisation, and a mixed HMC/Gibbs sampler that ignored the discrete state (also in `blackjax-custom-sampler.py`).
+  - Neural networks: backpropagation gradients scaled by the output size over the batch size, the convolution kernel gradient, FFT convolution that wrapped around, power iteration that did one step, and a dead-neuron count (also in `analyze_activations.py`) that flagged healthy ReLU layers.
+  - JAX: parameter freezing that did not freeze, layer checkpointing that saved no memory, event times, the Stratonovich correction, implicit differentiation of a fixed point, and NaN gradients in the Lennard-Jones examples. The QAOA and quantum-classifier examples are rewritten in plain JAX; QAOA minimised the cut.
+  - Statistical physics and data: the structure-factor normalisation and grid, the correlation bootstrap, the DLS fit start value, the chimera detector, and per-chunk data cleaning.
+  - Julia: `@distributed` loops that returned before the work was done, shadow prices, SymbolicRegression output, Zarr/YAXArrays calls, and layers without parameters in gradient code.
 
 ### agent-standards
 - The Claude settings adapter allows `git push`, `git rebase`, `git reset` and `gh release` without a prompt; force-pushes and remote branch deletion still ask or are denied. The project profiles are 1.0 to 1.9 kB shorter, with every rule kept.

@@ -125,7 +125,6 @@ def objective(trial: optuna.Trial) -> float:
 study = optuna.create_study(
     direction="maximize",
     sampler=optuna.samplers.TPESampler(seed=42),
-    pruner=optuna.pruners.MedianPruner(n_warmup_steps=5),
 )
 study.optimize(objective, n_trials=100)
 ```

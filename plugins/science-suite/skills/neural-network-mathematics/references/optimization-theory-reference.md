@@ -551,6 +551,8 @@ Decay (t > t_warmup):
 **Python Implementation:**
 
 ```python
+import math
+
 import torch
 from torch.optim.lr_scheduler import LambdaLR
 

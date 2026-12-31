@@ -19,10 +19,10 @@ import numpyro.distributions as dist
 
 jax.config.update("jax_enable_x64", True)
 
-def model(data):
+def model(data=None, n=None):
     mu = numpyro.sample('mu', dist.Normal(0, 10))
     sigma = numpyro.sample('sigma', dist.HalfNormal(5))
-    with numpyro.plate('data', len(data)):
+    with numpyro.plate('data', n if data is None else len(data)):  # n: number of points to predict
         numpyro.sample('obs', dist.Normal(mu, sigma), obs=data)
 
 # Get execution trace
@@ -53,7 +53,7 @@ substituted = handlers.substitute(model, {'mu': posterior_mu, 'sigma': posterior
 
 # Useful for posterior predictive checks
 with handlers.seed(rng_seed=42):
-    pred_trace = handlers.trace(substituted).get_trace(None)
+    pred_trace = handlers.trace(substituted).get_trace(None, n=len(data))
 ```
 
 #### handlers.block: Hide Sites
@@ -78,15 +78,17 @@ def subsampled_model(data, subsample_size):
     mu = numpyro.sample('mu', dist.Normal(0, 10))
     sigma = numpyro.sample('sigma', dist.HalfNormal(5))
 
-    # Subsample data
-    idx = numpyro.sample('idx', dist.Categorical(jnp.ones(len(data)) / len(data)),
-                          sample_shape=(subsample_size,))
+    # A subsampled plate draws the indices and applies the scale len(data) / subsample_size itself.
+    # Fit with SVI: NUTS needs the full data.
+    with numpyro.plate('data', len(data), subsample_size=subsample_size) as idx:
+        numpyro.sample('obs', dist.Normal(mu, sigma), obs=data[idx])
 
-    # Scale likelihood to account for subsampling
-    scale = len(data) / subsample_size
-    with handlers.scale(scale=scale):
-        with numpyro.plate('data', subsample_size):
-            numpyro.sample('obs', dist.Normal(mu, sigma), obs=data[idx])
+# Other weights: scale the likelihood by hand, e.g. for a tempered posterior
+def tempered_model(data, temperature):
+    mu = numpyro.sample('mu', dist.Normal(0, 10))
+    with handlers.scale(scale=1 / temperature):
+        with numpyro.plate('data', len(data)):
+            numpyro.sample('obs', dist.Normal(mu, 1), obs=data)
 ```
 
 ### NumPyro Model Patterns
@@ -95,7 +97,7 @@ def subsampled_model(data, subsample_size):
 
 ```python
 def hierarchical_model(group_idx, observations):
-    n_groups = len(jnp.unique(group_idx))
+    n_groups = int(group_idx.max()) + 1  # labels 0..n-1; JAX clamps an index that is out of range
 
     # Hyperpriors
     mu_0 = numpyro.sample('mu_0', dist.Normal(0, 10))
@@ -178,20 +180,22 @@ def run_nuts(log_prob_fn, initial_position, num_warmup, num_samples, rng_key):
 
 ```python
 def mixed_kernel(log_prob_fn, hmc_params, gibbs_update_fn):
-    """Mix HMC with custom Gibbs steps."""
-    hmc_kernel = blackjax.hmc(log_prob_fn, **hmc_params).step
+    """Mix HMC on the continuous parameters with a Gibbs step on the others (e.g. discrete ones).
+
+    log_prob_fn(continuous, other): joint log-density.
+    gibbs_update_fn(key, continuous): draws `other` from its exact conditional.
+    """
 
     def combined_step(state, key):
+        continuous, other = state
         key1, key2 = jax.random.split(key)
 
-        # HMC step for continuous parameters
-        state, hmc_info = hmc_kernel(key1, state)
+        # HMC on the conditional density. `other` changed in the last step, so the stored gradient is stale: init again
+        hmc = blackjax.hmc(lambda q: log_prob_fn(q, other), **hmc_params)
+        hmc_state, hmc_info = hmc.step(key1, hmc.init(continuous))
 
-        # Custom Gibbs step for discrete/special parameters
-        new_position = gibbs_update_fn(key2, state.position)
-        state = state._replace(position=new_position)
-
-        return state, hmc_info
+        other = gibbs_update_fn(key2, hmc_state.position)
+        return (hmc_state.position, other), hmc_info
 
     return combined_step
 ```
@@ -204,11 +208,12 @@ def parallel_chains(log_prob_fn, initial_positions, num_samples, rng_keys):
 
     @jax.pmap
     def run_single_chain(init_pos, rng_key):
+        warmup_key, sample_key = jax.random.split(rng_key)
         warmup = blackjax.window_adaptation(blackjax.nuts, log_prob_fn)
-        (state, params), _ = warmup.run(rng_key, init_pos, num_steps=500)
+        (state, params), _ = warmup.run(warmup_key, init_pos, num_steps=500)
 
         kernel = blackjax.nuts(log_prob_fn, **params).step
-        keys = jax.random.split(rng_key, num_samples)
+        keys = jax.random.split(sample_key, num_samples)
 
         def step(state, key):
             state, info = kernel(key, state)
@@ -240,22 +245,22 @@ def diagnose_samples(samples, infos):
     """Comprehensive MCMC diagnostics."""
     from blackjax.diagnostics import effective_sample_size, potential_scale_reduction
 
-    # Reshape for diagnostics: (n_chains, n_samples, n_dims)
-    n_chains = 4
-    samples_reshaped = samples.reshape(n_chains, -1, samples.shape[-1])
+    # One chain cut into pieces cannot show that separate chains disagree
+    if samples.ndim != 3 or samples.shape[0] < 2:
+        raise ValueError("need real chains: (n_chains, n_samples, n_dims)")
 
     # Effective sample size
-    ess = effective_sample_size(samples_reshaped)
+    ess = effective_sample_size(samples)
     print(f"ESS: {ess}")
 
     # R-hat (potential scale reduction)
-    rhat = potential_scale_reduction(samples_reshaped)
+    rhat = potential_scale_reduction(samples)
     print(f"R-hat: {rhat}")
 
     # Divergences (from NUTS info)
     if hasattr(infos, 'is_divergent'):
         n_divergent = jnp.sum(infos.is_divergent)
-        print(f"Divergences: {n_divergent} / {len(infos.is_divergent)}")
+        print(f"Divergences: {n_divergent} / {infos.is_divergent.size}")
 
     # Acceptance rate
     if hasattr(infos, 'acceptance_rate'):
@@ -268,27 +273,27 @@ def diagnose_samples(samples, infos):
 
 ```python
 import jax
-from numpyro.infer.util import log_density
-from numpyro import handlers
+from numpyro.infer.util import initialize_model
 
 jax.config.update("jax_enable_x64", True)
 
-def numpyro_to_blackjax(model, data):
-    """Convert NumPyro model to Blackjax-compatible log_prob."""
+def numpyro_to_blackjax(model, data, rng_key):
+    """Convert NumPyro model to Blackjax-compatible log_prob.
 
-    def log_prob_fn(params):
-        # Compute log-density given parameters
-        log_p, _ = log_density(model, (data,), {}, params)
-        return log_p
-
-    return log_prob_fn
+    HMC needs unconstrained parameters: a step to sigma < 0 has no density. Returns the log-density there
+    (Jacobian included), a start value, and the map from one sample back to the model's parameters.
+    """
+    info = initialize_model(rng_key, model, model_args=(data,))
+    return lambda z: -info.potential_fn(z), info.param_info.z, info.postprocess_fn
 
 # Usage
 model_fn = lambda data: my_numpyro_model(data)
-log_prob = numpyro_to_blackjax(model_fn, observed_data)
+init_key, run_key = jax.random.split(rng_key)
+log_prob, initial_params, constrain = numpyro_to_blackjax(model_fn, observed_data, init_key)
 
 # Now use with Blackjax
-samples, _ = run_nuts(log_prob, initial_params, 500, 1000, rng_key)
+samples, _, _ = run_nuts(log_prob, initial_params, 500, 1000, run_key)
+samples = jax.vmap(constrain)(samples)
 ```
 
 ### Use Blackjax Samples in NumPyro
@@ -299,7 +304,7 @@ from numpyro.infer import Predictive
 
 jax.config.update("jax_enable_x64", True)
 
-def posterior_predictive_from_blackjax(model, blackjax_samples, data, rng_key):
+def posterior_predictive_from_blackjax(model, blackjax_samples, n_obs, rng_key):
     """Generate predictive samples using Blackjax posterior."""
     # Convert samples dict to format expected by Predictive
     posterior_samples = {
@@ -308,7 +313,7 @@ def posterior_predictive_from_blackjax(model, blackjax_samples, data, rng_key):
     }
 
     predictive = Predictive(model, posterior_samples)
-    return predictive(rng_key, data)
+    return predictive(rng_key, None, n=n_obs)  # passing the data would return the data itself
 ```
 
 ## Choosing Between NumPyro and Blackjax

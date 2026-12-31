@@ -69,7 +69,7 @@ def stable_norm(x, eps=1e-8):
 
 # Problem: where() with NaN in unused branch still propagates
 def unstable_safe_div(x, y):
-    # NaN gradient even when y != 0
+    # NaN gradient where y == 0, although the output there is 0.0
     return jnp.where(y != 0, x / y, 0.0)
 
 # Solution: modify both branches to be valid
@@ -283,31 +283,30 @@ d_trajectory_d_theta0 = jax.jacobian(simulate_pendulum)(0.5, 0.0, 0.01, 100)
 ### Implicit Differentiation
 
 ```python
+from functools import partial
+
 import jax
+import jax.numpy as jnp
 from jax import custom_vjp
 
 jax.config.update("jax_enable_x64", True)
 
-@custom_vjp
-def fixed_point_solve(f, x0, num_iters=100):
-    """Solve x = f(x) via iteration."""
-    def body(i, x):
-        return f(x)
-    return jax.lax.fori_loop(0, num_iters, body, x0)
+@partial(custom_vjp, nondiff_argnums=(0, 3))
+def fixed_point_solve(f, a, x0, num_iters=100):
+    """Solve x = f(a, x) via iteration (f must be a contraction in x)."""
+    return jax.lax.fori_loop(0, num_iters, lambda i, x: f(a, x), x0)
 
-def fixed_point_solve_fwd(f, x0, num_iters):
-    x_star = fixed_point_solve(f, x0, num_iters)
-    return x_star, (f, x_star)
+def fixed_point_solve_fwd(f, a, x0, num_iters):
+    x_star = fixed_point_solve(f, a, x0, num_iters)
+    return x_star, (a, x_star)
 
-def fixed_point_solve_bwd(res, g):
-    f, x_star = res
-    # Implicit differentiation: solve (I - df/dx)^T v = g
-    def vjp_residual(v):
-        _, vjp_f = jax.vjp(f, x_star)
-        return v - vjp_f(v)[0]
-
-    v = fixed_point_solve(vjp_residual, g, num_iters=100)
-    return (None, v, None)  # Gradients for (f, x0, num_iters)
+def fixed_point_solve_bwd(f, num_iters, res, g):
+    a, x_star = res
+    # Implicit differentiation: solve (I - df/dx)^T v = g by iterating v = g + (df/dx)^T v
+    _, vjp_x = jax.vjp(lambda x: f(a, x), x_star)
+    v = jax.lax.fori_loop(0, num_iters, lambda i, v: g + vjp_x(v)[0], g)
+    _, vjp_a = jax.vjp(lambda a: f(a, x_star), a)
+    return vjp_a(v)[0], jax.tree.map(jnp.zeros_like, x_star)  # x* does not depend on x0
 
 fixed_point_solve.defvjp(fixed_point_solve_fwd, fixed_point_solve_bwd)
 ```

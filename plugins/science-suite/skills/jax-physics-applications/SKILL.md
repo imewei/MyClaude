@@ -33,6 +33,8 @@ For complex physics simulations, differentiable modeling, and multi-physics coup
 
 ## Molecular Dynamics (JAX-MD)
 
+The released `jax-md` 0.2.29 needs `jax<0.11`; [jax_md_advanced](references/jax_md_advanced.md) has the install line for JAX 0.12.1.
+
 ```python
 import jax
 import jax.numpy as jnp
@@ -179,7 +181,7 @@ H = h2_matrix  # (16, 16) Hermitian H2 qubit Hamiltonian, user-supplied (e.g. bu
 def compute_energy(params):  # Cirq is not JAX-traceable: no jax.jit / jax.grad on this function
     qubits = cirq.LineQubit.range(4)
     circuit = create_vqe_circuit(qubits, np.asarray(params))
-    state = cirq.Simulator().simulate(circuit).final_state_vector
+    state = cirq.Simulator(dtype=np.complex128).simulate(circuit).final_state_vector
     return float(np.real(np.vdot(state, H @ state)))  # <psi|H|psi>
 
 def parameter_shift_grad(params):  # exact for ry gates (each parameter used once)

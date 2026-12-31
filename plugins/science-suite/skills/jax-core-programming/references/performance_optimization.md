@@ -115,12 +115,12 @@ def memory_heavy_model(x):
     x = large_layer3(x)  # Stored for backward
     return x
 
-# With remat: 2-5x less memory, ~30% slower
-@remat
+# With remat: less memory, more compute. Wrap each layer: remat around the whole model saves nothing,
+# because the backward pass then recomputes and stores every layer at once.
 def memory_efficient_model(x):
-    x = large_layer1(x)  # Recomputed in backward
-    x = large_layer2(x)  # Recomputed in backward
-    x = large_layer3(x)  # Recomputed in backward
+    x = remat(large_layer1)(x)  # Recomputed in backward
+    x = remat(large_layer2)(x)  # Recomputed in backward
+    x = remat(large_layer3)(x)  # Recomputed in backward
     return x
 
 # Selective remat (recompute every N layers)
@@ -203,13 +203,13 @@ def train_step(params, batch):
     # Downcast for forward/backward
     def loss_fn(params):
         params_bf16 = jax.tree.map(lambda x: x.astype(jnp.bfloat16), params)
-        logits = model(params_bf16, batch['x'])
+        logits = model(params_bf16, batch['x'].astype(jnp.bfloat16))  # a wider input would promote the whole pass
         return loss(logits, batch['y'])
 
     # Gradients computed in bf16, then upcast
-    loss, grads = jax.value_and_grad(loss_fn)(params)
+    loss_value, grads = jax.value_and_grad(loss_fn)(params)
     grads = jax.tree.map(lambda x: x.astype(jnp.float32), grads)
-    return loss, grads
+    return loss_value, grads
 ```
 
 ---
@@ -395,13 +395,13 @@ def optimized_train_step(params, opt_state, batch):
         params_bf16 = jax.tree.map(lambda x: x.astype(jnp.bfloat16), params)
 
         # Vectorized batch processing
-        logits = jax.vmap(model, in_axes=(None, 0))(params_bf16, batch['x'])
+        logits = jax.vmap(model, in_axes=(None, 0))(params_bf16, batch['x'].astype(jnp.bfloat16))
 
         # Loss computation
         return jnp.mean((logits - batch['y']) ** 2)
 
-    # Gradient computation with remat
-    loss, grads = jax.value_and_grad(remat(loss_fn))(params)
+    # Put remat on the layers inside `model`: around loss_fn it saves no memory
+    loss, grads = jax.value_and_grad(loss_fn)(params)
 
     # Upcast gradients to fp32
     grads = jax.tree.map(lambda x: x.astype(jnp.float32), grads)

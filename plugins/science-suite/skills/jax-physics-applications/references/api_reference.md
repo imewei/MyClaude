@@ -8,7 +8,7 @@ Quick reference for key functions and modules in JAX-MD, JAX-CFD, and quantum co
 ```python
 import jax
 import jax.numpy as jnp
-from jax_md import space, energy, simulate, quantity, partition  # jax-md 0.2.29 needs jax<0.11
+from jax_md import space, energy, simulate, quantity, partition  # jax-md 0.2.29 needs jax<0.11; newer JAX: see jax_md_advanced.md
 
 jax.config.update("jax_enable_x64", True)
 ```
@@ -393,6 +393,7 @@ solver = diffrax.EulerHeun()       # Euler-Heun for SDEs
 
 ```python
 import cirq
+import numpy as np
 
 # Create qubits
 qubits = cirq.LineQubit.range(4)
@@ -405,7 +406,7 @@ circuit.append(cirq.ry(0.5)(qubits[2]))             # Ry rotation
 circuit.append(cirq.rz(0.3)(qubits[3]))             # Rz rotation
 
 # Simulate
-simulator = cirq.Simulator()
+simulator = cirq.Simulator(dtype=np.complex128)  # the default is complex64
 result = simulator.simulate(circuit)
 state_vector = result.final_state_vector
 ```

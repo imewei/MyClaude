@@ -303,13 +303,13 @@ J = jacobian(jnp.array([2.0, 3.0]))
 ```python
 @jax.custom_vjp
 def stable_log1p(x):
-    return jnp.log(1.0 + x)
+    return jnp.log1p(x)  # log(1 + x) loses all digits for small x
 
 def stable_log1p_fwd(x):
     return stable_log1p(x), x
 
 def stable_log1p_bwd(x, g):
-    # Custom gradient for numerical stability
+    # The exact derivative, written by hand to show the pattern
     return (g / (1.0 + x),)
 
 stable_log1p.defvjp(stable_log1p_fwd, stable_log1p_bwd)
@@ -418,22 +418,22 @@ result = sharded_computation(x_sharded, w_sharded)
 # Efficient: jit(vmap(fn))
 fast_batched = jax.jit(jax.vmap(fn))  # Compile vectorized code
 
-# Less efficient: vmap(jit(fn))
-slow_batched = jax.vmap(jax.jit(fn))  # Compile each example separately
+# Also compiles once, not once per example, but only `fn` itself is inside the jit
+also_batched = jax.vmap(jax.jit(fn))
 ```
 
 ### Avoid Recompilation
 
 ```python
-# BAD: Dynamic shapes cause recompilation
-@jax.jit
-def bad_fn(x):
-    return jnp.concatenate([x, jnp.zeros(x.shape[0])])  # Shape depends on x
+# jit compiles again for each new input shape: pad to a fixed length before the call
+def pad_to(x, length):
+    return jnp.pad(x, (0, length - x.shape[0])), jnp.arange(length) < x.shape[0]
 
-# GOOD: Static shapes
 @jax.jit
-def good_fn(x):
-    return jnp.concatenate([x, jnp.zeros(128)])  # Fixed shape
+def masked_mean(x, mask):
+    return jnp.sum(jnp.where(mask, x, 0.0)) / jnp.sum(mask)
+
+masked_mean(*pad_to(x, 128))  # one compilation for every length up to 128
 ```
 
 ### Memory Efficiency
@@ -445,13 +445,10 @@ from jax import checkpoint as remat
 
 jax.config.update("jax_enable_x64", True)
 
-@remat
 def memory_heavy_fn(x):
-    x = large_layer1(x)
-    x = large_layer2(x)
+    x = remat(large_layer1)(x)  # wrap each layer: remat around the whole function saves nothing
+    x = remat(large_layer2)(x)
     return x
-
-# Reduces memory by 2-5x at cost of ~30% compute
 ```
 
 ---

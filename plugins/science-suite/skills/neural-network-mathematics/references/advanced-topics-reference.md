@@ -70,7 +70,7 @@ torch.set_default_dtype(torch.float64)
 
 def fisher_information_matrix(model, dataloader, num_samples=1000):
     """
-    Compute empirical Fisher Information Matrix.
+    Monte Carlo Fisher Information Matrix (labels sampled from the model; the empirical Fisher uses the data labels).
 
     Args:
         model: Neural network
@@ -96,7 +96,7 @@ def fisher_information_matrix(model, dataloader, num_samples=1000):
         log_probs = torch.log_softmax(logits, dim=-1)
 
         # Sample from predicted distribution
-        sampled_y = torch.multinomial(torch.exp(log_probs), 1).squeeze()
+        sampled_y = torch.multinomial(torch.exp(log_probs), 1).squeeze(-1)
 
         # Compute gradient of log p(y|x, θ)
         model.zero_grad()
@@ -214,8 +214,10 @@ def analyze_critical_point(model, loss_fn, X, y):
         point_type = "Local minimum"
     elif negative == n_params:
         point_type = "Local maximum"
-    else:
+    elif positive and negative:
         point_type = f"Saddle point ({negative} negative, {positive} positive)"
+    else:
+        point_type = f"Degenerate ({zero} near-zero eigenvalues): the second-order test is inconclusive"
 
     return {
         'type': point_type,
@@ -546,14 +548,14 @@ class NeuralSDE(nn.Module):
 
         # Drift network
         self.drift_net = nn.Sequential(
-            nn.Linear(input_dim, hidden_dim),
+            nn.Linear(input_dim + 1, hidden_dim),  # + 1: the time t
             nn.Tanh(),
             nn.Linear(hidden_dim, input_dim)
         )
 
         # Diffusion network
         self.diffusion_net = nn.Sequential(
-            nn.Linear(input_dim, hidden_dim),
+            nn.Linear(input_dim + 1, hidden_dim),
             nn.Tanh(),
             nn.Linear(hidden_dim, input_dim)
         )
@@ -565,11 +567,13 @@ class NeuralSDE(nn.Module):
         dX = μ(X,t)dt + σ(X,t)dW
         X(t+dt) ≈ X(t) + μ(X,t)dt + σ(X,t)√dt·ε, ε ~ N(0,1)
         """
+        xt = torch.cat([x, torch.full_like(x[..., :1], float(t))], dim=-1)
+
         # Drift term
-        drift = self.drift_net(x)
+        drift = self.drift_net(xt)
 
         # Diffusion term
-        diffusion = self.diffusion_net(x)
+        diffusion = self.diffusion_net(xt)
         noise = torch.randn_like(x)
 
         # Euler-Maruyama step

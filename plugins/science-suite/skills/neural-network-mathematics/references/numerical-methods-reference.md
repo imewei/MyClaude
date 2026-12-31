@@ -327,11 +327,11 @@ def stable_sigmoid(x: torch.Tensor) -> torch.Tensor:
     For x ≥ 0: σ(x) = 1 / (1 + exp(-x))
     For x < 0: σ(x) = exp(x) / (1 + exp(x))
     """
-    return torch.where(
-        x >= 0,
-        1 / (1 + torch.exp(-x)),
-        torch.exp(x) / (1 + torch.exp(x))
-    )
+    # torch.where differentiates both branches, so give the unused one a 0: an overflow there would spoil the gradient
+    pos = x >= 0
+    zero = torch.zeros_like(x)
+    exp_neg = torch.exp(torch.where(pos, zero, x))
+    return torch.where(pos, 1 / (1 + torch.exp(-torch.where(pos, x, zero))), exp_neg / (1 + exp_neg))
 
 
 # PyTorch built-in (use this!)
@@ -392,8 +392,8 @@ def qr_decomposition(A: torch.Tensor) -> tuple:
         A: Matrix (m x n)
 
     Returns:
-        Q: Orthogonal matrix (m x m)
-        R: Upper triangular matrix (m x n)
+        Q: Orthonormal columns (m x min(m, n))
+        R: Upper triangular matrix (min(m, n) x n)
     """
     Q, R = torch.linalg.qr(A)
     return Q, R
@@ -499,6 +499,8 @@ def conjugate_gradient(A: torch.Tensor,
     r = b - A @ x  # Residual
     p = r.clone()  # Search direction
     rsold = r @ r
+    if torch.sqrt(rsold) < tol:
+        return x  # already solved: the first step would divide 0 by 0
 
     for i in range(max_iter):
         Ap = A @ p
@@ -587,11 +589,10 @@ def magnitude_pruning(tensor: torch.Tensor,
     Returns:
         Pruned tensor
     """
-    if sparsity == 0:
-        return tensor
-
     # Compute threshold
     k = int(sparsity * tensor.numel())
+    if k == 0:  # nothing to prune
+        return tensor
     threshold = torch.topk(torch.abs(tensor).flatten(), k,
                           largest=False)[0][-1]
 

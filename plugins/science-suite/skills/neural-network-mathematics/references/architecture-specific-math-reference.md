@@ -209,24 +209,15 @@ def fft_conv2d(input: torch.Tensor, kernel: torch.Tensor) -> torch.Tensor:
     Returns:
         Convolved output
     """
-    # Pad kernel to input size
     H, W = input.shape
     K = kernel.shape[0]
+    s = (H + K - 1, W + K - 1)  # zero-pad both: otherwise the result wraps around the edges
 
-    kernel_padded = torch.zeros(H, W)
-    kernel_padded[:K, :K] = kernel
+    # Multiply in the frequency domain; the flip turns convolution into the cross-correlation of conv2d
+    output_fft = torch.fft.rfft2(input, s=s) * torch.fft.rfft2(torch.flip(kernel, (0, 1)), s=s)
 
-    # FFT
-    input_fft = torch.fft.fft2(input)
-    kernel_fft = torch.fft.fft2(kernel_padded)
-
-    # Multiply in frequency domain
-    output_fft = input_fft * kernel_fft
-
-    # Inverse FFT
-    output = torch.fft.ifft2(output_fft).real
-
-    return output
+    # Inverse FFT, cropped to the region without padding
+    return torch.fft.irfft2(output_fft, s=s)[K-1:H, K-1:W]
 ```
 
 ### Pooling Operations

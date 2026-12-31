@@ -50,12 +50,12 @@ def default_params():
 # 1. Property / invariant test
 @given(st.integers(min_value=10, max_value=1000))
 def test_mass_conservation(n_particles):
-    key = jax.random.PRNGKey(0)
-    state = initial_state(n_particles, key)
+    init_key, scan_key = jax.random.split(jax.random.PRNGKey(0))
+    state = initial_state(n_particles, init_key)
     params = default_params_dict()
-    evolved = integrate(state, jax.random.split(key, 100), params, 100)
+    evolved = integrate(state, jax.random.split(scan_key, 100), params, 100)
     total_mass_initial = jnp.sum(state.mass)
-    total_mass_final = jnp.sum(evolved[-1].mass)
+    total_mass_final = jnp.sum(evolved.mass[-1])  # scan stacks time on axis 0 of each field
     assert jnp.allclose(total_mass_initial, total_mass_final, rtol=1e-10)
 
 

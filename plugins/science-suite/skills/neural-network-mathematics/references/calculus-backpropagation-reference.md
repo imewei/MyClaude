@@ -348,13 +348,12 @@ class LinearLayer:
         Returns:
             grad_input: ∂L/∂x (gradient to pass to previous layer)
         """
-        batch_size = self.x.shape[1]
-
         # Gradient w.r.t weights: ∂L/∂W = (∂L/∂z) @ xᵀ
-        self.grad_W = grad_output @ self.x.T / batch_size
+        # (the loss gradient already holds the 1/batch_size: dividing here again would shrink every gradient)
+        self.grad_W = grad_output @ self.x.T
 
-        # Gradient w.r.t bias: ∂L/∂b = mean(∂L/∂z) over batch
-        self.grad_b = np.mean(grad_output, axis=1, keepdims=True)
+        # Gradient w.r.t bias: ∂L/∂b = sum(∂L/∂z) over batch
+        self.grad_b = np.sum(grad_output, axis=1, keepdims=True)
 
         # Gradient w.r.t input: ∂L/∂x = Wᵀ @ (∂L/∂z)
         grad_input = self.W.T @ grad_output
@@ -383,9 +382,9 @@ class ReLU:
 
 class MSELoss:
     def forward(self, predictions, targets):
-        """Forward pass: L = 1/2 ||pred - target||²"""
+        """Forward pass: L = 1/2 ||pred - target||², averaged over the batch (columns)"""
         self.diff = predictions - targets
-        return 0.5 * np.mean(self.diff ** 2)
+        return 0.5 * np.sum(self.diff ** 2) / self.diff.shape[1]
 
     def backward(self):
         """
@@ -549,7 +548,7 @@ def conv2d_backward(grad_output, input, kernel):
     grad_input = F.conv_transpose2d(grad_output, kernel)
 
     # Gradient w.r.t kernel: convolve input with grad_output
-    grad_kernel = F.conv2d(input.transpose(0, 1), grad_output.transpose(0, 1))
+    grad_kernel = F.conv2d(input.transpose(0, 1), grad_output.transpose(0, 1)).transpose(0, 1)  # (C_out, C_in, kh, kw)
 
     return grad_input, grad_kernel
 ```
@@ -607,7 +606,7 @@ def batchnorm_backward(grad_output, x, mean, var, gamma, eps=1e-5):
 ```python
 def dropout_forward(x, dropout_rate=0.5, training=True):
     if not training:
-        return x
+        return x, None  # no dropout: pass the gradient through and skip dropout_backward
 
     # Binary mask
     mask = np.random.binomial(1, 1 - dropout_rate, size=x.shape)
@@ -636,10 +635,10 @@ def attention_forward(Q, K, V):
     V: values (batch, seq_len_v, d_v)
     """
     # Scores
-    scores = Q @ K.transpose(-2, -1) / np.sqrt(K.shape[-1])
+    scores = Q @ np.swapaxes(K, -2, -1) / np.sqrt(K.shape[-1])
 
     # Attention weights
-    weights = softmax(scores, axis=-1)
+    weights = softmax(scores)  # over the last axis
 
     # Output
     output = weights @ V
@@ -658,10 +657,10 @@ def attention_backward(grad_output, Q, K, V, weights):
     d_k = K.shape[-1]
 
     # ∂L/∂V = weightsᵀ @ grad_output
-    grad_V = weights.transpose(-2, -1) @ grad_output
+    grad_V = np.swapaxes(weights, -2, -1) @ grad_output
 
     # ∂L/∂weights = grad_output @ Vᵀ
-    grad_weights = grad_output @ V.transpose(-2, -1)
+    grad_weights = grad_output @ np.swapaxes(V, -2, -1)
 
     # ∂L/∂scores (softmax backward)
     grad_scores = softmax_backward(grad_weights, weights)
@@ -670,7 +669,7 @@ def attention_backward(grad_output, Q, K, V, weights):
     grad_Q = grad_scores @ K / np.sqrt(d_k)
 
     # ∂L/∂K = grad_scoresᵀ @ Q / √d_k
-    grad_K = grad_scores.transpose(-2, -1) @ Q / np.sqrt(d_k)
+    grad_K = np.swapaxes(grad_scores, -2, -1) @ Q / np.sqrt(d_k)
 
     return grad_Q, grad_K, grad_V
 ```
@@ -766,7 +765,7 @@ def cross_entropy_unstable(logits, targets):
 
 # Good: log-softmax in one stable operation
 def cross_entropy_stable(logits, targets):
-    log_probs = logits - logsumexp(logits, axis=-1, keepdims=True)
+    log_probs = logits - logsumexp(logits, axis=-1)  # logsumexp above keeps the axis
     return -np.sum(targets * log_probs)
 ```
 

@@ -39,9 +39,9 @@ For theoretical derivations, Green's function analysis, and fluctuation-dissipat
 
 ```python
 def structure_factor(positions, box_size, k_max=10):
-    bins = int(box_size * k_max / (2*np.pi))
+    bins = int(np.ceil(box_size * k_max / np.pi))  # Nyquist: the grid resolves up to pi * bins / box_size
     rho, _ = np.histogramdd(positions, bins=bins, range=[(0,box_size)]*3)
-    return radial_average(np.abs(np.fft.fftn(rho))**2)
+    return radial_average(np.abs(np.fft.fftn(rho - rho.mean()))**2 / len(positions))
 
 def spectral_density(time_series, dt):
     C = np.correlate(time_series - time_series.mean(),

@@ -205,10 +205,10 @@ with numpyro.plate('groups', n_groups):
 count = numpyro.sample('obs', dist.Poisson(rate), obs=y)
 
 # Overdispersed counts
-count = numpyro.sample('obs', dist.NegativeBinomial(mean, conc), obs=y)
+count = numpyro.sample('obs', dist.NegativeBinomial2(mean, conc), obs=y)
 
 # Excess zeros
-count = numpyro.sample('obs', dist.ZeroInflatedPoisson(rate, gate), obs=y)
+count = numpyro.sample('obs', dist.ZeroInflatedPoisson(gate=gate, rate=rate), obs=y)
 ```
 
 ### Binary Data

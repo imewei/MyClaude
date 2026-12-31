@@ -4,57 +4,44 @@
 
 Solve combinatorial optimization problems:
 
+Cirq is not JAX-traceable, so a circuit that `jax.grad` differentiates is written as a statevector:
+
 ```python
-import cirq
 import jax
 import jax.numpy as jnp
+import optax
 
 jax.config.update("jax_enable_x64", True)
 
-def qaoa_circuit(params, graph, p_layers):
-    """QAOA for MaxCut problem"""
-    n_qubits = len(graph.nodes)
-    qubits = cirq.LineQubit.range(n_qubits)
+def apply_1q(gate, psi, q):
+    """Apply a 2x2 gate to qubit q of a state of shape (2,) * n_qubits."""
+    return jnp.moveaxis(jnp.tensordot(gate, psi, axes=(1, q)), 0, q)
 
-    circuit = cirq.Circuit()
+def expected_cut(params, edges, n_qubits):
+    """QAOA for MaxCut: <C> = sum over edges of (1 - <Z_i Z_j>) / 2."""
+    bits = jnp.indices((2,) * n_qubits)
+    cut = sum((bits[i] != bits[j]).astype(jnp.float64) for i, j in edges)
+    psi = jnp.full((2,) * n_qubits, 2 ** (-n_qubits / 2), dtype=jnp.complex128)  # superposition
 
-    # Initial superposition
-    circuit.append([cirq.H(q) for q in qubits])
+    for gamma, beta in params.reshape(-1, 2):  # p layers of cost + mixer Hamiltonians
+        psi = jnp.exp(-1j * gamma * cut) * psi
+        c, s = jnp.cos(beta), -1j * jnp.sin(beta)
+        for q in range(n_qubits):
+            psi = apply_1q(jnp.array([[c, s], [s, c]]), psi, q)  # rx(2 beta)
 
-    # p layers of cost + mixer Hamiltonians
-    for layer in range(p_layers):
-        # Cost Hamiltonian (graph edges)
-        gamma = params[2*layer]
-        for i, j in graph.edges:
-            circuit.append(cirq.ZZ(qubits[i], qubits[j])**(gamma / jnp.pi))
+    return jnp.sum(jnp.abs(psi) ** 2 * cut)
 
-        # Mixer Hamiltonian (X rotations)
-        beta = params[2*layer + 1]
-        circuit.append([cirq.rx(2*beta)(q) for q in qubits])
+# Example: ring of 4 nodes, labelled 0..n-1 (maximum cut 4)
+edges, n_qubits, p_layers = ((0, 1), (1, 2), (2, 3), (3, 0)), 4, 3
 
-    return circuit
-
-@jax.jit
-def qaoa_objective(params, graph):
-    """Expectation value of MaxCut cost"""
-    circuit = qaoa_circuit(params, graph, p_layers=3)
-    state = simulate_circuit(circuit)
-
-    # Compute <C> = Σ <ZᵢZⱼ> for edges (i,j)
-    cost = 0.0
-    for i, j in graph.edges:
-        expectation_ZiZj = measure_pauli_string(state, f'Z{i}Z{j}')
-        cost += 0.5 * (1 - expectation_ZiZj)
-
-    return cost
-
-# Optimize with JAX
-params = jax.random.uniform(key, (2*p_layers,)) * 2*jnp.pi
+# Adam minimizes, so negate: MaxCut maximizes the cut
+loss_and_grad = jax.jit(jax.value_and_grad(lambda p: -expected_cut(p, edges, n_qubits)))
+params = jax.random.uniform(jax.random.PRNGKey(0), (2 * p_layers,)) * 2 * jnp.pi
 optimizer = optax.adam(0.01)
 opt_state = optimizer.init(params)
 
 for step in range(1000):
-    cost, grads = jax.value_and_grad(qaoa_objective)(params, graph)
+    loss, grads = loss_and_grad(params)
     updates, opt_state = optimizer.update(grads, opt_state)
     params = optax.apply_updates(params, updates)
 ```
@@ -64,6 +51,14 @@ for step in range(1000):
 Variational quantum classifier:
 
 ```python
+from flax import nnx
+
+def ry(a):
+    return jnp.array([[jnp.cos(a / 2), -jnp.sin(a / 2)], [jnp.sin(a / 2), jnp.cos(a / 2)]])
+
+def rz(a):
+    return jnp.diag(jnp.array([jnp.exp(-0.5j * a), jnp.exp(0.5j * a)]))
+
 class QuantumClassifier(nnx.Module):
     def __init__(self, n_qubits=4, n_layers=3, *, rngs: nnx.Rngs):
         self.n_qubits = n_qubits
@@ -75,30 +70,27 @@ class QuantumClassifier(nnx.Module):
 
     def __call__(self, x):
         """x: classical input features"""
-        qubits = cirq.LineQubit.range(self.n_qubits)
-        circuit = cirq.Circuit()
+        n = self.n_qubits
+        bits = jnp.indices((2,) * n)
+        psi = jnp.zeros((2,) * n, dtype=jnp.complex128).at[(0,) * n].set(1.0)
 
         # Feature encoding (angle encoding)
-        for i, qubit in enumerate(qubits):
-            circuit.append(cirq.ry(x[i % len(x)])(qubit))
+        for q in range(n):
+            psi = apply_1q(ry(x[q % len(x)]), psi, q)
 
         # Variational layers
         for layer in range(self.n_layers):
             # Rotation layer
-            for i, qubit in enumerate(qubits):
-                circuit.append(cirq.ry(self.theta[layer, i])(qubit))
-                circuit.append(cirq.rz(self.phi[layer, i])(qubit))
+            for q in range(n):
+                psi = apply_1q(rz(self.phi[layer, q]) @ ry(self.theta[layer, q]), psi, q)
 
-            # Entangling layer
-            for i in range(self.n_qubits - 1):
-                circuit.append(cirq.CNOT(qubits[i], qubits[i+1]))
+            # Entangling layer: CNOT(q, q + 1)
+            for q in range(n - 1):
+                psi = jnp.where(bits[q] == 1, jnp.flip(psi, axis=q + 1), psi)
 
-        # Measure in Z basis
-        state = simulate(circuit)
-        measurement = jnp.array([measure_Z(state, qubit) for qubit in qubits])
-
-        # Classical post-processing
-        return jnp.tanh(jnp.sum(measurement))
+        # Sum of the <Z_q>, then classical post-processing
+        z_total = jnp.sum(jnp.abs(psi) ** 2 * jnp.sum(1 - 2 * bits, axis=0))
+        return jnp.tanh(z_total)
 
 # Training
 model = QuantumClassifier(rngs=nnx.Rngs(0))
@@ -132,7 +124,7 @@ def zero_noise_extrapolation(circuit, noise_factors=[1.0, 1.5, 2.0]):
         expectations.append(result)
 
     # Polynomial extrapolation to zero
-    poly = jnp.polyfit(noise_factors, expectations, deg=2)
+    poly = jnp.polyfit(jnp.asarray(noise_factors), jnp.asarray(expectations), deg=2)
     zero_noise_value = jnp.polyval(poly, 0.0)
 
     return zero_noise_value

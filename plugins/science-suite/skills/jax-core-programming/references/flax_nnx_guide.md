@@ -436,7 +436,7 @@ def train_step(model, optimizer, batch):
 
         # L2 regularization
         l2_loss = 0.01 * sum(
-            jnp.sum(p ** 2) for p in jax.tree.leaves(nnx.state(model))
+            jnp.sum(p ** 2) for p in jax.tree.leaves(nnx.state(model, nnx.Param))
         )
         return loss + l2_loss, {'ce_loss': loss, 'l2_loss': l2_loss}
 
@@ -467,9 +467,11 @@ def forward(model, x):
 ### Vectorization (vmap)
 
 ```python
-# Per-example gradients
+# Per-example gradients: map over x and y, share the model
+import functools
+
 @nnx.jit
-@jax.vmap
+@functools.partial(nnx.vmap, in_axes=(None, 0, 0))
 def per_example_grad(model, x, y):
     def loss_fn(model):
         pred = model(x)

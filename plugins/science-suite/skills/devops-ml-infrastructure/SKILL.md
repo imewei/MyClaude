@@ -31,7 +31,8 @@ Caution: `Model.upload` and the `deploy` calls below create cloud resources (end
 ### AWS SageMaker
 ```python
 from sagemaker.pytorch import PyTorchModel  # needs sagemaker<3; 3.x removed this module
-model = PyTorchModel(model_data="s3://bucket/model.tar.gz", role=role)
+model = PyTorchModel(model_data="s3://bucket/model.tar.gz", role=role, entry_point="inference.py",
+                     framework_version="2.3.0", py_version="py311")  # a pair listed by your SDK version
 predictor = model.deploy(instance_count=2, instance_type="ml.m5.xlarge")  # billable
 ```
 

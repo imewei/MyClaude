@@ -264,6 +264,13 @@ class TestPostToolUse:
             "Loss is NaN.",
             "train_loss nan  val_loss 0.3",
             "(nan+nanj)",
+            "Loss is nan, stopping training",
+            "step 4: the loss is nan, aborting",
+            "Training loss is NaN (step 4)",
+            "result nan",
+            "[1.0, nan, 2.0]",
+            "(nan, 0.3)",
+            "[0.1, 0.2, nan]",
         ],
     )
     def test_warns_per_token(self, stdout):
@@ -289,6 +296,14 @@ class TestPostToolUse:
             "cat files | xargs -n1 grep nan",
             "time rg nan",
             "  grep nan",
+            "The distance is 0 and its gradient is NaN, even when jnp.where drops it.",
+            "If the loss is NaN, lower the step size",
+            "Check for NaN/Inf",
+            "- Validation at boundaries (shape, dtype, NaN, units)",
+            "Debug numerical code (NaN, tracing)",
+            "edge values, no inf/nan",
+            "- Parameters become NaN",
+            "propagate through the ODE solver without NaN",
         ],
     )
     def test_no_warning_on_unrelated_text(self, stdout):

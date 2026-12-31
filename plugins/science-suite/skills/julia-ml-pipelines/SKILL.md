@@ -231,7 +231,8 @@ for params in all_params
 end
 
 # Load or produce (caching)
-data, file = produce_or_load(params, datadir("sims")) do params
+# Use another folder than the loop above: the file names are equal, and an existing file is returned as is
+data, file = produce_or_load(params, datadir("cache")) do params
     result = expensive_computation(params)
     return Dict("result" => result, "params" => params)
 end
@@ -240,7 +241,7 @@ end
 ## DataFrames Integration
 
 ```julia
-using DrWatson, DataFrames
+using DrWatson, DataFrames, CSV
 
 # Collect all results into a DataFrame
 df = collect_results(datadir("sims"))

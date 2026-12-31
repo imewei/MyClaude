@@ -151,7 +151,7 @@ def solve_linear(A, b, sparse=False, symmetric=False):
 
 ```python
 from scipy.optimize import minimize
-optimize(f, x0, method='L-BFGS-B', jac=gradient, bounds=bounds)
+result = minimize(f, x0, method='L-BFGS-B', jac=gradient, bounds=bounds)
 ```
 
 ```julia

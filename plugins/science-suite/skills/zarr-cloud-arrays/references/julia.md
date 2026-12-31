@@ -33,7 +33,7 @@ using Zarr
 z = zcreate(Float64, 1000, 1000; path = "data.zarr", chunks = (100, 100),
             compressor = Zarr.BloscCompressor(cname = "zstd", clevel = 3, shuffle = true))
 z[1:100, 1:100] .= 1.0
-z2 = zopen("data.zarr")       # lazy; add "r" for read-only
+z2 = zopen("data.zarr")       # lazy and read-only; pass "w" to write
 z2[1:10, 1:10]
 ```
 
@@ -44,8 +44,7 @@ Use one index per dimension (`z[:, :]`). Chunk size is `prod(chunks) * sizeof(T)
 ## Cloud stores
 
 ```julia
-using Zarr
-Zarr.ZarrS3.register!()                       # enable s3:// URLs (needs the S3 dependency loaded)
+using Zarr, AWSS3                             # AWSS3 enables s3:// URLs
 g = zopen("s3://bucket/data.zarr")            # public or credentialed via the environment
 g = zopen("gs://cmip6/.../tas/gn/"; consolidated = true)   # one request for the hierarchy
 ```
@@ -57,9 +56,9 @@ Pass `consolidated = true` for stores that have consolidated metadata; it remove
 `ZarrDatasets.jl` plus `CommonDataModel.jl` give NetCDF-like access (variables, attributes, dimension names). `YAXArrays.jl` is the choice for combining many NetCDF files into one cube and saving it:
 
 ```julia
-using YAXArrays, Zarr
+using YAXArrays, NetCDF, Zarr                 # NetCDF reads the .nc file
 ds = open_dataset("file.nc")
-savecube(ds, "cube.zarr"; driver = :zarr)     # confirm the call against the YAXArrays version you install
+savedataset(ds; path = "cube.zarr", driver = :zarr)   # savecube takes a single cube
 ```
 
 Use this for large file collections; use the manual copy below when you need control over chunks, fill values, and attributes.

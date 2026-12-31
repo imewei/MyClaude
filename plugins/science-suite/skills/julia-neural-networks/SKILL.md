@@ -128,8 +128,8 @@ transformed = mapobs(x -> x ./ 255.0, X)
 using Lux, Statistics
 
 # Built-in losses
-loss_ce = CrossEntropyLoss()          # Classification
-loss_bce = BinaryCrossEntropyLoss()   # Binary classification
+loss_ce = CrossEntropyLoss(; logits=Val(true))         # Classification, raw model outputs
+loss_bce = BinaryCrossEntropyLoss(; logits=Val(true))  # Binary classification, raw model outputs
 loss_mse = MSELoss()                  # Regression
 loss_mae = MAELoss()                  # Robust regression
 

@@ -277,7 +277,7 @@ torch.nn.utils.clip_grad_value_(model.parameters(), clip_value=0.5)
 
 **Why it works:**
 - Prevents any single update from being too large
-- Preserves gradient direction
+- Clipping by norm preserves the gradient direction; clipping by value does not
 - Essential for RNNs
 
 #### 2. Lower Learning Rate
@@ -409,40 +409,38 @@ optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
 for m in model.modules():
     if isinstance(m, nn.Linear):
         nn.init.kaiming_normal_(m.weight, mode='fan_in', nonlinearity='relu')
-        nn.init.constant_(m.bias, 0)  # Zero bias, not negative!
+        if m.bias is not None:
+            nn.init.constant_(m.bias, 0)  # Zero bias, not negative!
 ```
 
 #### 4. Monitor During Training
 ```python
 def check_dead_neurons(model, data_loader):
+    """A dead unit outputs zero for every input. Units (channels) are on axis 1."""
+    was_training = model.training
     model.eval()
-    activations = defaultdict(list)
+    fired = {}  # per unit: positive at least once over all batches
 
-    # Register hooks
     def hook(name):
         def fn(module, input, output):
-            activations[name].append((output == 0).double().mean().item())
+            now = (output > 0).transpose(0, 1).flatten(1).any(dim=1)
+            fired[name] = fired[name] | now if name in fired else now
         return fn
 
-    hooks = []
-    for name, module in model.named_modules():
-        if isinstance(module, nn.ReLU):
-            hooks.append(module.register_forward_hook(hook(name)))
+    hooks = [m.register_forward_hook(hook(n)) for n, m in model.named_modules() if isinstance(m, nn.ReLU)]
+    try:
+        with torch.no_grad():
+            for inputs, _ in data_loader:
+                model(inputs)
+    finally:
+        for h in hooks:
+            h.remove()
+        model.train(was_training)
 
-    # Run data
-    with torch.no_grad():
-        for inputs, _ in data_loader:
-            model(inputs)
-
-    # Check results
-    for name, zeros in activations.items():
-        dead_pct = 100 * np.mean(zeros)
+    for name, alive in fired.items():
+        dead_pct = 100 * (~alive).double().mean().item()
         if dead_pct > 20:
             print(f"Warning: {name} has {dead_pct:.1f}% dead neurons")
-
-    # Cleanup
-    for h in hooks:
-        h.remove()
 ```
 
 ---
@@ -463,7 +461,8 @@ def initialize_model(model):
 
         elif isinstance(m, nn.Linear):
             nn.init.kaiming_normal_(m.weight, mode='fan_in', nonlinearity='relu')
-            nn.init.constant_(m.bias, 0)
+            if m.bias is not None:
+                nn.init.constant_(m.bias, 0)
 
         elif isinstance(m, nn.BatchNorm2d):
             nn.init.constant_(m.weight, 1)
@@ -486,9 +485,9 @@ def initialize_model(model):
 ```python
 # Add to training loop
 for epoch in range(num_epochs):
-    for batch in data_loader:
+    for inputs, target in data_loader:
         optimizer.zero_grad()
-        output = model(input)
+        output = model(inputs)
         loss = criterion(output, target)
         loss.backward()
 
@@ -499,8 +498,8 @@ for epoch in range(num_epochs):
                 total_norm += p.grad.norm().item() ** 2
         total_norm = total_norm ** 0.5
 
-        if total_norm > 100:
-            print(f"Warning: Large gradient norm: {total_norm:.2f}")
+        if not total_norm <= 100:  # also true for NaN
+            print(f"Warning: Large or non-finite gradient norm: {total_norm:.2f}")
         if total_norm < 1e-6:
             print(f"Warning: Small gradient norm: {total_norm:.2e}")
 

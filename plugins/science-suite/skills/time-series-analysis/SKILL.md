@@ -169,7 +169,9 @@ def neural_forecast(df: pd.DataFrame, horizon: int = 30) -> pd.DataFrame:
     ]
     nf = NeuralForecast(models=models, freq="D")
     nf.fit(df=df)  # df: columns [unique_id, ds, y]
-    return nf.predict()
+    forecast = nf.predict()
+    forecast["ensemble"] = forecast[["NBEATS", "TFT"]].mean(axis=1)
+    return forecast
 ```
 
 ## Nonlinear & Information-Theoretic Time Series

@@ -103,10 +103,10 @@ jax.config.update("jax_enable_x64", True)
 # JAX -> NumPy -> Julia (requires copy)
 x_jax = jnp.ones((100, 100))
 x_np = np.asarray(x_jax)          # device-to-host transfer
-jl_call("f", x_np)                # pass to Julia
+jl.f(x_np)                        # `f` defined in Julia Main, e.g. with jl.seval
 
 # Julia -> JAX (requires copy)
-result_np = np.array(jl_call("g"))
+result_np = np.array(jl.g())
 result_jax = jnp.array(result_np)  # host-to-device transfer
 ```
 

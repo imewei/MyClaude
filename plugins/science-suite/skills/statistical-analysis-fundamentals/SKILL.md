@@ -25,7 +25,7 @@ For advanced statistical analysis, experimental design, and causal inference, de
 | Categorical association | Chi-square | `scipy.stats.chi2_contingency` |
 | Non-parametric 2-sample (rank-based; not a test of means) | Mann-Whitney U | `scipy.stats.mannwhitneyu` |
 | Regression | OLS/Logistic | `statsmodels`, `sklearn` |
-| Bayesian inference | MCMC | `pymc3`, `numpyro` |
+| Bayesian inference | MCMC | `pymc`, `numpyro` |
 | Time series | ARIMA | `statsmodels.tsa` |
 | Causal inference | DiD, PSM | `statsmodels`, `econml` |
 
@@ -63,7 +63,7 @@ n_per_group = tt_ind_solve_power(
 ## Bayesian A/B Testing
 
 ```python
-import pymc3 as pm
+import pymc as pm
 
 with pm.Model():
     p_a = pm.Beta('p_a', 1, 1)
@@ -73,7 +73,7 @@ with pm.Model():
     delta = pm.Deterministic('delta', p_b - p_a)
     trace = pm.sample(2000)
 
-prob_b_wins = (trace['delta'] > 0).mean()
+prob_b_wins = (trace.posterior['delta'] > 0).mean().item()
 ```
 
 ## Causal Inference Methods

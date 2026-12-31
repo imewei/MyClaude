@@ -97,7 +97,6 @@ class MixedSamplerState(NamedTuple):
 
     continuous_position: jnp.ndarray
     discrete_position: jnp.ndarray
-    hmc_state: Any  # Blackjax HMC state
 
 
 def create_mixed_sampler(
@@ -106,20 +105,22 @@ def create_mixed_sampler(
     """Create sampler that mixes HMC (continuous) with Gibbs (discrete).
 
     Args:
-        continuous_log_prob: log p(continuous | discrete, data)
+        continuous_log_prob: function(continuous, discrete) -> log p(continuous | discrete, data)
         discrete_update: function(key, discrete, continuous) -> new_discrete
         hmc_params: dict with 'step_size', 'inverse_mass_matrix', 'num_integration_steps'
     """
-
-    hmc_kernel = blackjax.hmc(continuous_log_prob, **hmc_params).step
 
     def mixed_step(
         state: MixedSamplerState, key: jnp.ndarray
     ) -> tuple[MixedSamplerState, Any]:
         key1, key2 = jax.random.split(key)
 
-        # Step 1: HMC update for continuous parameters
-        new_hmc_state, hmc_info = hmc_kernel(key1, state.hmc_state)
+        # Step 1: HMC update for continuous parameters, given the current discrete ones.
+        # The density changes with every discrete update, so the HMC state is built again.
+        hmc = blackjax.hmc(
+            lambda q: continuous_log_prob(q, state.discrete_position), **hmc_params
+        )
+        new_hmc_state, hmc_info = hmc.step(key1, hmc.init(state.continuous_position))
 
         # Step 2: Gibbs update for discrete parameters
         new_discrete = discrete_update(
@@ -130,7 +131,6 @@ def create_mixed_sampler(
             MixedSamplerState(
                 continuous_position=new_hmc_state.position,
                 discrete_position=new_discrete,
-                hmc_state=new_hmc_state,
             ),
             hmc_info,
         )

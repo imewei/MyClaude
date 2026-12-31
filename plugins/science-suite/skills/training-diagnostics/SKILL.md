@@ -65,7 +65,9 @@ layer.bias.data.fill_(0.01)
 ```python
 self.dropout = nn.Dropout(p=0.5)
 optimizer = torch.optim.Adam(params, weight_decay=1e-4)
-if val_loss > best_loss:
+if val_loss < best_loss:  # start with best_loss = float("inf"), patience_counter = 0
+    best_loss, patience_counter = val_loss, 0
+else:
     patience_counter += 1
     if patience_counter >= patience: break
 ```
@@ -106,8 +108,8 @@ def diagnose_gradients(model, data_loader, criterion):
             stats[name] = {'norm': g.norm().item(), 'zero_pct': (g==0).double().mean().item()}
 
     norms = [s['norm'] for s in stats.values()]
-    if max(norms)/(min(norms)+1e-10) > 1000: print("⚠️ VANISHING")
-    if any(n > 100 for n in norms): print("⚠️ EXPLODING")
+    if min(norms) < 1e-7 or max(norms)/(min(norms)+1e-10) > 1000: print("⚠️ VANISHING")
+    if not all(n <= 100 for n in norms): print("⚠️ EXPLODING or non-finite")  # NaN fails every comparison
     for name, s in stats.items():
         # many zero grads can mean dead ReLU units, masks, or sparse inputs; confirm with per-unit activations
         if s['zero_pct'] > 0.5: print(f"⚠️ >50% ZERO GRADS: {name}")

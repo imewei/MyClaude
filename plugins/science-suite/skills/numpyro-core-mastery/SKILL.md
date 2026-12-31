@@ -139,6 +139,7 @@ import arviz as az
 
 # Convert to InferenceData
 idata = az.from_numpyro(mcmc,
+    log_likelihood=True,  # az.loo needs it
     dims={"obs": ["time"]},
     coords={"time": np.arange(len(y))})
 
@@ -229,8 +230,9 @@ def noncentered():
 from numpyro.handlers import reparam
 from numpyro.infer.reparam import LocScaleReparam
 
-with reparam(config={'theta': LocScaleReparam()}):
-    mcmc.run(rng_key, x, y, extra_fields=("energy",))
+nuts = NUTS(reparam(model, config={'theta': LocScaleReparam(0)}), target_accept_prob=0.95)  # 0 = non-centered
+mcmc = MCMC(nuts, num_warmup=1000, num_samples=2000, num_chains=4)
+mcmc.run(rng_key, x, y, extra_fields=("energy",))
 ```
 
 ---

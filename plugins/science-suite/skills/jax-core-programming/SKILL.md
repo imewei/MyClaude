@@ -196,7 +196,7 @@ jax.config.update("jax_enable_x64", True)
 A = jnp.array([[4.0, 1.0], [1.0, 3.0]])
 b = jnp.array([1.0, 2.0])
 solution = lx.linear_solve(lx.MatrixLinearOperator(A), b)
-x = solution.value  # [0.1, 0.6333...]
+x = solution.value  # [0.0909..., 0.6363...] = [1/11, 7/11]
 ```
 
 | Solver | Use Case |

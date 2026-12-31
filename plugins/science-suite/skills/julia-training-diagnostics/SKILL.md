@@ -31,10 +31,10 @@ For diagnosing and fixing training failures in Julia, delegate to:
 ## Gradient Monitoring
 
 ```julia
-using ComponentArrays, Statistics
+using ComponentArrays, Optimisers, Statistics
 
 function monitor_gradients(grads, step)
-    grad_flat = ComponentArrays.getdata(ComponentArray(grads))
+    grad_flat = first(Optimisers.destructure(grads))  # skips the `nothing` of layers without parameters
     grad_norm = sqrt(sum(grad_flat .^ 2))
     grad_max = maximum(abs.(grad_flat))
     grad_min = minimum(abs.(grad_flat))
@@ -97,7 +97,7 @@ function check_numerical_health(ps, st, grads, loss)
     # `st` is not inspected here; add checks for stateful layers (e.g. BatchNorm running stats) if needed
 
     # Check gradients
-    grad_flat = ComponentArrays.getdata(ComponentArray(grads))
+    grad_flat = first(Optimisers.destructure(grads))  # skips the `nothing` of layers without parameters
     if any(isnan, grad_flat)
         push!(issues, "NaN in gradients ($(count(isnan, grad_flat)) values)")
     end

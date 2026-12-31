@@ -43,7 +43,7 @@ def gillespie_step(propensities, rng):
 ```python
 def langevin_step(x, F, mu, D, dt, rng):
     # Euler-Maruyama integration
-    return x + mu*F(x)*dt + np.sqrt(2*D*dt)*rng.standard_normal()
+    return x + mu*F(x)*dt + np.sqrt(2*D*dt)*rng.standard_normal(np.shape(x))  # one draw per component
 ```
 
 White noise: ⟨ξ(t)ξ(t')⟩ = δ(t-t')

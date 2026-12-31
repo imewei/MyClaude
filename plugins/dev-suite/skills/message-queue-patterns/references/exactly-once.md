@@ -89,7 +89,8 @@ CREATE TABLE IF NOT EXISTS outbox (
   payload jsonb NOT NULL, published_at timestamptz);
 CREATE INDEX IF NOT EXISTS outbox_pending ON outbox (seq) WHERE published_at IS NULL;
 CREATE TABLE IF NOT EXISTS processed (consumer text, event_id uuid, PRIMARY KEY (consumer, event_id));
-CREATE TABLE IF NOT EXISTS revenue (total_cents bigint NOT NULL);
+CREATE TABLE IF NOT EXISTS revenue (id int PRIMARY KEY CHECK (id = 1), total_cents bigint NOT NULL);
+INSERT INTO revenue VALUES (1, 0) ON CONFLICT DO NOTHING;
 """
 
 

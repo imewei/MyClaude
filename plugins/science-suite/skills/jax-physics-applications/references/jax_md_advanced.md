@@ -2,7 +2,11 @@
 
 The blocks run in order as one program: later blocks use names from the setup block. Reduced Lennard-Jones units (σ = ε = m = k_B = 1) throughout.
 
-`jax-md` 0.2.29 needs `jax<0.11`: its import fails on 0.11 and later (tested with 0.8.3 to 0.12.2).
+The released `jax-md` 0.2.29 needs `jax<0.11`. For JAX 0.12.1, install a tested commit of its main branch (JAX 0.12.2 fails to import):
+
+```bash
+pip install "jax==0.12.1" "jax-md @ git+https://github.com/jax-md/jax-md@a279379b55110a9a9cb29957b9775ad7da8dbe90"
+```
 
 ## Table of Contents
 1. [Setup](#setup)

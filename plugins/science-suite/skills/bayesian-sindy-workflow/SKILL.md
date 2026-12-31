@@ -107,7 +107,7 @@ The global scale `tau` pulls every coefficient toward zero; the per-coefficient 
 
 ```python
 import arviz as az
-idata = az.from_numpyro(mcmc)
+idata = az.from_numpyro(mcmc, log_likelihood=True)   # az.loo needs it
 
 print(az.rhat(idata))                                # all < 1.01
 print(az.ess(idata, method="bulk"))                  # > 400 per parameter

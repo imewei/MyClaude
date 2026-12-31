@@ -528,10 +528,14 @@ from ariadne.asgi import GraphQL
 from ariadne.validation import cost_validator
 
 # Each field = 1 (default_cost is 0, which never rejects); lists multiply by their size argument
-cost_map = {"Query": {"users": {"complexity": 1, "multipliers": ["first"]}}}
-app = GraphQL(schema, validation_rules=[
-    cost_validator(maximum_cost=1000, default_cost=1, cost_map=cost_map)
-])
+cost_map = {"Query": {"users": {"complexity": 1, "multipliers": ["first", "last"]}}}
+
+def cost_rules(context, document, data):  # per request: without its variables, `first: $n` would count as 1
+    return [cost_validator(maximum_cost=1000, default_cost=1, cost_map=cost_map,
+                           variables=data.get("variables"))]
+
+# Cap first/last in the resolver too: a default in the query text ($n: Int = 1000000) is not in `variables`
+app = GraphQL(schema, validation_rules=cost_rules)
 ```
 
 ## Schema Versioning

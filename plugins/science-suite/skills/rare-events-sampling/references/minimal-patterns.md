@@ -8,7 +8,7 @@ version and supply your own engine, topology and observable.
 ```python
 # illustrative, not run
 import openpathsampling as paths
-from openpathsampling import engines
+from openpathsampling.engines import openmm as ops_openmm
 
 # Define the state volumes A and B via a collective variable
 cv  = paths.MDTrajFunctionCV("q", md_q_function, topology)
@@ -16,7 +16,7 @@ A   = paths.CVDefinedVolume(cv, -1e6, 0.0)    # reactant basin
 B   = paths.CVDefinedVolume(cv,  1.0, 1e6)    # product basin
 
 # Wrap an engine (OpenMM / LAMMPS / GROMACS) via OPS's engine adapter
-engine = engines.OpenMMEngine(topology, system, integrator)
+engine = ops_openmm.Engine(topology, system, integrator)
 engine.initialized = True
 
 # Build the TPS network + move scheme

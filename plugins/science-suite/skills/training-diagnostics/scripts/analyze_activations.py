@@ -100,8 +100,9 @@ def analyze_activation_statistics(
 
     # Dead neuron detection (for ReLU)
     if activation_type.lower() in ["relu", "leakyrelu", "prelu"]:
-        zero_percent = 100 * stats["num_zeros"] / stats["total_activations"]
-        stats["dead_neuron_percent"] = zero_percent
+        # Dead = zero for every sample here; a healthy ReLU is zero about half the time. Units are on axis 1.
+        units = np.moveaxis(acts, 1, 0).reshape(acts.shape[1], -1) if acts.ndim > 1 else acts[None]
+        stats["dead_neuron_percent"] = float(100 * np.mean(np.all(units == 0, axis=1)))
 
     # Saturation detection (for sigmoid/tanh)
     if activation_type.lower() == "sigmoid":
