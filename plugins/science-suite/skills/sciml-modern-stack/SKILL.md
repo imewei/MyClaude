@@ -281,7 +281,8 @@ std_val = sqrt(var(pce))
 
 ```julia
 using GlobalSensitivity
-# `response_vec` from above; one [low, high] range per parameter
+# `response_vec` from above; one [low, high] range per parameter. `gsa` samples both uniformly, so k2 differs from
+# the normal input of the expansion: do not read the two results as one analysis
 sobol = gsa(response_vec, Sobol(), [[0.8, 1.2], [0.8, 1.2]]; samples = 10_000)
 
 println("S1: ", sobol.S1)   # first-order indices (main effects)

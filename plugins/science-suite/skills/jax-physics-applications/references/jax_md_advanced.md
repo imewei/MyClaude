@@ -2,6 +2,8 @@
 
 The blocks run in order as one program: later blocks use names from the setup block. Reduced Lennard-Jones units (σ = ε = m = k_B = 1) throughout.
 
+`jax-md` 0.2.29 needs `jax<0.11`: its import fails on 0.11 and later (tested with 0.8.3 to 0.12.2).
+
 ## Table of Contents
 1. [Setup](#setup)
 2. [Neighbor Lists for Large Systems](#neighbor-lists)
@@ -14,6 +16,7 @@ The blocks run in order as one program: later blocks use names from the setup bl
 ```python
 import jax
 import jax.numpy as jnp
+import numpy as np
 from jax_md import energy, quantity, simulate, space
 
 jax.config.update("jax_enable_x64", True)
@@ -125,7 +128,8 @@ def stillinger_weber_energy(R, displacement_fn, sigma=2.0951, epsilon=2.1683):
     two_body = jnp.sum(v2(space.distance(jax.vmap(displacement_fn)(R[i], R[j]))))
 
     # Triplets (centre c, ends p < q). O(N³): for small cells only; use a neighbor list beyond a few hundred atoms.
-    c, p, q = jnp.meshgrid(jnp.arange(n), jnp.arange(n), jnp.arange(n), indexing="ij")
+    # NumPy, not jnp: the index lists depend only on n, and a boolean mask cannot be traced by jit.
+    c, p, q = np.meshgrid(np.arange(n), np.arange(n), np.arange(n), indexing="ij")
     keep = (p < q) & (p != c) & (q != c)
     c, p, q = c[keep], p[keep], q[keep]
     dp = jax.vmap(displacement_fn)(R[p], R[c])
@@ -280,7 +284,8 @@ Mixes the two energies of each molecule: `E = Σ_m [w_m E_m^atomistic + (1 - w_m
 ```python
 def resolution_weight(x, center, r_inner, r_outer):
     """1 in the atomistic region, 0 in the coarse-grained region, smooth in between"""
-    s = jnp.clip((space.distance(x - center) - r_inner) / (r_outer - r_inner), 0.0, 1.0)
+    r = space.distance(jax.vmap(displacement_fn, (0, None))(x, center))  # nearest periodic image
+    s = jnp.clip((r - r_inner) / (r_outer - r_inner), 0.0, 1.0)
     return 1.0 - 3 * s**2 + 2 * s**3
 
 
@@ -302,6 +307,6 @@ The gradient of `w` adds a drift force that pushes molecules through the transit
 ## Common Pitfalls
 
 - **Neighbor list overflow**: `did_buffer_overflow` is the only sign; check it after every compiled chunk
-- **Energy drift in NVE**: reduce `dt`, or lower `dr_threshold` if the list goes stale
+- **Energy drift in NVE**: reduce `dt`, and call `neighbors.update` every step (it rebuilds once a particle has moved `dr_threshold / 2`). To update less often, raise `dr_threshold`
 - **Thermostat oscillations**: increase `tau`
 - **NaN forces**: look for `i == j` pairs, or a term that diverges at its cutoff

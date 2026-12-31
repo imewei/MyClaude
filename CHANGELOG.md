@@ -6,6 +6,7 @@ The version is bumped because 4.2.0 was already installed from `main`: `claude p
 ### All suites: integrity
 - `app-developer`, `automation-engineer` and `python-pro` no longer declare `isolation: worktree`. Their copy branched from the default branch, so on a feature branch they saw neither its commits nor uncommitted work, and no workflow brought their edits back.
 - About 90 bundled reference files, scripts and templates in seven skills (`numpyro-core-mastery`, `jax-physics-applications`, `jax-core-programming`, `neural-network-mathematics`, `training-diagnostics`, `jax-optimization-pro`, `research-quality-assessment`) are now linked from their `SKILL.md`; before, nothing led Claude to them. `make validate` fails when a reference file cannot be reached.
+- Documentation checked against the code: skill counts, agent hand-offs, manifest and command fields, and validator flags corrected.
 - Removed 38 stale `Version: 1.0.x` footers. Two skill descriptions are corrected (Julia reinforcement learning and neural architectures); the rest are unchanged. After the routing-tree and hand-off edits, all 89 trigger evals passed in one run each.
 
 ### dev-suite
@@ -31,6 +32,8 @@ The version is bumped because 4.2.0 was already installed from `main`: `claude p
 - `pinn_heat_equation.py` compiles its training step: 1 to 3 minutes on a CPU, before about an hour.
 - NumPyro examples: `hsgp.py` converges (R-hat 1.01, 4 chains, no divergences; before 2.3). It had lost a square root, its Bessel terms gave wrong gradients at short length scales, and the sampler now uses a non-centred day-of-year effect and a dense mass matrix. `gaussian_shells.py` needs `jaxns<3`, not an old JAX, `prodlda.py` runs with current NumPyro, and `cvae.py`, which held only a description, is removed.
 - Replaced calls that do not exist or were removed: `jax.partial`, `sympy.stats.cumulant`, `az.waic`, `az.plot_kde`, and `feature_names` in the PySINDy constructor.
+- Examples that ran but gave wrong results: the bidirectional LSTM dropped most of what its backward pass had read, the JAX-MD quick reference had the force sign reversed, and the Wiener-Khinchin example was off by the sampling rate. Continuous-action PPO and DDPG now clamp actions, the Stillinger-Weber energy works under `jit`, and H-AdResS uses the nearest periodic image.
+- `jax-md` 0.2.29 needs `jax<0.11`; the JAX-MD references say so.
 - The `py-pde` Fokker-Planck example gave NaN; its box and time step now fit the drift, and probability is conserved.
 - Python and Julia code blocks in the skills were run against current packages, and the errors found are fixed. Excerpts, and blocks that need a service, credentials or your data, were not run in full:
   - Rewritten: `jax_cfd_advanced.md` and the JAX-CFD section of `api_reference.md`, `orbax_checkpointing.md` (exact resume tested), the Hawkes process fit (`tick` no longer works on current Python; the Bayesian version also sampled one name twice and could not run), and the Julia reinforcement-learning agents (DQN and PPO in Lux; `ReinforcementLearning.jl` 0.11 dropped the old ones).
@@ -47,7 +50,6 @@ The version is bumped because 4.2.0 was already installed from `main`: `claude p
 - Each suite has an icon (`.claude-plugin/icon.png`).
 - `make validate` runs `claude plugin validate --strict` on every plugin, not only on the marketplace, so a malformed agent file now fails it.
 - The documentation checker reports only real TODO markers (`TODO:` and `TODO(name)`).
-- Documentation checked against the code: skill counts, agent hand-offs, manifest and command fields, and validator flags corrected.
 
 ### agent-standards
 - New coding-behavior rules, tighter precision rules and installer fixes; see `agent-standards/CHANGELOG.md`.

@@ -205,7 +205,7 @@ assert restored["w"].is_fully_replicated and (restored["w"] == sharded["w"]).all
 
 ## 7. Size and Speed
 
-- Checkpoints are compressed already; there is no compression argument.
+- Checkpoints are compressed already; `StandardCheckpointer` has no argument to change that.
 - Raise `save_interval_steps` before anything else. The training loop still waits for the copy from the device to the host.
 - Save only what a restart needs: parameters, optimizer state, step, random key and the data position.
 - To serve a model from TensorFlow, see the separate package `orbax-export` (it needs TensorFlow).

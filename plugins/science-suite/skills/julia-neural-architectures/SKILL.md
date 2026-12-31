@@ -159,7 +159,8 @@ gru_model = Chain(
 # Bidirectional
 bilstm = Chain(
     BidirectionalRNN(LSTMCell(128 => 256)),   # one output per time step
-    WrappedFunction(last),                    # keep the last step
+    # Outputs are aligned in time, so the backward pass has read the whole sequence at step 1, not at the last step
+    WrappedFunction(ys -> vcat(ys[end][1:256, :], ys[1][257:end, :])),
     Dense(512 => 10)                          # 2x hidden for bidirectional
 )
 ```

@@ -169,7 +169,7 @@ from sympy.stats import Normal, cmoment
 
 # Numerical Wiener-Khinchin: C(t) ↔ S(ω) via FFT
 f, S = welch(signal, fs=fs, nperseg=2048, return_onesided=False)
-C_t  = np.fft.ifft(S).real                    # inverse FFT recovers C(t)
+C_t  = np.fft.ifft(S).real * fs               # S is a density per Hz: without fs, C(0) is not the variance
 
 # Symbolic sanity check: cumulants of a sympy.stats variable
 x = Normal("x", 0, 1)

@@ -221,8 +221,8 @@ ppo_policy = train_ppo!(env)
 Variants:
 
 - **A2C** is this loop with `epochs=1`, one batch per rollout and the plain loss `-mean(lp[at] .* adv)`; run several environments side by side to decorrelate the data.
-- **Continuous actions** (`PendulumEnv(; continuous=true)`): let the actor return the mean, add a trainable `logσ`, sample `a = μ + exp(logσ) * randn(rng)` and use the Gaussian log density in `logπ`. The rest of PPO is unchanged.
-- **DDPG** adds a critic `Q(s, a)` to the DQN loop, trains the actor with `-mean(Q(s, actor(s)))`, explores with action noise, and moves both targets slowly: `target = (1 - ρ) * target + ρ * online` with `ρ = 0.005`.
+- **Continuous actions** (`PendulumEnv(; continuous=true)`): let the actor return the mean, add a trainable `logσ`, sample `a = μ + exp(logσ) * randn(rng)`, and store `a` with its Gaussian log density, which replaces `lp[at]`. The entropy becomes `sum(logσ)` plus a constant. Step with `act!(env, clamp(a, -2, 2))`: the environment rejects an action outside its range. Advantages, clipping and the value loss are unchanged.
+- **DDPG** adds a critic `Q(s, a)` to the DQN loop, trains the actor with `-mean(Q(s, actor(s)))`, explores with action noise (clamp the noisy action to the range), and moves both targets slowly: `target = (1 - ρ) * target + ρ * online` with `ρ = 0.005`.
 
 ## CommonRLInterface.jl Wrapper
 

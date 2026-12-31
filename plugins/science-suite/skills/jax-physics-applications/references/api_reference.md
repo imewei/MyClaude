@@ -7,7 +7,8 @@ Quick reference for key functions and modules in JAX-MD, JAX-CFD, and quantum co
 ### Core Modules
 ```python
 import jax
-from jax_md import space, energy, simulate, quantity, partition
+import jax.numpy as jnp
+from jax_md import space, energy, simulate, quantity, partition  # jax-md 0.2.29 needs jax<0.11
 
 jax.config.update("jax_enable_x64", True)
 ```
@@ -25,9 +26,9 @@ displacement_fn, shift_fn = space.free()
 # Distance calculation
 r = space.distance(displacement_fn(R1, R2))
 
-# Random position initialization
-# (LJ needs a lattice start instead: random points overlap)
-R = jax.random.uniform(key, (N, 3)) * 10.0
+# Start from a lattice: random points overlap, and the LJ energy then overflows
+grid = (jnp.arange(8) + 0.5) * 10.0 / 8
+R = jnp.stack(jnp.meshgrid(grid, grid, grid), axis=-1).reshape(-1, 3)
 ```
 
 ### energy - Potential Energy Functions
@@ -451,7 +452,7 @@ def md_step(state):
 
 # Automatic differentiation
 energy_fn = lambda R: compute_energy(R)
-force_fn = jax.grad(energy_fn)  # Forces = -∇E
+force_fn = lambda R: -jax.grad(energy_fn)(R)  # Forces = -∇E
 
 # Vectorization
 distances = jax.vmap(lambda R1, R2: space.distance(displacement_fn(R1, R2)))
