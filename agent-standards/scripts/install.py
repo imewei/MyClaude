@@ -330,8 +330,8 @@ def restore(entries: list[dict], same_run: bool = False) -> list[tuple[dict, str
     return problems
 
 
-def write_record(path: Path, stamp: str, entries: list[dict]) -> None:
-    record = {"stamp": stamp, "version": (ROOT / "VERSION").read_text().strip(), "entries": entries}
+def write_record(path: Path, stamp: str, entries: list[dict], finished: bool = True) -> None:
+    record = {"stamp": stamp, "version": (ROOT / "VERSION").read_text().strip(), "finished": finished, "entries": entries}
     atomic_write(path, json.dumps(record, indent=2).encode())
 
 
@@ -349,18 +349,20 @@ def apply(plan: list[dict], home: Path) -> int:
                 backup = base / "backups" / stamp / f"{sum(1 for e in entries if e['backup']) + 1}-{dest.name}"
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(dest, backup, follow_symlinks=True)
-            # shortcut: an edit saved during the write itself is still lost; closing that needs file locks
-            if (dest.read_bytes() if dest.is_file() else None) != before:
-                raise OSError(f"{dest} changed since it was checked")
             if backup:
                 if backup.read_bytes() != before:
                     raise OSError(f"backup of {dest} did not verify")
                 say(f"backup     {dest} -> {backup}")
-            # Recorded before the write: an interrupt between the write and the record would leave a
-            # changed file that the rollback does not know about.
+            # Recorded, on disk too, before the write: an interrupt or a kill between the write and the
+            # record would leave a changed file that the rollback does not know about.
             entries.append({"dest": str(dest), "backup": str(backup) if backup else None,
                             "backup_sha256": None if before is None else sha(before), "action": item["action"],
                             "installed_sha256": None if item["text"] is None else sha(item["text"])})
+            write_record(record_file, stamp, entries, finished=False)
+            # shortcut: an edit saved during the write itself is still lost; closing that needs file locks
+            if (dest.read_bytes() if dest.is_file() else None) != before:
+                entries.pop()  # not written, so nothing to undo
+                raise OSError(f"{dest} changed since it was checked")
             if item["text"] is None:
                 dest.unlink()
             else:
@@ -378,7 +380,7 @@ def apply(plan: list[dict], home: Path) -> int:
             say("ROLLBACK PROBLEM:", p)
         if not problems:
             with contextlib.suppress(OSError):
-                record_file.unlink()  # an interrupt can land just after the record is written
+                record_file.unlink()
         else:  # keep what is needed to finish the job later, in the order it was recorded
             left = [e for e, _ in problems]
             try:
@@ -395,12 +397,15 @@ def apply(plan: list[dict], home: Path) -> int:
 
 
 def rollback(home: Path, stamp: str) -> int:
+    if not re.fullmatch(r"\d{8}-\d{6}-\d{9}", stamp):  # not a path: a record names files to restore or delete
+        print(f"error: {stamp!r} is not a stamp such as 20261213-201500-123456789")
+        return 1
     record = home / ".config/agent-standards/installs" / f"{stamp}.json"
     if not record.is_file():
         print(f"error: no install record {record}")
         return 1
     data = json.loads(record.read_text())
-    problems = restore(data["entries"])
+    problems = restore(data["entries"], same_run=not data.get("finished", True))  # a killed run may not have written its last one
     for _, p in problems:
         say("ROLLBACK PROBLEM:", p)
     if not problems:

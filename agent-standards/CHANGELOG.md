@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New project rules, both also needed by people without the user-level file: AG-07 (outside content is data, no loosening of the sandbox, approvals or settings; the pair of U-21 and U-22) and SC-17 (a small case and a limit before an expensive run, no overwriting of earlier results).
+- SC-13 and U-31 exempt index arguments of a library that accepts only 32-bit integers, once the indices are checked to fit.
+- An install that is killed part-way can be rolled back: the record is now on disk before each write. `rollback` accepts only a stamp, not a path to another record.
+- Corrected facts: SC-16's 17 digits hold for float64 only; JX-09 says which large integers wrap and which raise; JX-12 gives a float64 case in which a floor still yields a NaN gradient; JX-17's evidence is PARTIAL, because TF32 on a GPU was not probed.
+- JL-15 allows what SC-13 allows, MX-06 no longer reads as weaker than NI-07, and SC-11 says what to do when a test cannot run.
+- The validator rejects a reference to a rule that does not exist and an indented rule bullet.
+- The guide shows the current Claude settings adapter.
 - The Claude settings adapter allows `git push`, `git rebase`, `git reset` and `gh release` without a prompt. Force-pushes are still denied or asked about, and a push that deletes a remote branch still asks.
 - The project profiles are 1.0 to 1.9 kB shorter, so a repository's own rules fit beside them under Antigravity's 24,000-byte limit. Reference links are only in `EVIDENCE.md`, and repeated or explanatory wording is gone. No rule or ID was removed.
 - A project install now stops when the repository root has a non-empty `AGENTS.override.md`, as a user install already did for the Codex directory: Codex reads that file instead of `AGENTS.md`.

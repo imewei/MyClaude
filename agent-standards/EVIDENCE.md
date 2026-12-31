@@ -41,7 +41,7 @@ Each language-specific rule has one row. `validate_templates.py` enforces this t
 | JX-14 | docs | https://docs.jax.dev/en/latest/benchmarking.html · https://docs.jax.dev/en/latest/aot.html | test_JX14_compilation_is_separable_and_pytrees_block | PASS |
 | JX-15 | policy | — | — | NOT_APPLICABLE |
 | JX-16 | policy | — | — | NOT_APPLICABLE |
-| JX-17 | docs | https://docs.jax.dev/en/latest/101/default_dtypes.html · https://docs.jax.dev/en/latest/type_promotion.html · https://docs.jax.dev/en/latest/jax.lax.html#jax.lax.Precision (TF32 default on GPU; not probed) | test_JX17_python_scalars_are_weakly_typed; test_JX17_32_bit_operand_survives_x64_scalar_arithmetic; test_JX17_default_device_executes_float64_complex128_and_int64 | PASS |
+| JX-17 | docs | https://docs.jax.dev/en/latest/101/default_dtypes.html · https://docs.jax.dev/en/latest/type_promotion.html · https://docs.jax.dev/en/latest/jax.lax.html#jax.lax.Precision (TF32 default on GPU; not probed) | test_JX17_python_scalars_are_weakly_typed; test_JX17_32_bit_operand_survives_x64_scalar_arithmetic; test_JX17_default_device_executes_float64_complex128_and_int64 | PARTIAL |
 | MX-01 | convention | — | — | NOT_APPLICABLE |
 | MX-02 | docs | https://docs.jax.dev/en/latest/101/default_dtypes.html | test_JX09_default_precision_is_float32_and_float64_request_is_truncated; MX-02 Julia defaults to Float64; test_JX09_x64_on_gives_64_bit_defaults_by_env_var_and_by_config | PASS |
 | MX-03 | convention | — | test_MX03_shared_fixture_analytic_end_state; MX-03 shared fixture: analytic end state | PASS |

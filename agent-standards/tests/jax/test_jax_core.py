@@ -75,9 +75,14 @@ def test_JX09_x64_off_narrows_silently_without_an_explicit_dtype():
             f = jnp.asarray(np.ones(2))
             i = jnp.asarray(np.array([5_000_000_000]))
             j = jax.jit(lambda x: x)(np.ones(2))
-        print(f.dtype, i.dtype, int(i[0]), j.dtype, len(w))
+        try:
+            jnp.asarray(5_000_000_000)
+            python_int = "wrapped"
+        except OverflowError:
+            python_int = "raised"
+        print(f.dtype, i.dtype, int(i[0]), j.dtype, len(w), python_int)
     """)
-    assert out == "float32 int32 705032704 float32 0", out
+    assert out == "float32 int32 705032704 float32 0 raised", out
 
 
 def test_JX09_x64_on_gives_64_bit_defaults_by_env_var_and_by_config():
@@ -207,9 +212,10 @@ def test_JX12_where_and_select_unselected_branch_poisons_gradient():
 
 def test_JX12_epsilon_floor_still_gives_a_nan_gradient():
     def grad_at_zero(inner):
-        return jax.grad(lambda x: jnp.where(x > 0, inner(x) ** -2, 0.0))(jnp.float32(0.0))
-    assert bool(jnp.isnan(grad_at_zero(lambda x: jnp.maximum(x, 1e-30))))
-    assert float(grad_at_zero(lambda x: jnp.where(x > 0, x, 1.0))) == 0.0
+        return jax.grad(lambda x: jnp.where(x > 0, inner(x) ** -2, 0.0))(jnp.float64(0.0))
+    with jax.enable_x64(True):
+        assert bool(jnp.isnan(grad_at_zero(lambda x: jnp.maximum(x, 1e-120))))
+        assert float(grad_at_zero(lambda x: jnp.where(x > 0, x, 1.0))) == 0.0
 
 
 def _cond_sqrt(x):

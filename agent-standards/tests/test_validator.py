@@ -71,6 +71,9 @@ def test_clean_copy_passes(repo):
     (lambda r: edit(r / "profiles/python-jax.md", "Optax", "Optax, Flax NNX"), "is stale or missing"),
     (lambda r: (r / "policies/extra.md").write_text("- **MUST** be rendered. [ZZ-01]\n"), "ZZ-01 is not in any generated file"),
     (lambda r: (r / "adapters/codex.md").write_text("- **MUST** be rendered. [ZZ-02]\n"), "ZZ-02 is not in any generated file"),
+    (lambda r: edit(r / "README.md", "| U-02 | NI-01 |", "| U-02 | NI-99 |"), "README.md: refers to NI-99, which is not a rule"),
+    (lambda r: (r / "policies/verification.md").write_text((r / "policies/verification.md").read_text() + "  - no keyword or ID\n"),
+     "use '- ' for rule bullets, not indented"),
     (lambda r: (r / "generated/python-jax/OLD.md").write_text("leftover"), "is not produced by the generator"),
 ])
 def test_each_defect_is_caught(repo, mutate, expected):

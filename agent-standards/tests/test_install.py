@@ -448,7 +448,7 @@ def test_edit_made_during_a_failing_run_is_not_overwritten(home, monkeypatch):
     def write_then_user_edits(dest, data, *mode):
         real(dest, data, *mode)
         calls.append(dest)
-        if len(calls) == 1:          # the user saves the file right after the installer's own write
+        if calls.count(home / CODEX) == 1 and dest == home / CODEX:  # the user saves the file right after the installer's own write
             dest.write_text("edited while the installer ran\n")
 
     monkeypatch.setattr(inst, "atomic_write", write_then_user_edits)
@@ -674,3 +674,48 @@ def test_a_parent_that_is_not_a_folder_fails_preflight(home):
     (home / ".gemini").symlink_to("/nonexistent")
     for tool in ("codex", "antigravity"):
         assert run(home, "user", "--only", tool) == 1
+
+
+@pytest.mark.parametrize("before_write", [True, False])
+def test_a_killed_install_can_be_rolled_back(home, monkeypatch, before_write):
+    (home / ".claude").mkdir(); (home / CLAUDE).write_text("# Mine\n")
+    real = inst.atomic_write
+
+    class Killed(BaseException):  # not caught by apply(), like SIGKILL
+        pass
+
+    def die_at_codex(dest, data, *mode):
+        if dest == home / CODEX and before_write:
+            raise Killed
+        real(dest, data, *mode)
+        if dest == home / CODEX:
+            raise Killed
+
+    monkeypatch.setattr(inst, "atomic_write", die_at_codex)
+    with pytest.raises(Killed):
+        run(home, "user", "--apply", "--only", "claude,codex")
+    monkeypatch.setattr(inst, "atomic_write", real)
+    assert (home / CLAUDE).read_text() != "# Mine\n"
+    assert run(home, "rollback", latest_stamp(home)) == 0
+    assert (home / CLAUDE).read_text() == "# Mine\n" and not (home / CODEX).exists() and not (home / CANON).exists()
+
+
+def test_rollback_takes_a_stamp_not_a_path(home):
+    victim, record = home / "victim", home / "evil.json"
+    victim.write_text("keep")
+    record.write_text(json.dumps({"entries": [{"dest": str(victim), "backup": None, "installed_sha256": inst.sha(b"keep")}]}))
+    assert run(home, "rollback", str(record.with_suffix(""))) == 1 and victim.exists()
+
+
+def test_edit_made_while_the_record_is_written_is_kept(home, monkeypatch):
+    (home / ".codex").mkdir(); (home / CODEX).write_text("# Mine\n")
+    real = inst.write_record
+
+    def record_then_user_edits(path, stamp, entries, **kw):
+        real(path, stamp, entries, **kw)
+        if entries and entries[-1]["dest"] == str(home / CODEX):
+            (home / CODEX).write_text("edited meanwhile\n")
+
+    monkeypatch.setattr(inst, "write_record", record_then_user_edits)
+    assert run(home, "user", "--apply", "--only", "codex") == 3
+    assert (home / CODEX).read_text() == "edited meanwhile\n" and not (home / CANON).exists()
