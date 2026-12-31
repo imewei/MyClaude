@@ -148,6 +148,7 @@ When the work moves past this suite, invoke the target below. If that suite is n
 | CI, releases, services or other general engineering | `dev-suite:dev-hub` |
 | A paper to implement, or its numbers to check | `/research-suite:paper-implement`, `/research-suite:replicate` |
 | Study design, literature, the user's own idea or a manuscript | `research-suite:research-hub` |
+| A proposal to write around this problem (its estimates and pilot results go into the proposal's `claims.md`) | `research-suite:research-proposal` |
 
 ## Checklist
 

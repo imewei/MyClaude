@@ -8,7 +8,7 @@ project = "Claude Code Plugin Marketplace"
 copyright = "2026, Wei Chen"
 author = "Wei Chen"
 version = "4.2"
-release = "4.2.2"
+release = "4.3.0"
 
 # General configuration
 extensions = [

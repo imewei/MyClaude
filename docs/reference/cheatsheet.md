@@ -1,13 +1,13 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **13 Registered Commands** | **44 Registered Skills** (routing to 194 sub-skills; 238 SKILL.md on disk)
-**Version:** 4.2.2
+**3 Suites** | **27 Agents** | **13 Registered Commands** | **45 Registered Skills** (routing to 194 sub-skills; 239 SKILL.md on disk)
+**Version:** 4.3.0
 
 ---
 
 ## The Hub Architecture
 
-MyClaude v4.2.2 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills. Only hubs and workflow skills are declared in `plugin.json`; sub-skills are discovered through hub routing trees.
+MyClaude v4.3.0 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills. Only hubs and workflow skills are declared in `plugin.json`; sub-skills are discovered through hub routing trees.
 
 ```
 plugin.json → hub skill → routing decision tree → sub-skill
@@ -36,7 +36,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 |-----------|-------|---------|
 | Agents | 2 | research-expert (opus), research-spark-orchestrator (opus) |
 | Commands | 2 registered | `/paper-implement`, `/replicate` |
-| Skills | 5 registered → 15 sub | lit-review (`/lit-review`), research-hub, research-spark, scientific-review, daily-research-journal (slash-only) (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
+| Skills | 6 registered → 15 sub | lit-review (`/lit-review`), research-proposal (`/research-proposal`), research-hub, research-spark, scientific-review, daily-research-journal (slash-only) (the seven spark stage skills and research-practice are sub-skills reached through their hubs) |
 | Hooks | 4 events | SessionStart (artifact-resume), PostToolUse (scientific-review deliverable check), SubagentStop (research-spark artifact check), TaskCompleted (audit log) |
 
 ### 3. Science Suite (`science-suite`)
@@ -111,4 +111,4 @@ plugin.json → hub skill → routing decision tree → sub-skill
 - [Glossary](../glossary.rst) — Hub Skill, Sub-Skill, Routing Decision Tree
 - [GitHub Repository](https://github.com/imewei/MyClaude)
 
-*Generated from v4.2.2 validated marketplace data.*
+*Generated from v4.3.0 validated marketplace data.*

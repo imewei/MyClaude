@@ -1,6 +1,6 @@
 # Command Reference
 
-**13 Registered Commands** | **6 Workflow Skills** | **Version:** 4.2.2
+**13 Registered Commands** | **7 Workflow Skills** | **Version:** 4.3.0
 
 Every command file is declared in its suite's `plugin.json` and typed as a `/slash-command`.
 
@@ -47,6 +47,7 @@ Converted from commands in v4.1.0, alongside `/git-branch` and `/code-review`.
 | `/eng-feature-dev` | `dev-suite` | Scientific feature development across science-suite and research-suite agents |
 | `/fix-commit-errors` | `dev-suite` | Diagnose and fix CI/CD failures by analyzing logs and rerunning workflows. User-invoked only |
 | `/lit-review` | `research-suite` | Literature review of a topic: search, claim extraction, synthesis and gaps; PRISMA flow and GRADE only with `--scope broad` |
+| `/research-proposal` | `research-suite` | Full research proposal (PhD, 开题报告, grant, facility time) with references checked against DOI records and an optional science-suite review |
 | `/md-sim` | `science-suite` | Molecular dynamics simulation setup, running, and trajectory analysis |
 | `/benchmark` | `science-suite` | Scientific code benchmarking across backends and hardware targets |
 
@@ -82,4 +83,4 @@ Commands often invoke hub skills, which route to specialized sub-skills automati
 - [Integration Map](../integration-map.rst) — Suite dependencies and MCP server roles
 - [Glossary](../glossary.rst) — Key terms (Hub Skill, Sub-Skill, Routing Decision Tree)
 
-*Generated from v4.2.2 validated marketplace data.*
+*Generated from v4.3.0 validated marketplace data.*

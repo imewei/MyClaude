@@ -18,7 +18,7 @@ All three prioritize domain rigor, adversarial critique, and explicit handoffs o
 
 research-spark and research-practice are skill-driven — just describe the task and
 the matching skill auto-triggers. Paper reproduction and literature review also have
-dedicated commands (`/paper-implement`, `/replicate`) and a workflow skill (`/lit-review`) for explicit,
+dedicated commands (`/paper-implement`, `/replicate`), and `/lit-review` and `/research-proposal` are workflow skills for explicit,
 direct invocation instead of relying on skill auto-trigger.
 
 A research-spark project is ready to turn into a concept note only when
@@ -65,6 +65,15 @@ tracks.
 `/lit-review` is a workflow skill, typed the same way: structured literature review (topic scan, claim extraction,
 evidence synthesis, gap identification), output as summary, table, or annotated bibliography.
 
+`/research-proposal` writes a full proposal (PhD proposal, 开题报告, grant narrative, facility time) in English or
+Chinese. A script fetches references from their DOI records and refuses invented, mismatched and retracted ones;
+sources without a usable record are entered by hand and listed for the user to confirm.
+`--science off|advice|checks|pilot` sets how far the science-suite agents review the physics; `checks`, which allows small
+calculations, is the default for physics topics. For funders that refuse AI-written text (NSFC and NIH, read on
+2026-12-31) it prepares the outline, references and review instead of the text. It uses the writing skills
+`science-research-writing`, `sci-ssci-polishing`, `academic-humanizer`, `humanizer` and `avoid-ai-writing` if they are
+installed; none is required.
+
 The legacy `/paper-review` command was removed because `scientific-review`
 auto-triggers on "review this paper" phrasings and produces a strictly better
 deliverable (.docx with journal-specific adaptation, Six-Lens analysis,
@@ -74,7 +83,7 @@ research-practice) stays skill-driven — no command needed.
 ## Skills
 
 `research-hub` is the registered entry router: it sends a request to `scientific-review`, `research-spark`,
-`lit-review`, the `research-practice` methodology hub, or the paper-reproduction commands.
+`research-proposal`, `lit-review`, the `research-practice` methodology hub, or the paper-reproduction commands.
 
 ### Stand-alone workflows
 
