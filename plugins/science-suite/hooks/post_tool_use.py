@@ -6,6 +6,7 @@ Checks compute job output for NaN/Inf indicating numerical instability.
 
 import json
 import re
+import shlex
 import sys
 
 from _hook_io import read_payload, wrap_context
@@ -60,6 +61,78 @@ def _in_numeric_context(line: str, start: int, end: int) -> bool:
     return bool(left_ok and right_ok)
 
 
+SEARCHERS = {"grep", "rg", "ripgrep", "ag", "ack", "fd", "find", "ls", "echo", "cd"}
+READERS = {"cat", "sed", "head", "tail", "cut", "sort", "uniq", "wc", "nl"}
+DATA_FILE = re.compile(r"\.(?:log|out|err|txt|csv|tsv|dat|json|jsonl)$", re.IGNORECASE)
+SOURCE_FILE = re.compile(r"\.(?:md|rst|tex|py|jl|ipynb|toml|ya?ml|diff|patch)$", re.IGNORECASE)
+
+
+# Substitutions, and options with which find, fd and rg run another program.
+EXECUTES = re.compile(r"\$\(|`|[<>]\(|\s-{1,2}(?:exec|execdir|exec-batch|ok|okdir|pre|x|X)\b")
+MATCH_FINDERS = {"grep", "rg", "ripgrep", "ag", "ack"}
+# "src/a.py:12:" or "src/a.py-12-", as grep prints it.
+SOURCE_MATCH = re.compile(r"^[^\s:]+\.(?:md|rst|tex|py|jl|ipynb|toml|ya?ml|diff|patch)(?::|-\d+-)", re.IGNORECASE)
+
+
+def drop_source_text(command: str, output: str) -> str:
+    """The output without the text that the command only quoted from source files; a NaN there was not computed."""
+    if not shows_only_source(command):
+        return output
+    if searches_a_folder(command):  # the matches can come from logs too: keep every line not from a source file
+        return "\n".join(line for line in output.splitlines() if not SOURCE_MATCH.match(line))
+    return ""
+
+
+def searches_a_folder(command: str) -> bool:
+    """True if a grep-like part does more than search one source file, so only its output shows which files matched."""
+    for operator, name, args in command_parts(command):
+        operands = [a for a in args if not a.startswith("-")]
+        if name in MATCH_FINDERS and operator != "|" and not (len(operands) == 2 and SOURCE_FILE.search(operands[1])):
+            return True
+    return False
+
+
+def command_parts(command: str) -> list[tuple[str, str, list[str]]]:
+    """(operator before it, program, arguments) of each part of a shell command. ValueError on an open quote."""
+    lexer = shlex.shlex(re.sub(r"\d?>&\d|\d?>\s*/dev/null", "", command).replace("\n", ";"), posix=True, punctuation_chars=";|&")
+    lexer.whitespace_split, lexer.commenters = True, ""
+    parts: list[tuple[str, list[str]]] = [("", [])]
+    for token in lexer:
+        if set(token) <= set(";|&"):
+            parts.append((token, []))
+        else:
+            parts[-1][1].append(token)
+    named = [(operator, words[0].rsplit("/", 1)[-1], words[1:]) for operator, words in parts if words]
+    return [
+        (operator, "grep", args[args.index("grep") + 1 :]) if name == "git" and "grep" in args else (operator, name, args)
+        for operator, name, args in named
+    ]
+
+
+def shows_only_source(command: str) -> bool:
+    """True if every part of the command only searches or prints text, and none names a data or log file."""
+    if EXECUTES.search(command):
+        return False
+    try:
+        parts = command_parts(command)
+    except ValueError:
+        return False
+    for operator, name, args in parts:
+        if any(DATA_FILE.search(a) for a in args):
+            return False
+        if name == "git":
+            if not {"diff", "show", "log", "status"} & set(args):
+                return False
+        elif name in READERS:
+            files = [a for a in args if not a.startswith("-") and not a.lstrip("+").isdigit()]
+            files = files[1:] if name == "sed" else files  # sed's first operand is its script
+            if operator != "|" and not (files and all(SOURCE_FILE.search(a) for a in files)):
+                return False
+        elif name not in SEARCHERS:
+            return False
+    return bool(parts)
+
+
 def extract_output(payload: dict) -> str:
     """Concatenate the Bash tool_response text fields."""
     response = payload.get("tool_response")
@@ -93,7 +166,12 @@ def check_numerical_integrity(output: str) -> list:
 def main() -> None:
     """Check Bash output for numerical issues."""
     try:
-        output = extract_output(read_payload())
+        payload = read_payload()
+        tool_input = payload.get("tool_input")
+        command = tool_input.get("command") if isinstance(tool_input, dict) else None
+        output = extract_output(payload)
+        if isinstance(command, str):
+            output = drop_source_text(command, output)
         warnings = check_numerical_integrity(output)
 
         result = {}

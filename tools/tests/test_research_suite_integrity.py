@@ -842,3 +842,11 @@ def test_spark_jump_rules_cover_the_cases_real_prompts_exposed():
         "reopens that stage",  # one-line notice before re-entry
     ):
         assert needle in rules, f"jump rules lost: {needle}"
+
+
+def test_a_write_to_another_file_does_not_repeat_the_review_warning(tmp_path):
+    (tmp_path / "reviews").mkdir()
+    (tmp_path / "reviews" / "r.docx").write_bytes(b"not a real docx")
+    bash = run_hook("post_tool_use.py", {"tool_input": {"command": "python make_review.py"}, "cwd": str(tmp_path)})
+    write = run_hook("post_tool_use.py", {"tool_input": {"file_path": "notes.md"}, "cwd": str(tmp_path)})
+    assert hook_context(bash) and not hook_context(write)

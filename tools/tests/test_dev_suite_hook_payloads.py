@@ -524,3 +524,19 @@ def test_the_routing_hint_stays_quiet_on_science_prompts(prompt, tmp_path, monke
 def test_the_routing_hint_names_the_owning_hub(prompt, hub, tmp_path, monkeypatch):
     monkeypatch.setenv("MYCLAUDE_HINT_DIR", str(tmp_path))
     assert f"dev-suite:{hub}" in hook_context(run_hook("user_prompt_submit.py", {"prompt": prompt, "session_id": "s"}))
+
+
+@pytest.mark.parametrize("planted", ["progress/dev-suite.md", "progress/.gitignore", "progress", ""])
+def test_session_end_does_not_write_through_a_symlink(tmp_path, planted):
+    """A cloned repository can ship .claude/progress as links to the user's own files."""
+    outside, repo = tmp_path / "outside", tmp_path / "repo"
+    (outside / "progress").mkdir(parents=True)
+    victims = [outside / "progress" / "dev-suite.md", outside / "progress" / ".gitignore"]
+    for victim in victims:
+        victim.write_text("mine")
+    link = repo / ".claude" / planted
+    link.parent.mkdir(parents=True)
+    link.symlink_to(outside / planted)
+    output = run_hook("session_end.py", {"reason": "clear"}, cwd=repo)
+    assert [v.read_text() for v in victims] == ["mine", "mine"]
+    assert "NOT saved" in output["systemMessage"]
