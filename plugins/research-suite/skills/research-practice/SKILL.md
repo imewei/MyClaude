@@ -59,7 +59,7 @@ When the user is already inside an active research-spark project, the pipeline s
 | Design (research-methodology) | Stage 8 — `experiment-designer` (claim-to-evidence matrix and design table; DoE, capability margin and pre-registered metrics only in its optional Detailed plan, on a separate request) |
 | Reproduce (research-paper-implementation) | Optional prototype track (entered from Stage 8, unnumbered) — `numerical-prototype` (when the target is the user's own formalism, not another paper) |
 | Synthesize (evidence-synthesis) | Stages 4-5 — `landscape-scanner` (three-layer scan + Reviewer 2 pass, not PRISMA) |
-| Write up (scientific-communication) | Stage 1 — `spark-articulator` (for the rough-idea compression) + `_research-commons/templates/heilmeier.md` (for the grant framing) |
+| Write up (scientific-communication) | Concept note after Stage 9 — `research-spark` assembles it with `_research-commons/templates/proposal_assembly.md` once `workspace_check.py` exits 0; `heilmeier.md` beside it gives the abstract |
 | Evaluate (research-quality-assessment) | Stage 9 — `premortem-critique` (internal red-team of *your* plan, not audit of someone else's) |
 
 ## Figures
