@@ -1,6 +1,6 @@
 {
   "name": "research-suite",
-  "version": "4.3.0",
+  "version": "4.3.1",
   "description": "Scientific research workflows — four tracks: scientific-review (peer review of other people's manuscripts → .docx), research-spark (your own sparse notes → a research concept note, in 9 gated stages plus optional theory and prototype tracks), research-proposal (full proposals in English or Chinese, with checked references and an optional physics review), and research-practice (methodology hub: study design, paper reproduction, quality assessment, scientific writing, evidence synthesis)",
   "author": {
     "name": "Wei Chen",

@@ -1,6 +1,21 @@
 Changelog
 =========
 
+v4.3.1 (2027-01-01)
+-------------------
+
+Documentation cleanup. No skill, agent or command behaves differently.
+
+**All suites**
+
+- Code blocks in the skills and their references name their language. 395 had none; most are diagrams, equations and file trees and are now ``text``.
+- The ``research-suite`` plugin description is shorter (490 characters, limit 500).
+
+**Tools**
+
+- ``doc_checker.py`` reads a code block nested in a longer fence and no longer reports it as empty. It accepts more language names, among them ``graphql``, ``ts`` and ``dockerfile``.
+- ``doc_checker.py`` no longer reports long lines, and expects code examples in command files only. ``make verify`` now prints no findings.
+
 v4.3.0 (2027-01-01)
 -------------------
 
