@@ -62,7 +62,7 @@ Memory is state: exponential-sum kernels, Erlang delays and structure parameters
 
 ## Routing Decision Tree
 
-```
+```text
 What is the analysis goal?
 |
 +-- Simulate interacting hysterons (return-point violation, state-transition graph)?

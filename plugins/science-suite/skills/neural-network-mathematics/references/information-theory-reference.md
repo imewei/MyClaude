@@ -22,7 +22,7 @@ Information-theoretic concepts essential for understanding loss functions, model
 **Definition:** Average information content of a random variable
 
 **Discrete:**
-```
+```text
 H(X) = -Σₓ P(X=x) log P(X=x)
      = E[-log P(X)]
 
@@ -36,7 +36,7 @@ Units: bits (log₂) or nats (ln)
 - H(X) ≤ log|X| (maximum for uniform distribution)
 
 **Continuous (Differential Entropy):**
-```
+```text
 h(X) = -∫ p(x) log p(x) dx
 ```
 
@@ -84,19 +84,19 @@ print(f"Peaked entropy: {entropy(peaked, base='2'):.4f} bits")  # < log₂(3)
 ### Joint, Conditional, and Marginal Entropy
 
 **Joint Entropy:**
-```
+```text
 H(X, Y) = -Σₓ Σᵧ P(X=x, Y=y) log P(X=x, Y=y)
 ```
 
 **Conditional Entropy:**
-```
+```text
 H(Y|X) = Σₓ P(X=x) H(Y|X=x)
        = -Σₓ Σᵧ P(X=x, Y=y) log P(Y=y|X=x)
        = H(X, Y) - H(X)
 ```
 
 **Chain Rule:**
-```
+```text
 H(X, Y) = H(X) + H(Y|X)
         = H(Y) + H(X|Y)
 ```
@@ -144,7 +144,7 @@ def conditional_entropy(joint_probs: torch.Tensor) -> torch.Tensor:
 **Definition:** Expected surprise under wrong distribution
 
 **Formula:**
-```
+```text
 H(P, Q) = -Σₓ P(x) log Q(x)
         = E_P[-log Q(X)]
 
@@ -154,7 +154,7 @@ where:
 ```
 
 **Relation to Entropy:**
-```
+```text
 H(P, Q) = H(P) + D_KL(P||Q)
 
 where D_KL is KL divergence
@@ -193,7 +193,7 @@ loss = criterion(predictions, targets)
 ### Binary Cross-Entropy
 
 **Formula:**
-```
+```text
 BCE = -[y log(p) + (1-y) log(1-p)]
 
 where:
@@ -202,7 +202,7 @@ where:
 ```
 
 **Connection to Likelihood:**
-```
+```text
 Bernoulli distribution: P(y|p) = p^y (1-p)^(1-y)
 
 Log-likelihood: log P(y|p) = y log p + (1-y) log(1-p)
@@ -255,7 +255,7 @@ loss = criterion(logits, targets.double())
 - Sensitivity to label noise
 
 **Formula:**
-```
+```text
 Smoothed target:
 q(k|x) = (1-ε)·y(k) + ε/K
 
@@ -312,7 +312,7 @@ loss = criterion(logits, targets)
 **Definition:** Relative entropy between two distributions
 
 **Formula:**
-```
+```text
 D_KL(P||Q) = Σₓ P(x) log[P(x)/Q(x)]
            = E_P[log P(X) - log Q(X)]
            = H(P, Q) - H(P)
@@ -326,7 +326,7 @@ D_KL(P||Q) = Σₓ P(x) log[P(x)/Q(x)]
 
 **Forward vs Reverse KL:**
 
-```
+```text
 Forward KL: D_KL(P||Q) = ∫ P(x) log[P(x)/Q(x)] dx
 - Minimizing: Q covers all modes of P (mode-covering)
 - Used in: Maximum likelihood estimation
@@ -388,7 +388,7 @@ def kl_to_standard_normal(mu: torch.Tensor,
 **Definition:** Information shared between two random variables
 
 **Formula:**
-```
+```text
 I(X; Y) = D_KL(P(X,Y) || P(X)P(Y))
         = H(X) - H(X|Y)
         = H(Y) - H(Y|X)
@@ -447,7 +447,7 @@ def mutual_information_from_entropies(joint_probs: torch.Tensor) -> torch.Tensor
 **Definition:** Symmetric version of KL divergence
 
 **Formula:**
-```
+```text
 D_JS(P||Q) = 0.5 * D_KL(P||M) + 0.5 * D_KL(Q||M)
 
 where M = 0.5 * (P + Q)
@@ -486,7 +486,7 @@ def js_divergence(p: torch.Tensor, q: torch.Tensor) -> torch.Tensor:
 2. Preserves information about Y (maximize I(Z; Y))
 
 **Objective:**
-```
+```text
 min I(X; Z) - β·I(Z; Y)
 
 where β controls compression-accuracy tradeoff
@@ -498,7 +498,7 @@ where β controls compression-accuracy tradeoff
 - Training dynamics: fit → compress phases
 
 **Information Plane:**
-```
+```text
 Plot I(X; Z) vs I(Z; Y) for each layer Z
 - Shows information flow through network
 - Visualizes compression and relevance
@@ -507,7 +507,7 @@ Plot I(X; Z) vs I(Z; Y) for each layer Z
 ### Variational Information Bottleneck
 
 **Objective:**
-```
+```text
 max_θ I(Z; Y) - βI(X; Z)
 
 Approximate with variational bounds:
@@ -584,7 +584,7 @@ class VariationalIB(torch.nn.Module):
 **Idea:** Transfer knowledge from large teacher model to small student
 
 **Distillation Loss:**
-```
+```text
 L = αL_hard + (1-α)L_soft
 
 L_hard = CrossEntropy(student_logits, true_labels)
@@ -595,7 +595,7 @@ pᵢ = exp(zᵢ/T) / Σⱼ exp(zⱼ/T)
 ```
 
 **Temperature Effect:**
-```
+```text
 T = 1: Standard softmax
 T > 1: Softer probabilities (more uniform, reveals dark knowledge)
 T → ∞: Uniform distribution
@@ -667,7 +667,7 @@ for x, y in dataloader:
 **Idea:** Prune neurons/channels with low information content
 
 **Neuron Importance:**
-```
+```text
 Importance(zᵢ) = H(output) with zᵢ - H(output) without zᵢ
 
 Prune neurons with low importance
@@ -680,7 +680,7 @@ Prune neurons with low importance
 ### Variational Autoencoder (VAE)
 
 **Objective:**
-```
+```text
 max_θ,φ E_q[log p(X|Z)] - D_KL(q(Z|X)||p(Z))
 
 where:
@@ -690,7 +690,7 @@ where:
 ```
 
 **ELBO (Evidence Lower Bound):**
-```
+```text
 log p(X) ≥ E_q[log p(X|Z)] - D_KL(q(Z|X)||p(Z))
 
 Maximizing ELBO ≈ Maximizing log p(X)
@@ -768,7 +768,7 @@ class VAE(torch.nn.Module):
 
 ### Key Inequalities
 
-```
+```text
 1. Non-negativity of KL:
    D_KL(P||Q) ≥ 0, equality iff P = Q
 

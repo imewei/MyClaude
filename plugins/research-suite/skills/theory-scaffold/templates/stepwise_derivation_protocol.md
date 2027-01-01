@@ -8,7 +8,7 @@ Language models (and humans) produce sign errors, dropped terms, and coefficient
 
 ## The step template
 
-```
+```markdown
 ### Step N: [one-clause description of the operation]
 
 **Starting point:**

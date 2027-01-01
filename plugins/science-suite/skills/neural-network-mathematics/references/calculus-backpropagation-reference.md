@@ -21,7 +21,7 @@ Comprehensive reference for calculus concepts and backpropagation derivations es
 ### Derivatives
 
 **Definition:**
-```
+```text
 f'(x) = lim_{h→0} [f(x + h) - f(x)] / h
 ```
 
@@ -32,7 +32,7 @@ f'(x) = lim_{h→0} [f(x + h) - f(x)] / h
 
 ### Common Derivatives
 
-```
+```text
 d/dx (xⁿ) = n·xⁿ⁻¹
 d/dx (eˣ) = eˣ
 d/dx (ln x) = 1/x
@@ -117,7 +117,7 @@ def softmax_derivative(x):
 ### Partial Derivatives
 
 **Definition:**
-```
+```text
 ∂f/∂xᵢ = lim_{h→0} [f(x₁,...,xᵢ+h,...,xₙ) - f(x₁,...,xᵢ,...,xₙ)] / h
 ```
 
@@ -126,7 +126,7 @@ Hold all other variables constant, differentiate with respect to one variable.
 ### Gradient
 
 **Definition:**
-```
+```text
 ∇f(x) = [∂f/∂x₁, ∂f/∂x₂, ..., ∂f/∂xₙ]ᵀ
 ```
 
@@ -152,7 +152,7 @@ def gradient_f(x, y):
 ### Jacobian Matrix
 
 **For vector function f: ℝⁿ → ℝᵐ:**
-```
+```text
 J = [∂fᵢ/∂xⱼ]  (m×n matrix)
 
 J[i,j] = ∂fᵢ/∂xⱼ
@@ -170,7 +170,7 @@ def linear_jacobian(W):
 ### Hessian Matrix
 
 **For scalar function f: ℝⁿ → ℝ:**
-```
+```text
 H = [∂²f/∂xᵢ∂xⱼ]  (n×n symmetric matrix)
 
 H[i,j] = ∂²f/∂xᵢ∂xⱼ
@@ -195,7 +195,7 @@ H[i,j] = ∂²f/∂xᵢ∂xⱼ
 
 ### Single Variable
 
-```
+```text
 If y = f(g(x)), then:
 dy/dx = df/dg · dg/dx
 ```
@@ -217,14 +217,14 @@ def f_derivative(x):
 
 ### Multivariable Chain Rule
 
-```
+```text
 If z = f(y₁, ..., yₘ) and each yᵢ = gᵢ(x₁, ..., xₙ):
 
 ∂z/∂xⱼ = Σᵢ (∂z/∂yᵢ · ∂yᵢ/∂xⱼ)
 ```
 
 **Neural Network Application:**
-```
+```text
 Loss L = f(y)
 Output y = g(z)
 Pre-activation z = Wx + b
@@ -234,7 +234,7 @@ Pre-activation z = Wx + b
 
 ### Vector Chain Rule
 
-```
+```text
 If y = f(x) where f: ℝⁿ → ℝᵐ and x = g(t) where g: ℝ → ℝⁿ:
 
 dy/dt = (∂f/∂x) · (dx/dt)
@@ -248,7 +248,7 @@ dy/dt = (∂f/∂x) · (dx/dt)
 ### Forward Pass
 
 **Layer by layer computation:**
-```
+```text
 Input: x⁽⁰⁾
 Layer 1: z⁽¹⁾ = W⁽¹⁾x⁽⁰⁾ + b⁽¹⁾
          a⁽¹⁾ = σ(z⁽¹⁾)
@@ -262,7 +262,7 @@ Loss: L = loss(a⁽ᴸ⁾, y)
 
 **Start with loss gradient, propagate backward:**
 
-```
+```text
 ∂L/∂a⁽ᴸ⁾ = ∂loss/∂a⁽ᴸ⁾
 
 For layer l (from L to 1):
@@ -275,7 +275,7 @@ For layer l (from L to 1):
 ### Derivation: Single Layer
 
 **Setup:**
-```
+```text
 Input: x ∈ ℝⁿ
 Weight: W ∈ ℝᵐˣⁿ
 Bias: b ∈ ℝᵐ
@@ -289,7 +289,7 @@ Loss: L ∈ ℝ
 **Find:** ∂L/∂W, ∂L/∂b, ∂L/∂x
 
 **Step 1: ∂L/∂z**
-```
+```text
 Chain rule: ∂L/∂zᵢ = Σⱼ (∂L/∂aⱼ · ∂aⱼ/∂zᵢ)
 
 Since aⱼ = σ(zⱼ) depends only on zⱼ:
@@ -299,7 +299,7 @@ Vectorized: ∂L/∂z = ∂L/∂a ⊙ σ'(z)  (element-wise product)
 ```
 
 **Step 2: ∂L/∂W**
-```
+```text
 zᵢ = Σⱼ Wᵢⱼxⱼ + bᵢ
 
 ∂L/∂Wᵢⱼ = ∂L/∂zᵢ · ∂zᵢ/∂Wᵢⱼ = ∂L/∂zᵢ · xⱼ
@@ -308,14 +308,14 @@ Vectorized: ∂L/∂W = (∂L/∂z) · xᵀ  (outer product)
 ```
 
 **Step 3: ∂L/∂b**
-```
+```text
 ∂L/∂bᵢ = ∂L/∂zᵢ · ∂zᵢ/∂bᵢ = ∂L/∂zᵢ · 1 = ∂L/∂zᵢ
 
 Vectorized: ∂L/∂b = ∂L/∂z
 ```
 
 **Step 4: ∂L/∂x** (for previous layer)
-```
+```text
 zᵢ = Σⱼ Wᵢⱼxⱼ + bᵢ
 
 ∂L/∂xⱼ = Σᵢ (∂L/∂zᵢ · ∂zᵢ/∂xⱼ) = Σᵢ (∂L/∂zᵢ · Wᵢⱼ)
@@ -480,7 +480,7 @@ gradients = network.get_gradients()
 
 **Example: y = (x₁ + x₂) · x₃**
 
-```
+```text
 Forward pass (build graph):
     v₁ = x₁ + x₂
     v₂ = v₁ · x₃
@@ -527,7 +527,7 @@ print(b.grad)  # ∂loss/∂b
 ### Convolutional Layer
 
 **Forward:**
-```
+```text
 output[b, c_out, h_out, w_out] = Σ_{c_in,kh,kw}
     input[b, c_in, h_out+kh, w_out+kw] · kernel[c_out, c_in, kh, kw]
 ```
@@ -556,7 +556,7 @@ def conv2d_backward(grad_output, input, kernel):
 ### Batch Normalization
 
 **Forward:**
-```
+```text
 μ = mean(x)
 σ² = var(x)
 x_hat = (x - μ) / √(σ² + ε)

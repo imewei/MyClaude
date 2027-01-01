@@ -73,7 +73,7 @@ def process_request(body: dict) -> dict:
 
 ### Module Structure
 
-```
+```text
 infra/
   main.tf
   variables.tf

@@ -41,7 +41,7 @@ print_gradient_report(grad_stats, diagnosis, verbose=True)
 ```
 
 **Example Output:**
-```
+```text
 ================================================================================
 GRADIENT DIAGNOSTIC REPORT
 ================================================================================
@@ -113,7 +113,7 @@ print_activation_report(activation_stats, diagnosis, verbose=True)
 ```
 
 **Example Output:**
-```
+```text
 ================================================================================
 ACTIVATION DIAGNOSTIC REPORT
 ================================================================================
@@ -180,7 +180,7 @@ print_comparison_report(configs, metrics, primary_metric='val_loss')
 ```
 
 **Example Output:**
-```
+```text
 ================================================================================
 TRAINING RUN COMPARISON REPORT
 ================================================================================
@@ -245,7 +245,7 @@ Same as gradient analysis - any PyTorch model works.
 ### For training run comparison:
 
 Each experiment directory should contain:
-```
+```text
 experiment1/
 ├── config.json          # Hyperparameters
 └── metrics.json         # Training history

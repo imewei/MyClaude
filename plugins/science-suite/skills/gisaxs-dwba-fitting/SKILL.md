@@ -39,7 +39,7 @@ Islands in vacuum: the direct term has weight 1 and the corrections are the refl
 
 z up, x along the beam, k = 2π/λ, α_f from the surface, 2θ_f in plane:
 
-```
+```text
 q_x = k (cos 2θ_f cos α_f − cos α_i),  q_y = k sin 2θ_f cos α_f,  q_z = k (sin α_i + sin α_f)
 ```
 
@@ -56,7 +56,7 @@ n = 1 − δ + iβ, δ = λ²ρ/(2π), ρ = r_e ρ_e. Define **sin²α_c = 2δ**
 
 For islands in vacuum on a substrate, with F(q) = ∫ Δρ e^{−i q·r} d³r and r_i = r(α_i), r_f = r(α_f):
 
-```
+```text
 A = F(q∥, k_zf + k_zi) + r_i F(q∥, k_zf − k_zi) + r_f F(q∥, k_zi − k_zf) + r_i r_f F(q∥, −k_zf − k_zi)
 ```
 

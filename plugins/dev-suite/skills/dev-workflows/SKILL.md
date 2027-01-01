@@ -45,7 +45,7 @@ Herdr GUI means `HC_TERMINAL_ID` is set and `HERDR_ENV` is not. The herdr skills
 
 ## Routing Decision Tree
 
-```
+```text
 What is the workflow concern?
 |
 +-- Branch strategy / commits / rebase or merge / conflicts / tags?

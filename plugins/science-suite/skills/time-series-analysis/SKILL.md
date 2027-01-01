@@ -247,7 +247,7 @@ When the data is irregular event *timestamps* rather than a regular grid (earthq
 
 ## Routing Decision Tree
 
-```
+```text
 Regularly-sampled time series (ARIMA, Prophet, N-BEATS, anomaly detection)?
   → This skill (science-suite:time-series-analysis)
 

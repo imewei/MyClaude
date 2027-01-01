@@ -75,7 +75,7 @@ def simulate_abp(N, T, key, v0, Dt, Dr, dt, L):
 
 ### Reaction-Diffusion (Turing)
 
-```
+```text
 ∂u/∂t = D_u∇²u + f(u,v)
 ∂v/∂t = D_v∇²v + g(u,v)
 ```
@@ -87,7 +87,7 @@ def simulate_abp(N, T, key, v0, Dt, Dr, dt, L):
 
 ### FitzHugh-Nagumo
 
-```
+```text
 ∂u/∂t = D∇²u + u(u-a)(1-u) - v
 ∂v/∂t = ε(u - γv)
 ```
@@ -104,7 +104,7 @@ Produces: Traveling waves, spirals, excitable media
 
 ### Chemotaxis (Keller-Segel)
 
-```
+```text
 ∂ρ/∂t = D∇²ρ - χ∇·(ρ∇c)
 ```
 

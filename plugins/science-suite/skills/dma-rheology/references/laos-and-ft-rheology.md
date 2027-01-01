@@ -6,7 +6,7 @@ Strain-controlled oscillatory shear, steady periodic state, γ(t) = γ₀ sin ω
 
 If σ(γ, γ̇) = −σ(−γ, −γ̇) holds in the steady state, only odd harmonics occur:
 
-```
+```text
 σ(t) = γ₀ Σ_{n odd} [ G'ₙ sin(nωt) + G''ₙ cos(nωt) ]
 ```
 
@@ -27,14 +27,14 @@ At lowest order the nth harmonic scales as γ₀ⁿ, so `I₃/I₁ ∝ γ₀²` 
 
 With `x = γ/γ₀`, `y = γ̇/γ̇₀`:
 
-```
+```text
 σ'(x)  = γ₀  Σ eₙ Tₙ(x),   eₙ = (−1)^((n−1)/2) G'ₙ
 σ''(y) = γ̇₀ Σ vₙ Tₙ(y),   vₙ = G''ₙ / ω            (n odd)
 ```
 
 using `Tₙ(sin θ) = (−1)^((n−1)/2) sin nθ` and `Tₙ(cos θ) = cos nθ` for odd n. σ' = [σ(γ, γ̇) + σ(γ, −γ̇)]/2 is a single-valued function of strain; σ'' = [σ(γ, γ̇) + σ(−γ, γ̇)]/2 a single-valued function of rate.
 
-```
+```text
 G'_M = Σ n G'ₙ                      (dσ'/dγ at γ = 0)
 G'_L = Σ (−1)^((n−1)/2) G'ₙ         (σ'/γ at |γ| = γ₀)
 η'_M = (1/ω) Σ (−1)^((n−1)/2) n G''ₙ   (dσ''/dγ̇ at γ̇ = 0)

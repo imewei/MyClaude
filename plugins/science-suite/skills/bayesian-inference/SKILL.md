@@ -80,7 +80,7 @@ The analysis-doc-aligned picture of the active Python / JAX Bayesian stack — e
 
 ## Routing Decision Tree
 
-```
+```text
 What is the Bayesian inference task?
 |
 +-- Multimodal posterior (separated modes found via mcmc-diagnostics; high R-hat is a symptom to diagnose, and agreeing chains can still miss a mode) / parallel tempering?

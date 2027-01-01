@@ -18,14 +18,14 @@ Mathematical foundations specific to neural network architectures: CNNs, RNNs, T
 ### Convolution Operation
 
 **1D Discrete Convolution:**
-```
+```text
 (f * g)[n] = Σₘ f[m] · g[n - m]
 
 For signals f and kernel g
 ```
 
 **2D Discrete Convolution (Images):**
-```
+```text
 (I * K)[i, j] = ΣₘΣₙ I[i+m, j+n] · K[m, n]
 
 where:
@@ -34,14 +34,14 @@ where:
 ```
 
 **Cross-Correlation (Actually Used):**
-```
+```text
 (I ⋆ K)[i, j] = ΣₘΣₙ I[i-m, j-n] · K[m, n]
 
 Deep learning frameworks use cross-correlation, not true convolution
 ```
 
 **Multiple Channels:**
-```
+```text
 Output[d_out, i, j] = Σ_{d_in} Σₘ Σₙ Input[d_in, i-m, j-n] · Kernel[d_out, d_in, m, n]
 
 where:
@@ -122,7 +122,7 @@ output = conv(x)
 ### Output Dimension Calculation
 
 **Formula:**
-```
+```text
 H_out = ⌊(H_in + 2P - K) / S⌋ + 1
 W_out = ⌊(W_in + 2P - K) / S⌋ + 1
 
@@ -134,7 +134,7 @@ where:
 ```
 
 **Receptive Field:**
-```
+```text
 Receptive field of neuron at layer l:
 RF_l = RF_{l-1} + (K_l - 1) · Π_{i=1}^{l-1} S_i
 
@@ -179,7 +179,7 @@ print(f"Receptive field: {rf}×{rf}")
 ### Fourier Transform Perspective
 
 **Convolution Theorem:**
-```
+```text
 f * g = F⁻¹(F(f) · F(g))
 
 where F is Fourier transform
@@ -188,7 +188,7 @@ Convolution in spatial domain = multiplication in frequency domain
 ```
 
 **Frequency Analysis:**
-```
+```text
 Low-pass filter (blur): Attenuates high frequencies
 High-pass filter (edge): Attenuates low frequencies
 ```
@@ -223,19 +223,19 @@ def fft_conv2d(input: torch.Tensor, kernel: torch.Tensor) -> torch.Tensor:
 ### Pooling Operations
 
 **Max Pooling:**
-```
+```text
 Output[i, j] = max_{m,n ∈ Window} Input[i*s+m, j*s+n]
 
 where s is stride
 ```
 
 **Average Pooling:**
-```
+```text
 Output[i, j] = (1/K²) Σ_{m,n ∈ Window} Input[i*s+m, j*s+n]
 ```
 
 **Global Average Pooling:**
-```
+```text
 Output[c] = (1/HW) Σᵢ Σⱼ Input[c, i, j]
 
 Reduces spatial dimensions to 1×1
@@ -248,7 +248,7 @@ Reduces spatial dimensions to 1×1
 ### Vanilla RNN
 
 **Forward Pass:**
-```
+```text
 hₜ = tanh(Wₓₕxₜ + Wₕₕhₜ₋₁ + bₕ)
 yₜ = Wₕᵧhₜ + bᵧ
 
@@ -260,14 +260,14 @@ where:
 ```
 
 **Backpropagation Through Time (BPTT):**
-```
+```text
 ∂L/∂hₜ = ∂L/∂yₜ · ∂yₜ/∂hₜ + ∂L/∂hₜ₊₁ · ∂hₜ₊₁/∂hₜ
 
 Chain rule across time steps
 ```
 
 **Gradient Flow:**
-```
+```text
 ∂hₜ/∂hₜ₋ₖ = Πᵢ₌₁ᵏ ∂hₜ₋ᵢ₊₁/∂hₜ₋ᵢ
           = Πᵢ₌₁ᵏ Wₕₕ · diag(tanh'(hₜ₋ᵢ))
 
@@ -317,7 +317,7 @@ class VanillaRNN(nn.Module):
 ### Long Short-Term Memory (LSTM)
 
 **Gates:**
-```
+```text
 Forget gate: fₜ = σ(Wf·[hₜ₋₁, xₜ] + bf)
 Input gate:  iₜ = σ(Wi·[hₜ₋₁, xₜ] + bi)
 Output gate: oₜ = σ(Wo·[hₜ₋₁, xₜ] + bo)
@@ -331,7 +331,7 @@ where σ is sigmoid, ⊙ is element-wise product
 ```
 
 **Why LSTM Helps:**
-```
+```text
 Gradient flow through cell state:
 ∂Cₜ/∂Cₜ₋₁ = fₜ
 
@@ -390,7 +390,7 @@ class LSTMCell(nn.Module):
 ### Gated Recurrent Unit (GRU)
 
 **Simplified Gates:**
-```
+```text
 Reset gate: rₜ = σ(Wr·[hₜ₋₁, xₜ])
 Update gate: zₜ = σ(Wz·[hₜ₋₁, xₜ])
 
@@ -408,7 +408,7 @@ Hidden state: hₜ = (1 - zₜ) ⊙ hₜ₋₁ + zₜ ⊙ h̃ₜ
 ### Scaled Dot-Product Attention
 
 **Formula:**
-```
+```text
 Attention(Q, K, V) = softmax(QKᵀ/√dₖ) V
 
 where:
@@ -419,7 +419,7 @@ where:
 ```
 
 **Why Scale by √dₖ?**
-```
+```text
 Dot product QKᵀ has variance dₖ for random Q, K
 Without scaling: softmax saturates for large dₖ
 Scaling by √dₖ: variance = 1, prevents saturation
@@ -466,7 +466,7 @@ def scaled_dot_product_attention(Q: torch.Tensor,
 ### Multi-Head Attention
 
 **Formula:**
-```
+```text
 MultiHead(Q, K, V) = Concat(head₁, ..., headₕ) Wₒ
 
 where headᵢ = Attention(QWᵢQ, KWᵢK, VWᵢV)
@@ -478,7 +478,7 @@ Parameters:
 ```
 
 **Why Multiple Heads?**
-```
+```text
 Different heads learn different attention patterns:
 - Positional relationships
 - Semantic relationships
@@ -547,7 +547,7 @@ class MultiHeadAttention(nn.Module):
 ### Positional Encoding
 
 **Sinusoidal Encoding:**
-```
+```text
 PE(pos, 2i) = sin(pos / 10000^(2i/d_model))
 PE(pos, 2i+1) = cos(pos / 10000^(2i/d_model))
 
@@ -557,7 +557,7 @@ where:
 ```
 
 **Why Sinusoidal?**
-```
+```text
 - Smooth interpolation to unseen positions
 - Relative positions: PE(pos+k) is linear function of PE(pos)
 - Fixed (no parameters to learn)
@@ -594,7 +594,7 @@ def positional_encoding(seq_len: int, d_model: int) -> torch.Tensor:
 ### Variational Autoencoders (VAE)
 
 **Objective (ELBO):**
-```
+```text
 log p(x) ≥ E_q[log p(x|z)] - D_KL(q(z|x)||p(z))
 
 where:
@@ -604,7 +604,7 @@ where:
 ```
 
 **Reparameterization Trick:**
-```
+```text
 z ~ q(z|x) = N(μ(x), σ²(x))
 
 Reparameterize: z = μ(x) + σ(x) ⊙ ε, ε ~ N(0, I)
@@ -613,14 +613,14 @@ Enables backpropagation through sampling
 ```
 
 **KL Divergence (Gaussian):**
-```
+```text
 D_KL(N(μ, σ²)||N(0, 1)) = 0.5 * (σ² + μ² - 1 - log σ²)
 ```
 
 ### Generative Adversarial Networks (GANs)
 
 **Minimax Game:**
-```
+```text
 min_G max_D V(D, G) = E_x[log D(x)] + E_z[log(1 - D(G(z)))]
 
 where:
@@ -631,19 +631,19 @@ where:
 ```
 
 **Optimal Discriminator:**
-```
+```text
 D*(x) = p_data(x) / (p_data(x) + p_model(x))
 ```
 
 **Nash Equilibrium:**
-```
+```text
 At optimum:
 - D(x) = 0.5 for all x
 - p_model = p_data
 ```
 
 **Training Objective:**
-```
+```text
 Discriminator: max E_x[log D(x)] + E_z[log(1 - D(G(z)))]
 Generator: min E_z[log(1 - D(G(z)))]
 
@@ -653,7 +653,7 @@ In practice, use: max E_z[log D(G(z))] (non-saturating loss)
 ### Normalizing Flows
 
 **Change of Variables:**
-```
+```text
 x = f(z), z ~ p_Z(z)
 
 p_X(x) = p_Z(f⁻¹(x)) |det(∂f⁻¹/∂x)|
@@ -664,7 +664,7 @@ log p_X(x) = log p_Z(z) - log|det(∂f/∂z)|
 ```
 
 **Jacobian Determinant:**
-```
+```text
 For invertible f: z → x
 Need to compute det(∂f/∂z) efficiently
 

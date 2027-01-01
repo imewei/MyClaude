@@ -102,7 +102,7 @@ Rule-based static checks with JuliaCheck.jl.
 
 ## Routing Decision Tree
 
-```
+```text
 What is the Julia task?
 |
 +-- Language patterns / type system / dispatch?

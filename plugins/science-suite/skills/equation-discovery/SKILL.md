@@ -37,7 +37,7 @@ Discover governing equations directly from trajectory data using sparse regressi
 
 SINDy (Sparse Identification of Nonlinear Dynamics) recovers governing equations from data:
 
-```
+```text
 dX/dt = Theta(X) * Xi
 ```
 
@@ -139,7 +139,7 @@ Horseshoe-prior Bayesian SINDy, ensemble SINDy and UQ-SINDy live in **[bayesian-
 
 ## Routing Decision Tree
 
-```
+```text
 Data-driven equation discovery from trajectory data (SINDy / PySINDy)?
   → This skill (science-suite:equation-discovery)
 

@@ -21,7 +21,7 @@ Essential optimization theory for training neural networks, from gradient descen
 ### The Optimization Problem
 
 **Objective:**
-```
+```text
 θ* = argmin_θ L(θ)
 
 where:
@@ -31,7 +31,7 @@ where:
 ```
 
 **Empirical Risk Minimization:**
-```
+```text
 L(θ) = (1/N) Σᵢ₌₁ᴺ ℓ(f(xᵢ; θ), yᵢ)
 
 where:
@@ -44,7 +44,7 @@ where:
 ### Gradient Descent
 
 **Basic Algorithm:**
-```
+```text
 θₜ₊₁ = θₜ - η∇L(θₜ)
 
 where:
@@ -55,14 +55,14 @@ where:
 **Convergence Conditions:**
 
 For convex L with Lipschitz continuous gradient:
-```
+```text
 If η ≤ 1/L (L is Lipschitz constant):
 - Guaranteed convergence to global minimum
 - Convergence rate: O(1/t) for convex functions
 ```
 
 For non-convex (neural networks):
-```
+```text
 - Converges to critical points (∇L(θ) = 0)
 - May be local minima, saddle points, or global minima
 - No theoretical guarantees, but works empirically
@@ -118,7 +118,7 @@ def gradient_descent(model: nn.Module,
 ### Batch Gradient Descent
 
 **Algorithm:**
-```
+```text
 Compute gradient using entire dataset:
 θₜ₊₁ = θₜ - η∇L(θₜ)
 
@@ -133,7 +133,7 @@ where ∇L(θₜ) = (1/N) Σᵢ₌₁ᴺ ∇ℓᵢ(θₜ)
 ### Stochastic Gradient Descent (SGD)
 
 **Algorithm:**
-```
+```text
 Sample random example i:
 θₜ₊₁ = θₜ - η∇ℓᵢ(θₜ)
 ```
@@ -173,7 +173,7 @@ for epoch in range(num_epochs):
 ### Mini-Batch Gradient Descent
 
 **Algorithm:**
-```
+```text
 Sample mini-batch B of size m:
 θₜ₊₁ = θₜ - η(1/m) Σᵢ∈B ∇ℓᵢ(θₜ)
 ```
@@ -199,7 +199,7 @@ batch_size_effects = {
 ```
 
 **Linear Scaling Rule:**
-```
+```text
 When increasing batch size by k:
 Scale learning rate by k
 
@@ -210,7 +210,7 @@ Example:
 ### Momentum
 
 **Algorithm:**
-```
+```text
 vₜ = βvₜ₋₁ + ∇L(θₜ)
 θₜ₊₁ = θₜ - ηvₜ
 
@@ -225,7 +225,7 @@ where:
 - Dampens oscillations in high-curvature directions
 
 **Nesterov Accelerated Gradient (NAG):**
-```
+```text
 vₜ = βvₜ₋₁ + ∇L(θₜ - ηβvₜ₋₁)  # Look-ahead gradient
 θₜ₊₁ = θₜ - ηvₜ
 ```
@@ -252,7 +252,7 @@ optimizer = optim.SGD(model.parameters(),
 ### AdaGrad
 
 **Algorithm:**
-```
+```text
 gₜ = ∇L(θₜ)
 Gₜ = Gₜ₋₁ + gₜ ⊙ gₜ  # Accumulate squared gradients
 θₜ₊₁ = θₜ - η/(√Gₜ + ε) ⊙ gₜ
@@ -271,7 +271,7 @@ where:
 ### RMSProp
 
 **Algorithm:**
-```
+```text
 gₜ = ∇L(θₜ)
 Eₜ = βEₜ₋₁ + (1-β)gₜ ⊙ gₜ  # Exponential moving average
 θₜ₊₁ = θₜ - η/(√Eₜ + ε) ⊙ gₜ
@@ -298,7 +298,7 @@ optimizer = optim.RMSprop(model.parameters(),
 ### Adam (Adaptive Moment Estimation)
 
 **Algorithm:**
-```
+```text
 gₜ = ∇L(θₜ)
 
 # First moment estimate (mean)
@@ -321,7 +321,7 @@ where:
 ```
 
 **Why Bias Correction?**
-```
+```text
 At t=0: m₀ = 0, v₀ = 0
 Without correction: m₁ ≈ 0, v₁ ≈ 0 (biased towards 0)
 With correction: m̂₁ and v̂₁ are unbiased estimates
@@ -343,7 +343,7 @@ optimizer = optim.Adam(model.parameters())
 ### AdamW (Adam with Decoupled Weight Decay)
 
 **Algorithm:**
-```
+```text
 Same as Adam, but weight decay applied directly to parameters:
 
 θₜ₊₁ = θₜ - η·m̂ₜ/(√v̂ₜ + ε) - λθₜ
@@ -353,7 +353,7 @@ where:
 ```
 
 **Why Better than Adam + L2?**
-```
+```text
 Adam + L2: Weight decay affects adaptive learning rates
 AdamW: Weight decay independent of gradient-based adaptation
 → Better generalization in practice
@@ -386,7 +386,7 @@ optimizer = optim.AdamW(model.parameters(),
 ### Newton's Method
 
 **Algorithm:**
-```
+```text
 θₜ₊₁ = θₜ - H⁻¹∇L(θₜ)
 
 where:
@@ -404,7 +404,7 @@ where:
 ### L-BFGS (Limited-memory BFGS)
 
 **Algorithm:**
-```
+```text
 Approximate H⁻¹ using recent gradients:
 θₜ₊₁ = θₜ - ηHₜ⁻¹∇L(θₜ)
 
@@ -440,7 +440,7 @@ optimizer.step(closure)
 ### Natural Gradient Descent
 
 **Algorithm:**
-```
+```text
 θₜ₊₁ = θₜ - ηF⁻¹∇L(θₜ)
 
 where:
@@ -460,7 +460,7 @@ where:
 ### Step Decay
 
 **Schedule:**
-```
+```text
 η(t) = η₀ · γ^⌊t/s⌋
 
 where:
@@ -485,7 +485,7 @@ for epoch in range(num_epochs):
 ### Exponential Decay
 
 **Schedule:**
-```
+```text
 η(t) = η₀ · e^(-λt)
 
 where:
@@ -502,7 +502,7 @@ scheduler = optim.lr_scheduler.ExponentialLR(optimizer,
 ### Cosine Annealing
 
 **Schedule:**
-```
+```text
 η(t) = η_min + (η_max - η_min)/2 · (1 + cos(πt/T))
 
 where:
@@ -535,7 +535,7 @@ scheduler = optim.lr_scheduler.CosineAnnealingWarmRestarts(
 ### Warmup + Decay
 
 **Schedule:**
-```
+```text
 Warmup (t ≤ t_warmup):
     η(t) = η_max · (t/t_warmup)
 
@@ -577,7 +577,7 @@ scheduler = warmup_cosine_schedule(optimizer,
 ### One Cycle Policy
 
 **Schedule:**
-```
+```text
 Phase 1 (0 to 50%): Linear warmup from η_min to η_max
 Phase 2 (50% to 90%): Cosine decay from η_max to η_min
 Phase 3 (90% to 100%): Further decay to very small η
@@ -604,7 +604,7 @@ scheduler = optim.lr_scheduler.OneCycleLR(
 ### Vanishing Gradients
 
 **Problem:**
-```
+```text
 For deep networks:
 ∂L/∂θₗ = ∂L/∂zₙ · ∂zₙ/∂zₙ₋₁ · ... · ∂zₗ₊₁/∂zₗ · ∂zₗ/∂θₗ
 
@@ -650,7 +650,7 @@ nn.init.kaiming_normal_(layer.weight, mode='fan_in', nonlinearity='relu')
 ### Exploding Gradients
 
 **Problem:**
-```
+```text
 If |∂zᵢ/∂zᵢ₋₁| > 1 for all i:
 Product → ∞ as n-l increases
 ```
@@ -759,7 +759,7 @@ def plot_loss_landscape_2d(model, loss_fn, X, y,
 ### Sharp vs Flat Minima
 
 **Theory:**
-```
+```text
 Sharp minimum: High curvature, sensitive to perturbations
 Flat minimum: Low curvature, robust to perturbations
 
@@ -806,7 +806,7 @@ def compute_sharpness(model, loss_fn, X, y, epsilon=0.01):
 ### Mode Connectivity
 
 **Theory:**
-```
+```text
 Different training runs find different minima
 Question: Are these minima connected by low-loss paths?
 

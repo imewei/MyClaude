@@ -42,7 +42,7 @@ Decision rules: reduce every frame of a series with one calibration and mask; ca
 ## DLS Analysis
 
 ### Core Equations
-```
+```text
 g₂(τ) = 1 + β|g₁(τ)|²         # Siegert relation, β = speckle contrast (not the stretching exponent)
 g₁(τ) = exp(-Γτ)              # Brownian: Γ = Dq²
 D = kT/(6πηR)                 # Stokes-Einstein
@@ -147,7 +147,7 @@ Contours of C parallel to the diagonal mean stationary dynamics; contours that f
 ## FCS Analysis
 
 ### 3D Diffusion Model
-```
+```text
 G(τ) = (1/N) × (1/(1+τ/τ_D)) × (1/√(1+τ/(ω²τ_D)))
 D = r₀²/(4τ_D)
 ```

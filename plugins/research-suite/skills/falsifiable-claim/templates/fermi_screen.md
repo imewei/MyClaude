@@ -52,7 +52,7 @@ noise floor or fall within feasible compute/time budgets. Record each row as
 `Quantity | Estimate | Floor or budget | Verdict` with a verdict of `reachable`,
 `below the noise floor`, or `unknown: <what is missing>`, then one overall verdict:
 
-```
+```text
 Effect size vs. noise floor: [estimate] vs [floor] -> margin [Nx]
 Compute/time vs. feasible budget: [estimate] vs [budget] -> margin [Nx] or [within/exceeds]
 Reachable regime (dimensionless ratio): [name] ~ [range] where the effect should appear

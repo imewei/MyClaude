@@ -16,7 +16,7 @@ Define Φ(β, θ) = min_s [E(s; θ) + (β/2)‖s_O − τ‖²] with minimiser s
 
 Gradient descent Δθ = −α∇_θL becomes
 
-```
+```text
 Δθ_e = (α/β) [ ∂E/∂θ_e |_F − ∂E/∂θ_e |_C ]
 ```
 
@@ -28,7 +28,7 @@ Averaging the nudges ±β gives [∂_θE(s^{−β}) − ∂_θE(s^{+β})]/(2β),
 
 Let E*(c; θ) = min over s with s_O = c of E, and λ = ∂E*/∂c. At c = s_O^F, λ = 0. Clamp at c = s_O^F + η e with e = τ − s_O^F. By the envelope theorem ∂_θE(s^C) − ∂_θE(s^F) ≈ η (∂λ/∂θ)ᵀ e. Differentiating λ(s_O^F(θ); θ) = 0 gives ∂λ/∂θ = −K J, with J = ∂s_O^F/∂θ and K = ∂²E*/∂c² (positive definite). So
 
-```
+```text
 Δθ = α Jᵀ K e        versus        −α ∇_θL = α Jᵀ e
 ```
 

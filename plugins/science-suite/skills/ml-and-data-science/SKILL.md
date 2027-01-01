@@ -48,7 +48,7 @@ Chunked, compressed N-D arrays on object storage: chunk design, safe parallel wr
 
 ## Routing Decision Tree
 
-```
+```text
 What is the ML / data science task?
 |
 +-- Train classical ML models?

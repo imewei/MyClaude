@@ -4,7 +4,7 @@ Fixed when the Detailed plan is written (Stage 8, optional mode). Not revised po
 
 ## For each claim component
 
-```
+```markdown
 ### Metric N: [name]
 
 **What is measured:** [metric row from the MVE design table in `08_evidence.md`; `T3_prototype.md` predicted observable if the prototype track ran]

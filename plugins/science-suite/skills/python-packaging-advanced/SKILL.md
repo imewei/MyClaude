@@ -61,7 +61,7 @@ uv sync --all-packages
 Always use the `src/` layout so tests import the *installed* package, never the
 working directory.
 
-```
+```text
 my-package/
 |-- pyproject.toml
 |-- README.md

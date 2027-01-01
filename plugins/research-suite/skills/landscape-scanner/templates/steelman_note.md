@@ -4,7 +4,7 @@ One note per paper in the bibliography. Every field must be non-empty. If a fiel
 
 ## Format
 
-```
+```markdown
 ### [Author(s), Year]: Short paper title
 
 **DOI:** [10.xxxx/yyyy]  
@@ -16,13 +16,13 @@ One note per paper in the bibliography. Every field must be non-empty. If a fiel
 Not "they claim that X", but X stated as if you were presenting their work.]
 
 **Conditions under which it breaks:**
-[Specific regime, system, parameter range, or assumption where the claim fails 
-or becomes inapplicable. MUST be specific, not generic. 
+[Specific regime, system, parameter range, or assumption where the claim fails
+or becomes inapplicable. MUST be specific, not generic.
 "Fails at high Péclet" is specific. "Not exact" is not specific.]
 
 **Residual uncertainty:**
-[What the paper leaves unresolved that bears on our spark. 
-1-2 sentences. If nothing bears on our spark, say so and explain why the paper 
+[What the paper leaves unresolved that bears on our spark.
+1-2 sentences. If nothing bears on our spark, say so and explain why the paper
 is still worth including.]
 
 **Relevance to our spark:**
@@ -31,7 +31,7 @@ is still worth including.]
 
 ## Worked example
 
-```
+```markdown
 ### Koga et al., 2012: Principles for designing ideal protein structures
 
 **DOI:** 10.1038/nature11600  
@@ -39,25 +39,25 @@ is still worth including.]
 **Read depth:** full read
 
 **Strongest claim:**
-Ideal protein folds obey simple rules linking secondary-structure length, 
-loop geometry, and chirality; by encoding these rules, de novo design can 
-produce folds that refold correctly in solution. The five designed proteins 
+Ideal protein folds obey simple rules linking secondary-structure length,
+loop geometry, and chirality; by encoding these rules, de novo design can
+produce folds that refold correctly in solution. The five designed proteins
 (Di-I through Di-V) validate the framework and fold as predicted by NMR.
 
 **Conditions under which it breaks:**
-The rules were derived for small (<100 residue) all-alpha or alpha/beta folds 
-with well-defined secondary structure. Larger folds, folds with significant 
-disorder, and folds with non-canonical secondary structure (e.g., beta-barrels, 
-PPII-rich) are outside the training set. The rules predict folding success 
+The rules were derived for small (<100 residue) all-alpha or alpha/beta folds
+with well-defined secondary structure. Larger folds, folds with significant
+disorder, and folds with non-canonical secondary structure (e.g., beta-barrels,
+PPII-rich) are outside the training set. The rules predict folding success
 but not functional-site geometry.
 
 **Residual uncertainty:**
-The framework is about fold topology, not function. How well the same rules 
-transfer to de novo design of catalytic or binding proteins is addressed in 
+The framework is about fold topology, not function. How well the same rules
+transfer to de novo design of catalytic or binding proteins is addressed in
 later Baker-lab work but not here.
 
 **Relevance to our spark:**
-Provides the canonical reference for what "ideal" means in de novo design, 
+Provides the canonical reference for what "ideal" means in de novo design,
 which sets the baseline against which our extension must show added value.
 ```
 

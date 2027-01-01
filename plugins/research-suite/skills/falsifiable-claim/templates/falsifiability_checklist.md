@@ -50,7 +50,7 @@ The kill criterion distinguishes the claim from the null hypothesis.
 
 For each kill criterion, fill in:
 
-```
+```text
 Kill criterion: [one-sentence statement with threshold]
 
 Property 1 (Direct): [pass / fail, with one-sentence justification]

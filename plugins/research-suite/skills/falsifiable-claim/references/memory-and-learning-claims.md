@@ -41,7 +41,7 @@ Name each slot before choosing the claim type.
 
 ## 4. Worked memory claim (hypothesis type, illustrative numbers)
 
-```
+```markdown
 **ID.** K1
 **Type.** hypothesis
 **Claim.** After erase protocol E and rest t_w, shear training of a reversible polymer network at strain amplitude a_train for N cycles writes a memory that a small-amplitude read-out sweep recovers: the read-out feature F (for example the probe amplitude at which the response departs from its linear value) moves monotonically with a_train over three trained values in trained specimens, does not move in age-matched untrained specimens, and persists for a hold longer than the longest relaxation time τ_max of the untrained linear response (where the specimen ages or τ_max is undefined, the difference exceeds the linear-response baseline of section 2 at the same age and hold by Δ_min; for this F that baseline is no shift).
@@ -70,7 +70,7 @@ What falsifies "the network learned the task":
 
 Worked learning claim (hypothesis type, illustrative numbers):
 
-```
+```markdown
 **ID.** K2
 **Type.** hypothesis
 **Claim.** Training an adaptive network with protocol P on task A lowers the held-out metric J from J_0 to J_trained, closing at least half of the gap to the conventional-optimisation reference J_opt and ending more than 2 σ_spec below J_ctrl of the age-matched no-training control; the age-matched no-training control and scrambled-target training each close at most half of the gap that task-A training closes, and in the A/B cross-training matrix the trained task improves by more than 2 σ_spec over the other one.

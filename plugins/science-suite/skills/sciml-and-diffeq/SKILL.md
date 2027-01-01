@@ -52,7 +52,7 @@ JuMP.jl: mathematical programming, LP/QP/MIP, and solver interfaces.
 
 ## Routing Decision Tree
 
-```
+```text
 What is the SciML / DiffEq task?
 |
 +-- Which SciML package to use, or SDE / DAE / DDE solving (package map only, no solver table)?

@@ -61,7 +61,7 @@ python my_project_analysis.py
 - Population-level parameter extraction
 
 **Model structure**:
-```
+```text
 Population level:  μ_α, σ_α, μ_β, σ_β
      ↓
 Group level:      α_j ~ N(μ_α, σ_α)

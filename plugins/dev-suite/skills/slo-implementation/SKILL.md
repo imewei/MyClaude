@@ -19,7 +19,7 @@ Service Level Objectives with error budgets and burn rate alerting.
 
 ## SLI/SLO/SLA Hierarchy
 
-```
+```text
 SLA (Service Level Agreement) → Contract with customers
   ↓
 SLO (Service Level Objective) → Internal reliability target
@@ -137,7 +137,7 @@ Budget-consumed figures assume a 30-day SLO window (burn rate = fraction consume
 
 ## SLO Dashboard
 
-```
+```text
 ┌─────────────────────────────────┐
 │ SLO Compliance: 99.95%          │
 │ (Target: 99.9%) ✓               │

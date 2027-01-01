@@ -61,7 +61,7 @@ Mechanophores, liquid crystal elastomers, self-oscillating gels, light- and fuel
 
 ## Routing Decision Tree
 
-```
+```text
 What is the statistical physics task?
 |
 +-- Equilibrium thermodynamics / phase transitions / Monte Carlo sampling

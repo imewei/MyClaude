@@ -97,8 +97,6 @@ def check_siegert_ou(gamma_rate=0.05, n_pix=4000, n_t=300, seed=1):
         assert np.isclose(g2, 1 + np.exp(-2 * gamma_rate * lag), atol=0.02), (lag, g2)
 
 
-
-
 def check_two_time_aging(n_pix=20000, n_t=200, seed=2):
     """Non-stationary OU field with rate Gamma_k: C(t1,t2) = 1 + exp(-2 * sum_{k=t1}^{t2-1} Gamma_k), pixel average only."""
     rng = np.random.default_rng(seed)

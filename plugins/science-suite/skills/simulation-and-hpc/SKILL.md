@@ -46,7 +46,7 @@ Control systems: PID, LQR, MPC, stability analysis, and reinforcement learning f
 
 ## Routing Decision Tree
 
-```
+```text
 What is the simulation / HPC task?
 |
 +-- Run one MD simulation end to end now?

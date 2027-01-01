@@ -88,7 +88,7 @@ end
 
 UDEs combine known physics (conservation laws, established mechanistic terms) with neural networks that learn unknown or poorly understood terms directly from data. The general form:
 
-```
+```text
 du/dt = f_known(u, p, t) + NN(u, p_nn)
 ```
 
@@ -330,7 +330,7 @@ For physics-informed neural networks (PINNs) with ModelingToolkit, see the dedic
 
 ## Routing Decision Tree
 
-```
+```text
 Need neural network inside ODE/SDE?
   → UDE (this skill: science-suite:sciml-modern-stack)
 

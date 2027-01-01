@@ -55,7 +55,7 @@ Serving models: ONNX inference (no worked export) and HTTP.jl endpoints.
 
 ## Routing Decision Tree
 
-```
+```text
 What is the Julia ML task?
 |
 +-- Build / train neural networks (GNNs, operators: below)?

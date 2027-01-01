@@ -44,7 +44,7 @@ The hyperelastic energies above (Neo-Hookean, Mooney-Rivlin, Ogden) assume incom
 
 ## Spectrum Inversion Is Ill-Posed
 
-```
+```text
 G(t)  = G_e + ∫ H(τ) e^(−t/τ) d ln τ              H ≥ 0 relaxation spectrum (G_e = 0 for a liquid)
 G'(ω) = G_e + ∫ H ω²τ²/(1+ω²τ²) d ln τ,   G''(ω) = ∫ H ωτ/(1+ω²τ²) d ln τ,   η₀ = ∫ H τ d ln τ
 ```

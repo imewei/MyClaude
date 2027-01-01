@@ -16,7 +16,7 @@ Use `uv` for dependency resolution and virtual environment management. The skill
 - `.python-version` (one line, Python version)
 
 Commands the user will run (document these in the emitted README):
-```
+```bash
 uv sync               # install
 uv run pytest         # test
 uv run python -m mymod  # execute

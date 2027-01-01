@@ -95,7 +95,7 @@ Multi-threading and distributed computing patterns.
 
 ## Routing Decision Tree
 
-```
+```text
 What is the primary Julia task?
 |
 +-- Core language: dispatch, type system, metaprogramming, or functional patterns?

@@ -40,7 +40,7 @@ NLP foundations: tokenization, embeddings, text classification, NER, and sequenc
 
 ## Routing Decision Tree
 
-```
+```text
 What is the LLM / AI task?
 |
 +-- Build an LLM-powered application (not RAG or LangChain) / API integration / streaming?

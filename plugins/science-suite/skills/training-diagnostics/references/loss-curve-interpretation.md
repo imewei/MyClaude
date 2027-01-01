@@ -22,7 +22,7 @@ Comprehensive guide to understanding training and validation loss curves, identi
 
 ### Ideal Pattern
 
-```
+```text
 Loss
   │
   │  ╲
@@ -53,7 +53,7 @@ Loss
 
 ### Classic Overfitting
 
-```
+```text
 Loss
   │
   │  ╲
@@ -139,7 +139,7 @@ Loss
 
 ### Severe Overfitting
 
-```
+```text
 Loss
   │
   │  ╲
@@ -170,7 +170,7 @@ Loss
 
 ### High Bias (Both Losses High)
 
-```
+```text
 Loss
   │
   │ ─────training loss
@@ -232,7 +232,7 @@ Loss
 
 ### Slow Convergence
 
-```
+```text
 Loss
   │
   │  ╲
@@ -262,7 +262,7 @@ Loss
 
 ### Occasional Spikes
 
-```
+```text
 Loss
   │     ↑
   │  ╲  │  ╱
@@ -304,7 +304,7 @@ scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
 
 ### Persistent Oscillation
 
-```
+```text
 Loss
   │  ╱╲╱╲╱╲
   │ ╱  ╲  ╲╱
@@ -341,7 +341,7 @@ torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
 
 ### Loss Becomes NaN
 
-```
+```text
 Loss
   │
   │  ╲
@@ -388,7 +388,7 @@ optimizer = torch.optim.Adam(model.parameters(), lr=1e-5)
 
 ### Early Plateau
 
-```
+```text
 Loss
   │  ╲
   │   ╲____
@@ -429,7 +429,7 @@ model = Model()  # Re-initialize
 
 ### Mid-Training Plateau
 
-```
+```text
 Loss
   │  ╲
   │   ╲
@@ -476,7 +476,7 @@ scheduler = torch.optim.lr_scheduler.CyclicLR(
 
 ### Too High
 
-```
+```text
 Loss
   │ ╱╲╱╲╱╲
   │╱  ╲  ╲╱
@@ -493,7 +493,7 @@ Loss
 
 ### Too Low
 
-```
+```text
 Loss
   │
   │ ╲
@@ -510,7 +510,7 @@ Loss
 
 ### Just Right (Goldilocks)
 
-```
+```text
 Loss
   │
   │ ╲
@@ -531,7 +531,7 @@ Loss
 
 ### Modern Deep Learning Curve
 
-```
+```text
 Test Error
   │   ╲
   │    ╲    ╱
@@ -561,7 +561,7 @@ Test Error
 
 ## Quick Diagnosis Flowchart
 
-```
+```text
 Start: Look at loss curves
 │
 ├─ Both losses high and flat?

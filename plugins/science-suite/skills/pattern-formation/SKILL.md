@@ -27,7 +27,7 @@ A homogeneous steady state that is **stable without diffusion** can become unsta
 
 Linearise the reaction-diffusion system about the homogeneous steady state. For wavenumber k, the growth rate satisfies:
 
-```
+```text
 omega(k) = max eigenvalue of [ J - D * k^2 ]
 ```
 
@@ -140,7 +140,7 @@ sol = solve(prob, ROCK2())
 
 The Swift-Hohenberg equation models pattern selection near onset:
 
-```
+```text
 du/dt = r*u - (1 + nabla^2)^2 u + N(u)
 ```
 
@@ -181,7 +181,7 @@ Contour-intersection tip finder (`skimage.measure.find_contours`): `references/e
 
 Near onset of oscillatory instability, the envelope evolves under the Complex Ginzburg-Landau equation (CGLE):
 
-```
+```text
 dA/dt = A + (1 + i*c1)*nabla^2 A - (1 + i*c2)|A|^2 A
 ```
 

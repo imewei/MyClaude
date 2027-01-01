@@ -40,7 +40,7 @@ Mathematical foundations for understanding and implementing neural networks.
 ## Linear Algebra Essentials
 
 ### Forward Pass
-```
+```text
 y = Wx + b
 where W ∈ ℝ^(m×n), x ∈ ℝ^n, b ∈ ℝ^m
 ```
@@ -77,7 +77,7 @@ np.einsum('ik,jk->ij', Q, K)
 ## Calculus for Backpropagation
 
 ### Chain Rule
-```
+```text
 df/dx = (df/dg) · (dg/dx)
 ∂L/∂W_i = ∂L/∂z_{i+1} · ∂z_{i+1}/∂z_i · ∂z_i/∂W_i
 ```
@@ -114,7 +114,7 @@ def hessian_vector_product(loss_fn, params, vector):
 | Binary CE | Bernoulli | L = -y log ŷ - (1-y) log(1-ŷ) |
 
 ### Regularization as Prior
-```
+```text
 θ* = argmin_θ [L(D|θ) + λR(θ)]
 ```
 - L2 regularization = Gaussian prior
@@ -134,7 +134,7 @@ def hessian_vector_product(loss_fn, params, vector):
 ## Optimization Theory
 
 ### Momentum Methods
-```
+```text
 # Heavy Ball
 v_{t+1} = βv_t - η∇L(θ_t)
 θ_{t+1} = θ_t + v_{t+1}
@@ -144,7 +144,7 @@ v_{t+1} = βv_t - η∇L(θ_t + βv_t)
 ```
 
 ### Adam
-```
+```text
 m_t = β_1 m_{t-1} + (1-β_1)∇L      # Mean
 v_t = β_2 v_{t-1} + (1-β_2)(∇L)²   # Variance
 θ_{t+1} = θ_t - η m̂_t/(√v̂_t + ε)
@@ -171,7 +171,7 @@ v_t = β_2 v_{t-1} + (1-β_2)(∇L)²   # Variance
 ## Information Theory
 
 ### Key Quantities
-```
+```text
 # Shannon Entropy
 H(p) = -Σ_x p(x) log p(x)
 
@@ -183,7 +183,7 @@ D_KL(p||q) = Σ_x p(x) log(p(x)/q(x))
 ```
 
 ### Information Bottleneck
-```
+```text
 X → Z → Ŷ
 L = I(Z; Y) - βI(Z; X)
 ```
@@ -193,7 +193,7 @@ Compress input while retaining predictive information.
 
 ## Matrix Calculus Reference
 
-```
+```text
 d(x^T A x)/dx = (A + A^T)x
 d(Ax)/dx = A            # Jacobian; the reverse-mode pullback of an upstream g is A^T g
 d(||x||²)/dx = 2x

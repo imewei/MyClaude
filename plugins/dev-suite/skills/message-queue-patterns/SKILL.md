@@ -115,7 +115,7 @@ finally:
 
 ### Pattern
 
-```
+```text
 Main Queue --> Consumer --> Success
                 |
                 v (after N retries)

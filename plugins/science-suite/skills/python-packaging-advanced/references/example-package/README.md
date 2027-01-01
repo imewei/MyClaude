@@ -89,7 +89,7 @@ python -m twine upload dist/*
 
 ## Project Structure
 
-```
+```text
 example-package/
 ├── src/
 │   └── example_package/

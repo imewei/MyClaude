@@ -41,7 +41,7 @@ Artifact names are canonical: specialists write to these paths, and the stop hoo
 
 ## Routing
 
-```
+```text
 What triggered the invocation?
 +-- Notes, hunches or a pile of observations, no artifacts   --> Stage 1
 +-- Resuming ("back to X")                                   --> read _state.yaml, summarize, ask continue or jump
@@ -129,7 +129,7 @@ For soft-matter memory, aging, learning, rheology or scattering projects, read `
 
 ## Default workspace
 
-```
+```text
 ./research-spark/<idea-slug>/
 ├── _state.yaml
 ├── idea_canvas.md

@@ -68,7 +68,7 @@ Publication-quality scientific visualization is provided by `scientific-visualiz
 
 ## Routing Decision Tree
 
-```
+```text
 What is the task category?
 |
 +-- Writing a journal peer-review report (.docx)?

@@ -8,7 +8,7 @@ Soft matter is thermal—fluctuations matter. Diffrax supports SDEs with proper 
 
 ### SDE Basics
 
-```
+```text
 General SDE form:
 dy = f(t, y) dt + g(t, y) dW
 
@@ -62,7 +62,7 @@ The key to reproducible, adaptive-step SDE solving.
 
 ### Why VirtualBrownianTree?
 
-```
+```text
 Problem with naive noise:
 - Fixed-step: noise = sqrt(dt) * random.normal()
 - Adaptive-step: Different dt at each step
@@ -115,7 +115,7 @@ The choice matters for physics!
 
 ### When to Use Which
 
-```
+```text
 Itō (default in most libraries):
 - Natural for financial math
 - Martingale property preserved

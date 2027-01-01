@@ -10,7 +10,7 @@ description: "Use when you add, build, or publish documentation for a Julia pack
 
 ## Step 1: `docs/` layout
 
-```
+```text
 MyPkg/
 ├── docs/
 │   ├── Project.toml

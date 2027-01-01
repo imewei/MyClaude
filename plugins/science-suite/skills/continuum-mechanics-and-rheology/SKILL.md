@@ -52,7 +52,7 @@ Aging, rejuvenation and jamming (read `../glass-and-collective-dynamics/SKILL.md
 
 ## Routing Decision Tree
 
-```
+```text
 What is the continuum-mechanics task?
 |
 +-- Mesh-connectivity graph representation / spectral graph theory?

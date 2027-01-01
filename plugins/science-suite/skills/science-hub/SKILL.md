@@ -55,7 +55,7 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 
 ## Routing Decision Tree
 
-```
+```text
 What is the primary task?
 |
 +-- Adaptive soft matter (test first; these words collide with later branches)

@@ -18,7 +18,7 @@ For production ML engineering, testing, and code quality, delegate to the expert
 
 ## Project Structure
 
-```
+```text
 ml-project/
 ├── src/
 │   ├── models/        # Model definitions

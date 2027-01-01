@@ -4,7 +4,7 @@
 
 Relaxation spectrum H(τ) ≥ 0 per unit ln τ (Ferry convention), equilibrium modulus G_e (zero for a liquid):
 
-```
+```text
 G(t)   = G_e + ∫ H(τ) e^(−t/τ) d ln τ
 G'(ω)  = G_e + ∫ H(τ) ω²τ²/(1 + ω²τ²) d ln τ
 G''(ω) =       ∫ H(τ) ωτ/(1 + ω²τ²)  d ln τ
@@ -92,7 +92,7 @@ print("eta0 median [5,95]%", np.round(np.percentile(E, [50, 5, 95])), " Je0", np
 
 Penalty: λ = 5·10⁻⁴ was chosen by the discrepancy principle (rms of the relative residual ≈ the 0.03 noise; λ = 10⁻⁴ gives rms 0.025, i.e. slight over-fitting; λ = 10⁻³ gives 0.042). Output of that run:
 
-```
+```text
 grid 2/dec off 0.00: rms 0.0484  eta0 5782 (true 5762)  Je0 0.0023
 grid 3/dec off 0.00: rms 0.0290  eta0 5766 (true 5762)  Je0 0.0021
 grid 3/dec off 0.17: rms 0.0323  eta0 5772 (true 5762)  Je0 0.0022

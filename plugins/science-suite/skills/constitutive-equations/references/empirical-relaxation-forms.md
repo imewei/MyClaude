@@ -4,7 +4,7 @@ Each form is a parametrisation of the relaxation or retardation spectrum with tw
 
 ## 1. Kohlrausch (stretched exponential, KWW)
 
-```
+```text
 G(t) = G₀ exp[−(t/τ_K)^β],  0 < β ≤ 1          (add G_e if there is a plateau)
 ⟨τ⟩ = ∫₀^∞ exp[−(t/τ_K)^β] dt = (τ_K/β) Γ(1/β)  (checked by quadrature for β = 0.4 … 1)
 ```
@@ -74,7 +74,7 @@ pcov = jnp.linalg.inv(J.T @ J)                   # for (ln G0, ln tau_K, beta); 
 
 In the standard (dielectric) form, written here for the shear compliance with the `e^(iωt)` convention:
 
-```
+```text
 J*(ω) = J_g + (J_e − J_g) / [1 + (iωτ)^α]^γ
 ```
 
@@ -88,7 +88,7 @@ Cole–Cole is γ = 1 (symmetric broadening), Cole–Davidson is α = 1 (asymmet
 
 The springpot is the element with `σ = c ∂^α ε/∂t^α`, `0 ≤ α ≤ 1` (units Pa·s^α); α = 0 is a spring, α = 1 a dashpot.
 
-```
+```text
 G*(ω) = c (iω)^α:    G' = c ω^α cos(πα/2),  G'' = c ω^α sin(πα/2),  tan δ = tan(πα/2)
 G(t) = c t^(−α)/Γ(1−α)
 H(τ) = (c sin πα / π) τ^(−α)                     (a power-law spectrum; checked against G', G'' by quadrature)

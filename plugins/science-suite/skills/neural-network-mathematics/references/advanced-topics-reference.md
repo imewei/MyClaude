@@ -22,14 +22,14 @@ Advanced mathematical frameworks for understanding deep learning theory, includi
 **Manifold:** Locally Euclidean space
 
 **Neural Network Parameter Space:**
-```
+```text
 Parameter space: θ ∈ ℝⁿ
 Loss function: L: ℝⁿ → ℝ
 Loss landscape: (n+1)-dimensional surface
 ```
 
 **Riemannian Geometry:**
-```
+```text
 Metric tensor g defines distance on manifold:
 ds² = Σᵢⱼ gᵢⱼ dθᵢ dθⱼ
 
@@ -40,12 +40,12 @@ gᵢⱼ = ∂²L/∂θᵢ∂θⱼ (Hessian)
 ### Gradient Descent on Manifolds
 
 **Euclidean Gradient:**
-```
+```text
 θₜ₊₁ = θₜ - η∇L(θₜ)
 ```
 
 **Riemannian Gradient:**
-```
+```text
 θₜ₊₁ = Retractθₜ(-ηG⁻¹∇L(θₜ))
 
 where:
@@ -54,7 +54,7 @@ where:
 ```
 
 **Natural Gradient Descent:**
-```
+```text
 θₜ₊₁ = θₜ - ηF⁻¹∇L(θₜ)
 
 where F is Fisher Information Matrix:
@@ -151,19 +151,19 @@ def natural_gradient_step(model, loss, fisher, lr=0.01, damping=1e-4):
 ### Curvature of Loss Landscape
 
 **Gaussian Curvature:**
-```
+```text
 K = det(H) / (1 + ||∇L||²)^(n+1)
 
 where H is Hessian matrix
 ```
 
 **Mean Curvature:**
-```
+```text
 H = (1/n) tr(Hessian)
 ```
 
 **Critical Points:**
-```
+```text
 Minimum: All eigenvalues of H > 0
 Maximum: All eigenvalues of H < 0
 Saddle: Mixed signs of eigenvalues
@@ -234,7 +234,7 @@ def analyze_critical_point(model, loss_fn, X, y):
 ### Universal Approximation Theorem
 
 **Statement (1989):**
-```
+```text
 Any continuous function f: ℝⁿ → ℝᵐ can be approximated
 arbitrarily well by a neural network with one hidden layer
 and a non-polynomial activation function.
@@ -244,7 +244,7 @@ Formally:
 ```
 
 **Width vs Depth Trade-off:**
-```
+```text
 Shallow networks: Require exponentially many neurons
 Deep networks: Can represent functions with polynomially many parameters
 ```
@@ -252,7 +252,7 @@ Deep networks: Can represent functions with polynomially many parameters
 ### Function Spaces
 
 **L² Space:**
-```
+```text
 Space of square-integrable functions:
 L²(Ω) = {f: ∫_Ω |f(x)|² dx < ∞}
 
@@ -261,7 +261,7 @@ Norm: ||f||₂ = √⟨f, f⟩
 ```
 
 **Reproducing Kernel Hilbert Space (RKHS):**
-```
+```text
 Hilbert space H of functions with kernel k
 
 Reproducing property:
@@ -273,7 +273,7 @@ Used in: Kernel methods, GPs, neural tangent kernel
 ### Neural Tangent Kernel (NTK)
 
 **Definition:**
-```
+```text
 For infinitely wide network at initialization:
 
 K(x, x') = E[∂f(x;θ)/∂θ · ∂f(x';θ)/∂θ]
@@ -345,7 +345,7 @@ def neural_tangent_kernel(model, x1, x2):
 ### Graph Neural Networks (GNNs)
 
 **Graph Representation:**
-```
+```text
 G = (V, E)
 - V: nodes (vertices)
 - E: edges
@@ -354,7 +354,7 @@ G = (V, E)
 ```
 
 **Message Passing:**
-```
+```text
 h_v^(t+1) = UPDATE(h_v^(t), AGGREGATE({h_u^(t) : u ∈ N(v)}))
 
 where:
@@ -364,7 +364,7 @@ where:
 ```
 
 **Graph Convolutional Network (GCN):**
-```
+```text
 H^(t+1) = σ(D̃^(-1/2) Ã D̃^(-1/2) H^(t) W^(t))
 
 where:
@@ -451,7 +451,7 @@ class GCN(nn.Module):
 ### Spectral Graph Theory
 
 **Graph Laplacian:**
-```
+```text
 L = D - A
 
 where:
@@ -465,7 +465,7 @@ Properties:
 ```
 
 **Normalized Laplacian:**
-```
+```text
 L_norm = I - D^(-1/2) A D^(-1/2)
 ```
 
@@ -513,7 +513,7 @@ def spectral_clustering(adj: torch.Tensor, num_clusters: int):
 ### Brownian Motion and Diffusion
 
 **Wiener Process (Brownian Motion):**
-```
+```text
 W(t) ~ N(0, t)
 
 Properties:
@@ -524,7 +524,7 @@ Properties:
 ```
 
 **Stochastic Differential Equation (SDE):**
-```
+```text
 dX(t) = μ(X(t), t)dt + σ(X(t), t)dW(t)
 
 where:
@@ -534,7 +534,7 @@ where:
 ```
 
 **Neural SDEs:**
-```
+```text
 Neural network as drift/diffusion:
 dh(t) = f_θ(h(t), t)dt + g_θ(h(t), t)dW(t)
 ```
@@ -585,19 +585,19 @@ class NeuralSDE(nn.Module):
 ### Diffusion Models
 
 **Forward Process (Add Noise):**
-```
+```text
 q(xₜ|xₜ₋₁) = N(xₜ; √(1-βₜ)xₜ₋₁, βₜI)
 
 xₜ = √(1-βₜ)xₜ₋₁ + √βₜ εₜ, εₜ ~ N(0, I)
 ```
 
 **Reverse Process (Denoise):**
-```
+```text
 pθ(xₜ₋₁|xₜ) = N(xₜ₋₁; μθ(xₜ, t), Σθ(xₜ, t))
 ```
 
 **Training Objective:**
-```
+```text
 L = E_t,x₀,ε[||ε - εθ(√ᾱₜx₀ + √(1-ᾱₜ)ε, t)||²]
 
 where εθ is a neural network predicting noise
@@ -612,14 +612,14 @@ where εθ is a neural network predicting noise
 **Idea:** Track topological features across scales
 
 **Filtration:**
-```
+```text
 K₀ ⊆ K₁ ⊆ ... ⊆ Kₙ
 
 Sequence of simplicial complexes at increasing scales
 ```
 
 **Persistence Diagram:**
-```
+```text
 Plot (birth_scale, death_scale) for each topological feature
 
 Long-lived features: signal
@@ -647,7 +647,7 @@ Short-lived features: noise
 ### Probability Measures
 
 **Measure Space:**
-```
+```text
 (Ω, Σ, μ)
 
 where:
@@ -657,7 +657,7 @@ where:
 ```
 
 **Probability Measure:**
-```
+```text
 P: Σ → [0, 1]
 
 Properties:
@@ -666,7 +666,7 @@ Properties:
 ```
 
 **Radon-Nikodym Theorem:**
-```
+```text
 If P << Q (P absolutely continuous w.r.t. Q):
 dP/dQ exists (Radon-Nikodym derivative)
 
@@ -676,7 +676,7 @@ Used in: Importance sampling, variational inference
 ### Change of Variables
 
 **For Normalizing Flows:**
-```
+```text
 x = f(z), z ~ p_Z
 
 p_X(x) = p_Z(f⁻¹(x)) |det(∂f⁻¹/∂x)|

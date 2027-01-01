@@ -40,7 +40,7 @@ Structured review checklists, PR feedback standards, and automated linting gates
 
 ## Routing Decision Tree
 
-```
+```text
 What is the quality concern?
 |
 +-- Test strategy / pyramid / page objects / CI quality gates?

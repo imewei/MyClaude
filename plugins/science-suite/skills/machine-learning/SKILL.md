@@ -32,7 +32,7 @@ Classical machine learning is covered inline below.
 
 ## Routing Decision Tree
 
-```
+```text
 What is the primary ML task?
 |
 +-- Choose, train, tune, evaluate or explain a classical model (scikit-learn, XGBoost, LightGBM)?

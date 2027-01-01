@@ -40,7 +40,7 @@ SLI definition, error budget calculation, burn rate alerts, and SLO reporting.
 
 ## Routing Decision Tree
 
-```
+```text
 What is the observability concern?
 |
 +-- Overall strategy / on-call / incident response / postmortems / runbooks?

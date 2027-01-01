@@ -38,7 +38,7 @@ Native GPU computing using CUDA, CuPy, and CUDA.jl.
 
 ## Routing Decision Tree
 
-```
+```text
 What is the primary parallel computing concern?
 |
 +-- Choosing the right framework or language (Python vs Julia)?

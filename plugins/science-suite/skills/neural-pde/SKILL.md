@@ -239,7 +239,7 @@ Sobol_first = cp.Sens_m(fitted, dist)      # first-order indices
 
 ## Routing Decision Tree
 
-```
+```text
 Forward or inverse PDE with physics-informed neural network (NeuralPDE.jl)?
   → This skill (science-suite:neural-pde)
 

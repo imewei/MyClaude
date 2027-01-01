@@ -44,7 +44,7 @@ Each factor is sampled N times, with each sample at a distinct level, and the co
 
 List the factors, the levels, the design choice, the rationale, and the full run table.
 
-```
+```markdown
 ## Factors and levels
 
 | Factor | Units | Type | Levels |

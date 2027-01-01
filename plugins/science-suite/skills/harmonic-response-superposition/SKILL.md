@@ -28,7 +28,7 @@ Many polymers are thermorheologically simple: their relaxation spectrum shifts u
 
 ### WLF Equation
 
-```
+```text
 log10(a_T) = -C1 (T - T_ref) / (C2 + T - T_ref)
 ```
 

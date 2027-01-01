@@ -20,7 +20,7 @@ Numerical techniques for stable and efficient computation in deep learning, from
 ### Sources of Numerical Error
 
 **1. Representation Error:**
-```
+```text
 Cannot represent all real numbers exactly in floating-point
 
 Example:
@@ -29,21 +29,21 @@ Example:
 ```
 
 **2. Roundoff Error:**
-```
+```text
 Accumulates during arithmetic operations
 
 Example: (a + b) + c ≠ a + (b + c) for large |a| and small |b|, |c|
 ```
 
 **3. Truncation Error:**
-```
+```text
 From approximating infinite processes with finite steps
 
 Example: Taylor series truncation, iterative methods
 ```
 
 **4. Catastrophic Cancellation:**
-```
+```text
 Subtracting nearly equal numbers loses precision
 
 Example: x - y when x ≈ y
@@ -52,14 +52,14 @@ Example: x - y when x ≈ y
 ### Condition Number
 
 **Definition:**
-```
+```text
 κ(A) = ||A|| · ||A⁻¹||
 
 Measures sensitivity of output to input perturbations
 ```
 
 **Interpretation:**
-```
+```text
 κ(A) = 10^k: Lose ~k digits of precision
 κ(A) < 10: Well-conditioned
 κ(A) > 10^10: Ill-conditioned (numerical instability)
@@ -113,7 +113,7 @@ def check_network_conditioning(model):
 ### IEEE 754 Standard
 
 **32-bit (float32):**
-```
+```text
 Sign: 1 bit
 Exponent: 8 bits
 Mantissa: 23 bits
@@ -123,7 +123,7 @@ Precision: ~7 decimal digits
 ```
 
 **64-bit (float64/double):**
-```
+```text
 Sign: 1 bit
 Exponent: 11 bits
 Mantissa: 52 bits
@@ -133,7 +133,7 @@ Precision: ~16 decimal digits
 ```
 
 **16-bit (float16/half):**
-```
+```text
 Sign: 1 bit
 Exponent: 5 bits
 Mantissa: 10 bits
@@ -145,7 +145,7 @@ Precision: ~3 decimal digits
 ### Machine Epsilon
 
 **Definition:**
-```
+```text
 ε_machine: smallest number such that 1 + ε ≠ 1 in floating-point
 
 float16: ε ≈ 9.8e-4
@@ -204,14 +204,14 @@ def stable_quadratic(a, b, c):
 ### Log-Sum-Exp Trick
 
 **Problem:**
-```
+```text
 Computing: log(Σᵢ exp(xᵢ))
 
 Direct computation: exp(xᵢ) can overflow/underflow
 ```
 
 **Solution:**
-```
+```text
 log(Σᵢ exp(xᵢ)) = a + log(Σᵢ exp(xᵢ - a))
 
 where a = max(x)
@@ -244,14 +244,14 @@ result = torch.logsumexp(x, dim=-1)
 ### Softmax Stability
 
 **Problem:**
-```
+```text
 softmax(xᵢ) = exp(xᵢ) / Σⱼ exp(xⱼ)
 
 exp(xᵢ) can overflow for large xᵢ
 ```
 
 **Solution:**
-```
+```text
 softmax(xᵢ) = exp(xᵢ - max(x)) / Σⱼ exp(xⱼ - max(x))
 
 Shifting by max(x) prevents overflow while preserving result
@@ -312,7 +312,7 @@ log_probs = torch.log_softmax(x, dim=-1)
 ### Sigmoid Stability
 
 **Problem:**
-```
+```text
 σ(x) = 1 / (1 + exp(-x))
 
 exp(-x) overflows for large negative x
@@ -368,7 +368,7 @@ loss = torch.nn.functional.binary_cross_entropy_with_logits(logits, targets)
 ### Matrix Decompositions
 
 **QR Decomposition:**
-```
+```text
 A = QR
 
 where:
@@ -408,7 +408,7 @@ x = torch.linalg.solve_triangular(R[:10], Q.T @ b, upper=True)
 ```
 
 **Cholesky Decomposition:**
-```
+```text
 A = LLᵀ
 
 where:
@@ -458,7 +458,7 @@ sample = mu + L @ z  # Sample from N(μ, Σ)
 ### Iterative Solvers
 
 **Conjugate Gradient Method:**
-```
+```text
 Solve Ax = b where A is symmetric positive definite
 
 Iterative algorithm:
@@ -523,7 +523,7 @@ def conjugate_gradient(A: torch.Tensor,
 
 **Idea:** Transform ill-conditioned system into well-conditioned
 
-```
+```text
 Solve: Ax = b
 Precondition: M⁻¹Ax = M⁻¹b
 
@@ -542,13 +542,13 @@ where M ≈ A but easy to invert, and κ(M⁻¹A) << κ(A)
 ### Sparse Matrix Formats
 
 **COO (Coordinate Format):**
-```
+```text
 Store (row, col, value) triplets
 Good for: Construction, conversion
 ```
 
 **CSR (Compressed Sparse Row):**
-```
+```text
 Store: values, column indices, row pointers
 Good for: Row slicing, matrix-vector products
 ```
@@ -631,7 +631,7 @@ Mixed precision is allowed for general ML; for a scientific model only with the 
 ### Automatic Mixed Precision (AMP)
 
 **Strategy:**
-```
+```text
 1. Store weights in FP32 (master weights)
 2. Compute forward/backward in FP16
 3. Use loss scaling to prevent gradient underflow
@@ -672,7 +672,7 @@ for epoch in range(num_epochs):
 ### Loss Scaling
 
 **Dynamic Loss Scaling:**
-```
+```text
 1. Multiply loss by scale factor (e.g., 2¹⁶)
 2. Backpropagate scaled loss
 3. Unscale gradients before optimizer step

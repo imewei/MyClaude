@@ -48,19 +48,19 @@ which use both directions and are better conditioned.
 ## Linear Response Theory
 
 **Response function** (classical, H = H₀ − f(t)B, ⟨A(t)⟩ − ⟨A⟩₀ = ∫R_AB(t−s)f(s)ds):
-```
+```text
 R_AB(t) = −β d/dt ⟨A(t)B(0)⟩  (t>0),     χ_AB(ω) = ∫₀^∞ R_AB(t) e^(iωt) dt = β[C_AB(0) + iω ∫₀^∞ e^(iωt) C_AB(t) dt]
 χ''_AB(ω) = (βω/2) S_AB(ω),   S_AB(ω) = ∫_{−∞}^{∞} e^(iωt) C_AB(t) dt        (C_AB(∞) = 0; A = B or time-reversal-even pair)
 ```
 
 **Kubo formula (conductivity)**, one Cartesian component, j the current density (total current J = Vj):
-```
+```text
 σ = βV ∫₀^∞ ⟨j_x(t) j_x(0)⟩ dt = (β/V) ∫₀^∞ ⟨J_x(t) J_x(0)⟩ dt
 ```
 
 ## Entropy Production
 
-```
+```text
 σ = Σ J_i X_i ≥ 0
 ```
 
@@ -108,7 +108,7 @@ only. `references/bar-free-energy-estimators.md` holds the BAR fixed-point solve
 
 The **medium entropy production** (heat dissipated into the bath, in units of k_B) along a single trajectory `x(t)` under overdamped Langevin dynamics with drift `μF` and noise `ξ` is
 
-```
+```text
 σ_med[x] = β ∫ F(x) ∘ dx      (Stratonovich)
 ```
 

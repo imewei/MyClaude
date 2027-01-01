@@ -52,7 +52,7 @@ dropout = uniform(0.1, 0.4).rvs(random_state=1)  # uniform(loc, scale): [0.1, 0.
 
 ## Ablation Studies
 
-```
+```text
 Full model:                    95.0% accuracy
 - Without skip connections:    92.1% (-2.9%)
 - Without batch norm:          93.5% (-1.5%)
@@ -125,7 +125,7 @@ training:
 
 ## Directory Structure
 
-```
+```text
 experiments/
 ├── exp001_baseline/
 │   ├── config.yaml

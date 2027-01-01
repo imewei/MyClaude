@@ -32,7 +32,7 @@ Modeling materials whose network connectivity itself relaxes over time.
 
 **Single-mode network** (Green-Tobolsky / Tanaka-Edwards simplest form): strands are created and destroyed at equal rates, the destruction rate is independent of strain, strands are Gaussian, deformation is affine and small. Then
 
-```
+```text
 G(t) = G_N exp(-t/τ),   G_N = ν k_B T   (ν: density of elastically active strands)
 G'(ω) = G_N (ωτ)²/(1+(ωτ)²),  G''(ω) = G_N ωτ/(1+(ωτ)²),  η₀ = G_N τ,  G' = G'' at ω = 1/τ
 ```

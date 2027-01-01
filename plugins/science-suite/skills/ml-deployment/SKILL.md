@@ -43,7 +43,7 @@ Privacy-preserving ML: federated averaging (Flower) and differential privacy (Op
 
 ## Routing Decision Tree
 
-```
+```text
 What is the ML deployment task?
 |
 +-- Expose a model via an API endpoint / REST / gRPC / Triton?

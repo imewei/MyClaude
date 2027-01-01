@@ -42,7 +42,7 @@ When unsure, check https://woodward.library.ubc.ca/research-help/journal-abbrevi
 
 APS PRL style:
 
-```
+```text
 N. Koga, R. Tatsumi-Koga, G. Liu, R. Xiao, T. Acton, G. Montelione, and D. Baker, Nature 491, 222 (2012).
 ```
 
@@ -59,7 +59,7 @@ For Nature-style journals, the format is similar but often uses full first names
 
 Include a DOI for every reference where one exists. Store as plain text:
 
-```
+```text
 doi: 10.1038/nature11600
 ```
 
@@ -75,7 +75,7 @@ Never hide DOIs behind ambiguous URL shorteners in research artifacts.
 
 Cite as:
 
-```
+```text
 A. Author and B. Other, arXiv:2301.12345 [cond-mat.soft] (2023).
 ```
 
