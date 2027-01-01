@@ -57,6 +57,7 @@ PYTHONPATH=. python3 tools/validation/metadata_validator.py plugins/dev-suite/
 
 - Tests live in `tools/tests/`, not the repo root. Always use `uv run pytest` or `make test` — bare `pytest` misses `testpaths` unless run from a context that respects `pyproject.toml`.
 - `make test` and `make verify` download a pinned `claude-obsidian` commit into `~/.cache/myclaude/` on first use, for the `daily-research-journal` real-engine test. Offline, or with plain `uv run pytest`, that test is skipped unless `DRJ_TEST_ENGINE` names a checkout.
+- `tools/tests/test_statistical_analysis.py` needs JAX, which the project environment does not install. `make test` and CI add it for the run, as the script declares it; plain `uv run pytest` skips the file. To run it alone: `uv run --with-requirements plugins/science-suite/skills/statistical-analysis/scripts/stats_jax.py pytest tools/tests/test_statistical_analysis.py`.
 
 ## Code Style
 

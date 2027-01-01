@@ -7,7 +7,7 @@ orphan: true
 **Audited against:** Claude Code v2.1.126 (full settings schema)
 **Audit method:** Gemini changelog search (4 tool uses) + Codex file audit (1 tool use) + settings schema inspection
 **Plugin suite version:** 4.3.0
-**Date:** 2026-05-04 (version references re-verified 2026-07-31; skill counts and description lengths 2026-12-25)
+**Date:** 2026-05-04 (version references re-verified 2026-07-31; skill counts, description lengths and the hook and skill-listing rows 2027-01-01)
 
 ---
 
@@ -25,7 +25,7 @@ orphan: true
 | 8 | No wildcard tool permissions | ✅ Compliant | No `tools: "*"` in any agent |
 | 9 | README version references | ✅ Fixed | Updated v2.1.113 → v2.1.126 in dev-suite, science-suite READMEs (2026-05-02) |
 | 10 | v2.1.113→v2.1.126 delta | ✅ Compliant | Zero breaking changes. No new required fields. Three additive capabilities (see below). |
-| 11 | skillListingMaxDescChars compliance (default 1536) | ✅ Compliant | Longest skill description: 1215 chars (experiment-designer). Longest agent description: 638 chars (research-expert). Zero truncation risk. |
+| 11 | skillListingMaxDescChars compliance (default 1536) | ✅ Compliant | Longest skill description: 1215 chars (experiment-designer). Longest agent description: 638 chars (research-expert). No description exceeds the cap for one entry; the budget for the whole list is separate (`skillListingBudgetFraction`). |
 | 12 | Hook event coverage vs full schema | ✅ Compliant | Using 7/29 valid events — 22 unused events are optional capabilities, not compliance issues |
 
 **Overall: 12/12 compliant. Zero action items required.**
@@ -50,7 +50,7 @@ Currently used events marked ✅. Unused but available marked ○.
 | `PermissionDenied` | ○ Available | |
 | `TaskCreated` | ○ Available | |
 | `TaskCompleted` | ✅ Used | |
-| `Stop` | ✅ Used | Fires when Claude stops (including /clear, /compact) |
+| `Stop` | ✅ Used | Fires when the main agent finishes responding, not on a user interrupt |
 | `PostToolUseFailure` | ○ Available | Fires when a tool call fails — useful for logging/recovery |
 | `PostToolBatch` | ○ Available | Fires after a batch of parallel tool calls completes |
 | `UserPromptSubmit` | ✅ Used | dev-suite and science-suite inject a one-line hub-skill routing hint only when the prompt matches a hub's domain (at most once per 12 prompts per hub) |
@@ -62,7 +62,7 @@ Currently used events marked ✅. Unused but available marked ○.
 | `Elicitation` | ○ Available | |
 | `ElicitationResult` | ○ Available | |
 | `ConfigChange` | ○ Available | Fires when settings change |
-| `WorktreeCreate` | ○ Available | Fires when a git worktree is created |
+| `WorktreeCreate` | ○ Available | Replaces the default `git worktree` creation; the hook must return the path of the new worktree |
 | `WorktreeRemove` | ○ Available | |
 | `InstructionsLoaded` | ○ Available | Fires when CLAUDE.md is loaded |
 | `CwdChanged` | ○ Available | Fires when working directory changes |
@@ -79,18 +79,15 @@ Currently used events marked ✅. Unused but available marked ○.
 | `PostToolUse.updatedToolOutput` for all tools | v2.1.121 | Rewrite any tool's output before it hits context | Compress verbose JAX debug output in science-suite hooks |
 | `claude_code.skill_activated` OTel event | v2.1.126 | Fires on skill activation — observable only | Feed ctx-insight analytics dashboard |
 | Hook `if` conditional filter | schema | Permission-rule syntax filter before subprocess spawns | Reduce hook overhead for non-matching commands |
-| Hook `once` option | schema | Hook auto-removes after first execution | One-shot setup hooks |
+| Hook `once` option | schema | Hook auto-removes after first execution | Works only for hooks in skill frontmatter |
 | Hook `async` / `asyncRewake` | schema | Background hook execution; `asyncRewake` can re-wake model | Long-running post-processing without blocking |
 | `skillListingMaxDescChars` setting | schema | Caps description length in skill listing (default: 1536) | All 239 MyClaude skills are within limit ✅ (`routing_checker.py` checks the 44 model-invocable ones) |
-| `skillListingBudgetFraction` setting | schema | Context fraction for skill listing (default: 0.01) | Only 44 of the 46 registered skills are listed (`daily-research-journal` and `fix-commit-errors` are user-invoked; sub-skills opt out), so the default 1% suffices |
-| `skillOverrides` setting | schema | Per-skill: "name-only", "user-invocable-only", "off" | Not needed: sub-skills use `disable-model-invocation: true` instead |
+| `skillListingBudgetFraction` setting | schema | Context fraction for skill listing (default: 0.01) | Only 44 of the 46 registered skills are listed (`daily-research-journal` and `fix-commit-errors` are user-invoked; sub-skills opt out). Their descriptions are about 21,400 characters, plus 3,300 for 11 commands, so on a 200k-token window the default 1% drops some of them; raise it in your own settings. The plugins set 0.08 in their `settings.json`, but no official page says that Claude Code reads it there |
+| `skillOverrides` setting | schema | Per-skill: "name-only", "user-invocable-only", "off" | Does not apply to skills from marketplace plugins; sub-skills use `disable-model-invocation: true` instead |
 
 ---
 
 ## Recommended Next Actions (optional enhancements, not compliance)
 
-1. **Add `$schema` to `.claude/settings.json`** — enables IDE autocomplete for the settings schema
-2. **`PostToolUseFailure` hook** — add to science-suite for JAX/Julia tool failures (currently unhandled)
+1. **`PostToolUseFailure` hook** — add to science-suite for JAX/Julia tool failures (currently unhandled)
    - ~~`UserPromptSubmit`~~ — done: dev-suite and science-suite both now use it for hub-skill routing reminders
-3. **`WorktreeCreate` hook** — auto-set up Julia environments in worktrees (useful for science-suite isolation)
-4. **`skillOverrides`** — evaluate hiding general-purpose sub-skills that have been superseded by external plugins

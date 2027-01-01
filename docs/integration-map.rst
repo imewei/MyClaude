@@ -13,9 +13,9 @@ Suite Dependencies
    * - Suite
      - Integrates With
    * - **dev-suite**
-     - Internal: the 6 original agents hand work to each other through the main session; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run as that command's parallel passes, not standalone (except ``code-simplifier``, also used by ``/refactor-clean``), and point to the ``code-review`` skill (``code-reviewer`` also to ``quality-specialist``) for general-purpose review.
+     - science-suite (``ml-expert``) and research-suite (``research-expert`` for statistical rigor). Internal: the 6 original agents hand work to each other through the main session; the 6 ``ecc``-adopted ``/review-pr`` fan-out agents (``code-reviewer``, ``comment-analyzer``, ``pr-test-analyzer``, ``silent-failure-hunter``, ``type-design-analyzer``, ``code-simplifier``) run as that command's parallel passes, not standalone (except ``code-simplifier``, also used by ``/refactor-clean``), and point to the ``code-review`` skill (``code-reviewer`` also to ``quality-specialist``) for general-purpose review.
    * - **research-suite**
-     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track; statistical-physicist, simulation-expert, continuum-mechanics-engineer and other agents review the physics of a ``research-proposal``, two rounds, relayed by the main session). 6 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``, ``research-proposal``) route to 15 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, the ``_research-commons`` resource hub, and ``beamtime-experiment-log``). MCP: see below.
+     - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype and theory tracks; ``research-expert`` hands paper implementation to science-suite agents; statistical-physicist, simulation-expert, continuum-mechanics-engineer and other agents review the physics of a ``research-proposal``, two rounds, relayed by the main session). 6 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``, ``research-proposal``) route to 15 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, the ``_research-commons`` resource hub, and ``beamtime-experiment-log``). MCP: see below.
    * - **science-suite**
      - dev-suite (audits, CI, observability), research-suite (``research-expert`` for figures and literature review; in return, research-spark sends its prototype and theory work to science-suite agents). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 22 registered skills route to 144 sub-skills.
 
@@ -57,7 +57,7 @@ An agent cannot start another one. It names the next agent in its reply and the 
 - research-spark-orchestrator → research-expert: Off-pipeline methodology questions
 - research-spark-orchestrator → jax-pro / julia-pro / simulation-expert (science-suite): optional prototype track (numerical prototype) implementation
 - research-spark-orchestrator → nonlinear-dynamics-expert / statistical-physicist (science-suite): optional theory track
-- research-expert: No intra-suite delegation (one-off methodology specialist)
+- research-expert: No intra-suite delegation (one-off methodology specialist); hands implementation work to science-suite agents
 
 **science-suite** (13 agents): Hub-and-spoke with domain boundaries.
 
@@ -73,7 +73,7 @@ An agent cannot start another one. It names the next agent in its reply and the 
 Skill Coverage
 ~~~~~~~~~~~~~~
 
-All 46 registered skills (hubs and workflow skills) route to 193 sub-skills with 100% Expert Agent coverage:
+All 46 registered skills (hubs and workflow skills) route to 193 sub-skills:
 
 .. list-table::
    :header-rows: 1
@@ -83,22 +83,22 @@ All 46 registered skills (hubs and workflow skills) route to 193 sub-skills with
      - Agents
      - Registered Skills
      - Sub-Skills
-     - Coverage
+     - Reached Through
    * - dev-suite
      - 12
      - 18
      - 34
-     - 100% — mapped across 6 domain agents + 6 ``/review-pr`` fan-out agents
+     - hubs and workflow skills; 6 domain agents and 6 ``/review-pr`` fan-out agents
    * - research-suite
      - 2
      - 6
      - 15
-     - 100% — scientific-review, lit-review, research-proposal and daily-research-journal standalone + research-spark pipeline + research-practice (reached via research-hub)
+     - scientific-review, lit-review, research-proposal and daily-research-journal standalone + research-spark pipeline + research-practice (reached via research-hub)
    * - science-suite
      - 13
      - 22
      - 144
-     - 100% — including Julia ML/HPC and nonlinear dynamics hubs
+     - 19 hubs and 3 workflow skills
 
 Official Plugin Agents
 ----------------------

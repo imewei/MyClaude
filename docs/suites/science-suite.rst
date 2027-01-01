@@ -81,7 +81,7 @@ Registered Commands
 -------------------
 
 Two slash commands are registered in ``plugin.json`` (``analyze-data`` and ``run-experiment``, since v4.0.0).
-``md-sim`` and ``benchmark`` are typed the same way but are workflow skills since v4.1.0:
+``md-sim`` and ``benchmark`` (since v4.1.0) and ``statistical-analysis`` (new in v4.3.0) are typed the same way but are workflow skills:
 
 .. command:: md-sim
    :description: Molecular dynamics simulation setup, running, and trajectory analysis (GROMACS/OpenMM/JAX-MD).
@@ -112,7 +112,7 @@ Hub: science-hub (1 sub-skill)
 
 Top-level router for all scientific computing topics.
 
-Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, ``julia-ml-and-dl``, ``sciml-and-diffeq``, ``statistical-physics``, ``deep-learning``, ``ml-and-data-science``, ``llm-and-ai``, ``ml-deployment``, ``advanced-simulations``, ``simulation-and-hpc``, ``continuum-mechanics-and-rheology``, ``research-and-domains``, ``bayesian-inference``
+Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, ``julia-ml-and-dl``, ``sciml-and-diffeq``, ``statistical-physics``, ``deep-learning``, ``ml-and-data-science``, ``llm-and-ai``, ``ml-deployment``, ``advanced-simulations``, ``simulation-and-hpc``, ``continuum-mechanics-and-rheology``, ``research-and-domains``, ``bayesian-inference``, ``time-series-analysis``; to the ``md-sim`` skill
 
 - ``correlation-analysis`` — Second-tier hub for correlation functions: math foundations, physical systems, computational methods, experimental data
 

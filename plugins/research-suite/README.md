@@ -20,8 +20,8 @@ All four prioritize domain rigor, adversarial critique, and explicit handoffs ov
 
 research-spark and research-practice are skill-driven — just describe the task and
 the matching skill auto-triggers. Paper reproduction and literature review also have
-dedicated commands (`/paper-implement`, `/replicate`), and `/lit-review` and `/research-proposal` are workflow skills for explicit,
-direct invocation instead of relying on skill auto-trigger.
+dedicated commands (`/paper-implement`, `/replicate`), and `/lit-review` and `/research-proposal` are workflow skills: type
+them, or describe the task and Claude loads the one that fits.
 
 A research-spark project is ready to turn into a concept note only when
 `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` exits 0.

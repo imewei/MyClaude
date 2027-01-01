@@ -31,12 +31,9 @@ jobs:
           uv sync
           echo "$PWD/.venv/bin" >> $GITHUB_PATH
 
+      # JAX is no project dependency: stats_jax.py declares it, and uv adds it for the test run only.
       - name: Run tests
-        run: uv run pytest tools/tests/ -v --tb=short
-
-      # The step above skips these tests, because JAX is not a dev dependency. The script declares what it needs.
-      - name: Statistical analysis script (JAX)
-        run: uv run --with-requirements plugins/science-suite/skills/statistical-analysis/scripts/stats_jax.py pytest tools/tests/test_statistical_analysis.py -v --tb=short
+        run: uv run --with-requirements plugins/science-suite/skills/statistical-analysis/scripts/stats_jax.py pytest tools/tests/ -v --tb=short
 
       - name: Agent standards (installer, validator)
         run: |

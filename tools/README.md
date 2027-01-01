@@ -60,6 +60,7 @@ tools/
 │   ├── test_prompt_hook_errors.py
 │   ├── test_readme_safeguards.py
 │   ├── test_refactor_validator.py
+│   ├── test_research_proposal.py
 │   ├── test_research_suite_integrity.py
 │   ├── test_scicomp_redesign.py
 │   ├── test_science_suite_functionality.py
@@ -75,6 +76,7 @@ tools/
 │   ├── test_spark_spark_articulator.py
 │   ├── test_spark_uncertainty.py
 │   ├── test_spark_workspace_check.py
+│   ├── test_statistical_analysis.py      # needs JAX: `make test` adds it, plain pytest skips the file
 │   ├── test_supplementary_docs.py
 │   ├── test_trigger_eval_coverage.py
 │   ├── test_validators_on_repo.py

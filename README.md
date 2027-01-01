@@ -3,7 +3,7 @@
 [![Plugins](https://img.shields.io/badge/Plugins-3-blue.svg)](plugins/)
 [![Agents](https://img.shields.io/badge/Agents-27-green.svg)](docs/reference/agents.md)
 [![Commands](https://img.shields.io/badge/Commands-13-orange.svg)](docs/reference/commands.md)
-[![Skills](https://img.shields.io/badge/Skills-45_registered_→_194_sub-purple.svg)](docs/reference/cheatsheet.md)
+[![Skills](https://img.shields.io/badge/Skills-46_registered_→_193_sub-purple.svg)](docs/reference/cheatsheet.md)
 [![Version](https://img.shields.io/badge/Version-4.3.0-red.svg)](https://github.com/imewei/MyClaude/releases/tag/v4.3.0)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-ReadTheDocs-brightgreen.svg)](https://myclaude.readthedocs.io/en/latest/)
@@ -18,7 +18,7 @@ MyClaude v4.3.0 uses a **hub-skill architecture**: skills are organized into hub
 |-------|--------|----------|-------------------|-------|-------|
 | [Dev Suite](plugins/dev-suite/) | 12 | 9 | 18 → 34 | 6 events | Full SDLC: architecture, CI/CD, testing, debugging |
 | [Research Suite](plugins/research-suite/) | 2 | 2 | 6 → 15 | 4 events | Peer review, full research proposals (references checked against DOI records, optional physics review by science-suite agents), daily journal-RSS digest into an Obsidian vault, research-spark pipeline (9-stage pipeline + optional theory and prototype tracks), methodology |
-| [Science Suite](plugins/science-suite/) | 13 | 2 | 22 → 144 | 3 events | JAX, Julia, physics, ML/DL/HPC, nonlinear dynamics |
+| [Science Suite](plugins/science-suite/) | 13 | 2 | 22 → 144 | 3 events | JAX, Julia, physics, ML/DL/HPC, nonlinear dynamics, statistical analysis of research data |
 
 ## Specialist Agents
 
@@ -34,7 +34,7 @@ Tiers name Claude Code model aliases, not pinned versions, so each agent tracks 
 | Mechanical documentation (`documentation-expert`) | `haiku` | `low` | Cheapest tier for low-judgment generation |
 | `/review-pr` fan-out passes (`code-reviewer`, `pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer`, `code-simplifier`, `comment-analyzer`) | `sonnet` / `haiku` | `medium` (`comment-analyzer` sets none) | Adapted from `ecc`; parallel, deliberately light passes |
 
-`xhigh` is available on these models; set it per dispatch for the hardest long-horizon runs rather than as a default. Agent prompts avoid step-by-step scaffolds and self-check checklists that older models needed, since current models plan and verify on their own. Token controls: agents no longer preload skills (`skills:` frontmatter injected each hub's full text into every dispatch, 1k–5k tokens); they read the skill they need by path. Only 42 of the 44 registered skills are model-invocable (`daily-research-journal` and `fix-commit-errors` are user-invoked only), so the session skill listing stays small, and sub-skills are reached through hubs or `/suite:name`. Agent bodies were trimmed to what the model cannot infer, and the `UserPromptSubmit` routing hints in dev-suite and science-suite fire only when a prompt matches a hub's domain and repeat at most once per 12 prompts.
+`xhigh` is available on these models; set it per dispatch for the hardest long-horizon runs rather than as a default. Agent prompts avoid step-by-step scaffolds and self-check checklists that older models needed, since current models plan and verify on their own. Token controls: agents no longer preload skills (`skills:` frontmatter injected each hub's full text into every dispatch, 1k–5k tokens); they read the skill they need by path. Only 44 of the 46 registered skills are model-invocable (`daily-research-journal` and `fix-commit-errors` are user-invoked only), so the session skill listing stays small, and sub-skills are reached through hubs or `/suite:name`. Agent bodies were trimmed to what the model cannot infer, and the `UserPromptSubmit` routing hints in dev-suite and science-suite fire only when a prompt matches a hub's domain and repeat at most once per 12 prompts.
 
 Two further models sit outside the alias set:
 

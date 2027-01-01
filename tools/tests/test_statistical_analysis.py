@@ -1,6 +1,7 @@
 """stats_jax.py against SciPy and against data with known answers.
 
-JAX is not a dependency of this repository, so a plain pytest run skips this file. CI has its own step for it:
+JAX is not a dependency of this repository: `make test` and CI add it, a plain pytest run skips this file.
+To run it alone:
     uv run --with-requirements plugins/science-suite/skills/statistical-analysis/scripts/stats_jax.py \\
         pytest tools/tests/test_statistical_analysis.py
 """
