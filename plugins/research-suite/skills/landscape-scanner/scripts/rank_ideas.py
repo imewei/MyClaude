@@ -27,7 +27,8 @@ Primary, each Backup slot and the Override reason appear once; a duplicate gives
 value (and a finding) rather than the first declaration.
 
 Stage 4 link (required on the command line): every candidate scored, rejected or
-selected must be in the `Shortlist:` of 04_landscape.md, and a candidate whose Pass B
+selected must be in the `Shortlist:` of 04_landscape.md; every shortlisted candidate needs a Hard
+rejection row and, unless rejected, a Scores row; and a candidate whose Pass B
 verdict is SOLVED must be rejected with Unresolved novelty yes. Primary and backups need an
 eligible verdict (PARTIAL or OPEN; blank, SOLVED and UNCLEAR are not). If Stage 4 recorded
 `search unavailable`, ranking stops with a finding.
@@ -98,6 +99,19 @@ def parse_bands(line: str) -> tuple[tuple[str, float], ...] | None:
             return None
         out.append((m.group(1), low))
     return tuple(out)
+
+
+def declared_bands(scores: str, problems: list[str]) -> tuple[tuple[str, float], ...]:
+    """Bands of the single `**Bands.**` line in the Scores section; the defaults if absent or faulty."""
+    lines = re.findall(r"\*\*Bands\.\*\*[ \t]*([^\n]*)", scores)
+    if len(lines) > 1:
+        problems.append("Scores: '**Bands.**' appears more than once; keep exactly one")
+    if len(lines) != 1:
+        return DEFAULT_BANDS
+    bands = parse_bands(lines[0])
+    if bands is None:
+        problems.append("Scores: '**Bands.**' line must read like 'Strong >=80, Promising 65-79, Marginal 50-64, Weak <50'")
+    return bands or DEFAULT_BANDS
 
 
 def _live_module():  # shared with every research-spark checker; see _research-commons/scripts/live_text.py
@@ -232,15 +246,7 @@ def analyse(text: str, landscape: str | None = None) -> tuple[dict[str, float], 
             if abs(sum(weights) - 100) > 1e-6:
                 problems.append(f"Scores: declared weights sum to {sum(weights):g}, not 100")
                 weights = WEIGHTS
-    bands = DEFAULT_BANDS
-    bls = re.findall(r"\*\*Bands\.\*\*[ \t]*([^\n]*)", sc)
-    if len(bls) > 1:
-        problems.append("Scores: '**Bands.**' appears more than once; keep exactly one")
-    bl = re.search(r"\*\*Bands\.\*\*[ \t]*([^\n]*)", sc) if len(bls) == 1 else None
-    if bl:
-        bands = parse_bands(bl.group(1)) or DEFAULT_BANDS
-        if bands is DEFAULT_BANDS and parse_bands(bl.group(1)) is None:
-            problems.append("Scores: '**Bands.**' line must read like 'Strong >=80, Promising 65-79, Marginal 50-64, Weak <50'")
+    bands = declared_bands(sc, problems)
     if not rows:
         problems.append("Scores: table is missing or empty")
     seen: set[str] = set()
@@ -323,6 +329,11 @@ def analyse(text: str, landscape: str | None = None) -> tuple[dict[str, float], 
                             "retry the search (rerun Stage 4) before Stage 5")
         if not shortlist:
             problems.append("04_landscape.md has no 'Shortlist:' line, so candidates cannot be tied to Stage 4")
+        for cid in shortlist:
+            if cid not in rejected and cid not in seen:
+                problems.append(f"{cid}: on the Stage 4 Shortlist but missing from the Hard rejection table")
+            elif rejected.get(cid) is False and cid not in seen:
+                problems.append(f"{cid}: not rejected, so it needs a row in the Scores table")
         picked = {c for c in (primary, b1, b2) if c}
         for cid in sorted(set(rejected) | set(totals) | picked):
             if shortlist and cid not in shortlist:
@@ -356,8 +367,9 @@ def main(argv: list[str]) -> int:
         print(f"{e.filename}: cannot read: {e.strerror}", file=sys.stderr)
         return 2
     totals, problems = analyse(text, landscape)
+    bands = declared_bands(section(live(text), "Scores"), [])
     for cid, t in sorted(totals.items(), key=lambda kv: -kv[1]):
-        print(f"{cid}: recomputed {t:.1f}/100 ({band(t)})")
+        print(f"{cid}: recomputed {t:.1f}/100 ({band(t, bands)})")
     for p in problems:
         print(f"{path}: {p}")
     if not problems:

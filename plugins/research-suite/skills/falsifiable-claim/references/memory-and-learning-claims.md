@@ -21,10 +21,11 @@ Rate-dependent hysteresis (viscoelastic lag, a Lissajous loop) is not memory: it
 
 In the linear regime a material with relaxation modulus G(t) already remembers its past: σ(t) = ∫ G(t − t′) γ̇(t′) dt′ (Boltzmann superposition; assumes linearity and time-translation invariance, that is, no aging). A multi-mode G(t) can give a non-monotonic response to a multi-step protocol with no change of state. A linear model with a fixed spectrum of two or more modes already produces a Kovacs-type hump (structural relaxation superposed over the temperature history, the same form as this convolution); one mode gives none. The hump therefore shows more than one internal variable, not a nonlinear state memory. Compare the size and asymmetry of the measured hump with the linear multi-mode prediction (`../../theory-scaffold/references/soft-matter-examples.md`, section 2, has a numpy check).
 
-Two consequences for every history-dependent claim:
+Three consequences for every history-dependent claim:
 
 - Predict the read-out from the untrained specimen's measured G(t) (a multi-mode fit) and treat that prediction as the baseline.
-- Set t_hold well beyond the longest relaxation time τ_max of the untrained linear response, where that time exists. Linear fading memory is gone by then, so a difference that survives indicates a state the linear spectrum does not hold (structure, aging, plasticity). A difference seen at t_hold below τ_max may be superposition only. For aging systems or power-law spectra τ_max is undefined: use the decay that Boltzmann superposition with the untrained G(t) predicts at that t_hold as the baseline, and require the difference to exceed it by Δ_min.
+- Set t_hold well beyond the longest relaxation time τ_max of the untrained linear response, where that time exists. Linear fading memory is gone by then, so a difference that survives indicates a state the linear spectrum does not hold (structure, aging, plasticity). A difference seen at t_hold below τ_max may be superposition only. For a power-law spectrum without aging τ_max is undefined: use the decay that Boltzmann superposition with the untrained G(t) predicts at that t_hold as the baseline, and require the difference to exceed it by Δ_min.
+- An aging specimen breaks time-translation invariance: its response depends on when the strain was applied, so one measured G(t) predicts neither the read-out nor the decay. Measure the linear baseline instead. Give an untrained specimen of the same age (same E and t_w) the same protocol at an amplitude inside the linear regime, follow it through the same hold, subtract the age-matched untrained control (section 1), and scale that stress difference up to the training amplitude; this needs linearity only. Require the trained-minus-untrained difference to exceed the scaled one by Δ_min.
 
 ## 3. Writing a memory claim
 
@@ -43,7 +44,7 @@ Name each slot before choosing the claim type.
 ```
 **ID.** K1
 **Type.** hypothesis
-**Claim.** After erase protocol E and rest t_w, shear training of a reversible polymer network at strain amplitude a_train for N cycles writes a memory that a small-amplitude read-out sweep recovers: the read-out feature F (for example the probe amplitude at which the response departs from its linear value) moves monotonically with a_train over three trained values in trained specimens, does not move in age-matched untrained specimens, and persists for a hold longer than the longest relaxation time τ_max of the untrained linear response (where τ_max is undefined, the difference exceeds the superposition-predicted decay by Δ_min).
+**Claim.** After erase protocol E and rest t_w, shear training of a reversible polymer network at strain amplitude a_train for N cycles writes a memory that a small-amplitude read-out sweep recovers: the read-out feature F (for example the probe amplitude at which the response departs from its linear value) moves monotonically with a_train over three trained values in trained specimens, does not move in age-matched untrained specimens, and persists for a hold longer than the longest relaxation time τ_max of the untrained linear response (where τ_max is undefined, the difference exceeds the linear-response baseline at the same age by Δ_min).
 **Refuted if.** The trained-minus-untrained difference in F at the highest a_train is below 2 σ_spec (σ_spec from at least 5 replicate specimens per condition, each read at the same t_w), or Spearman ρ between a_train and F is below 0.7 across trained specimens, or that difference is below 2 σ_spec after a hold of 5 τ_max.
 ```
 
@@ -72,8 +73,8 @@ Worked learning claim (hypothesis type, illustrative numbers):
 ```
 **ID.** K2
 **Type.** hypothesis
-**Claim.** Training an adaptive network with protocol P on task A lowers the held-out metric J from J_0 to J_trained, closing at least half of the gap to the conventional-optimisation reference J_opt; the improvement is absent in the age-matched no-training control and in scrambled-target training, and it is task-specific in the A/B cross-training matrix.
-**Refuted if.** The median fraction of gap closed on held-out inputs over at least 5 replicate specimens is below 0.5, or scrambled-target training closes more than half of the gap that task-A training closes, or the off-diagonal entries of the cross-training matrix lie within 2 σ_spec of the diagonal.
+**Claim.** Training an adaptive network with protocol P on task A lowers the held-out metric J from J_0 to J_trained, closing at least half of the gap to the conventional-optimisation reference J_opt; the age-matched no-training control and scrambled-target training each close at most half of the gap that task-A training closes, and the improvement is task-specific in the A/B cross-training matrix.
+**Refuted if.** The median fraction of gap closed on held-out inputs over at least 5 replicate specimens is below 0.5, or J_trained is not below J_ctrl by more than 2 σ_spec, or the no-training control or scrambled-target training closes more than half of the gap that task-A training closes, or the off-diagonal entries of the cross-training matrix lie within 2 σ_spec of the diagonal.
 ```
 
 ## 6. How memory fades

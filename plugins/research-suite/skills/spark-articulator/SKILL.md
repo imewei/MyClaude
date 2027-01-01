@@ -49,7 +49,7 @@ Generate 5 to 10 candidates and keep them all. Apply the ten operations (Challen
 2. Use at least 4 different operations. Include a card that challenges or reframes a dominant assumption, and one plausible but unconventional card with `(unconventional)` in its title.
 3. If the user already has a favorite idea, make it one card and write rivals beside it. If the notes start from a capability (an instrument, a method, a dataset), write cards for different questions it could answer, each with its Problem stated as a proposal; an idea with no problem behind it is a tool looking for a use.
 4. Write each insight as a proposal, not a fact. Evidence required names the observation or comparison that would support or refute it, with no invented data. If the notes are too thin for 5 grounded cards, ask the user for more fragments instead of padding.
-5. Do not rank, score or select. The portfolio note says which cards look most promising and why, in one line, and nothing more.
+5. Do not rank, score or select. The portfolio note says in one line which problems the cards cover and what they leave out, and names no favorite: a preference stated before the literature check steers the search.
 
 Artifact: `artifacts/03_candidates.md` from [templates/03_candidates.md](templates/03_candidates.md). Cards `### C<n>: <title>` with bold fields `**Operation.**`, `**Problem.**`, `**Insight.**`, `**Contribution.**`, `**Evidence required.**`, `**Greatest uncertainty.**`, `**Fragments.**`; then `## Portfolio note`.
 Exit gate: 5 to 10 cards, 4 or more distinct operations, one Challenge or Reframe card, one `(unconventional)` card, no selection made, checker passes with `--primitives`.

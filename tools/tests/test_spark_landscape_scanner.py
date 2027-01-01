@@ -376,6 +376,34 @@ def test_rank_cli_prints_totals(tmp_path):
     assert run_rank(selection_text(), None, tmp_path).returncode == 2
 
 
+def test_rank_cli_prints_the_declared_bands(tmp_path):
+    line = "**Bands.** Excellent >=75, Fair 50-74, Poor <50"
+    r = run_rank(selection_text(bands_line=line), pass_b(OK_VERDICTS), tmp_path)
+    assert r.returncode == 0 and "C1: recomputed 78.0/100 (Excellent)" in r.stdout
+
+
+def _without_rows(text: str, cid: str, *headings: str) -> str:
+    """Drop the candidate's table rows from the named sections."""
+    parts = re.split(r"(?m)^(?=## )", text)
+    return "".join(re.sub(rf"(?m)^\| {cid} \|.*\n", "", p) if p.startswith(tuple(f"## {h}\n" for h in headings)) else p
+                   for p in parts)
+
+
+def test_shortlisted_candidate_cannot_vanish_from_stage_5():
+    land = pass_b(OK_VERDICTS)
+    gone = rank.check(_without_rows(selection_text(), "C3", "Hard rejection", "Scores"), land)
+    assert any("C3" in p and "missing from the Hard rejection table" in p for p in gone)
+    # a rejected candidate needs no score
+    assert rank.check(_without_rows(selection_text(), "C3", "Scores"), land) == []
+
+
+def test_surviving_candidate_cannot_go_unscored():
+    rows = "\n".join(f"| {c} | no | no | no | no | no |" for c in ("C1", "C2", "C3"))
+    text = _without_rows(selection_text(hard_rows=rows), "C3", "Scores")
+    found = rank.check(text, pass_b({**OK_VERDICTS, "C3": "OPEN"}))
+    assert any("C3" in p and "not rejected, so it needs a row" in p for p in found)
+
+
 def test_solved_primary_is_ineligible():
     # Codex round 6: C1 changed to SOLVED in 04 but still primary and unrejected in 05
     probs = rank.check(selection_text(), pass_b({**OK_VERDICTS, "C1": "SOLVED"}))

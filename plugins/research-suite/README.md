@@ -164,7 +164,7 @@ State lives in `_state.yaml` at the project root; the orchestrator reads it befo
 
 ## Adversarial patterns worth knowing
 
-- **Adversarial novelty search** (stage 4, Pass B): for the strongest candidates, search for
+- **Adversarial novelty search** (stage 4, Pass B): for 3 to 5 candidates, search for
   evidence that the idea is already done, rests on a false assumption or is infeasible.
 - **Eight-perspective review** (stage 9): domain expert, novelty skeptic, theorist, methodologist,
   statistician, feasibility, funding and impact reviewers grade each objection fatal, major or

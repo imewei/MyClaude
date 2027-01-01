@@ -126,7 +126,7 @@ Adversarial patterns worth knowing
 
 These exist because they catch failures the non-adversarial workflow misses.
 
-- **Adversarial novelty search** (Stage 4, Pass B). For the strongest candidates, search for evidence that the idea is already done, rests on a false assumption or is infeasible.
+- **Adversarial novelty search** (Stage 4, Pass B). For 3 to 5 candidates, search for evidence that the idea is already done, rests on a false assumption or is infeasible.
 - **Eight-perspective review** (Stage 9). Domain expert, novelty skeptic, theorist, methodologist, statistician, feasibility, funding and impact reviewers grade each objection fatal, major or minor; fatal flaws loop back to the earlier artifact.
 - **Stepwise derivation protocol** (theory track). One conceptual step per invocation, with a verification pass (dimensional check, limit check, sanity argument) before the next step. Blocks multi-step symbolic leaps.
 - **Instrument capability margin** (Stage 8, detailed plan mode). For each measurable quantity, compute the margin between predicted signal and instrument capability on each axis. Margin < 3x → high-risk measurement requiring explicit mitigation.
