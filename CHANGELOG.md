@@ -1,6 +1,6 @@
 # Changelog
 
-## v4.3.0 (2026-12-31)
+## v4.3.0 (2027-01-01)
 Two new skills: `/research-proposal` writes full research proposals, and `/statistical-analysis` analyzes research data.
 
 ### research-suite
