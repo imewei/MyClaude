@@ -201,6 +201,7 @@ def analyse(text: str, landscape: str | None = None) -> tuple[dict[str, float], 
     _single_table(section(text, "Hard rejection"), "Hard rejection", problems)
     hdr, rows = table(section(text, "Hard rejection"))
     rejected: dict[str, bool] = {}
+    listed: set[str] = set()  # also rows whose cells are faulty: those have their own finding
     novelty: dict[str, str] = {}
     names = [h.strip().lower() for h in hdr]
     cols = [names.index(c) for c in CRITERIA if c in names]
@@ -213,6 +214,7 @@ def analyse(text: str, landscape: str | None = None) -> tuple[dict[str, float], 
         for r in rows:
             cid = _cid(r[0])
             cells = [c.strip().lower() for c in r]
+            listed.add(cid)
             if len(r) != len(hdr) or not cid or any(cells[i] not in ("yes", "no") for i in [*cols, rcol]):
                 problems.append(f"Hard rejection: row '{r[0][:30]}' needs a candidate id and exactly yes or no "
                                 "in every criterion column and in Rejected")
@@ -269,7 +271,7 @@ def analyse(text: str, landscape: str | None = None) -> tuple[dict[str, float], 
             problems.append(f"{cid}: stated total '{r[8]}' does not match recomputed {total:.1f}")
         if re.sub(r"[*`]", "", r[9]).strip().rstrip(".").lower() != band(total, bands).lower():
             problems.append(f"{cid}: stated band '{r[9]}' does not match recomputed {band(total, bands)} ({total:.1f})")
-        if cid not in rejected:
+        if cid not in listed:
             problems.append(f"{cid}: scored but missing from the Hard rejection table")
 
     notes = section(text, "Score notes")
@@ -330,7 +332,7 @@ def analyse(text: str, landscape: str | None = None) -> tuple[dict[str, float], 
         if not shortlist:
             problems.append("04_landscape.md has no 'Shortlist:' line, so candidates cannot be tied to Stage 4")
         for cid in shortlist:
-            if cid not in rejected and cid not in seen:
+            if cid not in listed and cid not in seen:
                 problems.append(f"{cid}: on the Stage 4 Shortlist but missing from the Hard rejection table")
             elif rejected.get(cid) is False and cid not in seen:
                 problems.append(f"{cid}: not rejected, so it needs a row in the Scores table")
