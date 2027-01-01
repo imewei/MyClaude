@@ -21,7 +21,7 @@ Read at the source on 2026-12-31; check again, they change:
 - the decisions only the applicant can make, with what follows from each choice;
 - aims as candidates, in note form, each for the applicant to accept, change or reject, with what the first science round found. Resolve an objection with `applicant: <the decision>` when it is theirs to make; `check` accepts that in this mode only and lists it.
 
-Notes, not sentences to paste. Once the applicant has a draft, comment on it. If the user asks for full text anyway, quote the rule and say what is at risk. Do not help hide AI use.
+Notes, not sentences to paste. Once the applicant has a draft, comment on it, with the second science round if the review has one. If the user asks for full text anyway, quote the rule and say what is at risk. Do not help hide AI use.
 
 ## PhD proposal or research plan
 
@@ -67,4 +67,4 @@ Quantitative social science: one design review by `research-suite:research-exper
 ## Any kind
 
 - Fields the user has not given (institution, supervisor, grant number, date) are left out and listed in the delivery, or marked `[TO CONFIRM: …]`. Never invent a collaborator, facility access or an approval.
-- Private or confidential material stays local: put only general terms into web searches.
+- Private or confidential material stays local: put only general terms into web searches and `find`.

@@ -37,13 +37,15 @@ Then read [references/proposal-kinds.md](references/proposal-kinds.md) and settl
 
 If the question itself is still open (several ideas, no hypothesis), say so and offer `research-suite:research-spark` first. Without a user to ask, take the requirements from the request, write the rest into `brief.md` as assumptions, and list them in the delivery.
 
+**An existing proposal to check or restructure** goes through the same steps, with its text as the draft. Leave the user's file alone: copy the text to the file `check` reads (`draft.md`, or `outline.md` in assist mode), add each listed reference with `add` or `add-manual` (a refusal is a finding), replace its citations by keys, delete the typed list, and tag its numbers. Run the first science round on the whole text, then `check`; if the text is rewritten, the second round (step 6) reviews the answers to the objections. For "check", stop there and report the findings by place and severity; rewrite only if the user asked for it. For a funder that does not accept AI-written text, report only.
+
 ## 2. Choose the science review
 
 | Level | The agents | Default for |
 |---|---|---|
 | `off` | are not called | topics where no quantity decides whether the plan works, such as most humanities |
 | `advice` | review in writing, run nothing | surveys, experiments with people and other quantitative designs outside physics (`research-suite:research-expert` alone) |
-| `checks` | also run small calculations: estimates, a power or dose budget, a toy model, minutes on this machine | physics, materials, dynamics, simulation; also imaging, sensing or diagnostic studies that stand or fall on signal or sample size |
+| `checks` | also run small calculations: estimates, a power or dose budget, a toy model, minutes on this machine | physics, materials, dynamics, simulation; also the physics of imaging and sensing, where the plan stands or falls on signal or dose |
 | `pilot` | also build and run a pilot model | only when the user asks |
 
 Write one line to `brief.md`: `Science review: checks`, or `Science review: off (reason)`. Tell the user which level is running and that they can change it. If a physics topic needs the science suite and it is not installed, write `off (science-suite not installed)` and say in the delivery that nobody reviewed the physics. Never present your own opinion as that review.
@@ -62,7 +64,7 @@ For each work worth citing:
 
 To correct an entry, `remove` it and add it again; do not edit `refs.json`.
 
-**Look for the same study before you claim a gap.** Search the exact question with the synonyms other groups would use, and again with the method or population changed. Name the closest one to three works in the brief and say what this proposal does that they did not. If one already did it, tell the user and change the design, not the wording. For clinical topics search PubMed first. `find` knows few Chinese articles: use the journals' own sites, PubMed and NCPSSD, and say which databases (often CNKI and Wanfang) you could not search.
+**Look for the same study before you claim a gap.** Search the exact question, in general terms if the idea is confidential, with the synonyms other groups would use, and again with the method or population changed. Name the closest one to three works in the brief and say what this proposal does that they did not. If one already did it, tell the user and change the design, not the wording. For clinical topics search PubMed first. `find` knows few Chinese articles: use the journals' own sites, PubMed and NCPSSD, and say which databases (often CNKI and Wanfang) you could not search.
 
 Papers named by an agent, or remembered, are search leads and take the same path. There is no target number of references: cite what the argument needs, and include the work that argues against it. If the web is unavailable, stop here and say so; a proposal without checkable references is an outline.
 
@@ -74,7 +76,7 @@ Show the user the outline: title, the question, the aims with their failure cond
 
 ## 5. Draft
 
-In `assist` mode write `outline.md` instead, as the kinds file describes, then go to step 8; steps 6 and 7 need a text that the applicant has yet to write.
+In `assist` mode write `outline.md` instead, as the kinds file describes, then go to step 8; steps 6 and 7 need a text that the applicant has yet to write. If the review has two rounds (step 2), say in the delivery that the second is still to come, and run step 6 on the applicant's draft when they bring it.
 
 Read [references/drafting.md](references/drafting.md). Write in the order the argument depends on, one section at a time: aims, methods with risks, timeline, background and gap, significance, then introduction and abstract last.
 
@@ -109,9 +111,9 @@ Follow "Prose passes" in the drafting file. It assigns the installed writing ski
 python3 <skill>/scripts/proposal.py render proposal_<slug> --online -o proposal_<slug>/proposal.md --style author-year --lang en
 ```
 
-It checks every record against its DOI again, refuses to write while a check fails, then resolves citations, removes the tags and adds the reference list. Use `--style numeric` for GB/T 7714 (the default for Chinese). In assist mode it reads `outline.md`; write to `writing_guide.md`. Exit 2 means the check did not run, which is not a pass. For Word or PDF, convert `proposal.md` with `pandoc` if it is installed, or use a Word skill such as `document-skills:docx`, and look at the pages.
+It checks every record against its DOI again, refuses to write while a check fails, then resolves citations, removes the tags and adds the reference list. For Chinese pass `--style numeric --lang zh` (GB/T 7714) unless the school or call asks for another style. In assist mode it reads `outline.md`; write to `writing_guide.md`. Exit 2 means the check did not run, which is not a pass. For Word or PDF, convert `proposal.md` with `pandoc` if it is installed, or use a Word skill such as `document-skills:docx`, and look at the pages.
 
-Read the rendered file once from start to end as the reviewer the brief names. Check each number in your message against it, and each quotation, there and in the file, against its source: mark what you left out. Then tell the user, in this order: where the file is; what they must confirm (`WARN` lines, assumptions, `[TO CONFIRM]` fields, manual references); what the science review changed and what it left open, or that it did not run; and the funder's rule on declaring AI use. In assist mode that rule comes first, because it is why there is no text to paste. The checks show that references exist and numbers have a source. They do not show that a paper says what the text claims, so ask the user to read the key ones.
+Read the rendered file once from start to end as the reviewer the brief names. Check each number in your message against it, and each quotation, there and in the file, against its source: mark what you left out. Then tell the user, in this order: where the file is; what they must confirm (`WARN` lines, assumptions, `[TO CONFIRM]` fields, manual references); what the science review changed and what it left open, or that it did not run; and the funder's rule on declaring AI use. In assist mode that rule comes first, because it is why there is no text to paste. The checks show that references exist and tagged numbers have a source; `check` lists values without a tag, and each one needs a tag or a reason to go without. They do not show that a paper says what the text claims, so ask the user to read the key ones.
 
 ## Afterwards
 

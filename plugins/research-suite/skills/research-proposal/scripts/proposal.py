@@ -7,7 +7,7 @@ The draft cites by key, `[@koga2012]`, and marks numbers with a claim tag, `{C3}
 
     proposal.py find "<title or topic words>"                      candidate DOIs from Crossref
     proposal.py add <ws> <key> <doi | arXiv:id> --title "<title you expect>" [--read full|abstract|none]
-    proposal.py add-manual <ws> <key> --title T --author "Family, Given" --year Y --container C --checked WHERE [--doi D]
+    proposal.py add-manual <ws> <key> --title T --author "Family, Given" --year Y --container C --type book --checked WHERE [--doi D]
     proposal.py remove <ws> <key>                                  take a reference out, for example to enter it again
     proposal.py check <ws> [--online]                              --online compares every record with its DOI again
     proposal.py render <ws> -o out.md [--style author-year|numeric] [--lang en|zh]
@@ -20,11 +20,13 @@ from __future__ import annotations
 
 import argparse
 import html
+import http.client
 import importlib.util
 import json
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -35,25 +37,42 @@ from typing import Any
 
 # \w matches Chinese characters, which stand next to a key or a number without a space
 KEY = r"[A-Za-z][A-Za-z0-9_:-]*"
-GROUP_RE = re.compile(rf"\[(@{KEY}(?:,[^;\[\]]*)?(?:;\s*@{KEY}(?:,[^;\[\]]*)?)*)\]")
+GROUP_RE = re.compile(rf"\[(@{KEY}(?:,[^;\[\]@]*)?(?:;\s*@{KEY}(?:,[^;\[\]@]*)?)*)\]")
 NARRATIVE_RE = re.compile(rf"(?<![A-Za-z0-9_\[@;/.])@({KEY})")
+STRAY_KEY_RE = re.compile(r"(?<![A-Za-z0-9_.])@\w[^\s\]]*")
 TAG_RE = re.compile(r"\{(C\d+(?:,\s*C\d+)*)\}")
-NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_.])[-−]?\d+(?:[.,]\d+)*")
-OPEN_RE = re.compile(r"\[(?:TBD|TODO|XXX|FILL IN|待补|待填)[^\]]*\]|\bTODO\b", re.IGNORECASE)
-CONFIRM_RE = re.compile(r"\[(?:TO CONFIRM|待确认)[^\]]*\]", re.IGNORECASE)
-_NAME = r"[A-ZÀ-ÖØ-Þ][\w'’-]+"
+STRAY_TAG_RE = re.compile(r"\{\s*[Cc]\d+[^{}]*\}")
+NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_.])[-−]?(?:\d+(?:[.,]\d+)*|\.\d+)(?:[eE][-+−]?\d+(?![A-Za-z0-9]))?[⁺⁻]?[⁰¹²³⁴-⁹]*")
+# a number a reader would ask the source of: a percentage or a value with a unit
+_POWER = r"(?:\^[-−]?\d|⁻?[¹²³])?"
+VALUE_RE = re.compile(
+    r"(?<![A-Za-z0-9_.@])[-−]?\d+(?:[.,]\d+)*\s?(?:[%％℃]|°C?|(?:[kMGTmµμnp]?(?:Pa|eV|J|W|V|A|T|N|Hz|Gy|m|g|s|L|M|K|mol)|cal|kcal|ppm|dB)(?![A-Za-z]))"
+    rf"{_POWER}(?:(?:/[A-Za-z]+{_POWER})+|/\([^()\n]*\)|(?:[\s·⋅]?[A-Za-z]+(?:⁻[¹²³]|\^[-−]\d))+)?"
+)
+OPEN_RE = re.compile(r"[\[【](?:TBD|TODO|XXX|FILL IN|待补|待填)[^\]】]*[\]】]|(?<![A-Za-z])TODO(?![A-Za-z])", re.IGNORECASE)
+CONFIRM_RE = re.compile(r"[\[【](?:TO CONFIRM|待确认)[^\]】]*[\]】]", re.IGNORECASE)
+# "$5 and $7" is money, as in pandoc; so is an amount (or the end of "US$;") with ordinary words behind it: "$5 {C1} (in US$)"
+_MONEY = r"[\d.,;:)，。；：）][^$]*(?:[\s(（\[,:;][A-Za-z]{2}|[\u4e00-\u9fff])"
+MATH_RE = re.compile(rf"\$\$.*?\$\$|\$(?!\s|{_MONEY})(?:[^$\n]|\n(?![ \t]*\n))*?(?<!\s)\$(?!\d)", re.DOTALL)
+HIDDEN_RE = re.compile(r"<!--.*?-->\n?|^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[`~]*[ \t]*$", re.DOTALL | re.MULTILINE)
+_NAME = r"(?:(?:de|van|von|der|den|la|le|di|da|del)\s+)*[A-ZÀ-ÖØ-Þ][\w'’-]+"
+_CJK = r"[\u4e00-\u9fff]{2,4}"
 _YEAR = r"(?:19|20)\d{2}[a-z]?"
 TYPED_RE = re.compile(
-    rf"[(;]\s*(?:e\.g\.,?\s*|see\s+)?{_NAME}(?:\s+et\s+al\.?,?|\s+(?:and|&)\s+{_NAME},?|,)\s*{_YEAR}\b"
+    rf"[(;（；]\s*(?:e\.g\.,?\s*|see\s+)?{_NAME}(?:\s+et\s+al\.?[,，]?|\s+(?:and|&)\s+{_NAME}[,，]?|[,，])\s*{_YEAR}(?![A-Za-z0-9])"
     rf"|{_NAME}(?:\s+et\s+al\.?|\s+(?:and|&)\s+{_NAME})?\s*[(（]{_YEAR}[)）]"
-    rf"|[(（][\u4e00-\u9fff]{{2,4}}等?\s*[,，]\s*{_YEAR}[)）]|[\u4e00-\u9fff]等?\s*[(（]{_YEAR}[)）]"
+    rf"|[(（;；]\s*{_CJK}(?:[和与、]{_CJK})*等?\s*[,，]\s*{_YEAR}[)）;；]|[\u4e00-\u9fff]等?\s*[(（]{_YEAR}[)）]"
     r"|\[[1-9]\d{0,2}(?:\s*[-–,，]\s*[1-9]\d{0,2})*\](?![(\[])"
 )
 MONTHS = "January February March April May June July August September October November December Spring Summer Fall Autumn Winter"
-RETRACTED_RE = re.compile(r"\W*(?:retracted|withdrawn)(?: article)?\W*[:\]]\s*", re.IGNORECASE)
+# "Retraction dynamics of films" is physics, so the bare word needs a colon or bracket after it
+RETRACTED_RE = re.compile(
+    r"^\W*(?:(?:retracted|withdrawn|retraction|withdrawal)(?: article| paper| note)?(?: to)?\W*[:\]]"
+    r"|(?:retraction|withdrawal) notice\b(?: to\b)?|notice of (?:retraction|withdrawal)\b|(?:retraction|withdrawal) of (?=[\"'“‘]))\W*", re.IGNORECASE)
 STATUSES = {"cited", "computed", "estimated", "assumed", "user"}
 PAUSE = 5.0  # seconds before asking again after "too many requests"
 SCIENCE = {"off", "advice", "checks", "pilot"}
+SEVERITIES = {"blocker", "major", "minor"}
 
 
 class CannotRun(Exception):
@@ -64,14 +83,18 @@ class Refused(Exception):
     """The record contradicts what was asked for. Exit 1, nothing saved."""
 
 
-def live_text(text: str) -> str:
+def _shared_text() -> Any:
     path = Path(__file__).resolve().parents[2] / "_research-commons/scripts/live_text.py"
     spec = importlib.util.spec_from_file_location("_proposal_live_text", path)
     if spec is None or spec.loader is None:
         raise CannotRun(f"missing {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return str(module.live_text(text))
+    return module
+
+
+def live_text(text: str) -> str:
+    return str(_shared_text().live_text(text))
 
 
 def read(path: Path) -> str:
@@ -79,6 +102,13 @@ def read(path: Path) -> str:
         return path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
         raise CannotRun(f"cannot read {path}: {error}") from error
+
+
+def write(path: Path, text: str) -> None:
+    try:
+        path.write_text(text, encoding="utf-8")
+    except OSError as error:
+        raise CannotRun(f"cannot write {path}: {error}") from error
 
 
 def load_refs(ws: Path) -> dict[str, dict[str, Any]]:
@@ -95,7 +125,7 @@ def load_refs(ws: Path) -> dict[str, dict[str, Any]]:
 
 
 def write_refs(ws: Path, refs: dict[str, dict[str, Any]]) -> None:
-    (ws / "refs.json").write_text(json.dumps(refs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    write(ws / "refs.json", json.dumps(refs, ensure_ascii=False, indent=1) + "\n")
 
 
 def save_ref(ws: Path, key: str, record: dict[str, Any]) -> None:
@@ -107,8 +137,9 @@ def save_ref(ws: Path, key: str, record: dict[str, Any]) -> None:
     clash = next((k for k, r in refs.items() if k != key and record.get("doi") and r.get("doi") == record["doi"]), None)
     if clash:
         raise Refused(f"{record['doi']} is already saved as @{clash}")
-    if key in refs and refs[key].get("doi") != record.get("doi"):
-        raise Refused(f"@{key} already names another work: {refs[key].get('title')}. To replace it, remove @{key} first")
+    old = refs.get(key)
+    if old and (old.get("doi") != record.get("doi") or not record.get("doi") and old.get("title") != record.get("title")):
+        raise Refused(f"@{key} already names another work: {old.get('title')}. To replace it, remove @{key} first")
     refs[key] = record
     write_refs(ws, refs)
 
@@ -128,7 +159,7 @@ def fetch_json(url: str, accept: str = "application/json", tries: int = 4) -> An
         if error.code == 404:
             raise Refused(f"does not exist: {url}") from error
         raise CannotRun(f"{url} answered {error.code}; check the record by hand or try later") from error
-    except (urllib.error.URLError, TimeoutError, ValueError) as error:
+    except (OSError, http.client.HTTPException, ValueError) as error:
         raise CannotRun(f"{url}: {error}") from error
 
 
@@ -138,10 +169,27 @@ def normalize_doi(text: str) -> str:
     return f"10.48550/arXiv.{arxiv[1]}" if arxiv else text
 
 
+def skeleton(text: str) -> str:
+    """What a text or formula says without its LaTeX: 'h2o' for `\\mathrm{H}_2\\mathrm{O}`, 'alpha' for `\\varvec{\\alpha}` and for α."""
+    text = re.sub(r"\\(?:math[a-z]+|text[a-z]*|[hm]box|varvec|boldsymbol|operatorname|bm|rm|bf|it|left|right)(?![A-Za-z])", "", text)
+    text = re.sub(r"\\(?:var)?([A-Za-z]+)", r"\1", unicodedata.normalize("NFKC", text))
+    text = re.sub("[Α-Ωα-ω]", lambda m: unicodedata.name(m[0]).split()[-1], text)
+    return re.sub(r"[^\w+=<>-]|_", "", text.replace("−", "-")).lower()
+
+
 def plain(value: Any) -> str:
     value = value[0] if isinstance(value, list) and value else value
-    text = re.sub(r"\$\$.*?\$\$", "", re.sub(r"<[^>]+>", "", str(value or "")))  # some titles repeat a formula as LaTeX
-    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+    # "a<b and c>d" and "$<x>$" are not tags
+    text = re.sub(r"""(\$\$?)[^$<>]*(?:<[A-Za-z]>[^$<>]*)*\1|</?[A-Za-z][\w:.-]*(?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*\s*/?>""",
+                  lambda m: m[0] if m[1] else "", html.unescape(str(value or "")))
+
+    def formula(match: re.Match[str]) -> str:  # some records repeat the word in front of it as LaTeX
+        before, said = match.string[:match.start()], skeleton(match[1])
+        attached = bool(re.search(r"[^\W\u4e00-\u9fff]$|[)\]]$", before))
+        return "" if said and attached and skeleton(before).endswith(said) else f"${match[1].strip()}$"
+
+    text = re.sub(r"\$\$(.*?)\$\$", formula, text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def fetch_record(doi: str) -> dict[str, Any]:
@@ -171,6 +219,8 @@ def fetch_record(doi: str) -> dict[str, Any]:
         "source": "doi.org",
     }
     if not (record["title"] and record["author"] and record["year"]):
+        if is_retracted(record):
+            raise Refused(f"retracted: {summary(record)}")
         raise CannotRun(f"the record of {doi} has no title, author or year: check it by hand, then use add-manual")
     return record
 
@@ -181,9 +231,20 @@ def is_retracted(record: dict[str, Any]) -> bool:
 
 
 def similarity(a: str, b: str) -> float:
-    left, right = (re.sub(r"[\W_]+", " ", t.lower()).strip() for t in (a, b))
-    if len(left) > 15 and (right.startswith(left) or left.startswith(right) and len(right) > 15):
-        return 1.0  # a subtitle left out on one side
+    left, right = (re.sub(r"[\W_]+", " ", unicodedata.normalize("NFKC", MATH_RE.sub("", t)).lower()).strip() for t in (a, b))
+    formulas = [[skeleton(m[0]) for m in MATH_RE.finditer(t)] for t in (a, b)]
+    if all(formulas) and formulas[0] != formulas[1]:
+        return 0.0
+    short, long = sorted((left, right), key=len)
+    if short and (long + " ").startswith(short + " "):
+        if re.match(r" (?:(?:part|volume|vol) )?(?:\d+|[ivx]+)\b", long[len(short):]):
+            return 0.0  # "Climate report" is not "Climate report 2025"
+        if len(short) > 15:
+            return 1.0  # a subtitle left out on one side
+    # yearly reports, editions and "Part I / Part II" differ in nothing but the number
+    numbers = [Counter(re.findall(r"\d+|(?<=part )[ivx]+\b", t)) for t in (left, right)]
+    if all(numbers) and numbers[0] != numbers[1]:
+        return 0.0
     return SequenceMatcher(None, left, right).ratio()
 
 
@@ -230,9 +291,28 @@ def cmd_remove(args: argparse.Namespace) -> int:
     return 0
 
 
+def compare_manual(title: str, names: list[dict[str, str]], year: Any, found: dict[str, Any]) -> str:
+    """Where a manual entry differs from its DOI record. A title in another script cannot be compared, another work is refused."""
+    if is_retracted(found):
+        raise Refused(f"has been retracted: {summary(found)}")
+    same_title = similarity(title, found["title"]) >= 0.75
+    if not same_title and is_cjk(title) == is_cjk(found["title"]):
+        raise Refused(f"this DOI is another work: {summary(found)}. If the record only translates the title, leave --doi out and say so in --checked")
+    same_names = len(names) == len(found["author"]) and all(
+        a["family"] == b["family"] and (not a["given"] or not b["given"] or a["given"][0].lower() == b["given"][0].lower())
+        for a, b in zip(names, found["author"]))
+    same = {"title": same_title, "author": same_names, "year": year == found["year"]}
+    differs = [k for k, equal in same.items() if not equal]
+    return f"differs from doi.org in {', '.join(differs)}" if differs else "matches doi.org"
+
+
 def cmd_add_manual(args: argparse.Namespace) -> int:
     doi = normalize_doi(args.doi).lower() if args.doi else ""
     compared = ""
+    names = []
+    for author in args.author:
+        family, _, given = author.partition(",")
+        names.append({"family": family.strip(), "given": given.strip()})
     if doi:
         try:
             found = fetch_record(doi)
@@ -240,18 +320,9 @@ def cmd_add_manual(args: argparse.Namespace) -> int:
             compared = "DOI record not compared, it could not be read"
             print(f"DOI record not compared: {error}")
         else:
-            if is_retracted(found):
-                raise Refused(f"retracted: {summary(found)}")
             who = "; ".join(f"{a['family']}, {a['given']}" for a in found["author"])
-            typed = {"title": args.title, "author": [a.partition(",")[0].strip() for a in args.author], "year": args.year}
-            there = {"title": found["title"], "author": [a["family"] for a in found["author"]], "year": found["year"]}
-            differs = [k for k in typed if (similarity(typed[k], there[k]) < 0.75 if k == "title" else typed[k] != there[k])]
-            compared = f"differs from doi.org in {', '.join(differs)}" if differs else "matches doi.org"
+            compared = compare_manual(args.title, names, args.year, found)
             print(f"{compared}. doi.org has: {summary(found)}\n  authors there: {who}")
-    names = []
-    for author in args.author:
-        family, _, given = author.partition(",")
-        names.append({"family": family.strip(), "given": given.strip()})
     record = {
         "doi": doi, "title": args.title, "author": names, "year": args.year, "type": args.type, "container": args.container,
         "volume": args.volume, "issue": args.issue, "page": args.page, "notices": [], "source": "manual",
@@ -275,7 +346,8 @@ def cited_keys(text: str) -> list[str]:
 def table_rows(text: str, prefix: str) -> dict[str, list[str]]:
     rows: dict[str, list[str]] = {}
     for line in live_text(text).splitlines():
-        cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        cells = [c.strip().replace("\\|", "|").strip("*`").strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        cells[0] = cells[0].upper()
         if re.fullmatch(rf"{prefix}\d+", cells[0]):
             if cells[0] in rows:
                 raise CannotRun(f"{cells[0]} appears twice")
@@ -316,14 +388,47 @@ def check_claims(ws: Path, draft: str, refs: dict[str, dict[str, Any]]) -> list[
     return fails
 
 
+def quantity(value: str) -> tuple[str, str]:
+    """('80', 'kJ/mol') from '80 kJ/mol' or '80 kJ mol⁻¹'."""
+    number = NUMBER_RE.findall(value)[0]
+    unit = unicodedata.normalize("NFKC", value[len(number):]).replace("^", "").replace("−", "-").strip()
+    unit = re.sub(r"/\(([^()]*)\)", lambda m: "".join(f"/{u}" for u in re.split(r"[\s·⋅]+", m[1].strip())), unit)
+    return number, re.sub(r"[\s·⋅]?([A-Za-z]+)-(\d)", lambda m: f"/{m[1]}{'' if m[2] == '1' else m[2]}", unit)
+
+
+def unsourced_numbers(ws: Path, prose: str) -> list[str]:
+    """Values nobody can trace: not in a claims.md row tagged in their sentence, or a row whose value the sentence changed."""
+    rows = table_rows(read(ws / "claims.md").replace("−", "-"), "C") if (ws / "claims.md").exists() else {}
+    untagged, warns = [], []
+    for sentence in re.split(r"(?<=[.!?])\s+|[。！？\n]", prose.replace("−", "-")):
+        tags = [tag for m in TAG_RE.finditer(sentence) for tag in re.split(r",\s*", m[1])]
+        known = " ; ".join(" ; ".join(rows[tag][1:3]) for tag in tags if tag in rows)  # claim and value, not the source's "Fig. 3"
+        bare = set(NUMBER_RE.findall(VALUE_RE.sub("", known)))
+        quantities = set(map(quantity, VALUE_RE.findall(known)))
+        for value in VALUE_RE.findall(GROUP_RE.sub("", sentence)):
+            if quantity(value)[0] not in bare and quantity(value) not in quantities:
+                untagged.append(value.strip())
+        here = set(NUMBER_RE.findall(re.sub(rf"@{KEY}", "", TAG_RE.sub("", sentence))))
+        for tag in tags:
+            values = NUMBER_RE.findall(rows[tag][2]) if tag in rows and len(rows[tag]) == 5 else []
+            if here and values and not set(values) & here:
+                warns.append(f"{{{tag}}}: claims.md says '{rows[tag][2]}', the sentence has other numbers: '{sentence.strip()[:70]}'")
+    if untagged:
+        shown = ", ".join(list(dict.fromkeys(untagged))[:12])
+        warns.append(f"{len(untagged)} value(s) without a claim tag that covers them: {shown}. Tag each one the argument rests on")
+    return warns
+
+
 def brief_line(ws: Path, name: str) -> re.Match[str] | None:
-    """`Name: value rest`, also as a list item or in bold."""
-    pattern = rf"^[ \t>*-]*{name}:[ \t*]*(\w+)[ \t*]*(.*)$"
+    """`Name: value rest`, also as a list item, in bold or with a full-width colon."""
+    pattern = rf"^[ \t>*-]*{name}[ \t*]*[:：][ \t*`]*(\w+)[ \t*`]*(.*)$"
     return re.search(pattern, live_text(read(ws / "brief.md")), re.MULTILINE | re.IGNORECASE)
 
 
 def is_assist(ws: Path) -> bool:
-    match = brief_line(ws, "Drafting")
+    match = brief_line(ws, "Drafting(?: mode)?")
+    if match and match[1].lower() not in ("full", "assist"):
+        raise CannotRun(f"brief.md: 'Drafting: {match[1]}' must be full or assist")
     return bool(match and match[1].lower() == "assist")
 
 
@@ -342,14 +447,21 @@ def check_science(ws: Path) -> tuple[list[str], list[str]]:
     path = ws / "science/issues.md"
     if not path.exists():
         return ["science/issues.md is missing: list every objection, or write that there were none"], []
-    fails, warns = [], []
-    for issue, cells in table_rows(read(path), "S").items():
+    text = read(path)
+    fails = [f"issues.md: '{line.strip()[:60]}' needs an id like S1" for line in live_text(text).splitlines()
+             if re.match(r"\s*\|(?!\W*S\d+\W*\|)[^|]*\|\W*blocker\b", line, re.IGNORECASE)]
+    warns = []
+    for issue, cells in table_rows(text, "S").items():
         if len(cells) != 5:
             fails.append(f"issues.md {issue}: needs 5 columns (id, severity, raised by, objection, resolution)")
+        elif re.split(r"\W", cells[1].lower())[0] not in SEVERITIES:
+            fails.append(f"issues.md {issue}: severity '{cells[1]}' is not one of {', '.join(sorted(SEVERITIES))}")
+        elif cells[4] and not re.match(r"open\b|(?:changed|answered|accepted|applicant)\W+\w", cells[4], re.IGNORECASE):
+            fails.append(f"issues.md {issue}: resolution '{cells[4][:40]}' must be open, or changed:, answered:, accepted: or applicant: with the reason")
         elif is_assist(ws) and cells[4].lower().startswith("applicant:"):
             warns.append(f"issues.md {issue}: the applicant decides ({cells[1]}): {cells[3][:90]}")
         elif not cells[4] or re.match(r"open|applicant", cells[4], re.IGNORECASE):
-            blocks = cells[1].lower() == "blocker"
+            blocks = cells[1].lower().startswith("blocker")
             (fails if blocks else warns).append(f"issues.md {issue}: open {cells[1]} from {cells[2]}: {cells[3][:90]}")
     return fails, warns
 
@@ -357,43 +469,65 @@ def check_science(ws: Path) -> tuple[list[str], list[str]]:
 def check(ws: Path, online: bool = False) -> tuple[list[str], list[str]]:
     source = text_file(ws)
     draft, refs = live_text(read(source)), load_refs(ws)
-    cited = cited_keys(draft)
+    prose = MATH_RE.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), draft)
+    cited = cited_keys(prose)
     fails = [f"@{key} is cited but not in refs.json" for key in cited if key not in refs]
     warns: list[str] = []
-    prose = re.sub(r"\$\$.*?\$\$|\$[^$\n]+\$", lambda m: re.sub(r"[^\n]", " ", m[0]), draft, flags=re.DOTALL)
+    for name in (source.name, "brief.md", "claims.md", "science/issues.md"):
+        if (ws / name).exists():
+            fails += [f"{name}: {problem}" for problem in _shared_text().unterminated(read(ws / name))]
+    for hit in TYPED_RE.finditer(prose):
+        years = [int(y) for y in re.findall(r"(?:19|20)\d{2}", hit[0])]
+        if not re.search(rf"\b(?:{MONTHS.replace(' ', '|')})\b", hit[0]) and not (years and min(years) > time.localtime().tm_year):
+            fails.append(f"{source.name}:{prose.count(chr(10), 0, hit.start()) + 1}: typed citation '{' '.join(hit[0].split())}'; cite by key so "
+                         "the record is checked (if it is not a citation, move the year out of the brackets)")
+    rest = NARRATIVE_RE.sub("", GROUP_RE.sub("", prose))
+    fails += [f"{source.name}: cannot read the citation '{hit}'; write [@key, p. 4; @key2] with plain commas and semicolons"
+              for hit in dict.fromkeys(STRAY_KEY_RE.findall(rest))]
+    fails += [f"{source.name}: cannot read the claim tag '{hit}'; write {{C1, C2}}" for hit in dict.fromkeys(STRAY_TAG_RE.findall(TAG_RE.sub("", prose)))]
     for number, line in enumerate(prose.splitlines(), 1):
-        for hit in TYPED_RE.finditer(line):
-            if not re.search(rf"\b(?:{MONTHS.replace(' ', '|')})\b", hit[0]):
-                fails.append(f"{source.name}:{number}: typed citation '{hit[0].strip()}'; cite by key so the record is checked")
         fails += [f"{source.name}:{number}: unfinished '{hit[0]}'" for hit in OPEN_RE.finditer(line)]
         warns += [f"{source.name}:{number}: for the user, {hit[0]}" for hit in CONFIRM_RE.finditer(line)]
         if re.match(r"#{1,6}\s+(?:\d+[.、]?\s*)?(?:references|bibliography|参考文献)\s*$", line, re.IGNORECASE):
             fails.append(f"{source.name}:{number}: typed reference list; delete it, render writes the list")
-    for key in (k for k in cited if k in refs):
+    rows = table_rows(read(ws / "claims.md"), "C") if (ws / "claims.md").exists() else {}
+    tags = {tag for m in TAG_RE.finditer(prose) for tag in re.split(r",\s*", m[1])}
+    sources = [key for tag, cells in rows.items() if tag in tags for key in re.findall(rf"@({KEY})", cells[-1])]
+    for key in (k for k in dict.fromkeys(cited + sources) if k in refs):
         record = refs[key]
         if is_retracted(record):
             fails.append(f"@{key} is retracted")
         if record.get("source") != "doi.org":
             if not record.get("checked"):
                 fails.append(f"@{key} has no DOI record and does not say where it was checked")
-            note = f"; {record['compared']}" if record.get("compared") else ""
-            warns.append(f"@{key} was checked by hand ({record.get('checked')}{note}): the user confirms it")
+            compared = record.get("compared")
+            if online and record.get("doi"):
+                try:
+                    compared = compare_manual(str(record.get("title")), record["author"], record.get("year"), fetch_record(record["doi"]))
+                except Refused as error:
+                    fails.append(f"@{key}: {error}")
+                except CannotRun as error:
+                    compared = compared and f"{compared} when it was entered"
+                    warns.append(f"@{key}: not checked for a retraction, {error}")
+            warns.append(f"@{key} was checked by hand ({record.get('checked')}{'; ' + compared if compared else ''}): the user confirms it")
         elif online:
             try:
                 now = fetch_record(record["doi"])
             except Refused as error:
                 fails.append(f"@{key}: {error}")
                 continue
-            fails += [f"@{key}: {field} is '{record.get(field)}' here, '{now[field]}' at doi.org"
-                      for field in ("title", "author", "year", "container") if record.get(field) != now[field]]
+            fails += [f"@{key}: {field} is '{record.get(field)}' here, '{now[field]}' at doi.org; remove it and add it again"
+                      for field in ("title", "author", "year", "container", "volume", "issue", "page", "type") if record.get(field) != now[field]]
             if is_retracted(now) and not is_retracted(record):
                 fails.append(f"@{key} has been retracted")
+            record = record | {"notices": now["notices"]}
         if record.get("read") not in ("full", "abstract"):
             warns.append(f"@{key} was cited without reading even its abstract")
         if record.get("type") == "journal-article" and not record.get("page"):
             warns.append(f"@{key} has no page or article number: look it up, a reader checking the list will miss it")
         warns += [f"@{key} carries a notice: {n}" for n in record.get("notices", []) if n]
-    fails += check_claims(ws, draft, refs)
+    fails += check_claims(ws, prose, refs)
+    warns += unsourced_numbers(ws, prose)
     science_fails, science_warns = check_science(ws)
     return fails + science_fails, warns + science_warns
 
@@ -473,14 +607,23 @@ def number_ranges(numbers: list[int]) -> str:
 
 
 def render(draft: str, refs: dict[str, dict[str, Any]], style: str, lang: str) -> str:
-    draft = TAG_RE.sub("", re.sub(r"[ \t]*" + TAG_RE.pattern, "", draft))
-    draft = re.sub(r"(?s)<!--.*?-->\n?", "", draft)
+    blocks: list[str] = []
+
+    def keep(match: re.Match[str]) -> str:
+        blocks.append(match[0])
+        return f"\0{len(blocks) - 1}\0"
+
+    def hide(match: re.Match[str]) -> str:
+        return keep(match) if match[1] else ""  # a code block stays, a comment goes
+
+    draft = MATH_RE.sub(keep, HIDDEN_RE.sub(hide, draft))  # G_{C1} in a formula is not a claim tag
+    draft = re.sub(r"[ \t]*" + TAG_RE.pattern, "", draft)
     keys = cited_keys(draft)
     order, suffix = {k: i for i, k in enumerate(keys, 1)}, year_suffixes(keys, refs)
 
     def group(match: re.Match[str]) -> str:
-        parts = [re.fullmatch(rf"\s*@({KEY})(?:,\s*(.*))?", p) for p in match[1].split(";")]
-        items = [(p[1], (p[2] or "").strip()) for p in parts if p]
+        parts = [re.fullmatch(rf"\s*@({KEY})\s*(?:,\s*(.*))?", p, re.DOTALL) for p in match[1].split(";")]
+        items = [(p[1], " ".join((p[2] or "").split())) for p in parts if p]
         if style == "numeric":
             if any(loc for _, loc in items):
                 return "".join(f"[{order[k]}{', ' + loc if loc else ''}]" for k, loc in items)
@@ -495,6 +638,8 @@ def render(draft: str, refs: dict[str, dict[str, Any]], style: str, lang: str) -
         return f"{name} [{order[match[1]]}]" if style == "numeric" else f"{name} ({record['year']}{suffix[match[1]]})"
 
     body = NARRATIVE_RE.sub(narrative, GROUP_RE.sub(group, draft)).rstrip()
+    for i in reversed(range(len(blocks))):  # a later block may hold an earlier one
+        body = body.replace(f"\0{i}\0", blocks[i])
     if not keys:
         return body + "\n"
     if style == "numeric":
@@ -505,12 +650,15 @@ def render(draft: str, refs: dict[str, dict[str, Any]], style: str, lang: str) -
 
 
 def cmd_render(args: argparse.Namespace) -> int:
+    ws, output = args.workspace.resolve(), args.output.resolve()
+    if output.is_relative_to(ws / "science") or output in [ws / n for n in ("draft.md", "outline.md", "brief.md", "claims.md", "refs.json")]:
+        raise CannotRun(f"{args.output} is a source of the proposal and would be overwritten; choose another name")
     code = report(*check(args.workspace, args.online))
     if code:
         print("not rendered: fix the failures first")
         return code
     text = render(read(text_file(args.workspace)), load_refs(args.workspace), args.style, args.lang)
-    args.output.write_text(text, encoding="utf-8")
+    write(args.output, text)
     body = text.rsplit("\n## 参考文献\n" if args.lang == "zh" else "\n## References\n", 1)[0]
     size = len(re.findall(r"[\u4e00-\u9fff]", body)) if args.lang == "zh" else len(body.split())
     print(f"wrote {args.output} ({size} {'Chinese characters' if args.lang == 'zh' else 'words'} without the reference list)")

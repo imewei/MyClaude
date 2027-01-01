@@ -16,7 +16,7 @@ Choose by what the argument would fall on. Take one **lead**, whose field carrie
 | Network architecture or training theory; classical ML | `science-suite:neural-network-master`; `science-suite:ml-expert` |
 | Study design, controls, sample size, statistics, diagnostic accuracy | `research-suite:research-expert` |
 
-If no row fits exactly (imaging physics, for example), take the nearest agent for the part it covers and say in the delivery what nobody covered. For a field with no near agent (quantum, bioinformatics, spectroscopy, HPC), load the skill `science-suite:science-hub`, follow its route, and do the review here with that skill. If this session cannot start agents, do the same for each row that applies, and say in the delivery that the review was not independent.
+If no row fits exactly (imaging physics, for example), take the nearest agent for the part it covers and say in the delivery what nobody covered. For a field with no near agent (quantum, bioinformatics, spectroscopy, HPC), load the skill `science-suite:science-hub`, follow its route, do the review here with that skill, and save it as `science/r1-<skill>.md`. If this session cannot start agents, do the same for each row that applies, and say in the delivery that the review was not independent.
 
 Useful pairs: statistical-physicist with simulation-expert for "does the simulated time reach the relaxation time"; continuum-mechanics-engineer with statistical-physicist for "is this memory or slow relaxation"; nonlinear-dynamics-expert with research-expert for "would the data distinguish these models".
 
@@ -67,14 +67,14 @@ The level's rule:
    | S2 | major | statistical-physicist | aging mimics memory | open |
    ```
 
-   A resolution starts with `changed:`, `answered:` (with the evidence), `accepted:` (a limitation the text states) or `open`; in assist mode also `applicant:` (their decision). `check` fails while a blocker is open. If there were no objections, write that sentence in the file.
+   A resolution starts with `changed:`, `answered:` (with the evidence), `accepted:` (a limitation the text states) or `open`; in assist mode also `applicant:` (their decision). `check` fails while a blocker is open. Number them S1, S2 and on through both rounds. If there were no objections, write that sentence in the file.
 3. Where the agents contradict each other, or one names a question for the other, pass it on: continue the same agent if possible, otherwise start it again with both reply files. Ask for agreement, disagreement with a number or derivation, or "outside my field". One exchange per question, saved as `science/r1b-<agent>.md`.
 4. Settle by calculation or a source, not by who sounded surer. If neither is possible, the disagreement is itself a result: make it a question the proposal tests, or a stated risk.
 5. Move the numbers the text will use into `claims.md` with their status, and send "papers to look for" through the reference step.
 
 ## Round 2: on the written plan
 
-Write `science/brief-r2.md` with the paths of `draft.md` and `claims.md`, and what changed since round 1. Ask the same agents to reply in `r2-<agent>.md`:
+Write `science/brief-r2.md` with the paths of the text (`draft.md`, or `outline.md` when an applicant's draft is checked in assist mode) and `claims.md`, and what changed since round 1. Ask the same agents to reply in `r2-<agent>.md`:
 
 > Read the methods, timeline and claims. (a) Is each round 1 objection of yours really resolved? (b) Is any sentence wrong, or stronger than its evidence? Quote it. (c) What would a hostile expert reviewer attack first? (d) Which number would change the plan if it were off by a factor of three? (e) What can be cut from the text without weakening the plan?
 
