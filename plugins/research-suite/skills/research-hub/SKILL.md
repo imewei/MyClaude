@@ -99,7 +99,7 @@ When the work moves past this suite, invoke the target below. If that suite is n
 | The work becomes | Go to |
 |---|---|
 | A model, simulation or numerical analysis (rheology, scattering, relaxation) | `science-suite:science-hub` |
-| A statistical test and figure from a data file | `/science-suite:analyze-data` |
+| A statistical test, interval or sample size from data | `science-suite:statistical-analysis` |
 | A prototype to turn into maintained, validated code | `dev-suite:eng-feature-dev` |
 | Tests or reference docs for that code | `/dev-suite:test-generate`, `dev-suite:docs` |
 

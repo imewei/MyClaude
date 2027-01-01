@@ -1,7 +1,7 @@
 Integration Map
 ===============
 
-How the 3 MyClaude suites (27 agents, 45 registered skills (hubs and workflow skills) routing to 194 sub-skills) connect to each other and to external tools.
+How the 3 MyClaude suites (27 agents, 46 registered skills (hubs and workflow skills) routing to 193 sub-skills) connect to each other and to external tools.
 
 Suite Dependencies
 ------------------
@@ -17,7 +17,7 @@ Suite Dependencies
    * - **research-suite**
      - science-suite (JAX/Julia/MD delegation from research-spark-orchestrator for the optional prototype track; statistical-physicist, simulation-expert, continuum-mechanics-engineer and other agents review the physics of a ``research-proposal``, two rounds, relayed by the main session). 6 registered skills (``research-spark``, ``research-hub``, ``scientific-review``, ``daily-research-journal``, ``lit-review``, ``research-proposal``) route to 15 sub-skills (the 7 research-spark stage skills, ``research-practice`` + 5 methodology specialists, the ``_research-commons`` resource hub, and ``beamtime-experiment-log``). MCP: see below.
    * - **science-suite**
-     - dev-suite (audits, CI, observability), research-suite (``research-expert`` for figures and literature review; in return, research-spark sends its prototype and theory work to science-suite agents). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 21 registered skills route to 145 sub-skills.
+     - dev-suite (audits, CI, observability), research-suite (``research-expert`` for figures and literature review; in return, research-spark sends its prototype and theory work to science-suite agents). Internal: julia-pro <-> julia-ml-hpc (SciML vs ML/HPC boundary), neural-network-master <-> julia-ml-hpc (theory vs Julia impl). 22 registered skills route to 144 sub-skills.
 
 MCP Server Roles
 ----------------
@@ -73,7 +73,7 @@ An agent cannot start another one. It names the next agent in its reply and the 
 Skill Coverage
 ~~~~~~~~~~~~~~
 
-All 45 registered skills (hubs and workflow skills) route to 194 sub-skills with 100% Expert Agent coverage:
+All 46 registered skills (hubs and workflow skills) route to 193 sub-skills with 100% Expert Agent coverage:
 
 .. list-table::
    :header-rows: 1
@@ -96,8 +96,8 @@ All 45 registered skills (hubs and workflow skills) route to 194 sub-skills with
      - 100% — scientific-review, lit-review, research-proposal and daily-research-journal standalone + research-spark pipeline + research-practice (reached via research-hub)
    * - science-suite
      - 13
-     - 21
-     - 145
+     - 22
+     - 144
      - 100% — including Julia ML/HPC and nonlinear dynamics hubs
 
 Official Plugin Agents

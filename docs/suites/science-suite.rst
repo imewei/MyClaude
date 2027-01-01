@@ -1,9 +1,9 @@
 Scientific Computing Suite
 ==========================
 
-High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 19 hubs routing to 145 sub-skills.
+High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 19 hubs routing to 144 sub-skills.
 
-**Version:** 4.3.0 | **13 Agents** | **2 Registered Commands** | **21 Registered Skills → 145 Sub-skills** | **3 Hook Events**
+**Version:** 4.3.0 | **13 Agents** | **2 Registered Commands** | **22 Registered Skills → 144 Sub-skills** | **3 Hook Events**
 
 .. note::
 
@@ -89,8 +89,11 @@ Two slash commands are registered in ``plugin.json`` (``analyze-data`` and ``run
 .. command:: benchmark
    :description: Scientific code benchmarking across backends and hardware targets, with comparison reports.
 
+.. command:: statistical-analysis
+   :description: Group comparisons on independent units, effect sizes, intervals, equivalence and sample size, with a JAX script and Julia recipes.
+
 .. command:: analyze-data
-   :description: Analyze data files with statistical tests, visualization, and reproducible reporting.
+   :description: Analyze data files with statistical tests, visualization, and reproducible reporting. Runs only when typed.
 
 .. command:: run-experiment
    :description: Design and execute computational experiments with hypothesis tracking.
@@ -100,7 +103,7 @@ The legacy ``paper-review`` command moved to ``research-suite`` and was then rem
 Hub Skills
 ----------
 
-Skills use a hub architecture: 21 skills registered in ``plugin.json`` (19 hubs and the ``md-sim`` and ``benchmark`` workflow skills) route to 145 specialized sub-skills. Hubs
+Skills use a hub architecture: 22 skills registered in ``plugin.json`` (19 hubs and the ``md-sim``, ``benchmark`` and ``statistical-analysis`` workflow skills) route to 144 specialized sub-skills. Hubs
 overlap by design — a sub-skill reachable from several hubs is listed under each; counts below are per-hub routing
 fan-out, not disjoint partitions. ``science-hub`` is the top-level router.
 
@@ -360,27 +363,25 @@ Routes to hubs: ``ml-deployment``, ``julia-ml-and-dl``
 - ``deep-learning-experimentation`` — Ablations, HPO, reproducibility, benchmarks
 - ``advanced-ml-systems`` — Distributed training, mixed precision, gradient checkpointing
 
-Hub: machine-learning (3 sub-skills)
+Hub: machine-learning (2 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Comprehensive Classical Machine Learning suite.
 
-Routes to hubs: ``ml-deployment``
+Routes to hubs: ``ml-deployment``; to the ``statistical-analysis`` skill
 
 - ``advanced-ml-systems`` — Distributed training, mixed precision, gradient checkpointing
 - ``data-wrangling-communication`` — Data cleaning, transformation, stakeholder communication
-- ``statistical-analysis-fundamentals`` — Distributions, hypothesis tests, confidence intervals
 
-Hub: ml-and-data-science (8 sub-skills)
+Hub: ml-and-data-science (7 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for machine learning and data science.
 
-Routes to hubs: ``machine-learning``
+Routes to hubs: ``machine-learning``; to the ``statistical-analysis`` skill
 
 - ``data-analysis`` — Pandas, descriptive statistics, correlation, hypothesis testing
 - ``data-wrangling-communication`` — Data cleaning, transformation, stakeholder communication
-- ``statistical-analysis-fundamentals`` — Distributions, hypothesis tests, confidence intervals
 - ``scientific-visualization`` — Matplotlib, seaborn, plotly, domain-specific plots
 - ``experiment-tracking`` — MLflow, Weights & Biases, DVC
 - ``zarr-cloud-arrays`` — Zarr chunk design, parallel writes, NetCDF/HDF5 migration (Python and Julia)

@@ -15,6 +15,8 @@ A new skill in research-suite that writes full research proposals.
 
 ### science-suite
 - `science-hub` points to `/research-proposal` for a proposal around a scientific problem.
+- `/statistical-analysis` guides the analysis of research data: it names the independent unit first, chooses by design, and writes up effect and interval. A JAX script in float64, checked against SciPy, covers Welch contrasts, paired designs, trends, exact permutation tests, bootstrap intervals, equivalence and sample size; Julia recipes cover the same. It stops when the same unit label occurs in two groups, until the user says whether the design is paired.
+- `statistical-analysis` replaces the sub-skill `statistical-analysis-fundamentals`. `/analyze-data` uses it and now runs only when typed, so that the two do not compete for the same request.
 
 ## v4.2.2 (2026-12-31)
 Fixes from a cross-analysis by Claude, Codex and Antigravity. Each one was checked against the code first.

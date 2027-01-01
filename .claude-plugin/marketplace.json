@@ -141,6 +141,7 @@
         "./skills/statistical-physics",
         "./skills/time-series-analysis",
         "./skills/md-sim",
+        "./skills/statistical-analysis",
         "./skills/benchmark"
       ]
     },

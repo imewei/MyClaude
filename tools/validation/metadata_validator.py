@@ -585,6 +585,7 @@ class MetadataValidator:
         "benchmark",  # science-suite: profiling workflow
         "lit-review",  # research-suite: structured literature review workflow
         "research-proposal",  # research-suite: full proposal workflow
+        "statistical-analysis",  # science-suite: guided data analysis workflow
         "scientific-review",  # research-suite: peer-review deliverable
         "daily-research-journal",  # research-suite: journal RSS to Obsidian vault notes, slash-only
         "research-spark",     # research-suite: hub for the 9-stage pipeline; stage skills are unregistered sub-skills
