@@ -45,7 +45,7 @@ What is the primary ML task?
 |   --> science-suite:data-wrangling-communication
 |
 +-- Hypothesis testing, uncertainty quantification, or statistical analysis?
-|   --> science-suite:statistical-analysis-fundamentals
+|   --> science-suite:statistical-analysis
 |
 +-- Pipeline orchestration or reproducibility (Airflow / Dagster), serialization, scaling and high-performance inference, model serving
 |   (FastAPI, Triton, cloud-native), or Docker / Kubernetes ML infrastructure?

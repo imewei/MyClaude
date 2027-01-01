@@ -1,6 +1,6 @@
 ---
 name: run-experiment
-description: Design and execute a reproducible scientific experiment with proper controls, logging and analysis. Use for requests like "test whether X improves Y", "run an ablation" or "compare these settings over N seeds"; to analyze an existing data file use /analyze-data.
+description: Design and execute a reproducible scientific experiment with proper controls, logging and analysis. Use for requests like "test whether X improves Y", "run an ablation" or "compare these settings over N seeds"; to analyze an existing data file use the statistical-analysis skill.
 argument-hint: "<hypothesis> [--seed N] [--trials N]"
 allowed-tools: ["Read", "Write", "Bash", "Glob"]
 ---

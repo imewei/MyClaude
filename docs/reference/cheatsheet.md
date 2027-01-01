@@ -1,6 +1,6 @@
 # Quick Reference Cheatsheet
 
-**3 Suites** | **27 Agents** | **13 Registered Commands** | **45 Registered Skills** (routing to 194 sub-skills; 239 SKILL.md on disk)
+**3 Suites** | **27 Agents** | **13 Registered Commands** | **46 Registered Skills** (routing to 193 sub-skills; 239 SKILL.md on disk)
 **Version:** 4.3.0
 
 ---
@@ -47,7 +47,7 @@ plugin.json → hub skill → routing decision tree → sub-skill
 |-----------|-------|---------|
 | Agents | 13 | 4 opus, 9 sonnet |
 | Commands | 2 registered | `/analyze-data`, `/run-experiment` |
-| Skills | 21 registered → 145 sub | md-sim (`/md-sim`), benchmark (`/benchmark`), science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, time-series-analysis |
+| Skills | 22 registered → 144 sub | md-sim (`/md-sim`), benchmark (`/benchmark`), statistical-analysis (`/statistical-analysis`), science-hub, advanced-simulations, bayesian-inference, continuum-mechanics-and-rheology, deep-learning, jax-computing, julia-language, julia-ml-and-dl, llm-and-ai, machine-learning, ml-and-data-science, ml-deployment, nonlinear-dynamics, parallel-computing, research-and-domains, sciml-and-diffeq, simulation-and-hpc, statistical-physics, time-series-analysis |
 | Hooks | 3 events | SessionStart, UserPromptSubmit, PostToolUse |
 
 **Total hook events across all suites:** 13

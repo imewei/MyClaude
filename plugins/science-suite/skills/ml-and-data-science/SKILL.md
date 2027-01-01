@@ -34,8 +34,8 @@ Experimental correlation data (DLS, SAXS/SANS, rheology, microscopy): Green-Kubo
 ### [Data Wrangling Communication](../data-wrangling-communication/SKILL.md)
 Data cleaning, transformation, merging, and communicating findings to stakeholders.
 
-### [Statistical Analysis Fundamentals](../statistical-analysis-fundamentals/SKILL.md)
-Inferential statistics: distributions, hypothesis tests, confidence intervals, and power analysis.
+### [Statistical Analysis](../statistical-analysis/SKILL.md)
+Registered skill: group comparisons, effect sizes, intervals, equivalence, and sample size, with a tested JAX script and Julia recipes.
 
 ### [Scientific Visualization](../scientific-visualization/SKILL.md)
 Publication-quality plots: matplotlib, seaborn, plotly, and domain-specific visualization patterns.
@@ -67,7 +67,7 @@ What is the ML / data science task?
 |   --> science-suite:data-wrangling-communication
 |
 +-- Statistical tests / inference?
-|   --> science-suite:statistical-analysis-fundamentals
+|   --> science-suite:statistical-analysis
 |
 +-- Create plots / figures?
 |   --> science-suite:scientific-visualization
@@ -93,7 +93,7 @@ What is the ML / data science task?
 
 For an end-to-end run rather than reference material, use the matching command:
 
-- `/analyze-data`: statistical analysis of a data file, with figures and a report
+- `science-suite:statistical-analysis`: statistical analysis of a data file, with figures and a write-up (`/analyze-data` when the user types it)
 - `/run-experiment`: design and run a reproducible experiment
 
 ## Checklist

@@ -12,17 +12,17 @@ What the model sees each session
    * - Item
      - In context
      - Loaded on demand
-   * - Registered skill (44)
-     - name and description (42; two are user-invoked only)
+   * - Registered skill (46)
+     - name and description (44; two are user-invoked only)
      - ``SKILL.md`` body when invoked
-   * - Sub-skill (194)
+   * - Sub-skill (193)
      - nothing (``disable-model-invocation: true``)
      - read by path from a hub or agent
    * - Agent (27)
      - description
      - body on dispatch; no preloaded skills
    * - Command (13)
-     - description (12; ``commit`` is user-invoked only)
+     - description (11; ``commit`` and ``analyze-data`` are user-invoked only)
      - body when run
 
 Claude Code discovers every ``skills/*/SKILL.md`` (the ``plugin.json`` ``skills`` list only adds paths) and

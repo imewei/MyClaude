@@ -8,7 +8,7 @@ agents that write and debug code (contractor).
 ## Overview
 
 Science Suite provides 13 specialized agents (4 opus, 9 sonnet) covering JAX, Julia, physics, ML/DL, continuum
-mechanics, and nonlinear dynamics. Its 19 hub skills (plus the `md-sim` and `benchmark` workflow skills) route to 145
+mechanics, and nonlinear dynamics. Its 19 hub skills (plus the `md-sim`, `benchmark` and `statistical-analysis` workflow skills) route to 144
 sub-skills spanning nonlinear dynamics, Bayesian
 inference, statistical physics, simulation, and more. Opus agents handle deep reasoning (statistical physics,
 bifurcation theory, DL architecture, constitutive modeling) while sonnet agents handle implementation (JAX kernels,
@@ -65,16 +65,16 @@ methodology moved to `research-suite` in v3.4.0.)*
 
 ## Commands
 
-This suite has **2 slash commands** and **2 workflow skills** typed the same way: `/md-sim` (molecular dynamics
-simulation setup, skill), `/benchmark` (performance benchmarking, skill), `/run-experiment` (reproducible experiment
+This suite has **2 slash commands** and **3 workflow skills** typed the same way: `/md-sim` (molecular dynamics
+simulation setup, skill), `/benchmark` (performance benchmarking, skill), `/statistical-analysis` (group comparisons, sample size and write-up, skill), `/run-experiment` (reproducible experiment
 design and execution), and `/analyze-data` (statistical
 tests and figures for experimental data). The latter two were previously shipped as unregistered templates; they are now
 first-class
-commands, routing through `science-suite:ml-and-data-science`. `/paper-review` was removed in v3.4.0;
+commands; `/analyze-data` uses the `statistical-analysis` skill and runs only when typed. `/paper-review` was removed in v3.4.0;
 use `scientific-review` in `research-suite` instead. `/adopt-code` was removed along with 14 other unregistered
 dev-suite commands; use `/modernize` for codebase adoption/migration.
 
-## Skills (19 hubs → 145 sub-skills)
+## Skills (19 hubs → 144 sub-skills)
 
 Organized by domain:
 

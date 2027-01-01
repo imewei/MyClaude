@@ -34,7 +34,7 @@ OWNERS = {
     "ml-pipeline-workflow devops-ml-infrastructure",
     "jax-computing": "jax-optimization-pro",
     "julia-language": "ecosystem-selection",
-    "ml-and-data-science": "data-wrangling-communication statistical-analysis-fundamentals",
+    "ml-and-data-science": "data-wrangling-communication statistical-analysis",
     "parallel-computing": "gpu-acceleration",
     "simulation-and-hpc": "numerical-methods-implementation",
 }
