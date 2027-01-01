@@ -37,7 +37,7 @@ Exit gate: every row has a valid category and status; empty categories are liste
 ## Stage 2: conceptual relationship map (20-30 min, role: conceptual synthesizer)
 Grouping fragments is not enough. Connect them pairwise and look at what the connections reveal.
 1. Link fragments by relation: causal, conditional, contradicts, complements. Give each a one-line why drawn from the notes. Include at least one link across two categories and, where the notes allow, one `contradicts`.
-2. Scan for tensions and tag each: unexplained anomaly, conflicting assumption, boundary condition, missing mechanism, cross-domain transfer.
+2. Scan for tensions and tag each: unexplained anomaly, conflicting assumption, boundary condition, missing mechanism, cross-domain transfer. If the notes describe a trade-off, ask whether the physics imposes it or only the protocol or measurement does, and what would tell the two apart.
 3. Name 3 or more directions D1, D2, ... (unique ids), each citing the F-ids and the relation it grew from. Cite it as `causal F2 to F1`: the pair and relation type must be a row of your Relations table, and causal or conditional keep the table's From to To order (contradicts and complements may use `and`). Add the row first if the direction needs one. Directions are places to look, not research questions yet.
 
 Artifact: `artifacts/02_map.md` from [templates/02_map.md](templates/02_map.md). Sections: `## Relations` (table `From | Relation | To | Why`), `## Anomalies and tensions`, `## Directions`.
@@ -47,7 +47,7 @@ Exit gate: at least one cross-category relation, 3 or more directions each tied 
 Generate 5 to 10 candidates and keep them all. Apply the ten operations (Challenge, Explain, Extend, Integrate, Transfer, Simplify, Generalize, Reframe, Predict, Intervene); the table with each operation's question is in [references/operations.md](references/operations.md). One operation per card.
 1. Use the directions and tensions as seeds. Each card cites the F-ids it grows from, so no card floats free of the notes; it may also name its direction in the Fragments field (`F2, F5; D1`), and the checker verifies that D-id against the map.
 2. Use at least 4 different operations. Include a card that challenges or reframes a dominant assumption, and one plausible but unconventional card with `(unconventional)` in its title.
-3. If the user already has a favorite idea, make it one card and write rivals beside it.
+3. If the user already has a favorite idea, make it one card and write rivals beside it. If the notes start from a capability (an instrument, a method, a dataset), write cards for different questions it could answer, each with its Problem stated as a proposal; an idea with no problem behind it is a tool looking for a use.
 4. Write each insight as a proposal, not a fact. Evidence required names the observation or comparison that would support or refute it, with no invented data. If the notes are too thin for 5 grounded cards, ask the user for more fragments instead of padding.
 5. Do not rank, score or select. The portfolio note says which cards look most promising and why, in one line, and nothing more.
 
