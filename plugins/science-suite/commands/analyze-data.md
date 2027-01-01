@@ -1,6 +1,6 @@
 ---
 name: analyze-data
-description: Compare groups or test a hypothesis on experimental data and make the figure. Picks the right statistical test (t-test, Mann-Whitney, ANOVA, chi-squared, correlation) for the data type and distribution, checks assumptions, reports effect sizes and confidence intervals, and plots the result. Use for requests like "compare control vs treated", "which test should I use" or "is this difference significant", given a data file; from summary statistics alone it runs only the tests those aggregates support and asks for raw data otherwise, and from a description alone it only selects the test.
+description: Compare groups or test a hypothesis on experimental data and make the figure. Picks the right statistical test (t-test, Mann-Whitney, ANOVA, chi-squared, correlation) for the question and the design, checks assumptions, reports effect sizes and confidence intervals, and plots the result. Use for requests like "compare control vs treated", "which test should I use" or "is this difference significant", given a data file; from summary statistics alone it runs only the tests those aggregates support and asks for raw data otherwise, and from a description alone it only selects the test.
 disable-model-invocation: true
 argument-hint: "<data-path-or-description> [--test auto|ttest|anova|chi2|correlation] [--report path]"
 allowed-tools: ["Read", "Write", "Bash", "Glob"]
@@ -35,7 +35,7 @@ Comprehensive data analysis workflow from raw data to publishable results.
 ## Checklist
 
 - [ ] Data integrity verified (no silent NaN, no truncation)
-- [ ] Appropriate statistical test selected for data type
+- [ ] Appropriate statistical test selected for the question and the design
 - [ ] Multiple comparison correction applied if needed (Bonferroni, FDR)
 - [ ] Effect sizes reported alongside p-values
 - [ ] Figures have proper axis labels, units, and legends

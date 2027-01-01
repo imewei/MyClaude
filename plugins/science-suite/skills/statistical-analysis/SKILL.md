@@ -62,12 +62,13 @@ uv run "$S" power --effect 0.15 --sd-unit 0.10 --sd-reading 0.05 --readings 5 --
 `compare` averages the readings of each unit, then prints, as JSON, the Welch contrast for each pair with interval,
 Holm-adjusted p, Hedges' g and an exact permutation p where possible; the scatter between and within units; and notes.
 With several comparisons, report the `simultaneous` intervals next to Holm-adjusted p-values; the narrower `low`/`high`
-cover one comparison only. `--trend` adds `p_straight_line`, a check for curvature.
+cover one comparison only. `--trend` adds `p_straight_line`, a check for curvature. `--paired` gives neither that check
+nor Hedges' g nor a permutation p.
 Read the notes: they name what would invalidate the result. If a unit label occurs in two groups it stops and asks for
 `--paired` (same unit, both conditions) or `--nested` (label reused), because the two give different answers.
 
-With `--log`, `--margin` and the SDs are in natural-log units: 0.10 is about 10 %, and a margin of ±20 % is `0.18`
-(ln 1.2). `power` takes the effect and the SDs on one common scale; `variance_parts` from a pilot run supplies the SDs.
+With `--log`, `--margin` and the SDs are in natural-log units: 0.10 is about 10 %, and a margin of `0.18`
+(ln 1.2) means a factor of 1.2 either way. `power` takes the effect and the SDs on one common scale; `variance_parts` from a pilot run supplies the SDs.
 
 Without `uv`, run it with any Python that has JAX and SciPy. For anything else, import it: `contrast`, `welch_anova`,
 `straight_line`, `permutation_test`, `bootstrap_ci`, `adjust`, `variance_parts`, `power`.
@@ -75,10 +76,15 @@ Without `uv`, run it with any Python that has JAX and SciPy. For anything else, 
 ## What the numbers allow
 
 - **Few units limit what can be shown.** An exact permutation test cannot go below p = 0.1 with 3 units per group, or
-  0.029 with 4. A "95 %" bootstrap interval covers the truth in only 80 % of cases with 4 units and 90 % with 10,
-  so use the t interval. More readings per unit do not help once the scatter between units dominates; more units do.
-- **A pilot measures the scatter badly.** With 6 specimens the true SD may well be 50 % larger, which doubles the number
-  needed. `--pilot-units` gives that second number; report both, and name any single specimen that drives the SD.
+  0.029 with 4. A "95 %" BCa bootstrap interval for the mean of normal data covers the truth in only 80 % of cases
+  with 4 units and 90 % with 10 (simulated; other statistics differ), so use the t interval for means. More readings per unit do not help once the scatter between units dominates; more units do.
+- **A permutation test needs exchangeable units.** It is exact if "no effect" means the same distribution in both groups, or
+  that no unit's own value would have changed in a completely randomized experiment. If only the means are equal and the
+  scatter differs, it is an approximation that improves with n. Blocked or matched designs need shuffling inside the
+  blocks, which the script does not do: use `--paired` or block as a level of a mixed model.
+- **A pilot measures the scatter badly.** With 6 specimens the one-sided 80 % upper bound on the SD is 1.46 times the
+  estimate, which about doubles the number needed if the scatter between units dominates. `--pilot-units` plans for that
+  bound on the SD of the unit means, for a pilot with the same number of readings per unit; report both numbers, and name any single specimen that drives the SD.
 - **A large p-value is not evidence for "no effect".** Look at the interval. If it still contains differences that would
   matter, the study did not decide. Claim equivalence only when the whole 90 % interval lies inside the margin. A margin
   chosen after seeing the data is exploratory: say so.

@@ -22,7 +22,7 @@ What the model sees each session
      - description
      - body on dispatch; no preloaded skills
    * - Command (13)
-     - description (12; ``commit`` is user-invoked only)
+     - description (11; ``commit`` and ``analyze-data`` are user-invoked only)
      - body when run
 
 Claude Code discovers every ``skills/*/SKILL.md`` (the ``plugin.json`` ``skills`` list only adds paths) and

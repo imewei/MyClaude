@@ -1,7 +1,8 @@
 """stats_jax.py against SciPy and against data with known answers.
 
-JAX is not a dependency of this repository, so CI skips this file. Run it with:
-    uv run --no-project --with jax --with scipy --with pytest pytest tools/tests/test_statistical_analysis.py
+JAX is not a dependency of this repository, so a plain pytest run skips this file. CI has its own step for it:
+    uv run --with-requirements plugins/science-suite/skills/statistical-analysis/scripts/stats_jax.py \\
+        pytest tools/tests/test_statistical_analysis.py
 """
 
 import importlib.util
@@ -174,6 +175,15 @@ def test_log_trend_recovers_a_power_law(tmp_path, capsys):
     (["a,1,1", "a,2,2", "b,3,1"], [], "need at least 2"),
     (["a,1,1", "a,2,1", "b,3,1", "b,4,1"], [], "no scatter"),
     (["a,1,1", "a,2,2"], [], "at least two groups"),
+    (["a,1,0.1", "a,2,0.1", "a,3,0.1", "b,4,0.3", "b,5,0.3", "b,6,0.3"], [], "b - a: no scatter"),
+    (["a,1,NA", "b,2,NA"], [], "no usable rows"),
+    ([], [], "no usable rows"),
+    (["a,1,1,5", "a,2,2,5", "b,3,1,5", "b,4,2,5"], [], "decimal comma"),
+    (["a,1,1", "a,2,2", "b,3,1", "b,4,2"], ["--level", "95"], "level"),
+    (["a,1,1", "a,2,2", "b,1,1", "b,3,2"], ["--paired"], "missing in some groups"),
+    (["a,1,1", "a,2,2", "b,3,1", "b,4,2"], ["--margin", "inf"], "margin"),
+    (["1,1,1", "1,2,2", "1.0,3,1", "1.0,4,2", "2,5,3", "2,6,5", "3,7,3", "3,8,5"], ["--trend", "linear"], "same number"),
+    (["1,1,1", "1,2,2", "2,3,1", "2,4,2", "nan,5,3", "nan,6,5"], ["--trend", "linear"], "finite"),
 ])
 def test_bad_input_is_refused(tmp_path, capsys, rows, flags, message):
     code, err = run(capsys, "compare", write(tmp_path / "d.csv", rows), "--value", "y", "--group", "g", "--unit", "u", *flags)
@@ -216,3 +226,195 @@ def test_plan_allows_for_an_uncertain_pilot(capsys):
     careful = out["if_the_pilot_sd_is_too_small"]
     assert careful["sd_80_percent_upper_bound"] == pytest.approx(0.13132 * math.sqrt(5 / stats.chi2.ppf(0.2, 5)))
     assert careful["units_per_group"] in (30, 31, 32)
+
+
+def test_constant_data_is_refused_whatever_the_rounding():
+    for same in (0.1, 1.1, 1e6 / 3):  # the variance of three 0.1 is not exactly 0
+        a, b = [same] * 3, [same * 3] * 3
+        for call in (lambda: sj.contrast([a, b], [-1, 1]), lambda: sj.hedges_g(a, b), lambda: sj.welch_anova([a, b])):  # noqa: B023
+            with pytest.raises(ValueError, match="scatter"):
+                call()
+    with pytest.raises(ValueError, match="scatter"):
+        sj.contrast([A, A + 0.1], [-1, 1], paired=True)
+    tight = 1e6 + 1e-4 * RNG.normal(size=6)  # small but real scatter still counts
+    assert sj.contrast([tight[:3], tight[3:]], [-1, 1])["se"] > 0
+
+
+def test_one_constant_group_does_not_block_the_others(tmp_path, capsys):
+    rows = [f"a,{i},{v}" for i, v in enumerate((1, 2, 3))] + [f"b,1{i},{v}" for i, v in enumerate((7, 8, 9))]
+    flat = [f"3,2{i},5.1" for i in range(3)]
+    args = ("--value", "y", "--group", "g", "--unit", "u")
+    _, two = run(capsys, "compare", write(tmp_path / "2.csv", rows), *args)
+    code, three = run(capsys, "compare", write(tmp_path / "3.csv", rows + flat), *args)
+    assert code == 0 and three["comparisons"][0]["p"] == two["comparisons"][0]["p"]
+    assert "any_difference" not in three and any("no scatter" in n and "'3'" in n for n in three["notes"])
+
+
+def test_pairs_are_matched_by_label_not_by_file_order(tmp_path, capsys):
+    after = A + 0.4 + RNG.normal(0, 0.1, len(A))
+    rows = [f"pre,{u},{v!r}" for u, v in enumerate(A.tolist())]
+    rows += [f"post,{u},{after.tolist()[u]!r}" for u in RNG.permutation(len(A))]
+    _, out = run(capsys, "compare", write(tmp_path / "d.csv", rows), "--value", "y", "--group", "g", "--unit", "u", "--paired")
+    assert out["comparisons"][0]["p"] == pytest.approx(stats.ttest_rel(after, A).pvalue, rel=1e-10)
+    assert any("permutation" in n for n in out["notes"])  # says what a paired design leaves out
+
+
+def test_options_reach_the_result(tmp_path, capsys):
+    rows = [f"{g},{g}{i},{v!r}" for g, x in zip("abc", (A, B, C), strict=True) for i, v in enumerate(x.tolist())]
+    args = ("compare", write(tmp_path / "d.csv", rows), "--value", "y", "--group", "g", "--unit", "u")
+    _, fine = run(capsys, *args, "--level", "0.975")
+    assert fine["level"] == 0.975 and any("97.5%" in n for n in fine["notes"])
+    _, out = run(capsys, *args, "--level", "0.9", "--margin", "5")
+    for r, (x, y) in zip(out["comparisons"], ((A, B), (A, C), (B, C)), strict=True):
+        ref = sj.contrast([x, y], [-1, 1], level=0.9, margin=5)
+        assert [r[k] for k in ("low", "high", "p_equivalence")] == [ref[k] for k in ("low", "high", "p_equivalence")]
+    for key in ("p", "p_equivalence"):
+        assert [r[f"{key}_holm"] for r in out["comparisons"]] == sj.adjust([r[key] for r in out["comparisons"]])
+    assert [r["p_holm"] for r in out["comparisons"]] != [r["p"] for r in out["comparisons"]]
+
+
+def test_paired_trend_does_not_explain_a_missing_check(tmp_path, capsys):
+    rows = [f"{x},{u},{x + u + 0.1 * RNG.normal()}" for x in (1, 2, 4) for u in range(5)]
+    args = ("compare", write(tmp_path / "d.csv", rows), "--value", "y", "--group", "g", "--unit", "u", "--trend", "linear")
+    _, paired = run(capsys, *args, "--paired")
+    _, nested = run(capsys, *args, "--nested")
+    assert "p_straight_line" not in paired["trend"] and "p_straight_line" in nested["trend"]
+    assert not any("small p_straight_line" in n for n in paired["notes"])
+    assert any("small p_straight_line" in n for n in nested["notes"])
+
+
+def test_variance_parts_with_unequal_readings():
+    data = [[RNG.normal(u, 1.0, n) for u, n in zip(RNG.normal(0, 1, 3000), [1, 12] * 1500, strict=True)]]
+    got = sj.variance_parts(data)
+    assert (got["sd_unit"], got["sd_reading"]) == pytest.approx((1, 1), rel=0.05)
+
+
+def test_readings_reduce_only_the_reading_scatter():
+    assert sj.power(1, [6], 0.5, sd_reading=1.0, readings=4)[0] == sj.power(1, [6], math.hypot(0.5, 0.5))[0]
+
+
+def test_a_sampled_permutation_p_is_never_zero():
+    got = sj.permutation_test(RNG.normal(0, 1, 30), RNG.normal(50, 1, 30), resamples=10_000)
+    assert got["p"] == got["smallest_p"] == 1 / 10_001
+
+
+@pytest.mark.parametrize(("flags", "message"), [
+    (["--alpha", "5"], "alpha"), (["--target", "nan"], "target"), (["--target", "80"], "target"),
+    (["--sd-unit", "-0.1"], "scatter"), (["--readings", "0"], "reading"), (["--effect", "inf"], "effect"),
+])
+def test_bad_plans_are_refused(capsys, flags, message):
+    code, err = run(capsys, "power", "--effect", "0.1", "--sd-unit", "0.1", *flags)
+    assert code == 2 and message in err
+
+
+@pytest.mark.parametrize("unit", [1e-200, 1e200])  # the square does not fit in float64
+def test_results_do_not_depend_on_the_unit_of_measurement(unit):
+    for got, ref in ((sj.contrast([A * unit, B * unit], [-1, 1]), sj.contrast([A, B], [-1, 1])),
+                     (sj.welch_anova([A * unit, B * unit, C * unit]), sj.welch_anova([A, B, C])),
+                     (sj.units_needed(unit, unit), sj.units_needed(1, 1))):
+        for key in {"df", "t", "p", "F", "df2", "units_per_group"} & ref.keys():
+            assert got[key] == pytest.approx(ref[key], rel=1e-6)
+    assert sj.hedges_g(A * unit, B * unit) == pytest.approx(sj.hedges_g(A, B), rel=1e-9)
+    assert sj.permutation_test(A * unit, B * unit) == sj.permutation_test(A, B)
+    parts, ref = (sj.variance_parts([[A * u, B * u, C * u]]) for u in (unit, 1.0))
+    assert (parts["sd_unit"] / unit, parts["icc"]) == pytest.approx((ref["sd_unit"], ref["icc"]), rel=1e-9)
+    x = np.array([1, 2, 4])
+    assert sj.straight_line([A * unit, B * unit, C * unit], x * unit) == sj.straight_line([A, B, C], x)
+
+
+def test_nonfinite_numbers_never_become_a_result():
+    for weights in ([-1, math.nan], [-1, math.inf]):
+        with pytest.raises(ValueError, match="weight"):
+            sj.contrast([A, B], weights)
+    with pytest.raises(ValueError, match="finite"):
+        sj.straight_line([A, B, C], [1, 2, math.nan])
+    with pytest.raises(ValueError, match="left out"):  # the SD of one remaining unit is undefined
+        sj.bootstrap_ci(lambda a: jnp.sqrt(((a - a.mean()) ** 2).sum() / (a.shape[0] - 1)), [[1.0, 3.0]], resamples=100)
+
+
+def test_duplicate_columns_are_refused(tmp_path, capsys):
+    path = write(tmp_path / "d.csv", ["a,1,1,10", "a,2,2,30", "b,3,2,20", "b,4,5,90"], header="g,u,y,y")
+    code, err = run(capsys, "compare", path, "--value", "y", "--group", "g", "--unit", "u")
+    assert code == 2 and "more than once" in err
+
+
+@pytest.mark.parametrize("unit", ["1e-200", "1e200"])
+def test_extreme_units_in_the_commands(tmp_path, capsys, unit):
+    plans = [run(capsys, "power", "--effect", u, "--sd-unit", u, "--sd-reading", u, "--readings", 2)[1] for u in ("1", unit)]
+    assert plans[0] == plans[1]
+    rows = [[f"{x}{e},{x}{k},{x + 0.1 * k * k}" for x in (1, 2, 3) for k in range(3)] for e in ("", unit[1:])]
+    one, far = (run(capsys, "compare", write(tmp_path / f"{i}.csv", r), "--value", "y", "--group", "g", "--unit", "u",
+                    "--trend", "linear")[1]["trend"] for i, r in enumerate(rows))
+    assert far["estimate"] * float(unit) == pytest.approx(one["estimate"], rel=1e-9)
+    assert (far["p"], far["p_straight_line"]) == pytest.approx((one["p"], one["p_straight_line"]), rel=1e-6)
+    sds = []
+    for e in ("", unit[1:]):  # now the measured values
+        path = write(tmp_path / "v.csv", [f"{g},{g}{k},{k + 1}{e}" for g in "ab" for k in range(3)])
+        _, out = run(capsys, "compare", path, "--value", "y", "--group", "g", "--unit", "u")
+        sds.append(out["groups"]["a"]["sd_between_unit_means"])
+    assert sds[1] / float(unit) == pytest.approx(sds[0], rel=1e-9)
+
+
+def test_a_ratio_beyond_float64_is_an_error(tmp_path, capsys):
+    path = write(tmp_path / "d.csv", ["a,1,1e-200", "a,2,2e-200", "b,3,1e200", "b,4,2e200"])
+    for first in "ab":  # too large one way, rounded to 0 the other way
+        code, err = run(capsys, "compare", path, "--value", "y", "--group", "g", "--unit", "u", "--log", "--reference", first)
+        assert code == 2 and "ratio" in err
+
+
+@pytest.mark.parametrize("units", [math.nan, math.inf, 1, 4.5])
+def test_power_needs_a_whole_number_of_units(units):
+    with pytest.raises(ValueError, match="units"):
+        sj.power(1, [units], 1)
+
+
+def test_missing_unit_labels_are_not_one_specimen(tmp_path, capsys):
+    rows = ["Na,1,1", "Na,2,2", "Na,NA,3", "Na,nan,9", "K,3,2", "K,4,4"]
+    _, out = run(capsys, "compare", write(tmp_path / "d.csv", rows), "--value", "y", "--group", "g", "--unit", "u")
+    assert out["groups"]["Na"]["units"] == 2  # a group called Na is sodium, a unit called NA is missing
+    assert any("dropped" in n and "'Na': 2" in n for n in out["notes"])
+    rows = ["a,1,1", "a,2,2", "nan,3,2", "nan,4,4"]
+    _, out = run(capsys, "compare", write(tmp_path / "e.csv", rows), "--value", "y", "--group", "g", "--unit", "u")
+    assert any("look like missing" in n for n in out["notes"])
+
+
+def test_trend_does_not_depend_on_the_origin(tmp_path, capsys):
+    got = []
+    for start in (0, 1_700_000_000):
+        rows = [f"{start + x},{x}{k},{1e6 + 0.5 * x + 0.1 * k * k}" for x in (0, 1, 3) for k in range(3)]
+        _, out = run(capsys, "compare", write(tmp_path / "d.csv", rows), "--value", "y", "--group", "g", "--unit", "u",
+                     "--trend", "linear")
+        got.append([out["trend"][k] for k in ("estimate", "low", "high", "p_straight_line")])
+    assert got[0][0] == pytest.approx(0.5, rel=1e-6)
+    assert got[1] == pytest.approx(got[0], rel=1e-6)
+
+
+def test_pilot_bound_survives_a_zero_variance_component(capsys):
+    _, out = run(capsys, "power", "--effect", 0.1, "--sd-unit", 0, "--sd-reading", 0.2, "--readings", 4, "--pilot-units", 6)
+    careful = out["if_the_pilot_sd_is_too_small"]
+    assert careful["sd_80_percent_upper_bound"] == pytest.approx(0.1 * math.sqrt(5 / stats.chi2.ppf(0.2, 5)))
+    assert careful["units_per_group"] > out["units_per_group"]
+
+
+def test_a_misspelled_design_is_refused():
+    rows = [{"g": g, "u": str(u), "y": str(u)} for g in "ab" for u in range(3)]
+    with pytest.raises(ValueError, match="design"):
+        sj.compare(rows, value="y", group="g", unit="u", design="pair")
+
+
+@pytest.mark.parametrize("call", [
+    lambda n: sj.straight_line([A, B, C], [1, 2, 4], sims=n),
+    lambda n: sj.permutation_test(np.arange(30.0), np.arange(30.0) + 1, resamples=n),
+    lambda n: sj.bootstrap_ci(jnp.mean, [A], resamples=n),
+    lambda n: sj.power(1, [6], 1, sims=n),
+])
+def test_zero_draws_are_refused(call):
+    with pytest.raises(ValueError, match="at least 1"):
+        call(0)
+    with pytest.raises(ValueError, match="at least 1"):
+        call(1.5)
+
+
+def test_bca_refuses_a_statistic_no_single_unit_moves():
+    with pytest.raises(ValueError, match="no single unit"):  # every leave-one-out median is 0
+        sj.bootstrap_ci(jnp.median, [[0.0, 0, 0, 0, 1, 2]])

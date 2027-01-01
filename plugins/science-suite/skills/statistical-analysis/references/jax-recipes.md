@@ -10,10 +10,20 @@ readings, or a further level such as batch. Checked against the Welch interval o
 1.25 to 1.57 there.
 
 ```python
-import jax, jax.numpy as jnp, numpyro, numpyro.distributions as dist
+import jax, jax.numpy as jnp, numpy as np, numpyro, numpyro.distributions as dist
 from numpyro.infer import MCMC, NUTS
 
 numpyro.enable_x64()
+
+# One entry per reading: group, label, modulus. Build the indices here: JAX does not report an index that is out of range.
+code = {"control": 0, "treated": 1}
+names, specimen = np.unique([f"{g}|{s}" for g, s in zip(group, label, strict=True)], return_inverse=True)
+group_of = np.array([code[n.split("|")[0]] for n in names])
+modulus = np.asarray(modulus, dtype=np.float64)
+if any(str(s).strip().lower() in {"", "na", "n/a", "nan", "null", "none"} for s in label):
+    raise ValueError("some specimen labels are missing: they would merge into one specimen")
+if set(group) != set(code) or modulus.shape != specimen.shape or not ((modulus > 0) & np.isfinite(modulus)).all():
+    raise ValueError("need readings from both groups, and one positive, finite modulus per reading")
 
 def model(group_of, specimen, y=None):                       # group_of: group index of each specimen
     mu = numpyro.sample("mu", dist.Normal(3.0, 1.0).expand([2]))         # ln modulus; centre on what is known
@@ -28,8 +38,15 @@ mcmc = MCMC(NUTS(model, target_accept_prob=0.95), num_warmup=1000, num_samples=2
 mcmc.run(jax.random.key(0), group_of, specimen, jnp.log(modulus))
 mcmc.print_summary()                                          # r_hat below 1.01, n_eff in the hundreds, no divergences
 d = mcmc.get_samples()["mu"] @ jnp.array([-1.0, 1.0])
-print("ratio", jnp.exp(jnp.quantile(d, jnp.array([0.025, 0.5, 0.975]))), "P(within 10 %)", (jnp.abs(d) < 0.1).mean())
+print("ratio", jnp.exp(jnp.quantile(d, jnp.array([0.025, 0.5, 0.975]))), "P(within a factor of 1.1)", (jnp.abs(d) < jnp.log(1.1)).mean())
 ```
+
+The model is for **separate** specimens in the two groups. If the same specimen was measured under both conditions, build
+`specimen` from the label alone, pass the group of each *reading*, and use `mu[group_of_reading] + sd_specimen * z[specimen]`.
+That assumes that the effect is the same in every specimen; `compare --paired` does not.
+
+For batches, add `sd_batch * b[batch_of]` to `level`, with `sd_batch` and `b` like `sd_specimen` and `z`, and the batch index
+of each specimen in `batch_of`. Without that term, specimens of one batch count as independent.
 
 With few specimens the prior on `sd_specimen` matters: halve and double it, and report how far the interval moves.
 Few divergences still need a look; raise `target_accept_prob` first. Diagnostics: `science-suite:bayesian-inference`.
@@ -38,11 +55,19 @@ Few divergences still need a look; raise `target_accept_prob` first. Diagnostics
 
 ```python
 def ols_hc3(X, y):                                            # X includes the column of ones
-    bread = jnp.linalg.inv(X.T @ X)
-    beta = bread @ X.T @ y
-    leverage = jnp.einsum("ij,jk,ik->i", X, bread, X)
-    scaled = X * ((y - X @ beta) / (1 - leverage))[:, None]
-    return beta, jnp.sqrt(jnp.diag(bread @ (scaled.T @ scaled) @ bread))
+    X, y = jnp.asarray(X, dtype=jnp.float64), jnp.asarray(y, dtype=jnp.float64)
+    if X.ndim != 2 or y.shape != X.shape[:1]:
+        raise ValueError("X must have one row per value of y, and y one dimension")
+    if not (jnp.isfinite(X).all() and jnp.isfinite(y).all()):
+        raise ValueError("missing or infinite values: remove those rows first")
+    q, r = jnp.linalg.qr(X)
+    leverage = (q**2).sum(1)
+    if jnp.linalg.cond(r) > 1e10 or leverage.max() > 1 - 1e-9:
+        raise ValueError("collinear columns, or a point that alone fixes a coefficient: HC3 is undefined")
+    solve = lambda b: jax.scipy.linalg.solve_triangular(r, b)
+    beta = solve(q.T @ y)
+    parts = solve((q * ((y - X @ beta) / (1 - leverage))[:, None]).T)
+    return beta, jnp.sqrt((parts**2).sum(1))
 ```
 
 HC3 handles unequal scatter. It does not handle repeated readings of one unit, or a curve fitted with a line.

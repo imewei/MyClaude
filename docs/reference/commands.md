@@ -50,8 +50,9 @@ Converted from commands in v4.1.0, alongside `/git-branch` and `/code-review`.
 | `/research-proposal` | `research-suite` | Full research proposal (PhD, 开题报告, grant, facility time) with references checked against DOI records and an optional science-suite review |
 | `/md-sim` | `science-suite` | Molecular dynamics simulation setup, running, and trajectory analysis |
 | `/benchmark` | `science-suite` | Scientific code benchmarking across backends and hardware targets |
+| `/statistical-analysis` | `science-suite` | Group comparisons, trends, equivalence and sample size from research data, with the write-up |
 
-`/commit` is still a command but is user-invoked only (`disable-model-invocation: true`), as is `/fix-commit-errors`.
+`/commit` is still a command but is user-invoked only (`disable-model-invocation: true`), as are `/analyze-data` and `/fix-commit-errors`.
 
 ---
 
