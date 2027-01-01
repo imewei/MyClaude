@@ -1,6 +1,6 @@
 # Command Reference
 
-**13 Registered Commands** | **7 Workflow Skills** | **Version:** 4.3.0
+**13 Registered Commands** | **10 Workflow Skills** | **Version:** 4.3.0
 
 Every command file is declared in its suite's `plugin.json` and typed as a `/slash-command`.
 
@@ -39,13 +39,15 @@ Every command file is declared in its suite's `plugin.json` and typed as a `/sla
 ## Workflow Skills
 
 Typed the same way as commands, but each lives in a skill directory so it can carry reference files or scripts.
-Converted from commands in v4.1.0, alongside `/git-branch` and `/code-review`.
+`/research-proposal` and `/statistical-analysis` are new in v4.3.0; the others were commands until v4.1.0.
 
 | Skill | Suite | Description |
 |-------|-------|-------------|
 | `/docs` | `dev-suite` | Unified documentation management — generate, update, and sync |
 | `/eng-feature-dev` | `dev-suite` | Scientific feature development across science-suite and research-suite agents |
 | `/fix-commit-errors` | `dev-suite` | Diagnose and fix CI/CD failures by analyzing logs and rerunning workflows. User-invoked only |
+| `/git-branch` | `dev-suite` | Finish, clean up or roll back a branch, or manage Git worktrees |
+| `/code-review` | `dev-suite` | Single-pass review of local changes or a GitHub PR |
 | `/lit-review` | `research-suite` | Literature review of a topic: search, claim extraction, synthesis and gaps; PRISMA flow and GRADE only with `--scope broad` |
 | `/research-proposal` | `research-suite` | Full research proposal (PhD, 开题报告, grant, facility time) with references checked against DOI records and an optional science-suite review |
 | `/md-sim` | `science-suite` | Molecular dynamics simulation setup, running, and trajectory analysis |

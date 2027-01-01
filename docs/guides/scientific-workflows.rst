@@ -69,6 +69,18 @@ Reproducing results from published papers requires systematic methodology. In v3
 3. Validate against reported benchmarks (``research-suite`` skill: ``research-quality-assessment``).
 4. Create publication-quality figures (science-suite hub: ``ml-and-data-science`` → sub: ``scientific-visualization``).
 
+Analyzing Research Data
+-----------------------
+
+Describe the data and the question, or type ``/statistical-analysis`` (science-suite).
+
+1. Name the independent unit first: several readings of one specimen count as one specimen.
+2. The skill chooses the comparison from the design and runs ``stats_jax.py compare`` (JAX, float64) for the effect, its interval and p.
+3. For sample size before an experiment, it runs ``stats_jax.py power``.
+4. For a mixed or hierarchical model, or to work in Julia, it starts from the recipes in its ``references/`` folder.
+
+``/analyze-data`` uses the same skill and adds the figure; it runs only when typed.
+
 Peer Review of a Manuscript
 ---------------------------
 
@@ -95,9 +107,18 @@ Optional tracks, entered on request: ``theory-scaffold`` (stepwise derivation to
 A ``proposal_draft.md`` concept note is assembled only after ``workspace_check.py`` exits 0.
 The ``research-spark-orchestrator`` agent drives the pipeline, owns ``_state.yaml``, and asks the main session to dispatch fresh reviewers at Stage 4 Pass B, Stage 5 and Stage 9.
 
+Full Research Proposal
+----------------------
+
+``/research-proposal`` (research-suite) writes or checks a PhD proposal, grant narrative or facility proposal in English or Chinese.
+
+1. ``proposal.py`` fetches each reference from its DOI record and refuses invented, mismatched and retracted ones.
+2. For physics topics, science-suite agents review the aims and then the methods; ``--science off|advice|checks|pilot`` sets the depth.
+3. For a rough idea that has no plan yet, start with ``research-spark``.
+
 Related
 -------
 
-- :doc:`/suites/research-suite` — Full research-suite reference (2 agents, 3 workflow tracks)
+- :doc:`/suites/research-suite` — Full research-suite reference (2 agents, 4 workflow tracks)
 - :doc:`/suites/science-suite` — Full science-suite reference (19 hubs → 144 sub-skills)
 - :doc:`/glossary` — Hub Skill, Sub-Skill, and Routing Decision Tree definitions

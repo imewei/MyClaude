@@ -43,7 +43,7 @@ The legacy ``/paper-review`` command was removed in v3.4.0 because ``scientific-
 Stand-alone Workflows
 ---------------------
 
-The registered ``research-hub`` skill is the entry router: it sends a request to ``scientific-review``, ``research-spark`` or the methodology skills below.
+The registered ``research-hub`` skill is the entry router: it sends a request to ``scientific-review``, ``research-spark``, ``research-proposal``, ``lit-review`` or the methodology skills below.
 
 Top-level skills that are complete workflows, not hubs or stage specialists:
 
@@ -110,13 +110,15 @@ When the user is inside an active research-spark project, the pipeline stage sup
 +-------------------------------+----------------------------------------------------+
 | research-practice phase       | research-spark stage                               |
 +===============================+====================================================+
-| Design (research-methodology) | Stages 7-8: falsifiable-claim, experiment-designer |
+| Design (research-methodology) | Stage 8: experiment-designer                       |
 +-------------------------------+----------------------------------------------------+
 | Reproduce (paper-impl)        | Prototype track: numerical-prototype               |
 +-------------------------------+----------------------------------------------------+
-| Synthesize (evidence-synth)   | Stage 4: landscape-scanner                         |
+| Synthesize (evidence-synth)   | Stages 4-5: landscape-scanner                      |
 +-------------------------------+----------------------------------------------------+
 | Write-up (sci-comm)           | Concept note assembly after Stage 9                |
++-------------------------------+----------------------------------------------------+
+| Evaluate (quality-assessment) | Stage 9: premortem-critique                        |
 +-------------------------------+----------------------------------------------------+
 | Evaluate (quality-assessment) | Stage 9: premortem-critique                        |
 +-------------------------------+----------------------------------------------------+
@@ -163,7 +165,7 @@ Hooks
 
 4 hook events (``hooks/hooks.json``):
 
-- ``SessionStart`` — Report the research-spark stage from ``_state.yaml`` and resume at the latest completed stage
+- ``SessionStart`` — Report the research-spark stage in progress (``current_stage`` in ``_state.yaml``)
 - ``PostToolUse`` — Completeness check on ``scientific-review`` deliverables (``reviews/*.md`` / ``*.docx``) after Write or Bash
 - ``SubagentStop`` — Verify stage artifacts when ``research-spark-orchestrator`` stops and send it back once if one is missing; silent for other agents
 - ``TaskCompleted`` — Log research tasks to ``.research-log.jsonl`` (audit trail) and prompt stage-artifact commit before advancing
