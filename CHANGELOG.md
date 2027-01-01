@@ -11,6 +11,7 @@ A new skill in research-suite that writes full research proposals.
 - The Stage 5 check of `research-spark` reports a shortlisted idea that is missing from the ranking, or that was not rejected but has no scores. It prints the rating names declared in the file; before, it always printed the default ones.
 - The guide for memory and learning claims no longer uses a baseline that assumes no aging for an aging material, and its worked learning claim is tested against the untrained control of the same age.
 - `research-spark` names no favorite idea before the literature check. The user picks the 3 to 5 ideas to check, or they are chosen for variety.
+- `research-proposal`, `scientific-review`, `research-spark` and `lit-review` start their descriptions with what sets them apart. With many plugins installed, Claude Code shortens descriptions, and a request to check your own proposal went to `scientific-review`. The agents `research-expert` and `research-spark-orchestrator` now point to `research-proposal`.
 
 ### science-suite
 - `science-hub` points to `/research-proposal` for a proposal around a scientific problem.

@@ -123,7 +123,9 @@ owns analysis of measured data.
 - Registered skills and agents: lead with when to use it, in the words a user would type,
   then name the nearest look-alike and when to use that instead. Drop "Meta-orchestrator …
   Routes to …" text, which tells the router nothing.
-- Keep the repo's "Use when …" / "Use this agent when …" style. plugin-dev's skills serve as
+- Keep the repo's "Use when …" / "Use this agent when …" style. A skill may put one label of
+  at most 25 characters first ("Review others' work. Use when …"): with many plugins installed,
+  Claude Code shows only about that much of each description. plugin-dev's skills serve as
   review criteria, not as a template to restyle everything to (its `model: inherit`
   default conflicts with the existing opus/sonnet tiers).
 - `science-hub` stops listing every domain. It describes itself as the fallback for tasks

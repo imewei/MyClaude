@@ -1,6 +1,6 @@
 ---
 name: research-proposal
-description: "Use when the user wants a full research proposal written, restructured or checked: \"write my PhD proposal\", \"draft a research plan on X\", \"turn my concept note into a grant proposal\", \"project narrative for this call\", \"beamtime or computing-time proposal\", 研究计划书, 开题报告, 基金申请书. Any field, English or Chinese; physics topics can be reviewed by the science-suite agents. If the idea is still notes, or only aims or a novelty check are wanted, use research-spark; for a topic survey use lit-review."
+description: "User's own full proposal. Use when the user wants a full research proposal written, restructured or checked: \"write my PhD proposal\", \"draft a research plan on X\", \"turn my concept note into a grant proposal\", \"project narrative for this call\", \"beamtime or computing-time proposal\", 研究计划书, 开题报告, 基金申请书. Any field, English or Chinese; physics topics can be reviewed by the science-suite agents. If the idea is still notes, or only aims or a novelty check are wanted, use research-spark; for a topic survey use lit-review."
 argument-hint: "[topic or workspace] [--kind phd|thesis-opening|grant|facility] [--science off|advice|checks|pilot] [--lang en|zh]"
 ---
 

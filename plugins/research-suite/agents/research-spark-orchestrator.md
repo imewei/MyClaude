@@ -113,6 +113,7 @@ caller dispatch it.
 | nonlinear-dynamics-expert, statistical-physicist (science-suite) | Theory track on bifurcation, correlation functions, Langevin or Fokker-Planck |
 | simulation-expert (science-suite) | Prototype that is a molecular dynamics or Monte Carlo simulation |
 | scientific-review (research-suite skill) | Peer-reviewing someone else's manuscript; a different pipeline |
+| research-proposal (research-suite skill) | Full proposal text from a finished concept note, or checking the user's own proposal |
 
 ## Each turn on a project
 

@@ -38,8 +38,9 @@ def test_descriptions_say_when_not_how(suite):
         description = frontmatter(path)["description"]
         assert not re.search("Meta-orchestrator|Routes to", description), path.parent.name
         if path.parent.name != "daily-research-journal":
-            # the herdr and jev skills use plugin-dev's third-person form
-            assert description.startswith(("Use when", "This skill should be used")), path.parent.name
+            # the herdr and jev skills use plugin-dev's third-person form; a label of at most 25 characters
+            # may come first, because with many plugins the listing shows only about that much
+            assert re.match(r"([^.]{1,24}\. )?(Use when|This skill should be used)", description), path.parent.name
 
 
 @pytest.mark.parametrize("suite", BASELINE_CHARS)

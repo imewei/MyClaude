@@ -91,6 +91,7 @@ caller dispatch it.
 | `scientific-communication` | IMRaD and report structure |
 | `beamtime-experiment-log` | Per-scan log, plan-versus-actual reconciliation, log checker |
 | `scientific-review` | Peer review of someone else's manuscript (.docx deliverable) |
+| `research-proposal` | Writing or checking the user's own full proposal; the main session runs it, because it starts reviewer agents |
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain:
 `research-practice`.
