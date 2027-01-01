@@ -29,11 +29,11 @@ Offer a seed only where a fragment supports it, and write it as a proposal. Each
 
 | Operation | Seed |
 |---|---|
-| Challenge | The apparent memory is aging, drift or beam damage under another name. |
+| Challenge | The apparent memory is aging, drift or beam damage under another name. Or: a relaxation once too fast for XPCS is worth trying again with a faster detector. |
 | Explain | A configuration written by training (rearranged strands, exchanged bonds) persists because no small-amplitude relaxation mode removes it. |
 | Extend | From one stored value to several, or from shear training to thermal training. |
 | Integrate | Link bond-exchange kinetics from rheology to aging seen in situ by XPCS. |
-| Transfer | Apply a return-point or Kovacs-type protocol from glassy dynamics to the network. |
+| Transfer | Apply a return-point or Kovacs-type protocol from glassy dynamics to the network. For return-point memory, nested strain cycles should bring back the earlier state; bonds that exchange during a cycle could break this. |
 | Simplify | Test the claim with rheology alone before any scattering. |
 | Generalize | From one network to a family that differs in sticker or exchange lifetime. |
 | Reframe | Treat the response as a task with a metric (physical learning) rather than as a property. |

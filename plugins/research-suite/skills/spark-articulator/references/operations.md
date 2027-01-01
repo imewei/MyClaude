@@ -23,13 +23,13 @@ Each card is built by one operation. Use at least four different operations acro
 
 | Operation | Idea-generating question | Fragments that point to it |
 |---|---|---|
-| Challenge | What if a dominant assumption is wrong? | an Assumption with a Contradiction against it |
+| Challenge | What if a dominant assumption is wrong, or a failed approach was stopped by a limit that is now gone? Name the limit and what removed it. | an Assumption with a Contradiction against it, or a failed attempt beside a new Resource |
 | Explain | What mechanism explains an unresolved phenomenon? | an Observation or Contradiction with no Mechanism |
 | Extend | Where does an existing theory stop working? | a Problem at the edge of a known account |
-| Integrate | Can two disconnected approaches be combined? | two clusters joined by `complements` |
-| Transfer | Can a method from another field solve this problem? | a Problem plus a Resource from a different domain |
-| Simplify | Can the same result be achieved more efficiently? | a Problem about cost, time or complexity |
-| Generalize | Does a known finding hold under different conditions? | an Observation made under one narrow condition |
+| Integrate | Can two disconnected approaches together tell apart what neither can alone? Say what would still be known with either one left out. | two clusters joined by `complements` |
+| Transfer | Can a method or idea from another field solve this problem? Name what corresponds to what in the two systems, what that predicts here, and where it could break. | a Problem plus a Resource or Mechanism from a different domain |
+| Simplify | Can the same question be answered in a simpler way? Name what the simpler way would miss and what difference would matter. | a Problem about cost, time or complexity |
+| Generalize | Does a known finding hold under different conditions? Name the wider principle and a regime where it predicts something a rival account does not. | an Observation made under one narrow condition |
 | Reframe | Are researchers addressing the wrong problem? | a Problem whose framing the Assumptions dispute |
 | Predict | Can an unexplained outcome be anticipated? | an Observation plus a Mechanism guess |
 | Intervene | Can changing a particular factor improve the outcome? | a causal relation with a controllable cause |
@@ -38,4 +38,5 @@ Card quality checks:
 - The card names what would have to be true, not what is true. An insight is a proposal.
 - Evidence required says what observation or comparison would support or refute the card, in the user's domain terms, without inventing a dataset or an effect size.
 - Greatest uncertainty is the weakest link in the card, stated so that a test could resolve it.
+- A Transfer card puts the correspondence under Insight, the prediction under Evidence required, and where it could break under Greatest uncertainty. Shared vocabulary alone is not a transfer.
 - One unconventional card: an idea that breaks with the field's habits but that the fragments still support. Mark `(unconventional)` in the title.

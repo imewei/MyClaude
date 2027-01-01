@@ -1,9 +1,9 @@
 Research Suite
 ==============
 
-Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), and ``research-practice`` (general methodology hub).
+Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Four complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), ``research-proposal`` (full proposals in English or Chinese, with references fetched from DOI records), and ``research-practice`` (general methodology hub).
 
-**Version:** 4.2.2 | **2 Agents** | **2 Registered Commands** | **5 Registered Skills → 15 Sub-skills** | **4 Hook Events**
+**Version:** 4.3.0 | **2 Agents** | **2 Registered Commands** | **6 Registered Skills → 15 Sub-skills** | **4 Hook Events**
 
 Created in v3.4.0 by extracting ``research-expert`` plus 5 methodology skills from ``science-suite`` and adding the research-spark pipeline (new orchestrator + 7 stage-specialist skills + ``_research-commons`` resource hub).
 
@@ -13,21 +13,24 @@ Agents
 .. agent:: research-expert
    :description: Unified specialist for research methodology, evidence synthesis (PRISMA/GRADE), statistical-rigor assessment, IMRaD structuring, paper-to-code reproduction, and publication-quality visualization. For one-off methodology tasks, not pipeline-driven work.
    :model: opus
-   :version: 4.2.2
+   :version: 4.3.0
 
 .. agent:: research-spark-orchestrator
    :description: Autonomous driver for the research-spark refinement pipeline (9-stage pipeline to a research concept note + optional theory and prototype tracks). Owns ``_state.yaml``, enforces the artifact contract, asks the parent session to dispatch fresh artifact-only reviewers for Stage 4 Pass B, Stage 5 and Stage 9 (a sub-agent cannot spawn sub-agents).
    :model: opus
-   :version: 4.2.2
+   :version: 4.3.0
 
 Commands
 --------
 
-Two slash commands (``paper-implement``, ``replicate``) and one workflow skill (``lit-review``, a skill since v4.1.0),
-all typed the same way:
+Two slash commands (``paper-implement``, ``replicate``) and two workflow skills (``lit-review``, a skill since v4.1.0,
+and ``research-proposal``, new in v4.3.0), all typed the same way:
 
 .. command:: lit-review
    :description: Literature review of a topic: search, claim extraction, synthesis and gaps. PRISMA flow and GRADE only with ``--scope broad``.
+
+.. command:: research-proposal
+   :description: Full research proposal in English or Chinese. References are checked against DOI records, and the science-suite agents can review the physics.
 
 .. command:: paper-implement
    :description: Implement a paper's core method in JAX or Julia, and by default a minimal experiment.
@@ -123,7 +126,7 @@ Adversarial patterns worth knowing
 
 These exist because they catch failures the non-adversarial workflow misses.
 
-- **Adversarial novelty search** (Stage 4, Pass B). For the strongest candidates, search for evidence that the idea is already done, rests on a false assumption or is infeasible.
+- **Adversarial novelty search** (Stage 4, Pass B). For 3 to 5 candidates, search for evidence that the idea is already done, rests on a false assumption or is infeasible.
 - **Eight-perspective review** (Stage 9). Domain expert, novelty skeptic, theorist, methodologist, statistician, feasibility, funding and impact reviewers grade each objection fatal, major or minor; fatal flaws loop back to the earlier artifact.
 - **Stepwise derivation protocol** (theory track). One conceptual step per invocation, with a verification pass (dimensional check, limit check, sanity argument) before the next step. Blocks multi-step symbolic leaps.
 - **Instrument capability margin** (Stage 8, detailed plan mode). For each measurable quantity, compute the margin between predicted signal and instrument capability on each axis. Margin < 3x → high-risk measurement requiring explicit mitigation.

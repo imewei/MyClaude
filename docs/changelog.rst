@@ -1,6 +1,25 @@
 Changelog
 =========
 
+v4.3.0 (2026-12-31)
+-------------------
+
+A new skill in research-suite that writes full research proposals.
+
+**research-suite**
+
+- ``/research-proposal`` writes or checks a PhD proposal, 开题报告, grant narrative or facility proposal, in English or Chinese. ``proposal.py`` fetches each reference from its DOI record, refuses invented, mismatched and retracted works, and writes the reference list. Sources without a usable record (books, many Chinese articles) are entered by hand and listed for the user to confirm. Tagged numbers in the text trace to a source in ``claims.md``, and values without a tag are listed.
+- For physics topics the science-suite agents review the aims and then the methods, in two rounds, and an open blocker stops the final file. ``--science off|advice|checks|pilot`` sets the depth. A survey or other quantitative study outside physics gets one design review from ``research-expert``.
+- For funders that do not accept AI-written applications (NSFC, NIH) it prepares the outline, checked references and review, and leaves the text to the applicant.
+- ``research-spark`` asks sharper questions while it generates ideas: which limit stopped a failed approach and whether it is gone, whether a trade-off comes from the physics or the measurement, what a borrowed idea predicts and where it breaks, and what a simpler method would miss.
+- The Stage 5 check of ``research-spark`` reports a shortlisted idea that is missing from the ranking, or that was not rejected but has no scores. It prints the rating names declared in the file; before, it always printed the default ones.
+- The guide for memory and learning claims no longer uses a baseline that assumes no aging for an aging material, and its worked learning claim is tested against the untrained control of the same age.
+- ``research-spark`` names no favorite idea before the literature check. The user picks the 3 to 5 ideas to check, or they are chosen for variety.
+
+**science-suite**
+
+- ``science-hub`` points to ``/research-proposal`` for a proposal around a scientific problem.
+
 v4.2.2 (2026-12-31)
 -------------------
 

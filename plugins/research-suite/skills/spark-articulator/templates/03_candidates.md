@@ -23,4 +23,4 @@
 
 ## Portfolio note
 
-<one line on which cards look most promising and why; this is not a selection, Stage 5 ranks>
+<one line on which problems the cards cover and what they leave out; no favorites, Stage 5 ranks>

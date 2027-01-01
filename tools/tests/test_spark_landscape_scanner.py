@@ -376,6 +376,40 @@ def test_rank_cli_prints_totals(tmp_path):
     assert run_rank(selection_text(), None, tmp_path).returncode == 2
 
 
+def test_rank_cli_prints_the_declared_bands(tmp_path):
+    line = "**Bands.** Excellent >=75, Fair 50-74, Poor <50"
+    r = run_rank(selection_text(bands_line=line), pass_b(OK_VERDICTS), tmp_path)
+    assert r.returncode == 0 and "C1: recomputed 78.0/100 (Excellent)" in r.stdout
+
+
+def _without_rows(text: str, cid: str, *headings: str) -> str:
+    """Drop the candidate's table rows from the named sections."""
+    parts = re.split(r"(?m)^(?=## )", text)
+    return "".join(re.sub(rf"(?m)^\| {cid} \|.*\n", "", p) if p.startswith(tuple(f"## {h}\n" for h in headings)) else p
+                   for p in parts)
+
+
+def test_shortlisted_candidate_cannot_vanish_from_stage_5():
+    land = pass_b(OK_VERDICTS)
+    gone = rank.check(_without_rows(selection_text(), "C3", "Hard rejection", "Scores"), land)
+    assert any("C3" in p and "missing from the Hard rejection table" in p for p in gone)
+    # a rejected candidate needs no score
+    assert rank.check(_without_rows(selection_text(), "C3", "Scores"), land) == []
+
+
+def test_a_faulty_row_is_not_reported_as_missing():
+    rows = "| C1 | no | no | no | no | no |\n| C2 | no | no | no | no | no |\n| C3 | no | no | maybe | no | yes |"
+    found = rank.check(selection_text(hard_rows=rows), pass_b(OK_VERDICTS))
+    assert any("exactly yes or no" in p for p in found) and not any("missing from the Hard rejection table" in p for p in found)
+
+
+def test_surviving_candidate_cannot_go_unscored():
+    rows = "\n".join(f"| {c} | no | no | no | no | no |" for c in ("C1", "C2", "C3"))
+    text = _without_rows(selection_text(hard_rows=rows), "C3", "Scores")
+    found = rank.check(text, pass_b({**OK_VERDICTS, "C3": "OPEN"}))
+    assert any("C3" in p and "not rejected, so it needs a row" in p for p in found)
+
+
 def test_solved_primary_is_ineligible():
     # Codex round 6: C1 changed to SOLVED in 04 but still primary and unrejected in 05
     probs = rank.check(selection_text(), pass_b({**OK_VERDICTS, "C1": "SOLVED"}))
@@ -673,3 +707,18 @@ def test_leading_zero_source_numbers_rejected():
     probs = landscape.check(landscape_text(src_extra="015. Jones, https://doi.org/10.1000/j\n"))
     assert any("leading zero" in p for p in probs)
     assert any("leading zero" in p for p in landscape.check(landscape_text().replace("1. Author 1", "01. Author 1", 1)))
+
+
+def test_a_revised_candidate_replaces_the_solved_one_on_a_full_shortlist(tmp_path):
+    """SKILL.md step 5: C3 was SOLVED, its narrowed version C6 takes its place and C3 stays in 03."""
+    ids = ("C1", "C2", "C4", "C5", "C6")
+    cards = CARDS.replace("## Portfolio note", "### C5: idea 5\n**Operation.** x\n\n### C6: idea 3, narrowed\n**Operation.** x\n\n## Portfolio note")
+    land = landscape_text(shortlist=", ".join(ids), blocks=ids).replace("| Smith 2019 |", "| C3 (SOLVED by Smith 2019) |")
+    done = run("landscape_check.py", land, tmp_path, cards=cards)
+    assert done.returncode == 0, done.stdout + done.stderr
+    six = land.replace("Shortlist: ", "Shortlist: C3, ").replace("## Sources", block("C3", "SOLVED") + "## Sources")
+    assert "found 6" in run("landscape_check.py", six, tmp_path, cards=cards).stdout
+    sel = selection_text(rej3="no", c3=(4, 3, 3, 3, 3, 3, 3), hard_rows="\n".join(
+        f"| {c} | no | no | no | {'yes' if c in ('C4', 'C5') else 'no'} | {'yes' if c in ('C4', 'C5') else 'no'} |" for c in ids)).replace("C3", "C6")
+    ranked = run_rank(sel, land, tmp_path)
+    assert ranked.returncode == 0, ranked.stdout + ranked.stderr

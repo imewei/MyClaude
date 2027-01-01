@@ -1,6 +1,6 @@
 # Concept note assembly
 
-Run at the core-completion checkpoint, only after `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` exits 0 (every stage checker, an empty `stale:` and the Stage 9 gate, so no unresolved fatal flaw in `09_review.md`). It turns `01_primitives.md` through `09_review.md` (plus `T1_theory.md`, `T2_formalism.tex` and `T3_prototype.md` when those tracks ran) into `proposal_draft.md`, a 2 to 3 page, literature-informed research concept note. It is not a grant proposal, and the note says so on its first line.
+Run at the core-completion checkpoint, only after `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>` exits 0 (every stage checker, an empty `stale:` and the Stage 9 gate, so no unresolved fatal flaw in `09_review.md`). It turns `01_primitives.md` through `09_review.md` (plus `T1_theory.md`, `T2_formalism.tex` and `T3_prototype.md` when those tracks ran) into `proposal_draft.md`, a 2 to 3 page, literature-informed research concept note. It is not a grant proposal, and the note says so on its first line; for the full proposal the user runs `research-suite:research-proposal`, which reads this workspace.
 
 ## Why reverse-order drafting
 

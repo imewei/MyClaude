@@ -2,23 +2,25 @@
 
 ## Overview
 
-Scientific research workflows for Claude Code. Three complementary tracks:
+Scientific research workflows for Claude Code. Four complementary tracks:
 
 1. **`scientific-review`** — produce a rigorous, journal-ready peer review as a `.docx` (for reviewing *other people's*
    manuscripts).
 2. **`research-spark` stack** — develop sparse research notes into a literature-informed concept note through nine
    artifact-gated stages
    (for scoping *your own* project).
-3. **`research-practice` hub** — general research methodology: study design, paper reproduction, quality assessment,
+3. **`research-proposal`** — write or check a full proposal in English or Chinese, with references fetched from DOI
+   records and an optional physics review by the science-suite agents.
+4. **`research-practice` hub** — general research methodology: study design, paper reproduction, quality assessment,
    scientific writing (IMRaD), and evidence synthesis (PRISMA, meta-analysis, GRADE).
 
-All three prioritize domain rigor, adversarial critique, and explicit handoffs over freeform chat.
+All four prioritize domain rigor, adversarial critique, and explicit handoffs over freeform chat.
 
 ## Quick Start / Usage Examples
 
 research-spark and research-practice are skill-driven — just describe the task and
 the matching skill auto-triggers. Paper reproduction and literature review also have
-dedicated commands (`/paper-implement`, `/replicate`) and a workflow skill (`/lit-review`) for explicit,
+dedicated commands (`/paper-implement`, `/replicate`), and `/lit-review` and `/research-proposal` are workflow skills for explicit,
 direct invocation instead of relying on skill auto-trigger.
 
 A research-spark project is ready to turn into a concept note only when
@@ -65,6 +67,15 @@ tracks.
 `/lit-review` is a workflow skill, typed the same way: structured literature review (topic scan, claim extraction,
 evidence synthesis, gap identification), output as summary, table, or annotated bibliography.
 
+`/research-proposal` writes a full proposal (PhD proposal, 开题报告, grant narrative, facility time) in English or
+Chinese. A script fetches references from their DOI records and refuses invented, mismatched and retracted ones;
+sources without a usable record are entered by hand and listed for the user to confirm.
+`--science off|advice|checks|pilot` sets how far the science-suite agents review the physics; `checks`, which allows small
+calculations, is the default for physics topics. For funders that do not accept AI-written text (NSFC and NIH, read on
+2026-12-31) it prepares the outline, references and review instead of the text. It uses the writing skills
+`science-research-writing`, `sci-ssci-polishing`, `academic-humanizer`, `humanizer` and `avoid-ai-writing` if they are
+installed; none is required.
+
 The legacy `/paper-review` command was removed because `scientific-review`
 auto-triggers on "review this paper" phrasings and produces a strictly better
 deliverable (.docx with journal-specific adaptation, Six-Lens analysis,
@@ -74,7 +85,7 @@ research-practice) stays skill-driven — no command needed.
 ## Skills
 
 `research-hub` is the registered entry router: it sends a request to `scientific-review`, `research-spark`,
-`lit-review`, the `research-practice` methodology hub, or the paper-reproduction commands.
+`research-proposal`, `lit-review`, the `research-practice` methodology hub, or the paper-reproduction commands.
 
 ### Stand-alone workflows
 
@@ -155,7 +166,7 @@ State lives in `_state.yaml` at the project root; the orchestrator reads it befo
 
 ## Adversarial patterns worth knowing
 
-- **Adversarial novelty search** (stage 4, Pass B): for the strongest candidates, search for
+- **Adversarial novelty search** (stage 4, Pass B): for 3 to 5 candidates, search for
   evidence that the idea is already done, rests on a false assumption or is infeasible.
 - **Eight-perspective review** (stage 9): domain expert, novelty skeptic, theorist, methodologist,
   statistician, feasibility, funding and impact reviewers grade each objection fatal, major or
@@ -207,10 +218,11 @@ After installation, restart Claude Code for changes to take effect.
 
 ## Design notes
 
-- **Three tracks, one plugin.** `scientific-review` evaluates *other people's* work;
-  `research-spark` refines *your own* idea into a scoped project; `research-practice`
+- **Four tracks, one plugin.** `scientific-review` evaluates *other people's* work;
+  `research-spark` refines *your own* idea into a scoped project; `research-proposal`
+  turns a settled question into a full proposal; `research-practice`
   covers the broader research lifecycle (design, reproduce, assess, write, synthesize).
-  All three require the same mental discipline — adversarial critique, explicit
+  All four require the same mental discipline — adversarial critique, explicit
   falsifiability, artifact-gated handoffs.
 - **Two agents, two commands, one workflow skill.** The `research-expert` agent handles multi-step
   research delegations; `research-spark-orchestrator` drives the pipeline (9-stage pipeline + optional theory and

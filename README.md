@@ -3,21 +3,21 @@
 [![Plugins](https://img.shields.io/badge/Plugins-3-blue.svg)](plugins/)
 [![Agents](https://img.shields.io/badge/Agents-27-green.svg)](docs/reference/agents.md)
 [![Commands](https://img.shields.io/badge/Commands-13-orange.svg)](docs/reference/commands.md)
-[![Skills](https://img.shields.io/badge/Skills-44_registered_→_194_sub-purple.svg)](docs/reference/cheatsheet.md)
-[![Version](https://img.shields.io/badge/Version-4.2.2-red.svg)](https://github.com/imewei/MyClaude/releases/tag/v4.2.2)
+[![Skills](https://img.shields.io/badge/Skills-45_registered_→_194_sub-purple.svg)](docs/reference/cheatsheet.md)
+[![Version](https://img.shields.io/badge/Version-4.3.0-red.svg)](https://github.com/imewei/MyClaude/releases/tag/v4.3.0)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-ReadTheDocs-brightgreen.svg)](https://myclaude.readthedocs.io/en/latest/)
 
-Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **13 registered commands**, and **44 registered skills (hubs and workflow skills)** routing to **194 sub-skills**. Built for the current Claude models (Opus 5.6, Sonnet 5.6, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 13 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
+Claude Code plugin marketplace with **3 focused suites**, **27 expert agents**, **13 registered commands**, and **45 registered skills (hubs and workflow skills)** routing to **194 sub-skills**. Built for the current Claude models (Opus 5.6, Sonnet 5.6, Haiku 5.5, with Fable 5.2 as advisor) with role-tuned model tiers and effort, 13 hook events across all suites, and hub-skill architecture for zero-ambiguity skill routing.
 
 ## The 3-Suite Hub Architecture
 
-MyClaude v4.2.2 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills via decision trees. Only hubs and workflow skills are declared in `plugin.json`; sub-skills are discovered through hub routing.
+MyClaude v4.3.0 uses a **hub-skill architecture**: skills are organized into hub skills (meta-orchestrators) that route to specialized sub-skills via decision trees. Only hubs and workflow skills are declared in `plugin.json`; sub-skills are discovered through hub routing.
 
 | Suite | Agents | Commands | Hubs → Sub-skills | Hooks | Focus |
 |-------|--------|----------|-------------------|-------|-------|
 | [Dev Suite](plugins/dev-suite/) | 12 | 9 | 18 → 34 | 6 events | Full SDLC: architecture, CI/CD, testing, debugging |
-| [Research Suite](plugins/research-suite/) | 2 | 2 | 5 → 15 | 4 events | Peer review, daily journal-RSS digest into an Obsidian vault, research-spark pipeline (9-stage pipeline + optional theory and prototype tracks), methodology |
+| [Research Suite](plugins/research-suite/) | 2 | 2 | 6 → 15 | 4 events | Peer review, full research proposals (references checked against DOI records, optional physics review by science-suite agents), daily journal-RSS digest into an Obsidian vault, research-spark pipeline (9-stage pipeline + optional theory and prototype tracks), methodology |
 | [Science Suite](plugins/science-suite/) | 13 | 2 | 21 → 145 | 3 events | JAX, Julia, physics, ML/DL/HPC, nonlinear dynamics |
 
 ## Specialist Agents

@@ -4,8 +4,8 @@ description: "Use when a research methodology question has no dedicated skill: d
 ---
 
 > **Loading a routing target.** `research-suite:*` sub-skill targets below are slash-only (`disable-model-invocation: true`), so
-> the Skill tool will not fire them, except the registered `research-suite:scientific-review`, `research-suite:research-spark` and
-> `research-suite:lit-review`, which load normally, as do the `science-suite:*` and `dev-suite:*` targets named here. Load a slash-only one by
+> the Skill tool will not fire them, except the registered `research-suite:scientific-review`, `research-suite:research-spark`,
+> `research-suite:research-proposal` and `research-suite:lit-review`, which load normally, as do the `science-suite:*` and `dev-suite:*` targets named here. Load a slash-only one by
 > reading its file with the Read tool at `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` (Claude Code substitutes that variable with this plugin's install directory). A target in a sibling suite cannot be
 > read by path (installs live in separate directories); reach it by invoking that suite's hub. Targets from other plugins (`superpowers:*`,
 > `ecc:*`, …) are unaffected and invoke normally.
@@ -27,6 +27,7 @@ Meta-router. Identifies the user's research task and delegates to the correct sp
 
 - [**scientific-review**](../scientific-review/SKILL.md) — Formal peer review of *other people's* manuscripts; produces a .docx referee report with Confidential Comments to Editor.
 - [**research-spark**](../research-spark/SKILL.md) — Nine-stage artifact-gated pipeline (decompose → map → candidates → literature → ranking → argument → architecture → evidence → adversarial review) that turns *your own* sparse notes into a research concept note. Single entry for the whole pipeline or any one stage.
+- [**research-proposal**](../research-proposal/SKILL.md) — Full proposal text (PhD proposal, thesis opening report, grant narrative, facility time), in English or Chinese, with references fetched from DOI records and an optional physics review by the science-suite agents.
 - [**lit-review**](../lit-review/SKILL.md) — Structured literature review of a topic: claims, synthesis, gaps.
 - [**research-practice**](../research-practice/SKILL.md) — Methodology hub: study design, paper reproduction, quality assessment, scientific writing, evidence synthesis.
 
@@ -43,6 +44,10 @@ Whose manuscript / whose idea?
 |       (also your own result, notes or beamtime plan from soft-matter work:
 |        memory, aging, physical learning, rheology, in situ SAXS/WAXS/GISAXS/XPCS;
 |        see "Soft-matter and beamtime prompts")
+|
++-- Writing or finishing a FULL PROPOSAL of your own / PhD proposal / research plan / grant narrative / beamtime or computing-time proposal / 开题报告?
+|   --> research-suite:research-proposal
+|       (question or hypothesis still open, or only aims wanted: research-spark first; it takes over that workspace)
 |
 +-- Methodology help (design, reproduce, evaluate, write, synthesize)?
 |   --> research-suite:research-practice
@@ -82,6 +87,7 @@ Use this table when the work concerns memory formation, history-dependent respon
 For an end-to-end run rather than reference material, use the matching command:
 
 - `/lit-review`: structured literature review (claims, evidence synthesis, gaps)
+- `/research-proposal`: full proposal, from scope to checked references
 - `/paper-implement`: implement a paper's core method in JAX or Julia
 - `/replicate`: reproduce a paper's reported numbers within tolerance
 - `/research-suite:daily-research-journal`: journal-feed catch-up into Obsidian. User-invoked only: tell the user to run it, do not start it.
@@ -99,7 +105,7 @@ When the work moves past this suite, invoke the target below. If that suite is n
 
 ## Checklist
 
-- [ ] Confirm whose work is in focus: *other people's manuscript* → `research-suite:scientific-review`; *user's own idea* → `research-suite:research-spark`.
+- [ ] Confirm whose work is in focus: *other people's manuscript* → `research-suite:scientific-review`; *user's own idea* → `research-suite:research-spark`; *a full proposal to write* → `research-suite:research-proposal`.
 - [ ] If the user is mid-pipeline in `research-suite:research-spark`, resume at the correct stage rather than restarting.
 - [ ] For `research-suite:research-practice`, identify the lifecycle phase (design / evaluate / reproduce / write / synthesize) before loading a sub-skill.
 - [ ] For the user's own result, plan or notes from soft-matter work, go to `research-suite:research-spark`; hand numerical analysis to `science-suite:science-hub`.
