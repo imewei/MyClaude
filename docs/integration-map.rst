@@ -91,9 +91,9 @@ All 45 registered skills (hubs and workflow skills) route to 194 sub-skills with
      - 100% — mapped across 6 domain agents + 6 ``/review-pr`` fan-out agents
    * - research-suite
      - 2
-     - 5
+     - 6
      - 15
-     - 100% — scientific-review and daily-research-journal standalone + research-spark pipeline + research-practice (reached via research-hub)
+     - 100% — scientific-review, lit-review, research-proposal and daily-research-journal standalone + research-spark pipeline + research-practice (reached via research-hub)
    * - science-suite
      - 13
      - 21

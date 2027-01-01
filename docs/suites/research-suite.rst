@@ -1,7 +1,7 @@
 Research Suite
 ==============
 
-Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Three complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), and ``research-practice`` (general methodology hub).
+Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Four complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), ``research-proposal`` (full proposals in English or Chinese, with references fetched from DOI records), and ``research-practice`` (general methodology hub).
 
 **Version:** 4.3.0 | **2 Agents** | **2 Registered Commands** | **6 Registered Skills → 15 Sub-skills** | **4 Hook Events**
 

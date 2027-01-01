@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.abspath("_ext"))
 project = "Claude Code Plugin Marketplace"
 copyright = "2026, Wei Chen"
 author = "Wei Chen"
-version = "4.2"
+version = "4.3"
 release = "4.3.0"
 
 # General configuration

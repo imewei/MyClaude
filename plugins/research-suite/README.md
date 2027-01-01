@@ -2,17 +2,19 @@
 
 ## Overview
 
-Scientific research workflows for Claude Code. Three complementary tracks:
+Scientific research workflows for Claude Code. Four complementary tracks:
 
 1. **`scientific-review`** — produce a rigorous, journal-ready peer review as a `.docx` (for reviewing *other people's*
    manuscripts).
 2. **`research-spark` stack** — develop sparse research notes into a literature-informed concept note through nine
    artifact-gated stages
    (for scoping *your own* project).
-3. **`research-practice` hub** — general research methodology: study design, paper reproduction, quality assessment,
+3. **`research-proposal`** — write or check a full proposal in English or Chinese, with references fetched from DOI
+   records and an optional physics review by the science-suite agents.
+4. **`research-practice` hub** — general research methodology: study design, paper reproduction, quality assessment,
    scientific writing (IMRaD), and evidence synthesis (PRISMA, meta-analysis, GRADE).
 
-All three prioritize domain rigor, adversarial critique, and explicit handoffs over freeform chat.
+All four prioritize domain rigor, adversarial critique, and explicit handoffs over freeform chat.
 
 ## Quick Start / Usage Examples
 
@@ -216,10 +218,11 @@ After installation, restart Claude Code for changes to take effect.
 
 ## Design notes
 
-- **Three tracks, one plugin.** `scientific-review` evaluates *other people's* work;
-  `research-spark` refines *your own* idea into a scoped project; `research-practice`
+- **Four tracks, one plugin.** `scientific-review` evaluates *other people's* work;
+  `research-spark` refines *your own* idea into a scoped project; `research-proposal`
+  turns a settled question into a full proposal; `research-practice`
   covers the broader research lifecycle (design, reproduce, assess, write, synthesize).
-  All three require the same mental discipline — adversarial critique, explicit
+  All four require the same mental discipline — adversarial critique, explicit
   falsifiability, artifact-gated handoffs.
 - **Two agents, two commands, one workflow skill.** The `research-expert` agent handles multi-step
   research delegations; `research-spark-orchestrator` drives the pipeline (9-stage pipeline + optional theory and
