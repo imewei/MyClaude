@@ -19,7 +19,7 @@ If the machine has named environments, use `@sciml` (default), `@bayes` (Turing,
 
 Standard Julia package structure, not the JAX quartet's `pyproject.toml` layout:
 
-```
+```text
 <repo-root>/
 ├── Project.toml
 ├── Manifest.toml               # committed, per-environment

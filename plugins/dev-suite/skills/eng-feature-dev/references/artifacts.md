@@ -10,7 +10,7 @@ attempt counts (a resumed session cannot recover these elsewhere); model, assump
 **check table**, one row per check. Once Step 4 starts, adding checks is fine; replacing a reference or relaxing a
 criterion needs the user's approval.
 
-```
+```markdown
 | id | reference (independent oracle) | quantity, norm | dtype | atol / rtol | seed | domain |
 |----|--------------------------------|----------------|-------|-------------|------|--------|
 ```
@@ -23,7 +23,7 @@ final: keep the `progress:` line in `validation.md` instead.
 
 Starts with these three lines, then the evidence. Write exactly one `status:` line; `check` rejects a second one.
 
-```
+```yaml
 status: pending        # pending until Step 8 finishes and every blocking review finding is resolved, then pass
 commit: <sha>          # HEAD when the checks ran, plus `uncommitted` if the tree was dirty (the sha alone does not cover it)
 progress: step 8 done  # from Step 8 on this line counts; plan.md's is frozen

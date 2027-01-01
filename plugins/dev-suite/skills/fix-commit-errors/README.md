@@ -88,7 +88,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/fix-commit-errors/engine.py \
 
 ### Iterative Fix Loop
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │ Iteration 1                                                 │
 ├─────────────────────────────────────────────────────────────┤
@@ -155,7 +155,7 @@ Default: 5 iterations
 
 Fixes are only applied if confidence > 40%. You can see confidence scores in the output:
 
-```
+```text
 Fixing: npm ERR! code ERESOLVE
 Category: dependency
 Confidence: 85%
@@ -199,7 +199,7 @@ cp .github/fix-knowledge-base.json .github/fix-knowledge-base.backup.json
 
 ### Console Output
 
-```
+```text
 ==============================================================
 ITERATION 1/5
 ==============================================================
@@ -225,7 +225,7 @@ Waiting for workflow to complete...
 
 At the end, you get a summary:
 
-```
+```text
 ==============================================================
 ITERATION SUMMARY
 ==============================================================

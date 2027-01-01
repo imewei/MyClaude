@@ -40,7 +40,7 @@ Systematic diagnosis of CI/CD pipeline failures, flaky CI tests, and build envir
 
 ## Routing Decision Tree
 
-```
+```text
 What is the CI/CD concern?
 |
 +-- Julia package CI?

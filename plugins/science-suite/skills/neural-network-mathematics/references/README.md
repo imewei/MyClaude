@@ -263,7 +263,7 @@ This directory contains detailed reference materials covering core mathematical 
 **Common Tasks with Reference Guide:**
 
 **1. Implement Custom Layer:**
-```
+```text
 Step 1: Define forward pass
   → Read: calculus-backpropagation-reference.md (Chain Rule)
 
@@ -275,7 +275,7 @@ Step 3: Implement and verify
 ```
 
 **2. Choose Optimizer:**
-```
+```text
 Step 1: Understand architecture needs
   → Read: optimization-theory-reference.md (Optimizer Selection Guide)
 
@@ -287,7 +287,7 @@ Step 3: Monitor training
 ```
 
 **3. Fix Numerical Issues:**
-```
+```text
 Problem: NaN/Inf in training
   → Read: numerical-methods-reference.md (Stable Implementations)
   → Check: Log-softmax, gradient clipping, mixed precision
@@ -298,7 +298,7 @@ Problem: Vanishing/exploding gradients
 ```
 
 **4. Implement Attention:**
-```
+```text
 Step 1: Scaled dot-product
   → Read: architecture-specific-math-reference.md (Transformers)
 
@@ -310,7 +310,7 @@ Step 3: Positional encoding
 ```
 
 **5. Build Generative Model:**
-```
+```text
 VAE:
   → Read: architecture-specific-math-reference.md (VAE section)
   → Also: information-theory-reference.md (ELBO, KL divergence)

@@ -67,7 +67,7 @@ quenched-stress variance, not at G_eq, and η is undefined. Formulas: `non-equil
 
 Projecting out fast variables gives memory (Mori-Zwanzig). For a tagged coordinate x (mass m) with potential of mean force W:
 
-```
+```text
 m dv/dt = -W'(x) - ∫₀^t K(t-s) v(s) ds + F_R(t),     ⟨F_R(t)F_R(s)⟩ = kT K(|t-s|)
 ```
 

@@ -7,7 +7,7 @@ non-exponential velocity or force correlations, subdiffusion, or relaxation that
 
 Mori-Zwanzig projection of an N-body system onto a tagged coordinate `x` (mass `m`, velocity `v`):
 
-```
+```text
 m dv/dt = -W'(x) - ∫_0^t K(t-s) v(s) ds + F_R(t) + F_ext(t)          (1)
 ⟨F_R(t) F_R(s)⟩ = k_B T K(|t-s|),   ⟨F_R(t)⟩ = 0                    (2)  second fluctuation-dissipation theorem
 ```
@@ -25,7 +25,7 @@ m dv/dt = -W'(x) - ∫_0^t K(t-s) v(s) ds + F_R(t) + F_ext(t)          (1)
 
 Free particle (`W = 0`), `C_v(t) = ⟨v(t) v(0)⟩`, `C_v(0) = k_B T/m`:
 
-```
+```text
 m dC_v/dt = -∫_0^t K(t-s) C_v(s) ds
 C̃_v(s) = (k_B T/m) / (s + K̃(s)/m),     D = ∫_0^∞ C_v dt = k_B T / K̃(0)
 ⟨Δx²⟩~(s) = 2 k_B T / ( s² [ m s + K̃(s) ] )        (one dimension)
@@ -39,7 +39,7 @@ bead (no entanglement, no hydrodynamics) has `α = 1/2`. Associative or bond-exc
 
 An exponential kernel `K(t) = (γ₁/τ) e^(-t/τ)` is generated exactly by one auxiliary Ornstein-Uhlenbeck variable `z`:
 
-```
+```text
 ẋ = v;   m v̇ = -W'(x) + z;   dz = -(z/τ) dt - (γ₁/τ) v dt + (√(2 k_B T γ₁)/τ) dW
 ```
 
@@ -54,7 +54,7 @@ positive-definite, so the noise is valid. The extended state `(x, v, {z_k})` is 
 Needs a stationary equilibrium trajectory with the total force `F(t)` on the tagged particle (available from MD).
 For a particle with no mean force (`W' = 0`), differentiate `m Ċ_v = -K*C_v` once and use `F = m v̇`:
 
-```
+```text
 k_B T K(t) = ⟨F(t) F(0)⟩ - ∫_0^t K(s) ⟨F(t-s) v(0)⟩ ds                 (3)  Volterra equation, second kind
 ```
 

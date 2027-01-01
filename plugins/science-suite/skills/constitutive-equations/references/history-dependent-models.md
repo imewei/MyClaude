@@ -6,7 +6,7 @@ Linear viscoelasticity (Boltzmann superposition) carries a fading, linear memory
 
 **Established form.** A scalar `λ ∈ [0, 1]` (0 fully broken, 1 fully built):
 
-```
+```text
 dλ/dt = a (1 − λ) − k_d λ,        k_d = k₀ + b |γ̇|
 λ_eq(γ̇) = a/(a + k₀ + b|γ̇|),       relaxation rate at fixed γ̇: a + k₀ + b|γ̇|
 ```
@@ -56,7 +56,7 @@ Output: stress 110.5 Pa at the end of the high-rate step, 1.14 Pa just after the
 
 **Established (single lifetime).** Affine strands, number density ν, conformation tensor A (A = I at rest), constant breakage rate 1/τ with re-formation in the stress-free state:
 
-```
+```text
 σ = G (A − I),  G = ν k_B T,   DA/Dt − L·A − A·Lᵀ = −(A − I)/τ,  L_ij = ∂v_i/∂x_j      (upper-convected Maxwell)
 steady simple shear:  σ₁₂ = G τ γ̇,   N₁ = 2 G (τγ̇)²,   linear moduli: Maxwell, G₀ = G, τ
 ```
@@ -71,7 +71,7 @@ Which closure is right is open for most real systems. Fit the same parameters to
 
 ## 4. Bond lifetime, relaxation time, modulus
 
-```
+```text
 G₀ = ν k_B T                              affine strands; ν = number density of elastically active strands
 k_B T ≈ 4.14×10⁻²¹ J at 300 K  →  ν = 10²⁵ m⁻³ gives G₀ ≈ 41 kPa
 τ = 1/k_off,  η₀ = G₀ τ                  single lifetime, no correlated rebinding

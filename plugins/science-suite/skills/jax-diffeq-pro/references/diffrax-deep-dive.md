@@ -104,7 +104,7 @@ Implicit solvers require solving nonlinear systems at each step. Lineax provides
 
 ### How Implicit Solvers Work
 
-```
+```text
 At each step, solve: F(y_{n+1}) = 0
 Using Newton iteration:
   1. Linearize: J * Δy = -F(y_k)

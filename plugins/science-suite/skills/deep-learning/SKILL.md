@@ -55,7 +55,7 @@ Translating academic papers into working code in JAX or Julia (`/paper-implement
 
 ## Routing Decision Tree
 
-```
+```text
 What is the deep-learning need?
 |
 +-- Build a baseline model, layer, loss, or training loop?

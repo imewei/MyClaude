@@ -48,7 +48,7 @@ CMD ["python", "-m", "src.main"]
 
 ### .dockerignore
 
-```
+```text
 .git
 .env
 node_modules
@@ -128,7 +128,7 @@ spec:
 
 ## Helm Chart Structure
 
-```
+```text
 charts/api-server/
   Chart.yaml
   values.yaml

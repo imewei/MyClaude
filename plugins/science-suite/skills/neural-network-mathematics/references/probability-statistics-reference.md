@@ -24,7 +24,7 @@ Essential probability theory and statistics for understanding neural networks, u
 
 ### Key Properties
 
-```
+```text
 Sum rule: P(X) = Σy P(X, Y)
 Product rule: P(X, Y) = P(X|Y)P(Y)
 Bayes' theorem: P(Y|X) = P(X|Y)P(Y) / P(X)
@@ -55,7 +55,7 @@ samples = torch.multinomial(probs, num_samples=1)
 ### Gaussian (Normal) Distribution
 
 **PDF:**
-```
+```text
 N(x|μ, σ²) = 1/(√(2πσ²)) exp(-(x-μ)²/(2σ²))
 ```
 
@@ -76,7 +76,7 @@ samples = np.random.randn(1000) * sigma + mu
 ```
 
 **Multivariate Gaussian:**
-```
+```text
 N(x|μ, Σ) = 1/√((2π)^d |Σ|) exp(-1/2(x-μ)ᵀΣ⁻¹(x-μ))
 
 where:
@@ -87,7 +87,7 @@ where:
 ### Bernoulli Distribution
 
 **PMF:**
-```
+```text
 P(X = 1) = p
 P(X = 0) = 1 - p
 ```
@@ -105,7 +105,7 @@ loss = -y * torch.log(p) - (1 - y) * torch.log(1 - p)
 ### Categorical Distribution
 
 **PMF:**
-```
+```text
 P(X = k) = pₖ where Σₖ pₖ = 1
 ```
 
@@ -127,18 +127,18 @@ loss = F.cross_entropy(logits, targets)
 ### Definitions
 
 **Expectation:**
-```
+```text
 E[X] = Σₓ x·P(X=x)  (discrete)
 E[X] = ∫ x·p(x)dx   (continuous)
 ```
 
 **Variance:**
-```
+```text
 Var[X] = E[(X - E[X])²] = E[X²] - (E[X])²
 ```
 
 **Covariance:**
-```
+```text
 Cov[X, Y] = E[(X - E[X])(Y - E[Y])]
           = E[XY] - E[X]E[Y]
 ```
@@ -185,7 +185,7 @@ else:
 ### Bayes' Theorem for Neural Networks
 
 **Posterior:**
-```
+```text
 P(θ|D) = P(D|θ)P(θ) / P(D)
 
 where:
@@ -198,7 +198,7 @@ where:
 
 ### Maximum A Posteriori (MAP) Estimation
 
-```
+```text
 θ_MAP = argmax_θ P(θ|D)
       = argmax_θ P(D|θ)P(θ)
       = argmax_θ [log P(D|θ) + log P(θ)]
@@ -284,7 +284,7 @@ def predict_with_uncertainty(model, x, num_samples=100):
 
 Find parameters that maximize likelihood of observed data:
 
-```
+```text
 θ_MLE = argmax_θ P(D|θ)
       = argmax_θ Πᵢ P(xᵢ|θ)
       = argmax_θ Σᵢ log P(xᵢ|θ)  (log-likelihood)
@@ -293,7 +293,7 @@ Find parameters that maximize likelihood of observed data:
 ### Neural Network Training as MLE
 
 **Regression (Gaussian likelihood):**
-```
+```text
 P(y|x, θ) = N(y|f_θ(x), σ²)
 
 Log-likelihood:
@@ -303,7 +303,7 @@ Maximizing log-likelihood ≡ Minimizing MSE!
 ```
 
 **Classification (Categorical likelihood):**
-```
+```text
 P(y|x, θ) = Categorical(y|softmax(f_θ(x)))
 
 Log-likelihood:
@@ -330,7 +330,7 @@ ce_loss = F.cross_entropy(logits, targets)
 
 **Definition:** Average surprise/information content
 
-```
+```text
 H(X) = -Σₓ P(X=x) log P(X=x) = E[-log P(X)]
 ```
 
@@ -356,7 +356,7 @@ H_peaked = entropy(peaked)  # < H_uniform
 
 **Definition:** Expected surprise under wrong distribution
 
-```
+```text
 H(P, Q) = -Σₓ P(x) log Q(x)
 ```
 
@@ -378,7 +378,7 @@ loss = F.cross_entropy(logits, target_class_indices)
 
 **Definition:** Relative entropy between distributions
 
-```
+```text
 D_KL(P||Q) = Σₓ P(x) log[P(x)/Q(x)]
            = H(P, Q) - H(P)
 ```
@@ -408,7 +408,7 @@ def vae_loss(recon_x, x, mu, logvar):
 
 **Definition:** Information shared between variables
 
-```
+```text
 I(X; Y) = H(X) - H(X|Y)
         = D_KL(P(X,Y)||P(X)P(Y))
 ```
@@ -426,7 +426,7 @@ I(X; Y) = H(X) - H(X|Y)
 
 ### Bias-Variance Tradeoff
 
-```
+```text
 Expected Error = Bias² + Variance + Irreducible Error
 
 Bias = E[f̂(x)] - f(x)     (underfitting)
@@ -434,7 +434,7 @@ Variance = E[(f̂(x) - E[f̂(x)])²]  (overfitting)
 ```
 
 **Neural Network Context:**
-```
+```text
 Small model → High bias, low variance
 Large model → Low bias, high variance
 
@@ -444,7 +444,7 @@ Sweet spot: Minimize total error
 ### Generalization
 
 **Training Error vs Test Error:**
-```
+```text
 Test Error = Training Error + Generalization Gap
 
 Generalization gap increases with:
@@ -457,7 +457,7 @@ Generalization gap increases with:
 
 **Sample Complexity:** How much data needed to learn?
 
-```
+```text
 With probability ≥ 1-δ:
 |Error_test - Error_train| ≤ ε
 

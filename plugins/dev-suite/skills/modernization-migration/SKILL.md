@@ -27,7 +27,7 @@ Expert guide for safely evolving legacy systems and adopting modern technologies
 
 ## 3. Strangler Fig Implementation
 
-```
+```text
                     ┌─────────────┐
    Requests ───────►│  API Gateway │
                     │  / Proxy     │

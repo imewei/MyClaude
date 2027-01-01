@@ -4,7 +4,7 @@ Generated code repos follow this structure. It matches the `homodyne`, `heterody
 
 Julia counterpart: see `julia_first_rules.md`'s package-layout section if Julia was chosen for the numerical-prototype track instead.
 
-```
+```text
 <repo-root>/
 ├── pyproject.toml
 ├── uv.lock

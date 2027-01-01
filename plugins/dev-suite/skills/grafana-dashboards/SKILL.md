@@ -25,7 +25,7 @@ Production-ready metric visualization with Prometheus integration.
 | USE (Resources) | Resource health | Utilization, Saturation, Errors |
 | Golden Signals | User experience | Latency, Traffic, Errors, Saturation |
 
-```
+```text
 Dashboard Hierarchy:
 ┌─ Critical Metrics (Stat panels, big numbers)
 ├─ Key Trends (Time series graphs)

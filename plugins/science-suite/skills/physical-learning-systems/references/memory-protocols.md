@@ -87,7 +87,7 @@ assert abs(est - true["gs"]) < 3 * np.std(boot) + 0.01
 
 **Linear (Boltzmann superposition) model.** With normalised relaxation function φ(t) and Δα the expansion-coefficient difference:
 
-```
+```text
 δ(t) = Δα [ (T₀ − T₁) φ(t) − (T₂ − T₁) φ(t − t_w) ],   t ≥ t_w
 (T₀ − T₁) φ(t_w) = (T₂ − T₁)                              (defines t_w)
 ```

@@ -6,7 +6,7 @@ Julia counterpart: see `julia_first_rules.md` if Julia was chosen for the numeri
 
 ## Test file layout
 
-```
+```text
 src/mymod/core.py
 src/mymod/observables.py
 tests/test_core.py

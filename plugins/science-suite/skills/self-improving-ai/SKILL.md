@@ -147,7 +147,7 @@ The remaining families (inference-time scaling, self-refinement, autonomous rese
 
 ## Routing Decision Tree
 
-```
+```text
 Choosing a self-improvement family or surveying the field?
   → This skill (science-suite:self-improving-ai router)
 

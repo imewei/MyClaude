@@ -34,7 +34,7 @@ Exception hierarchies, Result types, retry with exponential backoff, circuit bre
 
 ## Routing Decision Tree
 
-```
+```text
 What is the backend concern?
 |
 +-- REST or GraphQL API design / OpenAPI / versioning / contract?

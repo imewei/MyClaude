@@ -43,7 +43,7 @@ Shared assets for the research-spark skill stack. Not a standalone workflow.
 ## How other skills use this directory
 
 Skills reference files here with `../_research-commons/` relative paths from their own SKILL.md:
-```
+```text
 ../_research-commons/style/writing_constraints.md
 ../_research-commons/code_architecture/jax_first_rules.md
 ../_research-commons/scripts/style_lint.py

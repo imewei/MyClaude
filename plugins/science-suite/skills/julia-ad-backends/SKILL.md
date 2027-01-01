@@ -16,7 +16,7 @@ For AD backend selection, custom rules, and gradient debugging, delegate to:
 
 ## Backend Selection Decision Tree
 
-```
+```text
 Need gradients?
 ├── Yes: How many parameters?
 │   ├── Few (<10) ──────────── ForwardDiff.jl (forward-mode)

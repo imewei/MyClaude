@@ -43,7 +43,7 @@ Vault, AWS Secrets Manager, environment injection, and secret rotation strategie
 
 ## Routing Decision Tree
 
-```
+```text
 What is the data or security concern?
 |
 +-- Schema design / ORM / migrations / connection pools?

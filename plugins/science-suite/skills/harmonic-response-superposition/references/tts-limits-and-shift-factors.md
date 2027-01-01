@@ -4,7 +4,7 @@
 
 With `τ(T) = a_T τ(T_ref)` and `G_red(ω a_T) = G*(ω, T)/b_T`:
 
-```
+```text
 log10 a_T = −C1 (T − T_ref)/(C2 + T − T_ref)          WLF, segmental dynamics near Tg
 ln a_T    = (E_a/R)(1/T − 1/T_ref)                       Arrhenius, activated processes
 b_T       = ρ T /(ρ_ref T_ref)                           entropic (rubber-like) vertical shift

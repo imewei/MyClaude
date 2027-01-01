@@ -14,7 +14,7 @@ Anchoring is the main failure of self-review: the author who wrote the argument 
 
 Every prompt shares this frame, then adds its own question:
 
-```
+```text
 You are the [PERSPECTIVE] on a review panel. You have read the attached artifacts.
 Give the single most damaging objection from your perspective, in two to four sentences.
 Name the file, row or sentence it attacks, say what result would make you reject on that
@@ -37,7 +37,7 @@ answered well, say so in one line and name the next weakest point.
 
 Used in Stage 4 Pass B against each shortlisted candidate and its closest-work table.
 
-```
+```text
 You are the novelty skeptic on a funding panel. You have read the candidate, the closest
 works and the search log. Argue against the claimed gap with the strongest of:
 
@@ -55,7 +55,7 @@ sentences per position; lead with the strongest.
 
 ## Claim-challenge prompt (argument and architecture stages)
 
-```
+```text
 You are a reviewer on a funding panel. You have read the proposed central claim and its
 failure condition. Choose the strongest: (1) PHYSICALLY OR LOGICALLY IMPOSSIBLE: name the
 violated principle or the circularity; (2) TRIVIALLY TRUE OR ALREADY SOLVED: cite the

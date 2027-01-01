@@ -5,7 +5,7 @@ This directory contains visual assets and diagrams for JAX Core Programming work
 ## Architecture Diagrams
 
 ### JAX Transformation Stack
-```
+```text
 ┌─────────────────────────────────────────┐
 │         User Function f(x)              │
 └────────────┬────────────────────────────┘
@@ -37,7 +37,7 @@ This directory contains visual assets and diagrams for JAX Core Programming work
 
 ### Training Pipeline Flow
 
-```
+```text
 Data → Preprocessing → Batching → Model → Loss → Gradients → Update
   │                      │          │       │       │          │
   └──────────────────────┼──────────┼───────┼───────┼──────────┘
@@ -49,7 +49,7 @@ Data → Preprocessing → Batching → Model → Loss → Gradients → Update
 
 ### Device Mesh (2D Parallelism)
 
-```
+```text
            Model Dimension
               (axis 1)
                   │
@@ -94,7 +94,7 @@ Full Sharding: P('data', 'model')
 
 ### Quick Prototyping Workflow
 
-```
+```text
 1. Pure Function
      ↓
 2. Add jit()
@@ -110,7 +110,7 @@ Full Sharding: P('data', 'model')
 
 ### Production Training Workflow
 
-```
+```text
 1. Flax NNX Model Definition
      ↓
 2. Optax Optimizer + LR Schedule
@@ -126,7 +126,7 @@ Full Sharding: P('data', 'model')
 
 ### Multi-Device Workflow
 
-```
+```text
 1. Create Device Mesh
      ↓
 2. Define Sharding Strategies
@@ -142,7 +142,7 @@ Full Sharding: P('data', 'model')
 
 ### Bayesian Inference Workflow
 
-```
+```text
 1. Define Probabilistic Model
      ↓
 2. MCMC with NUTS (JAX-accelerated)

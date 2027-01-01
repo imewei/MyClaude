@@ -20,7 +20,7 @@ For package structure, CI/CD configuration, and documentation workflows, delegat
 
 ## Package Structure
 
-```
+```text
 MyPackage/
 ├── Project.toml
 ├── src/MyPackage.jl

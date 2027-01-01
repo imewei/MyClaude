@@ -292,5 +292,55 @@ class TestCheckLinksFrontmatter(unittest.TestCase):
         self.assertIn("missing.md", errors[0])
 
 
+def _check_file(content: str, doc_type: str = "skill") -> list[str]:
+    """Run every per-file check on `content` and return the messages."""
+    with tempfile.TemporaryDirectory() as td:
+        fp = Path(td) / "doc.md"
+        fp.write_text(content)
+        result = DocCheckResult(plugin_name="test", plugin_path=Path(td))
+        DocumentationChecker()._check_markdown_file(fp, doc_type, result)
+        return [i.message for i in result.issues]
+
+
+class TestCodeBlocks(unittest.TestCase):
+    PROSE = "# Title\n\n" + "Some prose." * 20 + "\n\n"
+
+    def test_untagged_and_empty_blocks_flagged(self):
+        messages = _check_file(self.PROSE + "```\na\n```\n\n```bash\n```\n")
+        self.assertEqual(
+            messages,
+            [
+                "Code block 1: No language specified",
+                "Code block 2: Empty code block",
+            ],
+        )
+
+    def test_block_nested_in_a_longer_fence_is_content(self):
+        nested = "````markdown\n```@docs\nsolve\n```\n````\n\n```bash\nls\n```\n"
+        self.assertEqual(_check_file(self.PROSE + nested), [])
+
+    def test_indented_and_tilde_blocks_are_read(self):
+        messages = _check_file(self.PROSE + "- x\n\n  ```\n  a\n  ```\n\n~~~\nb\n~~~\n")
+        self.assertEqual(len(messages), 2)
+
+    def test_real_language_accepted_and_typo_flagged(self):
+        messages = _check_file(self.PROSE + "```graphql\na\n```\n\n```pyhton\nb\n```\n")
+        self.assertEqual(
+            messages, ["Code block 2: Unusual language identifier 'pyhton'"]
+        )
+
+    def test_unclosed_block_still_an_error(self):
+        messages = _check_file(self.PROSE + "```bash\nls\n")
+        self.assertTrue(any("Unclosed code block" in m for m in messages))
+
+    def test_examples_are_expected_in_commands_only(self):
+        missing = "No code examples found in command documentation"
+        self.assertEqual(_check_file(self.PROSE, "command"), [missing])
+        self.assertEqual(_check_file(self.PROSE, "skill"), [])
+
+    def test_long_prose_lines_not_flagged(self):
+        self.assertEqual(_check_file(self.PROSE * 10), [])
+
+
 if __name__ == "__main__":
     unittest.main()

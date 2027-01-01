@@ -49,7 +49,7 @@ XPCS under shear or flow: which q sees advection, the beam-profile envelope on g
 
 ## Routing Decision Tree
 
-```
+```text
 What is the correlation analysis task?
 |
 +-- XPCS while the sample is sheared or flowing (advective decay, stroboscopic or start-up two-time maps)?

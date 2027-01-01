@@ -45,7 +45,7 @@ GPU-accelerated physics: MD simulations, field theory, and lattice models using 
 
 ## Routing Decision Tree
 
-```
+```text
 What is the JAX task?
 |
 +-- General JAX patterns / transformations / vmap / pmap / JIT?

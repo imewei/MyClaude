@@ -42,7 +42,7 @@ Choosing the exchange model, what bond/swap means, and checks before production 
 
 ## Routing Decision Tree
 
-```
+```text
 What is the simulation concern?
 |
 +-- Preparing a classical MD system / topology / ensemble / LAMMPS / GROMACS / OpenMM?

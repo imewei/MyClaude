@@ -6,7 +6,7 @@ The orchestrator (`research-spark`) appends to this file on every stage transiti
 
 One entry per line. YAML-compatible block entries for decisions.
 
-```
+```markdown
 [2026-04-18T14:22] stage 3 complete; advanced to stage 4
 [2026-04-18T15:30] artifact revised: 07_architecture.md v2 (loop-back from the Stage 9 review)
 [2026-04-18T16:45] decision:

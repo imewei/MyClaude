@@ -219,21 +219,21 @@ plt.show()
 **Example diagnoses**:
 
 **Multimodal posterior**:
-```
+```text
 Chain 1: ――――――― (oscillates around -5)
 Chain 2: ―――――― (oscillates around +5)
 ```
 **Solution**: Check if multiple modes are real or model misspecification.
 
 **Non-stationarity**:
-```
+```text
 Chain 1: /‾‾‾‾ (upward drift)
 Chain 2: /‾‾‾‾ (upward drift)
 ```
 **Solution**: Increase warmup, check model specification.
 
 **Stuck chain**:
-```
+```text
 Chain 1: ∿∿∿∿ (mixing)
 Chain 2: ――― (flat line)
 Chain 3: ∿∿∿∿ (mixing)

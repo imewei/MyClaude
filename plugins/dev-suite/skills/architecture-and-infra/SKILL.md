@@ -46,7 +46,7 @@ Strangler Fig, framework migration playbooks, and database schema evolution.
 
 ## Routing Decision Tree
 
-```
+```text
 What is the architectural concern?
 |
 +-- Layering, boundaries, ports and adapters, DDD, CQRS?

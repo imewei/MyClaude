@@ -25,7 +25,7 @@ Gradients diminish exponentially as they propagate backward through layers.
 **Mathematical Explanation:**
 
 For an L-layer network:
-```
+```text
 ∂L/∂W₁ = ∂L/∂zₗ · ∂zₗ/∂zₗ₋₁ · ... · ∂z₂/∂z₁ · ∂z₁/∂W₁
 ```
 
@@ -118,7 +118,7 @@ def residual_block(x):
 - Even if layers produce small gradients, shortcut preserves flow
 
 **Gradient flow:**
-```
+```text
 ∂L/∂x = ∂L/∂(f(x) + x) = ∂L/∂f(x) · ∂f/∂x + ∂L/∂x · 1
                                                       ↑
                                          Direct path with gradient 1
@@ -207,7 +207,7 @@ Gradients grow exponentially during backpropagation.
 If each layer amplifies gradients: `|∂zᵢ₊₁/∂zᵢ| > 1`
 
 Chain rule product grows exponentially:
-```
+```text
 ∂L/∂W₁ = ∂L/∂zₗ · (product of derivatives > 1)
 ```
 
@@ -333,7 +333,7 @@ for name, param in model.named_parameters():
 Neurons that always output zero (for ReLU) or saturate (for sigmoid/tanh).
 
 **ReLU Death:**
-```
+```text
 ReLU(x) = max(0, x)
 
 If x = Wx + b < 0 for all inputs:

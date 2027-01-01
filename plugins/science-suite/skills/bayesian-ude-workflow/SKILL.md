@@ -155,7 +155,7 @@ For a JAX-first Bayesian UDE workflow — Diffrax + Equinox + NumPyro + Optax �
 
 ## Routing Decision Tree
 
-```
+```text
 Julia + Turing + DiffEq.jl UDE with posterior uncertainty?
   → This skill (science-suite:bayesian-ude-workflow)
 

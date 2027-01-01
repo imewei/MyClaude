@@ -3,7 +3,7 @@
 ## URL Structure
 
 ### Resource Naming
-```
+```text
 # Good - Plural nouns
 GET /api/users
 GET /api/orders
@@ -16,7 +16,7 @@ POST /api/createOrder
 ```
 
 ### Nested Resources
-```
+```text
 # Shallow nesting (preferred)
 GET /api/users/{id}/orders
 GET /api/orders/{id}
@@ -30,14 +30,14 @@ GET /api/order-items/{id}/reviews
 ## HTTP Methods and Status Codes
 
 ### GET - Retrieve Resources
-```
+```text
 GET /api/users              → 200 OK (with list)
 GET /api/users/{id}         → 200 OK or 404 Not Found
 GET /api/users?page=2       → 200 OK (paginated)
 ```
 
 ### POST - Create Resources
-```
+```text
 POST /api/users
   Body: {"name": "John", "email": "john@example.com"}
   → 201 Created
@@ -50,7 +50,7 @@ POST /api/users (validation error)
 ```
 
 ### PUT - Replace Resources
-```
+```text
 PUT /api/users/{id}
   Body: {complete user object}
   → 200 OK (updated)
@@ -60,7 +60,7 @@ PUT /api/users/{id}
 ```
 
 ### PATCH - Partial Update
-```
+```text
 PATCH /api/users/{id}
   Body: {"name": "Jane"}  (only changed fields)
   → 200 OK
@@ -68,7 +68,7 @@ PATCH /api/users/{id}
 ```
 
 ### DELETE - Remove Resources
-```
+```text
 DELETE /api/users/{id}
   → 204 No Content (deleted)
   → 404 Not Found
@@ -78,7 +78,7 @@ DELETE /api/users/{id}
 ## Filtering, Sorting, and Searching
 
 ### Query Parameters
-```
+```text
 # Filtering
 GET /api/users?status=active
 GET /api/users?role=admin&status=active
@@ -125,7 +125,7 @@ Response:
 ```
 
 ### Link Header Pagination (RESTful)
-```
+```text
 GET /api/users?page=2
 
 Response Headers:
@@ -138,7 +138,7 @@ Link: <https://api.example.com/users?page=3>; rel="next",
 ## Versioning Strategies
 
 ### URL Versioning (Recommended)
-```
+```text
 /api/v1/users
 /api/v2/users
 
@@ -147,7 +147,7 @@ Cons: Multiple URLs for same resource
 ```
 
 ### Header Versioning
-```
+```text
 GET /api/users
 Accept: application/vnd.example.v2+json
 
@@ -156,7 +156,7 @@ Cons: Less visible, harder to test
 ```
 
 ### Query Parameter
-```
+```text
 GET /api/users?version=2
 
 Pros: Easy to test
@@ -166,7 +166,7 @@ Cons: Optional parameter can be forgotten
 ## Rate Limiting
 
 ### Headers
-```
+```text
 X-RateLimit-Limit: 1000
 X-RateLimit-Remaining: 742
 X-RateLimit-Reset: 1640000000
@@ -219,7 +219,7 @@ async def get_users(request: Request):
 ## Authentication and Authorization
 
 ### Bearer Token
-```
+```text
 Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 
 401 Unauthorized - Missing/invalid token
@@ -227,7 +227,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 ```
 
 ### API Keys
-```
+```http
 X-API-Key: your-api-key-here
 ```
 
@@ -265,7 +265,7 @@ X-API-Key: your-api-key-here
 ## Caching
 
 ### Cache Headers
-```
+```text
 # Client caching
 Cache-Control: public, max-age=3600
 
@@ -302,7 +302,7 @@ Response:
 ## Idempotency
 
 ### Idempotency Keys
-```
+```text
 POST /api/orders
 Idempotency-Key: unique-key-123
 

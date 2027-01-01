@@ -24,7 +24,7 @@ Comprehensive reference for linear algebra concepts essential to understanding a
 ### Basic Operations
 
 **Matrix Multiplication:**
-```
+```text
 C = AB where C[i,j] = Σₖ A[i,k] * B[k,j]
 
 Dimensions: (m×n) × (n×p) → (m×p)
@@ -58,7 +58,7 @@ gradient = upstream_gradient * local_gradient  # Element-wise
 ### Transpose
 
 **Definition:**
-```
+```text
 Aᵀ[i,j] = A[j,i]
 
 Properties:
@@ -78,7 +78,7 @@ grad_x = W.T @ grad_y  # Transpose in backpropagation
 ### Matrix Inverse
 
 **Definition:**
-```
+```text
 A⁻¹A = AA⁻¹ = I
 
 Only exists if A is square and non-singular (det(A) ≠ 0)
@@ -159,7 +159,7 @@ W_compressed = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]
 Vectors u and v are orthogonal if: uᵀv = 0
 
 **Orthogonal Matrix:**
-```
+```text
 Q is orthogonal if: QᵀQ = QQᵀ = I
 Equivalently: Qᵀ = Q⁻¹
 ```
@@ -209,13 +209,13 @@ def whiten(X):
 **Eigenvector:** Non-zero vector v such that Av = λv
 **Eigenvalue:** Scalar λ corresponding to eigenvector v
 
-```
+```text
 Av = λv
 (A - λI)v = 0
 ```
 
 **Characteristic Equation:**
-```
+```text
 det(A - λI) = 0
 ```
 
@@ -313,7 +313,7 @@ def estimate_max_lr(model, loss_fn, data, tolerance=1e-6):
 ### Singular Value Decomposition (SVD)
 
 **Definition:**
-```
+```text
 A = UΣVᵀ
 
 Where:
@@ -394,7 +394,7 @@ def pca_features(X, n_components=50):
 ### Eigendecomposition
 
 **For symmetric matrices:**
-```
+```text
 A = QΛQᵀ
 
 Where:
@@ -427,7 +427,7 @@ def analyze_hessian(model, loss_fn, data):
 ### QR Decomposition
 
 **Definition:**
-```
+```text
 A = QR
 
 Where:
@@ -543,22 +543,22 @@ x_nhwc = x.permute(0, 2, 3, 1)   # NHWC: (32, 224, 224, 3)
 ### Vector Norms
 
 **L¹ Norm (Manhattan):**
-```
+```text
 ||x||₁ = Σᵢ |xᵢ|
 ```
 
 **L² Norm (Euclidean):**
-```
+```text
 ||x||₂ = √(Σᵢ xᵢ²)
 ```
 
 **L∞ Norm (Maximum):**
-```
+```text
 ||x||∞ = maxᵢ |xᵢ|
 ```
 
 **p-Norm:**
-```
+```text
 ||x||ₚ = (Σᵢ |xᵢ|ᵖ)^(1/p)
 ```
 
@@ -574,17 +574,17 @@ def compute_norms(x):
 ### Matrix Norms
 
 **Frobenius Norm:**
-```
+```text
 ||A||_F = √(Σᵢⱼ Aᵢⱼ²) = √(tr(AᵀA))
 ```
 
 **Spectral Norm (2-norm):**
-```
+```text
 ||A||₂ = max σᵢ (largest singular value)
 ```
 
 **Nuclear Norm:**
-```
+```text
 ||A||_* = Σᵢ σᵢ (sum of singular values)
 ```
 
@@ -610,7 +610,7 @@ spectral_norm = torch.linalg.matrix_norm(W, ord=2)
 **Gradient:** ∇f = [∂f/∂x₁, ∂f/∂x₂, ..., ∂f/∂xₙ]ᵀ
 
 **Examples:**
-```
+```text
 f(x) = xᵀAx  →  ∇f = (A + Aᵀ)x
 f(x) = xᵀa   →  ∇f = a
 f(x) = ||x||₂²  →  ∇f = 2x
@@ -633,7 +633,7 @@ def linear_jacobian(W, x):
 ### Matrix Derivatives
 
 **Common Rules:**
-```
+```text
 ∂/∂X (tr(X)) = I
 ∂/∂X (tr(AX)) = Aᵀ
 ∂/∂X (tr(XAXᵀ)) = X(A + Aᵀ)
@@ -641,7 +641,7 @@ def linear_jacobian(W, x):
 ```
 
 **Backpropagation:**
-```
+```text
 ∂L/∂W = ∂L/∂y · ∂y/∂W
 
 Where y = Wx:

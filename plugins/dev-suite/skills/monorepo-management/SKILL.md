@@ -28,7 +28,7 @@ Scalable multi-package repositories with optimized builds and dependency managem
 
 ### Project Structure
 
-```
+```text
 my-monorepo/
 ├── apps/
 │   ├── web/           # Next.js app

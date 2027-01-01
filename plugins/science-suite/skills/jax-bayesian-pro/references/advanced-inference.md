@@ -59,7 +59,7 @@ The mass matrix (metric) determines how momentum is distributed across dimension
 
 ### Why It Matters
 
-```
+```text
 Posterior with different scales:
   mu ~ N(0, 100)      # Wide prior
   sigma ~ HalfNormal(0.1)  # Narrow prior

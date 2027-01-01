@@ -33,7 +33,7 @@ Track requests across distributed systems for latency and dependency analysis.
 
 Distributed tracing excels at visualizing parallel execution flows (Fan-out/Fan-in).
 
-```
+```text
 Trace (Request)
   ├→ Span A (Service 1) ──┐
   ├→ Span B (Service 2) ──┼→ Aggregation Span
@@ -43,7 +43,7 @@ Trace (Request)
 - **Gap Detection**: Identify if "parallel" spans are actually running sequentially (waterfall view).
 - **Critical Path**: Determine which parallel branch delays the aggregation.
 
-```
+```text
 Trace (Request ID: abc123)
   ↓
 Span (frontend) [100ms]

@@ -42,7 +42,7 @@ Orchestrator for scientific Python systems, AI-research methods, and specialized
 
 ## Routing Decision Tree
 
-```
+```text
 What is the task category?
 |
 +-- Material that remembers or learns / scattering or rheology data / polymer-network simulation ("train a polymer network to remember a strain", "XPCS g2 vs waiting time")?

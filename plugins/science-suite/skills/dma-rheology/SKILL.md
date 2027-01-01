@@ -36,7 +36,7 @@ Interpreting dynamic mechanical and rheological measurements.
 
 Strain-controlled, γ(t) = γ₀ sin ωt, steady periodic state. Under the symmetry σ(−γ, −γ̇) = −σ(γ, γ̇) the stress holds only odd harmonics:
 
-```
+```text
 σ(t) = γ₀ Σ_{n odd} [ G'ₙ sin(nωt) + G''ₙ cos(nωt) ]
 ```
 

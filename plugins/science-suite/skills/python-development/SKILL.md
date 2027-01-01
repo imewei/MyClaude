@@ -40,7 +40,7 @@ Using `uv` for blazing-fast dependency management, workspaces (monorepos), and r
 
 ## Routing Decision Tree
 
-```
+```text
 What is the primary Python engineering concern?
 |
 +-- Structural typing, Protocols, Generics, or strict static analysis?

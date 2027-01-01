@@ -45,7 +45,7 @@ Covered: systems where the *physical substrate itself* (a mechanical network's s
 
 **Master local rule** (∂_θE taken at fixed s; α learning rate):
 
-```
+```text
 θ̇_e = (α/η) [ ∂E/∂θ_e |_F − ∂E/∂θ_e |_C ]
 ```
 

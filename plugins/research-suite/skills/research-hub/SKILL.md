@@ -33,7 +33,7 @@ Meta-router. Identifies the user's research task and delegates to the correct sp
 
 ## Routing Decision Tree
 
-```
+```text
 Whose manuscript / whose idea?
 |
 +-- Reviewing SOMEONE ELSE's paper → referee report needed / peer review / submission or preprint / novelty and statistical-claim check?

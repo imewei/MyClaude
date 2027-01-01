@@ -138,7 +138,7 @@ Older LAMMPS versions lack the `kick` keyword and N = 0; use `deform 1` there. D
 
 ## Routing Decision Tree
 
-```
+```text
 Set up classical MD (worked setup: LAMMPS / GROMACS; HOOMD-blue and OpenMM appear only in the selection and parallelization tables above)?
   → This skill (science-suite:md-simulation-setup)
 

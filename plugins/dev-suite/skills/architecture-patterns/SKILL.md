@@ -27,7 +27,7 @@ Clean Architecture, Hexagonal Architecture, and Domain-Driven Design for maintai
 
 ## Clean Architecture Layers
 
-```
+```text
 ┌─────────────────────────────────────┐
 │         Frameworks (outer)          │  ← UI, DB, external services
 ├─────────────────────────────────────┤
@@ -43,7 +43,7 @@ Dependencies flow INWARD only
 
 ## Directory Structure
 
-```
+```text
 app/
 ├── domain/           # Entities, value objects, interfaces
 ├── use_cases/        # Application business rules
