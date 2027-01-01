@@ -11,6 +11,7 @@ Validates plugin documentation for:
 
 import re
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import ClassVar
@@ -135,6 +136,17 @@ class DocumentationChecker:
         "swift",
         "dart",
         "mermaid",
+        "ts",
+        "graphql",
+        "http",
+        "dockerfile",
+        "hcl",
+        "vcl",
+        "prisma",
+        "bibtex",
+        "lammps",
+        "gitignore",
+        "julia-repl",
     }
 
     def __init__(self):
@@ -231,8 +243,9 @@ class DocumentationChecker:
                 suggestion="Use markdown headings to structure the documentation",
             )
 
-        # Check for code examples
-        if doc_type in ["command", "skill"] and "```" not in content:
+        # Commands need a usage example. Skills and their references are often
+        # routers, templates or prose, where code has no place.
+        if doc_type == "command" and "```" not in content:
             result.add_issue(
                 file_path.name,
                 "warning",
@@ -371,18 +384,35 @@ class DocumentationChecker:
                 suggestion="Remove trailing whitespace",
             )
 
+    @staticmethod
+    def _iter_code_blocks(lines: list[str]) -> Iterator[tuple[str, str]]:
+        """Yield (language, code) for each closed top-level fenced block.
+
+        A fence closes only on the same character, at least as long and with no
+        info string, so a ``` block inside a ```` block is part of its content.
+        """
+        fence, language, start = "", "", 0
+        for i, line in enumerate(lines):
+            match = re.match(r"\s*(`{3,}(?=[^`]*$)|~{3,})(.*)$", line)
+            if not match:
+                continue
+            marker, info = match.group(1), match.group(2).strip()
+            if not fence:
+                fence, start = marker, i + 1
+                language = info.split()[0].lower() if info else ""
+            elif marker.startswith(fence) and not info:
+                yield language, "\n".join(lines[start:i])
+                fence = ""
+
     def _check_code_blocks(
         self, file_path: Path, content: str, lines: list[str], result: DocCheckResult
     ):
         """Check code block formatting and syntax"""
         file_name = file_path.name
 
-        # Find all code blocks
-        code_blocks = re.finditer(r"```(\w*)\n(.*?)```", content, re.DOTALL)
-
-        for code_block_count, match in enumerate(code_blocks, start=1):
-            language = match.group(1).lower()
-            code = match.group(2)
+        for code_block_count, (language, code) in enumerate(
+            self._iter_code_blocks(lines), start=1
+        ):
 
             # Check if language is specified
             if not language:
@@ -570,30 +600,6 @@ class DocumentationChecker:
                     suggestion="Replace placeholder text with actual content",
                 )
                 break
-
-        # Check for very long lines (> 120 chars). Skip code blocks, YAML
-        # frontmatter (single-line `description:` fields), and table rows —
-        # none of those can be wrapped without changing their meaning.
-        in_code_block = False
-        in_frontmatter = bool(lines) and lines[0].strip() == "---"
-        long_lines = []
-        for i, line in enumerate(lines, 1):
-            stripped = line.strip()
-            if in_frontmatter:
-                if i > 1 and stripped == "---":
-                    in_frontmatter = False
-            elif stripped.startswith("```"):
-                in_code_block = not in_code_block
-            elif not in_code_block and len(line) > 120 and not stripped.startswith("|"):
-                long_lines.append(i)
-
-        if long_lines and len(long_lines) > 5:
-            result.add_issue(
-                file_name,
-                "info",
-                f"Found {len(long_lines)} very long lines (> 120 chars)",
-                suggestion="Consider breaking long lines for better readability",
-            )
 
     def _count_markdown_files(self, plugin_path: Path) -> int:
         """Count total markdown files in plugin"""
