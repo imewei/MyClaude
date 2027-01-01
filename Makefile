@@ -184,6 +184,9 @@ $(DRJ_ENGINE_DIR):
 	@git -C "$@.tmp" checkout -q FETCH_HEAD
 	@mv "$@.tmp" "$@"
 
+# JAX is no project dependency: stats_jax.py declares it, and uv adds it for the test run only.
+WITH_JAX := --with-requirements plugins/science-suite/skills/statistical-analysis/scripts/stats_jax.py
+
 test: ## Run tests with pytest
 	@echo "Running tests..."
 	@if [ -z "$$DRJ_TEST_ENGINE" ]; then \
@@ -194,7 +197,7 @@ test: ## Run tests with pytest
 		fi; \
 	fi; \
 	if command -v uv >/dev/null 2>&1; then \
-		uv run pytest tools/tests/ -v && \
+		uv run $(WITH_JAX) pytest tools/tests/ -v && \
 		uv run python agent-standards/scripts/validate_templates.py && \
 		uv run pytest agent-standards/tests --ignore=agent-standards/tests/jax -q; \
 	elif command -v pytest >/dev/null 2>&1; then \
@@ -208,7 +211,7 @@ test: ## Run tests with pytest
 test-coverage: ## Run tests with coverage report
 	@echo "Running tests with coverage..."
 	@if command -v uv >/dev/null 2>&1; then \
-		uv run pytest tools/tests/ --cov=. --cov-report=html --cov-report=term; \
+		uv run $(WITH_JAX) pytest tools/tests/ --cov=. --cov-report=html --cov-report=term; \
 	elif command -v pytest >/dev/null 2>&1; then \
 		pytest tools/tests/ --cov=. --cov-report=html --cov-report=term; \
 		echo "Coverage report: htmlcov/index.html"; \

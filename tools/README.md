@@ -76,7 +76,7 @@ tools/
 │   ├── test_spark_spark_articulator.py
 │   ├── test_spark_uncertainty.py
 │   ├── test_spark_workspace_check.py
-│   ├── test_statistical_analysis.py      # needs JAX, skipped without it
+│   ├── test_statistical_analysis.py      # needs JAX: `make test` adds it, plain pytest skips the file
 │   ├── test_supplementary_docs.py
 │   ├── test_trigger_eval_coverage.py
 │   ├── test_validators_on_repo.py
