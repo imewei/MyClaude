@@ -66,6 +66,7 @@ Turing models can call any deterministic function — including an ODE solver. U
 
 ```julia
 using Turing, OrdinaryDiffEq, SciMLSensitivity
+using SciMLBase: SciMLBase
 
 @model function ode_inference(y_obs, t_obs, prob)
     α ~ truncated(Normal(1.0, 0.5), 0, Inf)
@@ -75,7 +76,7 @@ using Turing, OrdinaryDiffEq, SciMLSensitivity
     sol = solve(remake(prob; p = [α, β]), Tsit5();
                 saveat = t_obs,
                 sensealg = ForwardDiffSensitivity())
-    if sol.retcode != ReturnCode.Success || length(sol.t) != length(t_obs)  # failed or incomplete solve: reject this draw
+    if !SciMLBase.successful_retcode(sol) || length(sol.t) != length(t_obs)  # failed or incomplete solve: reject this draw
         Turing.@addlogprob! -Inf
         return
     end

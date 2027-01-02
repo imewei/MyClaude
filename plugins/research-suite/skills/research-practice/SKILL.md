@@ -77,13 +77,16 @@ What is the task category?
 +-- Refining a rough idea into a fundable plan with artifact handoffs?
 |   --> (out of hub) research-suite:research-spark
 |
++-- Writing, restructuring or checking the user's OWN proposal?
+|   --> (out of hub) research-suite:research-proposal
+|
 +-- Designing an experiment before data collection?
-|   --> research-suite:research-methodology
+|   --> research-suite:research-methodology (to compute a sample size or a test: science-suite:statistical-analysis)
 |
 +-- Keeping or checking a beamtime or experiment log?
 |   --> research-suite:beamtime-experiment-log
 |
-+-- Evaluating existing work (manuscript, grant, preprint)?
++-- Evaluating existing work (a manuscript or preprint, someone else's grant)?
 |   +-- Need a scored rubric / red-flag audit?    --> research-suite:research-quality-assessment
 |   +-- Need a journal peer-review .docx?         --> research-suite:scientific-review
 |

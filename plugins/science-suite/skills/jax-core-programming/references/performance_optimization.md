@@ -319,6 +319,7 @@ def profile_fn(fn, x, n_warmup=3, n_runs=10):
 
     times = jnp.array(times)
     return {
+        'median': jnp.median(times),  # report this one: outliers distort the mean
         'mean': jnp.mean(times),
         'std': jnp.std(times),
         'min': jnp.min(times),

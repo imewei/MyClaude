@@ -104,6 +104,8 @@ def contrast(groups: Sequence, weights: ArrayLike, *, paired: bool = False,
     half = stats.t.ppf(0.5 + level / 2, df) * se
     out = {"estimate": float(est), "se": se, "df": float(df), "t": float(est / se),
            "p": float(2 * stats.t.sf(abs(est / se), df)), "low": float(est - half), "high": float(est + half)}
+    if not all(map(math.isfinite, out.values())):
+        raise ValueError("the numbers overflow float64: use a larger unit")
     if margin is not None:
         if not 0 < margin < math.inf:
             raise ValueError("margin must be positive and finite")
@@ -168,7 +170,7 @@ def hedges_g(a: ArrayLike, b: ArrayLike) -> float:
     if _constant(x) and _constant(y):
         raise ValueError("no scatter between units: a standardized difference is undefined")
     correction = math.exp(special.gammaln(df / 2) - special.gammaln((df - 1) / 2)) / math.sqrt(df / 2)
-    return float((y.mean() - x.mean()) / sd * correction)
+    return float(((y / sd).mean() - (x / sd).mean()) * correction)
 
 
 @jax.jit
@@ -194,6 +196,7 @@ def permutation_test(a: ArrayLike, b: ArrayLike, *, resamples: int = 100_000, se
     _some_draws(resamples)
     first, second = _arrays((a, b))
     values, na, nb = np.concatenate([first, second]), len(first), len(second)
+    values = np.ldexp(values, -int(np.frexp(np.abs(values).max())[1]))  # exact; keeps the next lines from overflowing
     values = values - values.mean()  # neither a common shift nor a common factor changes t; both keep rounding small
     values = values / (np.abs(values).max() or 1.0)
     pool, n = jnp.asarray(values), na + nb
@@ -328,6 +331,18 @@ def power(effect: float, units: Sequence[int], sd_unit: float | Sequence[float],
             raise ValueError("some simulated experiments gave no p-value: check the effect and the scatter")
         out.append(float((p < alpha).mean()))
     return np.array(out)
+
+
+def paired_power(effect: float, n: int, sd_difference: float, *, alpha: float = 0.05) -> float:
+    """Power of the two-sided paired t-test with n units; the differences within a unit must be independent and normal."""
+    _inside_0_1(alpha=alpha)
+    if not (math.isfinite(effect) and 0 < sd_difference < math.inf and n >= 2 and n == int(n)):
+        raise ValueError("need a finite effect, a positive finite SD of the differences and at least 2 whole units")
+    cut, shift = stats.t.isf(alpha / 2, n - 1), abs(effect) / sd_difference * math.sqrt(n)
+    out = float(stats.nct.sf(cut, n - 1, shift) + stats.nct.sf(cut, n - 1, -shift))  # nct.cdf(-cut, ...) can give nan
+    if not 0 <= out <= 1 + 1e-9:
+        raise ValueError("the effect is too large against the scatter for this formula")
+    return min(out, 1.0)
 
 
 def units_needed(effect: float, sd_unit: float | Sequence[float], *, target: float = 0.8,

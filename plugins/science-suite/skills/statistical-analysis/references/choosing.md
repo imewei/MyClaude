@@ -30,6 +30,15 @@ mixed model (see the recipes). "Look for" names what most often makes the result
   exceed the other's. They compare medians only if the distributions have the same shape. Report
   `mannwhitneyu(b, a).statistic / (len(a) * len(b))`, which is P(B > A) + ½ P(B = A).
 - **Wilcoxon signed-rank** needs differences that are symmetric about their center; otherwise use the sign test.
+- **Sample size for a paired design**: the command `power` is for separate groups. For a two-sided paired t-test use
+  `paired_power` from the script with the SD of the differences within a unit, from a pilot; it is often much smaller than
+  the SD between units. It assumes independent, roughly normal differences; for other outcomes or tests, simulate the
+  planned analysis.
+
+  ```python
+  n = next((n for n in range(2, 1001) if paired_power(0.15, n, 0.2) >= 0.8), None)  # 16 units; None: not within 1000
+  ```
+
 - **Two factors**: the question is usually the interaction, i.e. whether the effect of one factor depends on the other.
   With separate units, test it as one contrast of the four cell means: `contrast(cells, [1, -1, -1, 1])`.
 - **Same units over time**: take one summary per unit (slope, plateau, time to half), then compare units. A mixed model

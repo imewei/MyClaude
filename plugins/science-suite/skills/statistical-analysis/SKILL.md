@@ -1,6 +1,6 @@
 ---
 name: statistical-analysis
-description: "Group tests, sample size. Use when research data need a statistical answer or an experiment needs a sample size: \"how many samples do I need\", \"is n = 5 enough\", power, smallest detectable effect, \"compare treated and control\", \"is this difference significant\", \"which test should I use\", repeated readings per specimen, paired designs, ANOVA, trends, chi-squared, correlation, regression, effect sizes and confidence intervals, multiple comparisons, or \"can I say there is no effect\". Invoke before answering or calculating, even when the question is short and the formula looks obvious. Computes in JAX or Julia and writes up the result. To plan a whole study use research-hub; for custom Bayesian models bayesian-inference; for g2 or scattering data science-hub; for forecasting time-series-analysis."
+description: "Group tests, sample size. Use when research data need a statistical answer or an experiment needs a sample size: \"how many samples do I need\", \"is n = 5 enough\", power, smallest detectable effect, \"compare treated and control\", \"is this difference significant\", \"which test should I use\", repeated readings per specimen, paired designs, ANOVA, trends, chi-squared, correlation, regression, effect sizes and confidence intervals, multiple comparisons, or \"can I say there is no effect\". Invoke before answering or calculating, even when the question is short and the formula looks obvious. Computes in JAX or Julia and writes up the result. To plan a whole study use research-hub; for custom Bayesian models bayesian-inference; for g2 or scattering data science-hub; for forecasting time-series-analysis; for cleaning or plotting alone ml-and-data-science."
 ---
 
 # Statistical Analysis
@@ -43,7 +43,7 @@ If the user needs one step only ("how many samples?"), go straight to it, but st
 | Ordered or numeric groups (dose, density, age) | Trend, which uses all groups at once | script `--trend` |
 | Several readings per unit | Mean per unit, then any row above; a mixed model if units have gaps or several levels (batch, specimen, spot) | script `--unit`, Julia `MixedModels` |
 | "Is there no effect?" | Equivalence test against a margin set in advance | script `--margin` |
-| Number of units | Power by simulation | script `power` |
+| Number of units | Power by simulation | script `power` for separate groups; paired: [references/choosing.md](references/choosing.md) |
 | A statistic without a formula (ratio of means, peak position) | Bootstrap over units, from about 20 per group | `bootstrap_ci` |
 | Counts, categories, correlation, regression, survival, agreement, causal questions | [references/choosing.md](references/choosing.md) | SciPy, NumPyro, Julia |
 | Prior knowledge, or several sources of scatter with few units | Hierarchical model, [references/jax-recipes.md](references/jax-recipes.md) | NumPyro |
@@ -71,7 +71,7 @@ With `--log`, `--margin` and the SDs are in natural-log units: 0.10 is about 10 
 (ln 1.2) means a factor of 1.2 either way. `power` takes the effect and the SDs on one common scale; `variance_parts` from a pilot run supplies the SDs.
 
 Without `uv`, run it with any Python that has JAX and SciPy. For anything else, import it: `contrast`, `welch_anova`,
-`straight_line`, `permutation_test`, `bootstrap_ci`, `adjust`, `variance_parts`, `power`.
+`straight_line`, `permutation_test`, `bootstrap_ci`, `adjust`, `variance_parts`, `power`, `paired_power`.
 
 ## What the numbers allow
 
@@ -112,6 +112,8 @@ State, in this order: the effect with its interval, the test, what n counts, and
 ## Elsewhere
 
 - Long analyses can be delegated: JAX to `jax-pro`, Julia to `julia-pro`, model theory to `statistical-physicist`.
+  An agent starts without this skill, so give it the path `${CLAUDE_PLUGIN_ROOT}/skills/statistical-analysis/SKILL.md`,
+  the independent unit and the planned comparison.
 - Study design, randomization, pre-registration, meta-analysis: `research-suite:research-hub`.
 - Auditing the statistics of someone else's paper: `research-suite:research-hub`.
 - Priors, divergences, identifiability: `science-suite:bayesian-inference`. XPCS, DLS, SAXS: `science-suite:science-hub`.

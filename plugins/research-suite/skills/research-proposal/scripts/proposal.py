@@ -420,16 +420,22 @@ def unsourced_numbers(ws: Path, prose: str) -> list[str]:
 
 
 def brief_line(ws: Path, name: str) -> re.Match[str] | None:
-    """`Name: value rest`, also as a list item, in bold or with a full-width colon."""
+    """`Name: value rest`, also as a list item, in bold or with a full-width colon. Two different values are an error."""
     pattern = rf"^[ \t>*-]*{name}[ \t*]*[:：][ \t*`]*(\w+)[ \t*`]*(.*)$"
-    return re.search(pattern, live_text(read(ws / "brief.md")), re.MULTILINE | re.IGNORECASE)
+    found = list(re.finditer(pattern, live_text(read(ws / "brief.md")), re.MULTILINE | re.IGNORECASE))
+    values = {m[1].lower() for m in found}
+    if len(values) > 1:
+        raise CannotRun(f"brief.md: '{found[0][0].strip()}' is contradicted further down ({' / '.join(sorted(values))}): keep one")
+    return found[0] if found else None
 
 
 def is_assist(ws: Path) -> bool:
     match = brief_line(ws, "Drafting(?: mode)?")
-    if match and match[1].lower() not in ("full", "assist"):
+    if not match:
+        raise CannotRun("brief.md needs a line 'Drafting: full' or 'Drafting: assist': look up the funder's AI rule first")
+    if match[1].lower() not in ("full", "assist"):
         raise CannotRun(f"brief.md: 'Drafting: {match[1]}' must be full or assist")
-    return bool(match and match[1].lower() == "assist")
+    return match[1].lower() == "assist"
 
 
 def text_file(ws: Path) -> Path:

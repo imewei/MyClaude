@@ -1,6 +1,6 @@
 ---
 name: research-hub
-description: "Use when a research methodology question has no dedicated skill: designing a study before data collection (power analysis, sample size, DoE, pre-registration, replicate specimens, protocol order), judging whether a paper or grant is trustworthy without writing a referee report (CONSORT/STROBE, p-hacking, HARKing), planning how to turn a paper into code, structuring a manuscript (IMRaD), PRISMA systematic reviews, meta-analysis or GRADE. Also the fallback when a research request is ambiguous. Go direct for a referee report (scientific-review), the user's own idea, experiment, result, notes or plan (research-spark: \"design a memory-formation experiment\", \"is my in situ XPCS result a real memory effect or just aging, drift or beam damage\", \"poke holes in my beamtime plan\"), a topic literature scan (lit-review), implementing a paper (/paper-implement) or checking its numbers (/replicate). Numerical analysis of rheology, scattering or relaxation data belongs to the science-suite hubs."
+description: "Use when a research methodology question has no dedicated skill: designing a study before data collection (power analysis, sample size, DoE, pre-registration, replicate specimens, protocol order), judging whether a paper or grant is trustworthy without writing a referee report (CONSORT/STROBE, p-hacking, HARKing), planning how to turn a paper into code, structuring a manuscript (IMRaD), PRISMA systematic reviews, meta-analysis or GRADE. For a sample size or a statistical test on its own use statistical-analysis. Also the fallback when a research request is ambiguous. Go direct for a referee report (scientific-review), the user's own idea, experiment, result, notes or plan (research-spark: \"design a memory-formation experiment\", \"is my in situ XPCS result a real memory effect or just aging, drift or beam damage\", \"poke holes in my beamtime plan\"), a topic literature scan (lit-review), implementing a paper (/paper-implement) or checking its numbers (/replicate). Numerical analysis of rheology, scattering or relaxation data belongs to the science-suite hubs."
 ---
 
 > **Loading a routing target.** `research-suite:*` sub-skill targets below are slash-only (`disable-model-invocation: true`), so
@@ -52,7 +52,8 @@ Whose manuscript / whose idea?
 +-- Methodology help (design, reproduce, evaluate, write, synthesize)?
 |   --> research-suite:research-practice
 |       |
-|       +-- Design a study before data collection / power analysis      → research-suite:research-methodology
+|       +-- Design a study before data collection (groups, controls, randomisation, pre-registration)      → research-suite:research-methodology
+|       +-- Only a number is needed: sample size, power, smallest detectable effect, or which test      → science-suite:statistical-analysis (if that suite is not installed: research-suite:research-methodology)
 |       +-- Evaluate an existing paper / grant / CONSORT / STROBE / p-hacking / HARKing         → research-suite:research-quality-assessment
 |       +-- Plan a paper reproduction (to run it: /paper-implement or /replicate) → research-suite:research-paper-implementation
 |       +-- Draft a manuscript / report / poster / IMRaD       → research-suite:scientific-communication
@@ -99,7 +100,7 @@ When the work moves past this suite, invoke the target below. If that suite is n
 | The work becomes | Go to |
 |---|---|
 | A model, simulation or numerical analysis (rheology, scattering, relaxation) | `science-suite:science-hub` |
-| A statistical test, interval or sample size from data | `science-suite:statistical-analysis` |
+| A statistical test, interval, power or sample size to compute | `science-suite:statistical-analysis` |
 | A prototype to turn into maintained, validated code | `dev-suite:eng-feature-dev` |
 | Tests or reference docs for that code | `/dev-suite:test-generate`, `dev-suite:docs` |
 

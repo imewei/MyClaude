@@ -89,6 +89,7 @@ the maintained copy.
   `equilibrium-statistical-mechanics`
 - **Memory, aging, active matter**: `physical-learning-systems`, `interacting-hysteron-simulation`,
   `glass-and-collective-dynamics`, `active-matter`
+- **Comparing groups of samples, sample size**: `statistical-analysis`; read it before computing a test or interval
 - **Spectroscopy**: `dielectric-spectroscopy`, `xas-xes-spectroscopy`, `saxs-waxs-reduction`
 
 For PINN-specific Bayesian inference (BPINN/BNNODE) see `bayesian-pinn`; NeuralPDE.jl ships its own AdvancedHMC

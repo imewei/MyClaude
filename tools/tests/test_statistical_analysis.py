@@ -72,6 +72,33 @@ def test_exact_permutation_matches_scipy_and_knows_its_floor():
     assert far["p"] == far["smallest_p"] == pytest.approx(2 / 70)
 
 
+@pytest.mark.parametrize("paired", [False, True])
+def test_an_overflowing_mean_is_an_error_not_p_zero(paired):
+    with np.errstate(over="ignore"), pytest.raises(ValueError, match="overflow"):
+        sj.contrast([[8e307, 9e307, 9e307], [1.5e308, 1.6e308, 1.7e308]], [0, 1] if paired else [-1, 1], paired=paired)
+
+
+def test_paired_power_matches_simulation_and_refuses_bad_input():
+    draws = np.random.default_rng(0).normal(0.15, 0.2, (100_000, 16))
+    simulated = (stats.ttest_1samp(draws, 0.0, axis=1).pvalue < 0.05).mean()
+    assert sj.paired_power(0.15, 16, 0.2) == sj.paired_power(-0.15, 16, 0.2) == pytest.approx(simulated, abs=0.006)
+    assert sj.paired_power(0.0, 16, 0.2) == pytest.approx(0.05)
+    assert sj.paired_power(1.0, 100, 0.2, alpha=1e-17) > 0.99  # 1 - alpha / 2 rounds to 1
+    assert sj.paired_power(5.0, 10, 1.0) == pytest.approx(1.0)  # the far tail must not turn into nan
+    assert sj.paired_power(0.15, 15, 0.2) < 0.8 <= sj.paired_power(0.15, 16, 0.2)
+    for bad in ((0.15, 16, 0.0), (0.15, 16, -0.2), (0.15, 1, 0.2), (math.nan, 16, 0.2)):
+        with pytest.raises(ValueError):
+            sj.paired_power(*bad)
+
+
+@pytest.mark.parametrize("scale", [1e-300, 1e306, 1e307])
+def test_exact_permutation_does_not_depend_on_the_unit(scale):
+    a, b = [8.0, 9.0, 8.5], [10.0, 11.0, 12.0]
+    plain = sj.permutation_test(a, b)
+    assert sj.permutation_test(np.multiply(a, scale), np.multiply(b, scale)) == plain
+    assert plain["p"] >= plain["smallest_p"]
+
+
 def test_permutation_handles_ties_and_sampling():
     assert sj.permutation_test([1, 1, 2], [1, 2, 1])["p"] == 1.0
     assert sj.permutation_test([5, 5, 5, 5], [7, 7, 7, 7])["p"] == pytest.approx(2 / 70)

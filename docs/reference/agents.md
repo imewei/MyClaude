@@ -1,6 +1,6 @@
 # Agent Reference
 
-**27 Agents** across 3 suites | **Version:** 4.3.1
+**27 Agents** across 3 suites | **Version:** 4.3.2
 
 Agents are specialized AI personas with defined model tiers, tool access, and domain expertise. Each agent runs at a model tier (`opus` = Opus 5.6, `sonnet` = Sonnet 5.6, `haiku` = Haiku 5.5) with an `effort` matched to its role. Opus is the architect, Sonnet is the contractor: **opus** (effort `high`) for research, planning, review/audit, theory, and subsystem explanation; **sonnet** (`medium`, or `high` for numerics-critical agents) for code edits, bug fixes, and implementation; **haiku** (`low`) for mechanical doc generation. Fable 5.2 is reserved for the advisor role and is not pinned to any agent.
 
@@ -88,7 +88,7 @@ An agent cannot start another one: it names the next agent in its reply and the 
 | `neural-network-master` | `julia-ml-hpc` | DL theory <-> Julia implementation |
 | `nonlinear-dynamics-expert` | `jax-pro` / `julia-pro` | Theory <-> Implementation |
 | `statistical-physicist` | `jax-pro` | Theory <-> JAX implementation |
-| `code-reviewer` / `pr-test-analyzer` / `silent-failure-hunter` / `type-design-analyzer` / `code-simplifier` / `comment-analyzer` | `quality-specialist` | `/review-pr` narrow fan-out pass <-> general-purpose review/audit |
+| `code-reviewer` / `pr-test-analyzer` / `silent-failure-hunter` / `type-design-analyzer` / `code-simplifier` / `comment-analyzer` | `code-review` skill (`code-reviewer` also names `quality-specialist`) | `/review-pr` narrow fan-out pass <-> general-purpose review/audit |
 
 See the [Integration Map](../integration-map.rst) for the other hand-offs and the MCP servers two skills use.
 
@@ -101,4 +101,4 @@ See the [Integration Map](../integration-map.rst) for the other hand-offs and th
 - [Integration Map](../integration-map.rst) — Suite dependencies and skill coverage
 - [Glossary](../glossary.rst) — Key terms (Hub Skill, Sub-Skill)
 
-*Generated from v4.3.1 validated marketplace data.*
+*Generated from v4.3.2 validated marketplace data.*

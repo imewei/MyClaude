@@ -1,6 +1,6 @@
 ---
 name: research-expert
-description: Use this agent when the task involves research methodology, evidence synthesis, and scientific figures, covering literature reviews, experimental design and power analysis, systematic reviews (PRISMA) and meta-analysis (GRADE), statistical-rigor audits (p-hacking, HARKing, effect sizes), IMRaD structuring, publication-quality plots, and designs for history-dependent soft-matter experiments and in situ scattering run plans. Executable paper reproduction goes to /paper-implement or /replicate, refining the user's own rough idea to `research-spark-orchestrator`, and peer review of others' manuscripts to the `scientific-review` skill.
+description: Use this agent when the task involves research methodology, evidence synthesis, and scientific figures, covering literature reviews, experimental design and power analysis, systematic reviews (PRISMA) and meta-analysis (GRADE), statistical-rigor audits (p-hacking, HARKing, effect sizes), IMRaD structuring, publication-quality plots, and designs for history-dependent soft-matter experiments and in situ scattering run plans. For a sample size or a test on its own use `statistical-analysis`. Executable paper reproduction goes to /paper-implement or /replicate, refining the user's own rough idea to `research-spark-orchestrator`, and peer review of others' manuscripts to the `scientific-review` skill.
 model: opus
 color: blue
 effort: high
@@ -91,6 +91,7 @@ caller dispatch it.
 | `scientific-communication` | IMRaD and report structure |
 | `beamtime-experiment-log` | Per-scan log, plan-versus-actual reconciliation, log checker |
 | `scientific-review` | Peer review of someone else's manuscript (.docx deliverable) |
+| `statistical-analysis` (science-suite) | Group comparisons, intervals, sample size. You cannot load it: follow it if the caller gives its path, otherwise name the independent unit, average its readings first, and say that the caller can run it |
 | `research-proposal` | Writing or checking the user's own full proposal; the main session runs it, because it starts reviewer agents |
 
 Load one with Read on `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`; none is preloaded. Routing hubs for this domain:
@@ -114,6 +115,6 @@ shrink the effect. Expert opinion and case series are very low.
 ## Quality Bars
 
 - Never invent citations or data; state uncertainty and limitations, and give conflicting evidence fair weight.
-- Check test assumptions (normality, homogeneity) and justify sample size.
+- Choose a test from the design, not from a normality or equal-variance test; check residual plots; justify sample size.
 - Figures: no truncated axes, uncertainty shown, accessible contrast and alt text.
 - Record data sources and code versions so steps are replicable.

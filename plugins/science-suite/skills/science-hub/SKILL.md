@@ -43,7 +43,8 @@ Located in `${CLAUDE_PLUGIN_ROOT}/agents/`:
 - [Correlation Analysis](../correlation-analysis/SKILL.md) — slash-only, load with Read. Correlation functions: math, physics, computational, experimental
 - [Statistical Physics](../statistical-physics/SKILL.md) — Phase transitions, Langevin, fluctuation theorems, soft matter, aging
 - [Deep Learning](../deep-learning/SKILL.md) — Neural architectures, Transformers/CNNs/GNNs, training diagnostics
-- [ML & Data Science](../ml-and-data-science/SKILL.md) — scikit-learn, XGBoost, feature engineering, MLflow
+- [ML & Data Science](../ml-and-data-science/SKILL.md) — data analysis, curve fitting, plots, Zarr/HDF5, MLflow
+- [Machine Learning](../machine-learning/SKILL.md) — scikit-learn, XGBoost, feature engineering, cross-validation
 - [LLM & AI](../llm-and-ai/SKILL.md) — LLM integration into scientific workflows, RAG, codegen
 - [ML Deployment](../ml-deployment/SKILL.md) — Model serving, optimization, deployment pipelines
 - [Advanced Simulations](../advanced-simulations/SKILL.md) — MD setup (GROMACS/OpenMM/LAMMPS), force fields, trajectory analysis, multiscale, rare events
@@ -101,8 +102,14 @@ What is the primary task?
 +-- Neural architecture, CNNs/Transformers/GNNs, training / backpropagation / diverging loss / exploding or vanishing gradients / ablations / hyperparameter search / multi-GPU training (software networks only)?
 |   --> science-suite:deep-learning
 |
-+-- scikit-learn, XGBoost, feature engineering, MLflow, data analysis / EDA, statistical tests (group comparisons), plots and figures, curve fitting, Zarr / pandas / least squares (fitting step only; a relaxation fit starts at its domain hub) / matplotlib?
++-- scikit-learn, XGBoost, feature engineering, cross-validation?
+|   --> science-suite:machine-learning
+|
++-- MLflow, data analysis / EDA, plots and figures, curve fitting, Zarr / pandas / least squares (fitting step only; a relaxation fit starts at its domain hub) / matplotlib?
 |   --> science-suite:ml-and-data-science
+|
++-- Group comparison, statistical test, confidence interval, sample size or power?
+|   --> science-suite:statistical-analysis
 |
 +-- LLM integration, RAG, AI-assisted science, codegen / LangChain / LangGraph / embeddings / NLP / tokenization / LLM-as-judge evaluation?
 |   --> science-suite:llm-and-ai

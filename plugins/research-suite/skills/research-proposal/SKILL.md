@@ -26,12 +26,12 @@ Work in `proposal_<slug>/` in the user's directory. If it exists, read `brief.md
 
 ## 1. Scope
 
-Read what the user gave first: notes, call text, a concept note, earlier drafts. If a research-spark workspace exists (`_state.yaml`), reuse it and do not redo its work: question and aims from `07_architecture.md`, evidence plan from `08_evidence.md`, sources from `04_landscape.md`, open risks from `09_review.md`. Its sources still go through `add`.
+Read what the user gave first: notes, call text, a concept note, earlier drafts. If a research-spark workspace exists (`_state.yaml`), reuse it and do not redo its work: question and aims from `07_architecture.md`, evidence plan from `08_evidence.md`, sources from `04_landscape.md`, open risks from `09_review.md`. First run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/research-spark/scripts/workspace_check.py <workspace>`. If it does not exit 0, the project is unfinished or part of it is outdated: tell the user which stages, and treat what comes from them as open, not settled. Its sources still go through `add`.
 
 Then read [references/proposal-kinds.md](references/proposal-kinds.md) and settle, asking in one round only for what is missing and changes the result:
 
 - **Kind, call and reader.** For a grant or facility proposal ask for the call text or its link; its headings, limits and criteria override everything here. Compare the deadline, page limit and eligibility the user states with the ones published, and check that this institute or programme takes this type of application; finding a wrong date is worth more than a good paragraph.
-- **Drafting mode.** `full` writes the text. `assist` does not: some funders refuse text written by AI (NSFC) or do not accept it as the applicant's own ideas (NIH). The kinds file says how to check and what assist mode delivers. Decide this before writing anything.
+- **Drafting mode.** `full` writes the text. `assist` does not: some funders refuse text written by AI (NSFC) or do not accept it as the applicant's own ideas (NIH). The kinds file says how to check and what assist mode delivers. Decide this before writing anything and record it in `brief.md` as `Drafting: full` or `Drafting: assist`; `check` does not run without it.
 - **Language and length** (the body as `render` counts it: everything but the reference list, unless the call says otherwise), and what the applicant has: data, samples, instruments, code, computing time.
 - **Science review**, next section.
 
@@ -117,4 +117,4 @@ Read the rendered file once from start to end as the reviewer the brief names. C
 
 ## Afterwards
 
-The plan can go straight to work: `/science-suite:run-experiment` for a protocol, `/science-suite:md-sim` for a simulation aim, `research-suite:research-hub` for power analysis or a beamtime log. New results come back as `computed` rows in `claims.md`, and the tags show which sentences to revise.
+The plan can go straight to work: `/science-suite:run-experiment` for a protocol, `science-suite:advanced-simulations` to plan a simulation aim (`science-suite:md-sim` runs one from a structure file), `science-suite:statistical-analysis` for a sample size, `research-suite:research-hub` for a beamtime log. New results come back as `computed` rows in `claims.md`, and the tags show which sentences to revise.

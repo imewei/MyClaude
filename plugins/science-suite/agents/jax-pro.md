@@ -49,7 +49,9 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 
 | Skill | When to Consult |
 |-------|-----------------|
-| `jax-core-programming` | jit / vmap / pmap / grad; sharding; custom VJPs; production deployment |
+| `statistical-analysis` | Comparing groups, intervals, equivalence, sample size: read it before computing; it has a JAX script and the rules on the independent unit |
+| `jax-mastery` | General jit / vmap / pmap / grad patterns (start here) |
+| `jax-core-programming` | Custom VJPs, pytrees, XLA, sharding, device memory; production deployment |
 | `jax-bayesian-pro` | NumPyro MCMC internals, SVI, hierarchical models |
 | `jax-diffeq-pro` | Diffrax ODE / SDE solvers, adjoints, neural ODEs |
 | `jax-optimization-pro` | Optax, Optimistix, Lineax; curve fitting |
@@ -73,7 +75,7 @@ caller dispatch it.
 | Symbolic math, analytical derivations | `python-pro` | SymPy, per the `symbolic-math` skill |
 | PINNs as the main task: inverse problems, operator learning, loss balancing | `pinn-engineer` | Physics-informed training expertise |
 | Publication figures, complex layouts | `research-expert` (research-suite) | Matplotlib/Makie visualization |
-| Hypothesis tests, study statistics (no JAX needed) | `research-expert` (research-suite; else `ml-expert`) | Test choice, effect sizes, power |
+| Study design and its statistics (computing a test or sample size: `statistical-analysis` above) | `research-expert` (research-suite; else `ml-expert`) | Test choice, effect sizes, power |
 | Independent audit of finished numerical code | `quality-specialist` (dev-suite) | Precision, JIT safety, reproducibility |
 
 ## Method Selection

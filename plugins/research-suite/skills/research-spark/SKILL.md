@@ -1,6 +1,6 @@
 ---
 name: research-spark
-description: "Own idea, aims, novelty. Use when the user wants to develop their own research idea: \"work on my idea about X\", \"here are my notes, what could this become\", \"I have a pile of observations and no direction\", \"turn this into a research question\", \"which of my ideas is worth pursuing\", \"continue the project on Y\", or any single step of it: has this been done (novelty, literature gap), ranking ideas, specific aims, the pilot evidence that would convince a skeptic, poking holes in a plan or beamtime plan, \"is this result real\", deriving the equations, prototyping the model. Not for refereeing someone else's manuscript (scientific-review)."
+description: "Own idea, aims, novelty. Use when the user wants to develop their own research idea: \"work on my idea about X\", \"here are my notes, what could this become\", \"I have a pile of observations and no direction\", \"turn this into a research question\", \"which of my ideas is worth pursuing\", \"continue the project on Y\", or any single step of it: has this been done (novelty, literature gap), ranking ideas, specific aims, the pilot evidence that would convince a skeptic, poking holes in a plan or beamtime plan, \"is this result real\", deriving the equations, prototyping the model. Not for refereeing someone else's manuscript (scientific-review) or writing a full proposal (research-proposal)."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` targets below

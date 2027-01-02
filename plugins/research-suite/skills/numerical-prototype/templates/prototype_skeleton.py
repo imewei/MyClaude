@@ -19,8 +19,6 @@ import jax
 import jax.numpy as jnp
 from jax import Array
 
-jax.config.update("jax_enable_x64", True)  # float64; the default is float32
-
 # --- Dtype policy ------------------------------------------------------------
 # float64 is the default. A narrower dtype needs the user's explicit authorization
 # for a named component, noted in a separate module-level comment.
@@ -103,6 +101,9 @@ def integrate(
     Roll out the integrator for n_steps. Returns the full trajectory stacked on
     the first axis.
     """
+    # Library code checks x64 and leaves the global setting to the program that runs it.
+    if not jax.config.jax_enable_x64:
+        raise RuntimeError('float64 is off: call jax.config.update("jax_enable_x64", True) at startup')
     keys = jax.random.split(key, n_steps)
 
     def body(state, step_key):
@@ -122,9 +123,10 @@ def extract_observable(trajectory: State, params: Params) -> dict:
 
     Returned dict follows templates/predicted_observable.md.
     """
-    # Placeholder: mean-square displacement vs time.
-    msd = jnp.mean(jnp.sum(trajectory.positions ** 2, axis=-1), axis=-1)
-    t = trajectory.t
+    # Placeholder: mean-square displacement since the first stored step vs lag time.
+    displacement = trajectory.positions - trajectory.positions[0]
+    msd = jnp.mean(jnp.sum(displacement ** 2, axis=-1), axis=-1)
+    t = trajectory.t - trajectory.t[0]
     return {
         "name": "mean_square_displacement",
         "t": t,
@@ -146,4 +148,5 @@ def _self_test() -> None:
 
 
 if __name__ == "__main__":
+    jax.config.update("jax_enable_x64", True)  # float64; the default is float32
     _self_test()

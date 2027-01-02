@@ -65,7 +65,8 @@ XLA optimization relies on static array shapes. Refactor code to keep shapes con
 def process_variable(sequences):
     return [process(seq) for seq in sequences]  # Different shapes
 
-# JAX-first: pad to fixed shape, use masks
+# JAX-first: pad to fixed shape, use masks. Pad with values `process` accepts (not 0 for a log):
+# a NaN in an unused row still turns the gradient into NaN, even though `where` hides its value
 def process_fixed(padded_batch, mask):
     results = jax.vmap(process)(padded_batch)
     return jnp.where(mask[:, None], results, 0.0)

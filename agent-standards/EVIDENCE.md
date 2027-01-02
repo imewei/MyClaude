@@ -12,7 +12,7 @@ Each language-specific rule has one row. `validate_templates.py` enforces this t
 |---|---|---|---|---|
 | JL-01 | convention | https://docs.sciml.ai/SciMLStyle/ | — | NOT_APPLICABLE |
 | JL-02 | docs | https://docs.sciml.ai/SciMLBase/stable/ | JL-03/JL-04 generic, type-stable, AD-compatible | PASS |
-| JL-03 | docs | https://docs.julialang.org/en/v1/manual/performance-tips/ | JL-03/JL-04 generic, type-stable, AD-compatible | PASS |
+| JL-03 | docs | https://docs.julialang.org/en/v1/manual/performance-tips/ | JL-03/JL-04 generic, type-stable, AD-compatible; JL-03 promotion widens narrow input and keeps duals and BigFloat | PASS |
 | JL-04 | docs | https://docs.sciml.ai/SciMLStyle/ | JL-03/JL-04 generic, type-stable, AD-compatible | PASS |
 | JL-05 | convention | https://docs.sciml.ai/SciMLStyle/ | — | NOT_APPLICABLE |
 | JL-06 | docs | https://docs.julialang.org/en/v1/manual/performance-tips/ | — | DOC_ONLY |
@@ -30,10 +30,10 @@ Each language-specific rule has one row. `validate_templates.py` enforces this t
 | JX-03 | docs | https://docs.jax.dev/en/latest/notebooks/Common_Gotchas_in_JAX.html | — | DOC_ONLY |
 | JX-04 | docs | https://docs.jax.dev/en/latest/201/control-flow.html | — | DOC_ONLY |
 | JX-05 | docs | https://docs.jax.dev/en/latest/201/control-flow.html | test_JX05_while_loop_is_forward_only; test_JX05_fori_loop_static_bounds_is_reverse_differentiable; test_JX05_fori_loop_traced_bounds_is_forward_only | PASS |
-| JX-06 | docs | https://docs.jax.dev/en/latest/_autosummary/jax.numpy.ndarray.at.html | test_JX06_default_out_of_bounds_is_silent; test_JX06_explicit_modes_do_not_raise_and_clip_corrupts; test_JX06_checkify_index_checks_catch_it | PASS |
+| JX-06 | docs | https://docs.jax.dev/en/latest/_autosummary/jax.numpy.ndarray.at.html | test_JX06_default_out_of_bounds_is_silent; test_JX06_explicit_modes_do_not_raise_and_clip_corrupts; test_JX06_checkify_index_checks_catch_it; test_JX06_padding_with_the_axis_length_is_dropped_but_minus_one_is_not | PASS |
 | JX-07 | docs | https://docs.jax.dev/en/latest/_autosummary/jax.lax.map.html | test_JX07_lax_map_batch_size | PASS |
 | JX-08 | docs | https://docs.jax.dev/en/latest/random-numbers.html | test_JX08_key_reuse_reproduces_and_split_keys_differ | PASS |
-| JX-09 | docs | https://docs.jax.dev/en/latest/101/default_dtypes.html · https://docs.jax.dev/en/latest/type_promotion.html | test_JX09_default_precision_is_float32_and_float64_request_is_truncated; test_JX09_scoped_x64_context_manager; test_JX09_x64_off_truncates_complex_and_int_requests; test_JX09_x64_off_narrows_silently_without_an_explicit_dtype; test_JX09_x64_on_gives_64_bit_defaults_by_env_var_and_by_config; test_JX09_x64_flag_is_readable_so_a_library_can_refuse_to_run_without_it | PASS |
+| JX-09 | docs | https://docs.jax.dev/en/latest/101/default_dtypes.html · https://docs.jax.dev/en/latest/type_promotion.html | test_JX09_default_precision_is_float32_and_float64_request_is_truncated; test_JX09_scoped_x64_context_manager; test_JX09_x64_off_truncates_complex_and_int_requests; test_JX09_x64_off_narrows_silently_without_an_explicit_dtype; test_JX09_x64_on_gives_64_bit_defaults_by_env_var_and_by_config; test_JX09_x64_flag_is_readable_so_a_library_can_refuse_to_run_without_it; test_JX09_scoped_result_loses_64_bit_outside_and_in_a_new_thread | PASS |
 | JX-10 | convention | https://docs.kidger.site/diffrax/api/adjoints/ | — | NOT_APPLICABLE |
 | JX-11 | docs | https://docs.kidger.site/diffrax/api/diffeqsolve/ | test_JX11_throw_true_fails_the_whole_vmapped_batch; test_JX11_failed_member_can_look_plausible_unless_status_is_checked; test_JX11_intended_event_stop_has_its_own_status | PASS |
 | JX-12 | observed | https://docs.jax.dev/en/latest/_autosummary/jax.lax.cond.html | test_JX12_where_and_select_unselected_branch_poisons_gradient; test_JX12_epsilon_floor_still_gives_a_nan_gradient; test_JX12_lax_cond_gradient_is_finite_scalar_and_vmapped; test_JX12_vmapped_cond_evaluates_both_branches | PASS |
@@ -50,6 +50,7 @@ Each language-specific rule has one row. `validate_templates.py` enforces this t
 | MX-06 | convention | — | — | NOT_APPLICABLE |
 | MX-07 | inference | — | — | NOT_APPLICABLE |
 | NI-04 | observed | https://docs.kidger.site/diffrax/api/diffeqsolve/ | test_NI04_unchecked_aggregate_silently_includes_the_failure | PASS |
+| SC-13 | observed | — | test_SC13_library_bookkeeping_and_boolean_mean_are_32_bit_under_x64 | PASS |
 | SC-14 | observed | — | test_JX17_32_bit_operand_survives_x64_scalar_arithmetic | PASS |
 | SC-15 | observed | — | test_SC15_int64_arithmetic_wraps_silently; SC-15 Int64 arithmetic wraps silently | PASS |
 | SC-16 | observed | — | test_SC16_text_needs_17_digits_and_binary_formats_keep_the_dtype; SC-16 text needs 17 digits | PASS |

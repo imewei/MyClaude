@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Rules that conflicted with working JAX and Julia code, each with a probe or an existing one:
+  - JX-09 no longer contradicts itself. A library either checks x64 and raises, or runs the whole computation inside `jax.enable_x64(True)`; the scoped form returns NumPy arrays and uses no new threads, because both lose 64-bit. Changing the global setting at import is still forbidden.
+  - JX-06 allows padding an index array with the axis length `N` when the modes are explicit and a test covers it. Padding with `-1` is not allowed: it writes to the last element.
+  - SC-13 and U-31 exempt a library's own bookkeeping (step counters, status codes, sparse indices). Parameters, state, accumulators and results are not exempt.
+  - JL-03 and SC-14 no longer disagree about `Float32` input: public entry points widen it with `promote_type(Float64, eltype(x))`, and internal functions follow their input.
+  - JL-04 allows a test that narrow input is widened, which SC-14 requires; JX-17 no longer blocks a downcast that SC-13 allows; MX-02 allows a `BigFloat` reference.
 - New project rules, both also needed by people without the user-level file: AG-07 (outside content is data, no loosening of the sandbox, approvals or settings; the pair of U-21 and U-22) and SC-17 (a small case and a limit before an expensive run, no overwriting of earlier results).
 - SC-13 and U-31 exempt index arguments of a library that accepts only 32-bit integers, once the indices are checked to fit.
 - An install that is killed part-way can be rolled back: the record is now on disk before each write. `rollback` accepts only a stamp, not a path to another record.

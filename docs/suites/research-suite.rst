@@ -3,7 +3,7 @@ Research Suite
 
 Scientific research workflows: peer review, idea-to-plan refinement, and methodology orchestration. Four complementary tracks — ``scientific-review`` (manuscripts from other authors → .docx referee report), ``research-spark`` (own sparse notes → research concept note, 9-stage pipeline + optional theory and prototype tracks), ``research-proposal`` (full proposals in English or Chinese, with references fetched from DOI records), and ``research-practice`` (general methodology hub).
 
-**Version:** 4.3.1 | **2 Agents** | **2 Registered Commands** | **6 Registered Skills → 15 Sub-skills** | **4 Hook Events**
+**Version:** 4.3.2 | **2 Agents** | **2 Registered Commands** | **6 Registered Skills → 15 Sub-skills** | **4 Hook Events**
 
 Created in v3.4.0 by extracting ``research-expert`` plus 5 methodology skills from ``science-suite`` and adding the research-spark pipeline (new orchestrator + 7 stage-specialist skills + ``_research-commons`` resource hub).
 
@@ -13,12 +13,12 @@ Agents
 .. agent:: research-expert
    :description: Unified specialist for research methodology, evidence synthesis (PRISMA/GRADE), statistical-rigor assessment, IMRaD structuring, paper-to-code reproduction, and publication-quality visualization. For one-off methodology tasks, not pipeline-driven work.
    :model: opus
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: research-spark-orchestrator
    :description: Autonomous driver for the research-spark refinement pipeline (9-stage pipeline to a research concept note + optional theory and prototype tracks). Owns ``_state.yaml``, enforces the artifact contract, asks the parent session to dispatch fresh artifact-only reviewers for Stage 4 Pass B, Stage 5 and Stage 9 (a sub-agent cannot spawn sub-agents).
    :model: opus
-   :version: 4.3.1
+   :version: 4.3.2
 
 Commands
 --------
@@ -30,7 +30,7 @@ and ``research-proposal``, new in v4.3.0), all typed the same way:
    :description: Literature review of a topic: search, claim extraction, synthesis and gaps. PRISMA flow and GRADE only with ``--scope broad``.
 
 .. command:: research-proposal
-   :description: Full research proposal in English or Chinese. References are checked against DOI records, and the science-suite agents can review the physics.
+   :description: Full research proposal in English or Chinese. References are checked against DOI records, and the science-suite agents can review the physics. ``brief.md`` must name the drafting mode, ``full`` or ``assist``.
 
 .. command:: paper-implement
    :description: Implement a paper's core method in JAX or Julia, and by default a minimal experiment.
@@ -43,7 +43,7 @@ The legacy ``/paper-review`` command was removed in v3.4.0 because ``scientific-
 Stand-alone Workflows
 ---------------------
 
-The registered ``research-hub`` skill is the entry router: it sends a request to ``scientific-review``, ``research-spark``, ``research-proposal``, ``lit-review`` or the methodology skills below.
+The registered ``research-hub`` skill is the entry router: it sends a request to ``scientific-review``, ``research-spark``, ``research-proposal``, ``lit-review``, the methodology skills below, or ``statistical-analysis`` (science-suite) when only a sample size or a test is needed.
 
 Top-level skills that are complete workflows, not hubs or stage specialists:
 
@@ -88,14 +88,14 @@ Only registered entry point for the idea pipeline; the specialists below are sub
 research-practice Hub (methodology)
 -----------------------------------
 
-For free-form methodology questions that are neither structured pipelines nor peer reviews.
+For free-form methodology questions that are neither structured pipelines nor peer reviews. The user's own proposal goes to ``research-proposal``.
 
 Hub: research-practice (6 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for the research lifecycle. Routes to the appropriate phase-aligned specialist.
 
-- ``research-methodology`` — **Design phase.** Hypothesis formulation, power analysis, sample-size justification, ablation planning, statistical-test selection *before* data collection.
+- ``research-methodology`` — **Design phase.** Hypothesis formulation, power analysis, sample-size justification, ablation planning, statistical-test selection *before* data collection. ``statistical-analysis`` (science-suite) computes the sample size or the test.
 - ``research-quality-assessment`` — **Evaluate phase.** Score existing work against CONSORT/STROBE/PRISMA/MOOSE, detect red flags (p-hacking, HARKing, selective reporting, circular analysis). Not a .docx deliverable — use ``scientific-review`` for that.
 - ``research-paper-implementation`` — **Reproduce phase.** Translate a published paper's methods + appendix into runnable code.
 - ``scientific-communication`` — **Write-up phase.** IMRaD structure, abstracts (see ``_research-commons/templates/abstract.md``), technical reports.
@@ -117,8 +117,6 @@ When the user is inside an active research-spark project, the pipeline stage sup
 | Synthesize (evidence-synth)   | Stages 4-5: landscape-scanner                      |
 +-------------------------------+----------------------------------------------------+
 | Write-up (sci-comm)           | Concept note assembly after Stage 9                |
-+-------------------------------+----------------------------------------------------+
-| Evaluate (quality-assessment) | Stage 9: premortem-critique                        |
 +-------------------------------+----------------------------------------------------+
 | Evaluate (quality-assessment) | Stage 9: premortem-critique                        |
 +-------------------------------+----------------------------------------------------+

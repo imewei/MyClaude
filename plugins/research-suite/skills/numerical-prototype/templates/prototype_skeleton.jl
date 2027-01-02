@@ -69,7 +69,7 @@ function step!(state::State, params::Params, rng::AbstractRNG)
     # Placeholder: overdamped Brownian dynamics with an interaction stub.
     # Replace with the physics from T2_formalism.tex.
     noise_scale = sqrt(2 * params.diffusion * params.dt)
-    @inbounds for i in axes(state.positions, 2)
+    for i in axes(state.positions, 2)
         for d in axes(state.positions, 1)
             drift = -params.interaction_strength * state.positions[d, i]
             state.positions[d, i] += drift * params.dt + noise_scale * randn(rng, T)
@@ -108,8 +108,10 @@ templates/predicted_observable.md; combine with uncertainty and units via
 scripts/observable_extractor.py's ObservableBuilder before the T3_prototype.md write-up.
 """
 function extract_observable(trajectory::Vector{State}, params::Params)
-    t = [s.t for s in trajectory]
-    msd = [sum(abs2, s.positions) / size(s.positions, 2) for s in trajectory]
+    # Placeholder: mean-square displacement since the first stored step vs lag time.
+    first_step = trajectory[1]
+    t = [s.t - first_step.t for s in trajectory]
+    msd = [sum(abs2, s.positions .- first_step.positions) / size(s.positions, 2) for s in trajectory]
     return (name="mean_square_displacement", t=t, values=msd,
             units=(t="time", values="length^2"))
 end
@@ -131,7 +133,7 @@ function _self_test()
     println("observable '", obs.name, "' final value: ", round(obs.values[end], digits=4))
     @assert length(obs.t) == length(trajectory)
     @assert all(isfinite, obs.values)
-    @assert all(v -> v >= 0, obs.values)  # mean-square displacement is non-negative by construction
+    @assert obs.values[1] == 0 && all(>(0), obs.values[2:end])  # displacement from the first step
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

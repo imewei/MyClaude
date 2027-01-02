@@ -752,6 +752,13 @@ def test_subagent_stop_writes_no_debug_log():
     assert "expanduser" not in source
 
 
+def test_python_prototype_skeleton_self_test_runs():
+    pytest.importorskip("jax")
+    skeleton = SUITE / "skills" / "numerical-prototype" / "templates" / "prototype_skeleton.py"
+    result = subprocess.run([sys.executable, str(skeleton)], capture_output=True, text=True, timeout=120, check=False)
+    assert result.returncode == 0, result.stderr
+
+
 def test_julia_prototype_skeleton_self_test_runs():
     """skill_validator.py never executes template files (it only scores skill
     *triggering* against the corpus), so nothing else in the repo would catch

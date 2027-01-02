@@ -124,8 +124,11 @@ def bayesian_ude(y_obs, t_obs, map_model):
         y0=jnp.array([1.0, 1.0]),
         saveat=dfx.SaveAt(ts=t_obs),
         adjoint=dfx.RecursiveCheckpointAdjoint(),
+        throw=False,   # the default raises, and one failed chain would end the whole vectorized run
     )
-    numpyro.sample("obs", dist.Normal(sol.ys, sigma), obs=y_obs)
+    ok = sol.result == dfx.RESULTS.successful
+    numpyro.factor("solver_ok", jnp.where(ok, 0.0, -jnp.inf))   # reject the proposal; it is counted as a divergence
+    numpyro.sample("obs", dist.Normal(jnp.where(ok, sol.ys, 0.0), sigma), obs=y_obs)
 
 mcmc = numpyro.infer.MCMC(
     numpyro.infer.NUTS(bayesian_ude, target_accept_prob=0.85,
@@ -134,6 +137,7 @@ mcmc = numpyro.infer.MCMC(
     num_warmup=500, num_samples=1500, num_chains=4, chain_method="vectorized",
 )
 mcmc.run(jax.random.PRNGKey(0), y_obs, t_obs, map_model=model)
+print("divergent or failed transitions:", int(mcmc.get_extra_fields()["diverging"].sum()))   # report; many of them bias the posterior
 ```
 
 **`chain_method="vectorized"`** is the key NumPyro / JAX lever: all four chains run under a single `jit`-compiled `vmap`, so the ODE solve happens once per leapfrog step across all chains. This is the JAX equivalent of `MCMCThreads()` in Turing and is typically 2–4× faster per-sample on a GPU.

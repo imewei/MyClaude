@@ -38,7 +38,7 @@ A research-spark project is ready to turn into a concept note only when
 "Premortem the current plan in ./research-spark/my-project/"
 
 # Research methodology (research-practice hub routes)
-"Help me design a power analysis for this RCT"
+"Help me design this RCT: arms, controls and pre-registration"
 "Reproduce the results of https://arxiv.org/abs/2310.12345"
 "Write a systematic review of diffusion-model generalization papers"
 ```
@@ -50,7 +50,8 @@ A research-spark project is ready to turn into a concept note only when
 | `research-expert` | opus | Research methodology, literature synthesis, scientific communication — one-off tasks |
 | `research-spark-orchestrator` | opus | Autonomous driver for the research-spark pipeline (9-stage pipeline to a research concept note + optional theory and prototype tracks); owns state, enforces artifact contract, asks the parent for fresh artifact-only reviewers |
 
-Use `research-expert` for discrete methodology tasks (power analysis, systematic review, IMRaD structuring). Use
+Use `research-expert` for discrete methodology tasks (study design, systematic review, IMRaD structuring); a
+sample size or a test on its own goes to `statistical-analysis` (science-suite). Use
 `research-spark-orchestrator` when you have a rough research idea you want to walk through the nine stages (decompose →
 candidate ideas →
 literature → ranking → argument → architecture → evidence → adversarial review) with artifact-gated handoffs; the
@@ -72,7 +73,9 @@ Chinese. A script fetches references from their DOI records and refuses invented
 sources without a usable record are entered by hand and listed for the user to confirm.
 `--science off|advice|checks|pilot` sets how far the science-suite agents review the physics; `checks`, which allows small
 calculations, is the default for physics topics. For funders that do not accept AI-written text (NSFC and NIH, read on
-2026-12-31) it prepares the outline, references and review instead of the text. It uses the writing skills
+2026-12-31) it prepares the outline, references and review instead of the text. The choice is a line in `brief.md`, `Drafting: full` or
+`Drafting: assist`; `check` and `render` stop without it. An existing research-spark workspace is checked for unfinished or
+outdated stages before its results are reused. It uses the writing skills
 `science-research-writing`, `sci-ssci-polishing`, `academic-humanizer`, `humanizer` and `avoid-ai-writing` if they are
 installed; none is required.
 
@@ -85,7 +88,8 @@ research-practice) stays skill-driven — no command needed.
 ## Skills
 
 `research-hub` is the registered entry router: it sends a request to `scientific-review`, `research-spark`,
-`research-proposal`, `lit-review`, the `research-practice` methodology hub, or the paper-reproduction commands.
+`research-proposal`, `lit-review`, the `research-practice` methodology hub, or the paper-reproduction commands. A
+sample size or a test on its own goes to `statistical-analysis` (science-suite).
 
 ### Stand-alone workflows
 
@@ -224,11 +228,11 @@ After installation, restart Claude Code for changes to take effect.
   covers the broader research lifecycle (design, reproduce, assess, write, synthesize).
   All four require the same mental discipline — adversarial critique, explicit
   falsifiability, artifact-gated handoffs.
-- **Two agents, two commands, one workflow skill.** The `research-expert` agent handles multi-step
+- **Two agents, two commands, two workflow skills.** The `research-expert` agent handles multi-step
   research delegations; `research-spark-orchestrator` drives the pipeline (9-stage pipeline + optional theory and
   prototype tracks).
   Paper reproduction (`/paper-implement`, `/replicate`) is
-  command-driven for explicit invocation and `/lit-review` is a workflow skill — everything else is skill-driven. The
+  command-driven for explicit invocation; `/lit-review` and `/research-proposal` are workflow skills — everything else is skill-driven. The
   old
   `/paper-review` command was removed because `scientific-review` auto-triggers on
   "review this paper" phrasings and produces a strictly better deliverable (.docx

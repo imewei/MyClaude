@@ -3,7 +3,7 @@ Scientific Computing Suite
 
 High-performance computing, physics/chemistry simulations, ML/DL, Julia, JAX, and data science workflows. Uses the :term:`Hub Skill` architecture with 19 hubs routing to 144 sub-skills.
 
-**Version:** 4.3.1 | **13 Agents** | **2 Registered Commands** | **22 Registered Skills → 144 Sub-skills** | **3 Hook Events**
+**Version:** 4.3.2 | **13 Agents** | **2 Registered Commands** | **22 Registered Skills → 144 Sub-skills** | **3 Hook Events**
 
 .. note::
 
@@ -15,67 +15,67 @@ Agents
 .. agent:: neural-network-master
    :description: Deep learning authority specializing in architecture design, theory, and implementation (Transformers, CNNs, diagnostics).
    :model: opus
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: nonlinear-dynamics-expert
    :description: Expert in bifurcation analysis, chaos, coupled networks, pattern formation, and equation discovery (SINDy/UDE).
    :model: opus
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: simulation-expert
    :description: Expert in molecular dynamics, statistical mechanics, and numerical methods (HPC/GPU).
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: statistical-physicist
    :description: Expert in correlation functions, non-equilibrium dynamics, and ensemble theory.
    :model: opus
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: jax-pro
    :description: JAX expert — jit/vmap/pmap, sharding, VJP/JVP, XLA/HLO, Optax, Diffrax, Pallas, NumPyro. Delegates MD, bifurcation, general Bayes, and productionization to peers.
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: julia-pro
    :description: Julia/SciML expert — dispatch, type stability, DiffEq.jl, ModelingToolkit, SciMLSensitivity, UDE, SINDy, Turing, Optimization.jl. Delegates ML/HPC to julia-ml-hpc and package engineering to julia-implementer.
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: julia-implementer
    :description: Julia package lifecycle lead: scaffolding, idiomatic code, tests, Documenter docs, exports, precompilation, profiling, debugging, audits, and releases.
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: julia-ml-hpc
    :description: Julia ML/HPC expert for Lux.jl, MLJ.jl, CUDA.jl, MPI.jl, and GNNLux. Delegates SciML/ODE to julia-pro.
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: pinn-engineer
    :description: Physics-informed AI for PINNs, NeuralPDE.jl, DeepXDE, BPINN/BNNODE, physics-constrained losses, and inverse PDEs.
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: python-pro
    :description: Python systems engineer for production Python, type-driven design, PyO3/Rust extensions, async, uv/ruff toolchain, and Zarr/HDF5 conversion jobs.
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: sci-workflow-engineer
    :description: Scientific LLM workflow engineer for JAX/Julia codegen prompts, experiment templates, scientific RAG, and AI-assisted pipelines.
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: ml-expert
    :description: Classical ML/MLOps with scikit-learn, XGBoost/LightGBM, Optuna, SHAP, and MLflow/W&B. Delegates DL to neural-network-master.
    :model: sonnet
-   :version: 4.3.1
+   :version: 4.3.2
 
 .. agent:: continuum-mechanics-engineer
    :description: Expert in FEM/FEA, constitutive modeling, DMA/rheology, transient networks (CAN/vitrimers), and nanocomposites.
    :model: opus
-   :version: 4.3.1
+   :version: 4.3.2
 
 Registered Commands
 -------------------
@@ -112,7 +112,7 @@ Hub: science-hub (1 sub-skill)
 
 Top-level router for all scientific computing topics.
 
-Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, ``julia-ml-and-dl``, ``sciml-and-diffeq``, ``statistical-physics``, ``deep-learning``, ``ml-and-data-science``, ``llm-and-ai``, ``ml-deployment``, ``advanced-simulations``, ``simulation-and-hpc``, ``continuum-mechanics-and-rheology``, ``research-and-domains``, ``bayesian-inference``, ``time-series-analysis``; to the ``md-sim`` skill
+Routes to hubs: ``nonlinear-dynamics``, ``jax-computing``, ``julia-language``, ``julia-ml-and-dl``, ``sciml-and-diffeq``, ``statistical-physics``, ``deep-learning``, ``ml-and-data-science``, ``llm-and-ai``, ``ml-deployment``, ``advanced-simulations``, ``simulation-and-hpc``, ``continuum-mechanics-and-rheology``, ``research-and-domains``, ``bayesian-inference``, ``time-series-analysis``; to the ``md-sim`` and ``statistical-analysis`` skills
 
 - ``correlation-analysis`` — Second-tier hub for correlation functions: math foundations, physical systems, computational methods, experimental data
 
@@ -133,6 +133,8 @@ Hub: jax-computing (6 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for JAX scientific computing.
+
+Routes to hubs: ``bayesian-inference``
 
 - ``jax-mastery`` — JIT, vmap, grad, pmap, functional transformations
 - ``jax-core-programming`` — Pytrees, custom primitives, XLA operations, device memory
@@ -242,6 +244,8 @@ Hub: nonlinear-dynamics (10 sub-skills)
 
 Meta-orchestrator for nonlinear dynamics analysis.
 
+Routes to hubs: ``continuum-mechanics-and-rheology``, ``bayesian-inference``, ``time-series-analysis``
+
 - ``bifurcation-analysis`` — Numerical continuation, codim-1/2 bifurcations, normal forms; BifurcationKit.jl engine, AUTO-07p as the alternative
 - ``chaos-attractors`` — Lyapunov exponents, attractor reconstruction, fractal dimension, recurrence
 - ``network-coupled-dynamics`` — Kuramoto synchronization, master stability, chimera states, epidemic models
@@ -278,6 +282,8 @@ Hub: advanced-simulations (8 sub-skills)
 
 MD setup, ML force fields, multiscale modeling, trajectory analysis, rare-event sampling, and non-equilibrium transport.
 
+Routes to hubs: ``continuum-mechanics-and-rheology``
+
 - ``md-simulation-setup`` — GROMACS/LAMMPS force fields, equilibration protocols
 - ``ml-force-fields`` — NequIP, MACE, DeePMD, active learning workflows
 - ``multiscale-modeling`` — Coarse-graining, DPD
@@ -292,7 +298,7 @@ Hub: simulation-and-hpc (8 sub-skills)
 
 Meta-orchestrator for simulation, HPC, and computational methods.
 
-Routes to hubs: ``parallel-computing``, ``time-series-analysis``
+Routes to hubs: ``advanced-simulations``, ``statistical-physics``, ``parallel-computing``, ``time-series-analysis``
 
 - ``md-simulation-setup`` — GROMACS/LAMMPS force fields, equilibration protocols
 - ``trajectory-analysis`` — MDAnalysis, RMSD, RDF, free energy, clustering
@@ -319,6 +325,8 @@ Hub: continuum-mechanics-and-rheology (9 sub-skills)
 
 Meta-orchestrator for continuum mechanics, FEM/FEA, constitutive modeling, rheology/DMA, transient networks, and nanocomposites.
 
+Routes to hubs: ``statistical-physics``, ``science-hub``
+
 - ``fem-fea`` — Weak-form formulation, mesh strategy, element selection, convergence; FEniCS, scikit-fem, Gridap.jl, Ferrite.jl
 - ``graph-theory`` — Spectral graph theory, graph algorithms, network topology metrics
 - ``constitutive-equations`` — Linear elasticity, hyperelasticity (Neo-Hookean, Mooney-Rivlin, Ogden), viscoelasticity (Maxwell, Kelvin-Voigt, Prony series)
@@ -333,6 +341,8 @@ Hub: bayesian-inference (14 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for Bayesian inference and probabilistic programming.
+
+Routes to hubs: ``nonlinear-dynamics``, ``continuum-mechanics-and-rheology``
 
 - ``numpyro-core-mastery`` — NumPyro: NUTS/HMC, SVI, hierarchical models, GPU inference
 - ``turing-model-design`` — Turing.jl: probabilistic models, Julia-native Bayesian workflows
@@ -378,9 +388,9 @@ Hub: ml-and-data-science (7 sub-skills)
 
 Meta-orchestrator for machine learning and data science.
 
-Routes to hubs: ``machine-learning``; to the ``statistical-analysis`` skill
+Routes to hubs: ``machine-learning``, ``ml-deployment``; to the ``statistical-analysis`` skill
 
-- ``data-analysis`` — Pandas, descriptive statistics, correlation, hypothesis testing
+- ``data-analysis`` — Experimental correlation data (DLS, SAXS/SANS, rheology, microscopy): Green-Kubo relations, Bayesian fits, model validation
 - ``data-wrangling-communication`` — Data cleaning, transformation, stakeholder communication
 - ``scientific-visualization`` — Matplotlib, seaborn, plotly, domain-specific plots
 - ``experiment-tracking`` — MLflow, Weights & Biases, DVC
@@ -400,6 +410,8 @@ Hub: ml-deployment (6 sub-skills)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Meta-orchestrator for ML model deployment and operations.
+
+Routes to hubs: ``deep-learning``
 
 - ``model-deployment-serving`` — FastAPI, TorchServe, Triton, BentoML, REST/gRPC
 - ``model-optimization-deployment`` — Quantization, pruning, ONNX, TensorRT, mobile
@@ -435,7 +447,7 @@ Hub: research-and-domains (15 sub-skills)
 
 Specialized scientific domains, scientific Python systems, and AI-research methods not covered by the other hubs.
 
-Routes to sub-hub: ``python-development``
+Routes to sub-hub: ``python-development``. Soft-matter and materials questions go to ``statistical-physics``, ``continuum-mechanics-and-rheology``, ``advanced-simulations`` or ``science-hub``, study design to ``research-hub`` (research-suite)
 
 - ``self-improving-ai`` — Research overview for autonomous self-improvement
 - ``dspy-basics`` — Depth-skill companion for DSPy programmatic prompt optimization
