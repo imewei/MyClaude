@@ -60,6 +60,15 @@ end
     @test Float64(Float32(x)) != x                      # a Float32 write loses digits
 end
 
+@testset "JL-03 promotion widens narrow input and keeps duals and BigFloat" begin
+    widened(x) = promote_type(Float64, eltype(x))
+    @test widened(Float32[1]) == widened([1]) == Float64
+    @test widened(ComplexF32[1]) == ComplexF64
+    @test widened(big.([1.0])) == BigFloat
+    entry(x) = sum(abs2, convert(AbstractVector{widened(x)}, x))
+    @test ForwardDiff.gradient(entry, [1.0, 2.0]) == [2.0, 4.0]
+end
+
 @testset "JL-09 callback termination counts as success" begin
     cb = ContinuousCallback((u, t, integ) -> u[1] - FX["event_threshold"], terminate!)
     sol = solve(PROB, Tsit5(); callback = cb, TIGHT...)

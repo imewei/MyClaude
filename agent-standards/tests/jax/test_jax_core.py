@@ -290,3 +290,38 @@ def test_JX14_compilation_is_separable_and_pytrees_block():
 
 def test_JX07_lax_map_batch_size():
     assert bool(jnp.all(lax.map(lambda v: v * 2, jnp.arange(8.0), batch_size=4) == jnp.arange(8.0) * 2))
+
+
+def test_JX09_scoped_result_loses_64_bit_outside_and_in_a_new_thread():
+    out = _fresh("""
+        import threading
+        import jax, jax.numpy as jnp, numpy as np
+        seen = []
+        with jax.enable_x64(True):
+            x = jnp.arange(3.0)
+            thread = threading.Thread(target=lambda: seen.append(jnp.arange(3.0).dtype))
+            thread.start()
+            thread.join()
+        print(x.dtype, seen[0], (x + 1).dtype, (np.asarray(x) + 1).dtype)
+    """)
+    assert out == "float64 float32 float32 float64", out
+
+
+def test_JX06_padding_with_the_axis_length_is_dropped_but_minus_one_is_not():
+    ones, zeros = jnp.ones(3), jnp.zeros(4)
+    padded, negative = jnp.array([0, 4, 4]), jnp.array([0, -1, -1])
+    assert zeros.at[padded].add(ones, mode="drop").tolist() == [1, 0, 0, 0]
+    assert zeros.at[negative].add(ones, mode="drop").tolist() == [1, 0, 0, 2]
+    data = jnp.arange(1.0, 5.0)
+    assert data.at[padded].get(mode="fill", fill_value=0.0).tolist() == [1, 0, 0]
+    assert zeros.at[padded].add(data[padded], mode="drop").tolist() == [1, 0, 0, 0], "a clamped read feeding a dropped write"
+
+
+def test_SC13_library_bookkeeping_and_boolean_mean_are_32_bit_under_x64():
+    out = _fresh("""
+        import jax, jax.numpy as jnp
+        from jax.experimental import sparse
+        mask = jnp.array([True, False])
+        print(sparse.BCOO.fromdense(jnp.eye(2)).indices.dtype, mask.mean().dtype, mask.mean(dtype=jnp.float64).dtype)
+    """, JAX_ENABLE_X64="1")
+    assert out == "int32 float32 float64", out
