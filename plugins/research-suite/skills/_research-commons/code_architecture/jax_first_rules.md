@@ -14,7 +14,7 @@ Julia counterpart: see `julia_first_rules.md` if Julia was chosen for the numeri
 
 4. **PRNGkey discipline.** Every stochastic function takes a `key` as explicit input and splits it before use. Never reuse a key. Never rely on an implicit global RNG.
 
-5. **Explicit dtype policy.** Use `float64`, `complex128` and `int64`, and enable `jax_enable_x64` at startup. A narrower type or mixed precision needs the user's explicit authorization for a named component, a float64 reference comparison and a disclosed error.
+5. **Explicit dtype policy.** Use `float64`, `complex128` and `int64`, and enable `jax_enable_x64` at startup, in the program that runs the code. The package itself never changes that setting: its entry points check it and raise if it is off. A narrower type or mixed precision needs the user's explicit authorization for a named component, a float64 reference comparison and a disclosed error.
 
 6. **Static vs. dynamic shapes.** Shapes that affect control flow must be `static_argnums` on the jitted function. Shapes that vary at runtime must be padded to a fixed maximum and masked.
 
