@@ -42,7 +42,7 @@ def web(monkeypatch):
 
 @pytest.fixture
 def ws(tmp_path, web):
-    (tmp_path / "brief.md").write_text("Science review: off (no physics)\n")
+    (tmp_path / "brief.md").write_text("Drafting: full\nScience review: off (no physics)\n")
     (tmp_path / "draft.md").write_text("# T\n\nDesign follows rules [@koga2012].\n")
     assert add(tmp_path) == 0
     return tmp_path
@@ -138,9 +138,9 @@ def test_a_paper_nobody_read_cannot_back_a_number(ws):
 def test_science_review_must_have_happened_and_blockers_must_be_settled(ws):
     science = ws / "science"
     for line in ("", "Science review: off\n", "Science review: lots\n"):
-        (ws / "brief.md").write_text(line)
+        (ws / "brief.md").write_text("Drafting: full\n" + line)
         assert "brief.md" in fails(ws), line
-    (ws / "brief.md").write_text("Science review: checks\n")
+    (ws / "brief.md").write_text("Drafting: full\nScience review: checks\n")
     assert "holds no reply" in fails(ws)
     science.mkdir()
     (science / "r1-statistical-physicist.md").write_text("x")
@@ -380,7 +380,7 @@ def test_a_second_book_cannot_take_the_key_of_the_first(ws):
 
 
 def test_an_open_blocker_cannot_hide_behind_formatting_or_wording(ws):
-    (ws / "brief.md").write_text("Science review: checks\n")
+    (ws / "brief.md").write_text("Drafting: full\nScience review: checks\n")
     (ws / "science").mkdir()
     (ws / "science/r1-x.md").write_text("x")
     issues = ws / "science/issues.md"
@@ -429,6 +429,21 @@ def test_assist_mode_is_recognised_however_it_is_written(ws, line):
     assert pr.is_assist(ws)
     (ws / "brief.md").write_text("Drafting: maybe\nScience review: off (no physics)\n")
     assert pr.main(["check", str(ws)]) == 2
+
+
+@pytest.mark.parametrize("lines", ["", "Drafting: full\nDrafting: assist\n", "Drafting: assist\nDrafting: full\n"])
+def test_an_undecided_drafting_mode_stops_the_check(ws, capsys, lines):
+    (ws / "brief.md").write_text(f"{lines}Science review: off (no physics)\n")
+    assert pr.main(["check", str(ws)]) == 2
+    assert "Drafting" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("lines", ["Science review: checks\nScience review: off (no physics)\n", "Science review: off (no physics)\nScience review: checks\n"])
+def test_contradicting_science_levels_stop_check_and_render(ws, lines):
+    (ws / "brief.md").write_text("Drafting: full\n" + lines)
+    assert pr.main(["check", str(ws)]) == 2
+    assert pr.main(["render", str(ws), "-o", str(ws / "out.md")]) == 2
+    assert not (ws / "out.md").exists()
 
 
 def test_numbers_without_a_source_are_pointed_out(ws):
