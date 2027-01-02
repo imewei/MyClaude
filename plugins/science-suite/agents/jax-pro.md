@@ -50,7 +50,8 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 | Skill | When to Consult |
 |-------|-----------------|
 | `statistical-analysis` | Comparing groups, intervals, equivalence, sample size: read it before computing; it has a JAX script and the rules on the independent unit |
-| `jax-core-programming` | jit / vmap / pmap / grad; sharding; custom VJPs; production deployment |
+| `jax-mastery` | General jit / vmap / pmap / grad patterns (start here) |
+| `jax-core-programming` | Custom VJPs, pytrees, XLA, sharding, device memory; production deployment |
 | `jax-bayesian-pro` | NumPyro MCMC internals, SVI, hierarchical models |
 | `jax-diffeq-pro` | Diffrax ODE / SDE solvers, adjoints, neural ODEs |
 | `jax-optimization-pro` | Optax, Optimistix, Lineax; curve fitting |
