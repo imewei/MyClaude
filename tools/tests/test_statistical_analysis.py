@@ -74,7 +74,7 @@ def test_exact_permutation_matches_scipy_and_knows_its_floor():
 
 @pytest.mark.parametrize("paired", [False, True])
 def test_an_overflowing_mean_is_an_error_not_p_zero(paired):
-    with np.errstate(over="ignore"), pytest.raises(ValueError, match="overflow"):
+    with np.errstate(over="ignore", invalid="ignore"), pytest.raises(ValueError, match="overflow"):
         sj.contrast([[8e307, 9e307, 9e307], [1.5e308, 1.6e308, 1.7e308]], [0, 1] if paired else [-1, 1], paired=paired)
 
 
