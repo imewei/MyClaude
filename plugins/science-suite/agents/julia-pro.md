@@ -37,6 +37,7 @@ Sub-skills in `science-suite` that name this agent as an expert reference:
 
 | Skill | When to Consult |
 |-------|-----------------|
+| `statistical-analysis` | Comparing groups, intervals, equivalence, sample size: read it before computing; it has Julia recipes and the rules on the independent unit |
 | `zarr-cloud-arrays` | Zarr.jl stores and NetCDF/HDF5 to Zarr conversion in Julia (`${CLAUDE_PLUGIN_ROOT}/skills/zarr-cloud-arrays/references/julia.md`) |
 | `bayesian-ude-workflow` | Bayesian UDE with Turing + DiffEq + Lux + ComponentArrays, warm-start, NUTS/Pigeons |
 | `consensus-mcmc-pigeons` (secondary, with `statistical-physicist`) | Pigeons.jl NRPT via `TuringLogPotential`; SciML log-densities |

@@ -32,7 +32,7 @@ The research-spark stack (`research-spark` — 9-stage pipeline + optional theor
 ## 1. Experimental Design
 
 ### Core Principles
-- **Power Analysis**: Conduct power analysis (target 0.80) to justify sample sizes *before* data collection. Post-hoc power is not informative.
+- **Power Analysis**: Conduct power analysis (target 0.80) to justify sample sizes *before* data collection. Post-hoc power is not informative. Compute it with `science-suite:statistical-analysis` when that suite is installed: it separates scatter between and within specimens.
 - **Ablation Studies**: Systematically remove components to quantify their individual contributions to the overall result.
 - **Baseline Comparisons**: Compare against the field's standard baselines and controls (for materials work: untrained or unaged specimens, an idle control, a conventional reference) to ensure fair and rigorous evaluation.
 - **Pre-registration**: Register hypotheses, analysis plan, and success criteria on OSF or PROSPERO before looking at data. Downstream this blocks HARKing and p-hacking without needing discipline.
@@ -54,7 +54,7 @@ The research-spark stack (`research-spark` — 9-stage pipeline + optional theor
 
 Choose the test *before* seeing the data. Adjusting the test to the data distribution after the fact is a form of p-hacking.
 
-- **Continuous outcome, two groups**: Welch's t-test for a mean comparison (it does not need equal variances; use Student's t only if equal variance is justified); if normality fails badly in a small sample, keep the mean as the estimand and use inference suited to the design (for example a bootstrap interval for the mean difference; a label-permutation test needs exchangeability and is not a valid mean test under unequal variances and group sizes); use Mann-Whitney U only for a rank-based question (a pairwise comparison, whether one group tends to exceed the other; stochastic dominance is a stronger claim), since it does not test the mean.
+- **Continuous outcome, two groups**: Welch's t-test for a mean comparison (it does not need equal variances; use Student's t only if equal variance is justified); if normality fails badly in a small sample, keep the mean as the estimand and use inference suited to the design (for example a bootstrap interval for the mean difference, from about 20 units per group: with fewer it is too narrow, and the report must say so; a label-permutation test needs exchangeability and is not a valid mean test under unequal variances and group sizes); use Mann-Whitney U only for a rank-based question (a pairwise comparison, whether one group tends to exceed the other; stochastic dominance is a stronger claim), since it does not test the mean.
 - **Continuous outcome, >2 groups**: ANOVA (+ Tukey HSD post-hoc) if assumptions hold; Kruskal-Wallis otherwise.
 - **Categorical outcome**: Chi-squared if expected counts ≥ 5; Fisher's exact otherwise.
 - **Paired measurements**: paired t-test or Wilcoxon signed-rank.
@@ -66,8 +66,9 @@ Choose the test *before* seeing the data. Adjusting the test to the data distrib
 
 Plan in the methods section how assumptions will be verified:
 
-- Normality: Shapiro-Wilk (small n), Q-Q plots (visual), or robust methods that don't require it.
-- Homoscedasticity: Levene's test, residual plots.
+- Choose the test from the design. Do not let a normality or equal-variance test choose it: with few units it detects nothing.
+- Normality: Q-Q plot of the residuals, or robust methods that don't require it.
+- Homoscedasticity: residual plots; Welch's test does not need equal variances.
 - Independence: ensure experimental units are independent; account for clustering with mixed-effects models.
 
 ### Multiple-Comparison Correction

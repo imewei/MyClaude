@@ -136,3 +136,11 @@ def test_every_router_says_to_read_the_selected_sub_skill_first():
     paths = list(routers())
     assert len(paths) >= 29
     assert [p.parent.name for p in paths if READ_FIRST not in p.read_text()] == []
+
+
+def test_agents_that_compute_statistics_know_the_statistics_skill():
+    """A subagent starts with its own prompt only, so the skill has to be named there."""
+    agents = ["science-suite/agents/" + a for a in ("jax-pro", "julia-pro", "ml-expert", "statistical-physicist")]
+    agents.append("research-suite/agents/research-expert")
+    missing = [a for a in agents if "`statistical-analysis`" not in (ROOT / "plugins" / f"{a}.md").read_text()]
+    assert missing == []

@@ -101,8 +101,11 @@ What is the primary task?
 +-- Neural architecture, CNNs/Transformers/GNNs, training / backpropagation / diverging loss / exploding or vanishing gradients / ablations / hyperparameter search / multi-GPU training (software networks only)?
 |   --> science-suite:deep-learning
 |
-+-- scikit-learn, XGBoost, feature engineering, MLflow, data analysis / EDA, statistical tests (group comparisons), plots and figures, curve fitting, Zarr / pandas / least squares (fitting step only; a relaxation fit starts at its domain hub) / matplotlib?
++-- scikit-learn, XGBoost, feature engineering, MLflow, data analysis / EDA, plots and figures, curve fitting, Zarr / pandas / least squares (fitting step only; a relaxation fit starts at its domain hub) / matplotlib?
 |   --> science-suite:ml-and-data-science
+|
++-- Group comparison, statistical test, confidence interval, sample size or power?
+|   --> science-suite:statistical-analysis
 |
 +-- LLM integration, RAG, AI-assisted science, codegen / LangChain / LangGraph / embeddings / NLP / tokenization / LLM-as-judge evaluation?
 |   --> science-suite:llm-and-ai

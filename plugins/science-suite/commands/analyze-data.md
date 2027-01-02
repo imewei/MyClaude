@@ -17,7 +17,7 @@ Routes to `ml-expert` via `science-suite:ml-and-data-science` → `statistical-a
 |---|---|---|
 | XPCS (g₂, two-time maps, aging) or other time-resolved scattering | `${CLAUDE_PLUGIN_ROOT}/skills/correlation-experimental-data/SKILL.md` | `statistical-physicist` |
 | Other physical correlation functions or scattering data (DLS, SAXS/SANS, rheology, microscopy) | `${CLAUDE_PLUGIN_ROOT}/skills/data-analysis/SKILL.md` | `statistical-physicist` |
-| Anything else (hypothesis tests, Pearson/Spearman correlation, regression, group comparisons) | `${CLAUDE_PLUGIN_ROOT}/skills/statistical-analysis/SKILL.md` | `ml-expert`; prefer `research-suite:research-expert` when that suite is installed |
+| Anything else (hypothesis tests, Pearson/Spearman correlation, regression, group comparisons) | `${CLAUDE_PLUGIN_ROOT}/skills/statistical-analysis/SKILL.md` | `ml-expert`; prefer `research-suite:research-expert` when that suite is installed. Give the agent the full path of this skill file, the independent unit and the planned comparison |
 
 **Arguments:** $ARGUMENTS
 

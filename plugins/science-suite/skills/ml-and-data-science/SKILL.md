@@ -1,6 +1,6 @@
 ---
 name: ml-and-data-science
-description: "Use when analysing data: comparing groups and picking a statistical test, uncertainty and confidence intervals, cleaning and reshaping datasets, curve fitting, scientific plots, experiment tracking, or storing and converting large arrays (HDF5 or NetCDF to Zarr, chunking and sharding). For training a tabular classifier or regressor use machine-learning; for serving use ml-deployment."
+description: "Use when analysing data: cleaning and reshaping datasets, curve fitting, scientific plots, experiment tracking, or storing and converting large arrays (HDF5 or NetCDF to Zarr, chunking and sharding). For group comparisons, tests, intervals or sample size use statistical-analysis. For training a tabular classifier or regressor use machine-learning; for serving use ml-deployment."
 ---
 
 > **Loading a routing target.** `dev-suite:*`, `research-suite:*`, and `science-suite:*` sub-skill targets below (those not registered in `plugin.json`)

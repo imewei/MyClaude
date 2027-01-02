@@ -31,6 +31,7 @@ SHAP, and FastAPI serving examples are in `machine-learning`); load with Read on
 `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`.
 
 - **Route in via**: `deep-learning`, `machine-learning`, `ml-and-data-science`, `ml-deployment`, `time-series-analysis`
+- **Statistics**: `statistical-analysis` for group comparisons, intervals and sample size; read it before computing
 - **Depth lives in**: `data-wrangling-communication`, `devops-ml-infrastructure`,
   `experiment-tracking`, `extreme-value-statistics`, `federated-learning`, `ml-engineering-production`,
   `ml-force-fields`, `ml-pipeline-workflow`, `model-deployment-serving`, `nlp-fundamentals`, `point-processes`,

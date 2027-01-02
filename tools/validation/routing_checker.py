@@ -29,6 +29,9 @@ LOOKALIKES = [
     ("julia-pro", "julia-implementer"),
     ("julia-ml-hpc", "julia-implementer"),
     ("code-review", "review-pr"),
+    ("statistical-analysis", "ml-and-data-science"),
+    ("statistical-analysis", "research-hub"),
+    ("research-proposal", "research-spark"),
 ]
 
 
