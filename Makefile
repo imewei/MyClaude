@@ -3,7 +3,7 @@
 
 .PHONY: help eval-triggers clean clean-all clean-python clean-docs clean-cache clean-build clean-reports \
         build docs docs-live test lint validate install dev-install plugin-enable-all \
-        audit audit-deps audit-sast audit-secrets audit-deadcode verify verify-fast
+        audit audit-deps audit-sast audit-secrets audit-deadcode verify verify-fast graph-refine
 
 # Default target
 .DEFAULT_GOAL := help
@@ -351,6 +351,11 @@ plugin-list: ## List all plugins with their versions
 			printf "%-35s %s\n" "$$plugin" "v$$version"; \
 		fi \
 	done | sort
+
+graph-refine: ## Refine graphify-out/ after a graphify update (even links, unique group names); run before committing the graph
+	@PY=$$(cat graphify-out/.graphify_python 2>/dev/null || uv tool run --from graphifyy python -c "import sys; print(sys.executable)"); \
+	"$$PY" tools/maintenance/refine_graph.py
+	@graphify export html
 
 plugin-enable-all: ## Enable all plugins in Claude Code (requires restart)
 	@echo "Enabling all plugins in Claude Code..."
