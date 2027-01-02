@@ -21,6 +21,13 @@ UNIT = re.compile(r"plugins/([^/]+)/(?:skills/([^/]+)/SKILL|agents/([^/]+)|comma
 PATHLIKE = re.compile(r"[\w$.{}/-]+\.(?:md|rst|txt|py|jl|sh|ya?ml|json|toml|tex)\b")
 
 
+def names_a_unit(text: str, pos: int, units: dict) -> bool:
+    """Whether the paragraph around `pos` names a hyphenated unit; if not, a word such as `docs` there may be a folder."""
+    end = text.find("\n\n", pos)
+    paragraph = text[text.rfind("\n\n", 0, pos) + 1 : end if end >= 0 else None]
+    return any("-" in w and w in units for w in re.findall(r"[\w-]+", paragraph))
+
+
 def mentions(doc: str, text: str, units: dict, files: dict) -> dict[str, int]:
     """{target file: first line} for every unit or file that `text` names unambiguously; `files` is {name: paths}."""
     out: dict[str, int] = {}
@@ -42,13 +49,15 @@ def mentions(doc: str, text: str, units: dict, files: dict) -> dict[str, int]:
         if len({t[1] for t in local}) > 1:
             continue  # the same name in two other plugins: only a qualified name is clear
         # marked as code or bold, a slash command, or a path; a plain word only if it is an agent's name
-        marked = rf"`[/@]?{n}(?:`| [^`\n]*`)|@{n}(?![\w-])|\*\*{n}\*\*|(?:^|[\s(|])/{n}(?=[\s,.;)|]|$)|(?:skills|agents|commands)/{n}(?:/|\.md)|\.\./{n}/SKILL\.md"
+        marked = rf"`/?{n}(?:`| [^`\n]*`)|\*\*{n}\*\*|(?:^|[\s(|])/{n}(?=[\s,.;)|]|$)|(?:skills|agents|commands)/{n}(?:/|\.md)|\.\./{n}/SKILL\.md"
         for f, _, kind in local:
             # elsewhere a plain hyphenated name counts only as an item of a list or table
-            plain = "" if "-" not in name else rf"|(?<![\w:/`-]){n}(?![\w/`-])" if kind == "agent" else rf"|(?:[|,(>]\s+|\(|^\s*){n}(?=\s*(?:[,;|)(]|$))"
-            hit = re.search(marked + plain, text, re.MULTILINE)
-            if hit:
-                add(f, hit.start())
+            plain = rf"|@{n}(?![\w-])" if kind == "agent" else ""  # elsewhere `@benchmark` is a Julia macro
+            plain += "" if "-" not in name else rf"|(?<![\w:/`-]){n}(?![\w/`-])" if kind == "agent" else rf"|(?:[|,(>]\s+|\(|^\s*){n}(?=\s*(?:[,;|)(]|$))"
+            for hit in re.finditer(marked + plain, text, re.MULTILINE):
+                if "-" in name or hit[0][:2] not in (f"`{name[0]}", "**") or names_a_unit(text, hit.start(), units):
+                    add(f, hit.start())
+                    break
     for m in PATHLIKE.finditer(text):
         raw = m[0].replace("${CLAUDE_PLUGIN_ROOT}", f"plugins/{plugin}")
         skill = "/".join(doc.split("/")[:4])
