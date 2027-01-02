@@ -13,6 +13,7 @@ Routing fixes for the two skills added in 4.3.0.
 - ``research-proposal`` stops its check until ``brief.md`` says ``Drafting: full`` or ``Drafting: assist``. Two different values also stop it. Before, a missing line counted as ``full``, also for a funder that refuses AI-written text.
 - ``research-proposal`` runs the workspace check of a ``research-spark`` project before it reuses its results, and sends simulation aims to ``advanced-simulations``.
 - ``research-methodology`` and ``research-expert`` choose a test from the design, not from a normality test. The description of ``research-expert`` sends a sample size or a test on its own to ``statistical-analysis``.
+- ``prototype_skeleton.py`` and ``.jl`` compute the displacement from the first stored step; before, they averaged the squared position and called it mean-square displacement. The Python one checks x64 instead of changing the global setting on import.
 
 **science-suite**
 
@@ -21,11 +22,20 @@ Routing fixes for the two skills added in 4.3.0.
 - ``ml-and-data-science`` no longer claims group comparisons in its description; it names ``statistical-analysis``.
 - The permutation test of ``stats_jax.py`` no longer reports p = 0 when values near the largest float64 number overflow,
   and a comparison whose mean overflows is an error.
+- Code examples follow the agent standards: solver status is checked with ``SciMLBase.successful_retcode``, Julia functions accept any real number type, and a terminated solve is checked for its event.
+- The NumPyro example in ``bayesian-ude-jax`` rejects a failed solve; before, one failed chain ended the whole vectorized run.
+- ``jax-computing`` says how a reusable library handles x64, and ``jax-optimization-pro`` warns that invalid padding values make gradients NaN.
+- The prompt hook and ``science-hub`` send scikit-learn, XGBoost and cross-validation to ``machine-learning``, not to ``ml-and-data-science``.
+
+**Agent standards**
+
+- Eight rules that conflicted with working JAX and Julia code are reworded; see ``agent-standards/CHANGELOG.md``.
 
 **Tools**
 
 - ``routing_checker.py`` requires ``statistical-analysis`` and ``research-proposal`` and the skills closest to them to name each other.
 - The documentation lists every route between the science-suite hubs and the hand-offs between suites as the skills define them.
+- A new test fails when a Julia example in a skill breaks one of three checkable rules of ``agent-standards``.
 
 v4.3.1 (2027-01-01)
 -------------------
