@@ -1,6 +1,6 @@
 # MyClaude Plugin Tools
 
-Automated tools for plugin validation and ecosystem maintenance. The tools need only the Python standard library and PyYAML.
+Automated tools for plugin validation and ecosystem maintenance. The tools need only the Python standard library and PyYAML; `refine_graph.py` also needs graphify.
 
 ## Quick Reference
 
@@ -38,7 +38,8 @@ tools/
 │   └── plugin_review_script.py    # Full automated plugin review
 ├── maintenance/           # Ecosystem maintenance
 │   ├── analyze_ecosystem.py       # Skill/agent ecosystem metrics
-│   └── enable_all_plugins.py      # Enable all plugins in settings
+│   ├── enable_all_plugins.py      # Enable all plugins in settings
+│   └── refine_graph.py            # Even links and unique group names in graphify-out/
 ├── tests/                 # Pytest suite
 │   ├── test_build_automation.py
 │   ├── test_command_file_linter.py
@@ -188,9 +189,17 @@ Enables all MyClaude plugins in the Claude Code settings file.
 python3 tools/maintenance/enable_all_plugins.py
 ```
 
+### refine_graph.py
+
+Run it after every graphify update, before committing `graphify-out/`. It links each document to the agents, skills, commands and files it names, drops links guessed from a shared name, and gives every group a unique name. `test_refine_graph.py` fails if the committed graph has not been refined.
+
+```bash
+make graph-refine
+```
+
 ## Tests
 
-39 test files covering plugin integrity, hooks, validation logic, skill scripts, and documentation completeness.
+43 test files covering plugin integrity, hooks, validation logic, skill scripts, and documentation completeness.
 
 ```bash
 # Run all tests
