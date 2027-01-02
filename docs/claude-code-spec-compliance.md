@@ -6,7 +6,7 @@ orphan: true
 
 **Audited against:** Claude Code v2.1.126 (full settings schema)
 **Audit method:** Gemini changelog search (4 tool uses) + Codex file audit (1 tool use) + settings schema inspection
-**Plugin suite version:** 4.3.1
+**Plugin suite version:** 4.3.2
 **Date:** 2026-05-04 (version references re-verified 2026-07-31; skill counts, description lengths and the hook and skill-listing rows 2027-01-01)
 
 ---
@@ -18,7 +18,7 @@ orphan: true
 | 1 | Hook events — deprecated events absent from hooks.json | ✅ Compliant | PreSubagentUse, ExecutionError, PermissionPrompt, ContextOverflow, CostThreshold appear only in docs, the changelog and a test allow-list, never in hooks.json |
 | 2 | Hook events — all active events are valid | ✅ Compliant | All 7 events in use (PostToolUse, SessionEnd, SessionStart, Stop, TaskCompleted, UserPromptSubmit, SubagentStop) are confirmed valid in schema |
 | 3 | plugin.json required fields present | ✅ Compliant | name, version, description, author, homepage, repository, license, keywords present in all 3 manifests; category is set in `marketplace.json` |
-| 4 | Version consistency across all plugin.json | ✅ Compliant | All at 4.3.1 |
+| 4 | Version consistency across all plugin.json | ✅ Compliant | All at 4.3.2 |
 | 5 | Agent frontmatter — only valid fields used | ✅ Compliant | All fields confirmed valid by Codex audit; no unknown fields |
 | 6 | SKILL.md frontmatter — required fields present, only valid fields used | ✅ Compliant | All skills have name + description; optional fields in use: disable-model-invocation, argument-hint, allowed-tools, compatibility, metadata |
 | 7 | Command frontmatter — core fields valid | ✅ Compliant | Only standard fields in use: name, description, argument-hint, allowed-tools, disable-model-invocation |

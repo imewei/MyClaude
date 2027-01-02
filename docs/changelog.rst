@@ -1,6 +1,31 @@
 Changelog
 =========
 
+v4.3.2 (2027-01-01)
+-------------------
+
+Routing fixes for the two skills added in 4.3.0.
+
+**research-suite**
+
+- ``research-hub`` and ``research-practice`` send a sample size, power or test calculation to ``statistical-analysis`` when science-suite is installed. Study design stays with ``research-methodology``.
+- ``research-practice`` sends the user's own proposal to ``research-proposal``.
+- ``research-proposal`` stops its check until ``brief.md`` says ``Drafting: full`` or ``Drafting: assist``. Two different values also stop it. Before, a missing line counted as ``full``, also for a funder that refuses AI-written text.
+- ``research-proposal`` runs the workspace check of a ``research-spark`` project before it reuses its results, and sends simulation aims to ``advanced-simulations``.
+- ``research-methodology`` and ``research-expert`` choose a test from the design, not from a normality test. The description of ``research-expert`` sends a sample size or a test on its own to ``statistical-analysis``.
+
+**science-suite**
+
+- The agents ``jax-pro``, ``julia-pro``, ``ml-expert`` and ``statistical-physicist`` know the ``statistical-analysis`` skill, ``science-hub`` leads to it directly, and ``/run-experiment`` uses it for the number of trials and the analysis.
+- ``stats_jax.py`` has ``paired_power`` for the sample size of a paired design; ``power`` covers separate groups only.
+- ``ml-and-data-science`` no longer claims group comparisons in its description; it names ``statistical-analysis``.
+- The permutation test of ``stats_jax.py`` no longer reports p = 0 when values near the largest float64 number overflow,
+  and a comparison whose mean overflows is an error.
+
+**Tools**
+
+- ``routing_checker.py`` requires ``statistical-analysis`` and ``research-proposal`` and the skills closest to them to name each other.
+
 v4.3.1 (2027-01-01)
 -------------------
 
