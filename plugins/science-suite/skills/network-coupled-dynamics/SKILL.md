@@ -45,9 +45,10 @@ A = adjacency_matrix(g_er)            # sparse adjacency
 L = laplacian_matrix(g_er)            # L = D - A
 
 # Weighted Laplacian from edge weights
-function weighted_laplacian(g, weights::Vector{Float64})
+function weighted_laplacian(g, weights::AbstractVector{<:Real})
+    T = promote_type(Float64, eltype(weights))  # widens Float32, keeps AD duals and BigFloat
     n = nv(g)
-    W = spzeros(n, n)
+    W = spzeros(T, n, n)
     for (i, e) in enumerate(edges(g))
         W[src(e), dst(e)] = weights[i]
         W[dst(e), src(e)] = weights[i]

@@ -33,7 +33,10 @@ p = [1.5, 1.0, 3.0, 1.0]
 
 prob = ODEProblem(my_ode!, u0, tspan, p)
 sol = solve(prob, Tsit5())
+SciMLBase.successful_retcode(sol) || error("solve stopped early: $(sol.retcode)")
 ```
+
+A failed solve only warns and returns a truncated solution, so check every solve before using it. The shorter examples below leave the check out.
 
 ---
 
@@ -81,6 +84,7 @@ sol = solve(ensemble_prob, Tsit5(), EnsembleThreads(), trajectories=100)
 - [ ] Problem type matches equations (ODE/SDE/DAE)
 - [ ] Appropriate solver selected
 - [ ] Callbacks configured if needed
+- [ ] `SciMLBase.successful_retcode(sol)` checked before the solution is used, and failed ensemble members counted
 - [ ] Solution accuracy validated
 
 ---
@@ -173,4 +177,8 @@ affect!(integrator) = terminate!(integrator)
 
 cb = ContinuousCallback(condition, affect!)
 sol = solve(prob, Tsit5(), callback=cb)
+
+# `Terminated` counts as success, and so does reaching the end of tspan without the event
+sol.retcode == ReturnCode.Terminated || error("threshold not reached: $(sol.retcode)")
+isapprox(sol.u[end][2], 1e-6; rtol=1e-3) || error("stopped by another event")
 ```

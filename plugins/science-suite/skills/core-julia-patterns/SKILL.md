@@ -99,10 +99,11 @@ end
 Isolate type instabilities behind a "function barrier" where dynamic types become concrete.
 
 ```julia
-function kernel(x::Vector{Float64})
-    # Type stable inner loop
-    s = 0.0
-    @inbounds for val in x
+function kernel(x::AbstractVector{T}) where {T<:Real}
+    # Type stable inner loop; T follows the input, so AD duals and BigFloat also work.
+    # Widen Float32 before this point: convert to promote_type(Float64, eltype(x))
+    s = zero(T)
+    for val in x
         s += val
     end
     return s

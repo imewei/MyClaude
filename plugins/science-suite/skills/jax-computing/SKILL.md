@@ -14,6 +14,8 @@ description: "Use when writing or debugging JAX: jit, vmap, pmap or sharding beh
 # JAX Computing
 
 > **Precision.** A model of a scientific quantity (PINN, neural ODE, surrogate of a simulation or force field) runs in float64, complex128 and int64. Reduced precision (float32, float16, bfloat16, TF32, int8) is for general ML engineering, and for a scientific model only when the user has explicitly authorized it for a named component, with a float64 reference comparison and a disclosed error. In JAX, call `jax.config.update("jax_enable_x64", True)` (NumPyro: `numpyro.enable_x64()`) before any array is created: the default is float32.
+>
+> A reusable library does not change that global setting when it is imported. Its entry points either check `jax.config.jax_enable_x64` and raise, or run the whole computation inside `jax.enable_x64(True)` and return NumPy arrays: a JAX array drops to float32 in the next operation outside the context, and a new thread does not inherit it.
 
 Orchestrator for JAX scientific computing. Routes problems to the appropriate specialized skill based on the computation type.
 

@@ -75,7 +75,8 @@ end
 # Parameterized tests
 @testset "solver=$solver" for solver in [Tsit5(), Vern7(), Rodas5P()]
     sol = solve(prob, solver)
-    @test sol.retcode == ReturnCode.Success
+    @test SciMLBase.successful_retcode(sol)
+    @test sol.t[end] == prob.tspan[2]  # a terminating callback also counts as success
 end
 ```
 

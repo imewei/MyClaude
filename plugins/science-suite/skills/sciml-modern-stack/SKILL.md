@@ -159,6 +159,7 @@ opt_prob2 = OptimizationProblem(opt_func, result1.u)
 result2 = solve(opt_prob2, OptimizationOptimJL.BFGS(initial_stepnorm=0.01); maxiters=1000)
 
 p_trained = result2.u
+result2.retcode   # report it: `MaxIters` means the fit had not converged
 ```
 
 ### UDE for Discovery: UDE + SINDy Pipeline
