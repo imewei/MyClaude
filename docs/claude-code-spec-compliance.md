@@ -25,7 +25,7 @@ orphan: true
 | 8 | No wildcard tool permissions | ✅ Compliant | No `tools: "*"` in any agent |
 | 9 | README version references | ✅ Fixed | Updated v2.1.113 → v2.1.126 in dev-suite, science-suite READMEs (2026-05-02) |
 | 10 | v2.1.113→v2.1.126 delta | ✅ Compliant | Zero breaking changes. No new required fields. Three additive capabilities (see below). |
-| 11 | skillListingMaxDescChars compliance (default 1536) | ✅ Compliant | Longest skill description: 1215 chars (experiment-designer). Longest agent description: 638 chars (research-expert). No description exceeds the cap for one entry; the budget for the whole list is separate (`skillListingBudgetFraction`). |
+| 11 | skillListingMaxDescChars compliance (default 1536) | ✅ Compliant | Longest skill description: 1215 chars (experiment-designer). Longest agent description: 705 chars (research-expert). No description exceeds the cap for one entry; the budget for the whole list is separate (`skillListingBudgetFraction`). |
 | 12 | Hook event coverage vs full schema | ✅ Compliant | Using 7/29 valid events — 22 unused events are optional capabilities, not compliance issues |
 
 **Overall: 12/12 compliant. Zero action items required.**
@@ -82,7 +82,7 @@ Currently used events marked ✅. Unused but available marked ○.
 | Hook `once` option | schema | Hook auto-removes after first execution | Works only for hooks in skill frontmatter |
 | Hook `async` / `asyncRewake` | schema | Background hook execution; `asyncRewake` can re-wake model | Long-running post-processing without blocking |
 | `skillListingMaxDescChars` setting | schema | Caps description length in skill listing (default: 1536) | All 239 MyClaude skills are within limit ✅ (`routing_checker.py` checks the 44 model-invocable ones) |
-| `skillListingBudgetFraction` setting | schema | Context fraction for skill listing (default: 0.01) | Only 44 of the 46 registered skills are listed (`daily-research-journal` and `fix-commit-errors` are user-invoked; sub-skills opt out). Their descriptions are about 21,400 characters, plus 3,300 for 11 commands, so on a 200k-token window the default 1% drops some of them; raise it in your own settings. The plugins set 0.08 in their `settings.json`, but no official page says that Claude Code reads it there |
+| `skillListingBudgetFraction` setting | schema | Context fraction for skill listing (default: 0.01) | Only 44 of the 46 registered skills are listed (`daily-research-journal` and `fix-commit-errors` are user-invoked; sub-skills opt out). Their descriptions are about 21,600 characters, plus 3,300 for 11 commands, so on a 200k-token window the default 1% drops some of them; raise it in your own settings. The plugins set 0.08 in their `settings.json`, but no official page says that Claude Code reads it there |
 | `skillOverrides` setting | schema | Per-skill: "name-only", "user-invocable-only", "off" | Does not apply to skills from marketplace plugins; sub-skills use `disable-model-invocation: true` instead |
 
 ---

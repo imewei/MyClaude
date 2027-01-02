@@ -76,7 +76,7 @@ Describe the data and the question, or type ``/statistical-analysis`` (science-s
 
 1. Name the independent unit first: several readings of one specimen count as one specimen.
 2. The skill chooses the comparison from the design and runs ``stats_jax.py compare`` (JAX, float64) for the effect, its interval and p.
-3. For sample size before an experiment, it runs ``stats_jax.py power``.
+3. For sample size before an experiment, it runs ``stats_jax.py power`` for separate groups, or the function ``paired_power`` of that script for a paired design.
 4. For a mixed or hierarchical model, or to work in Julia, it starts from the recipes in its ``references/`` folder.
 
 ``/analyze-data`` uses the same skill and adds the figure; it runs only when typed.
@@ -114,7 +114,8 @@ Full Research Proposal
 
 1. ``proposal.py`` fetches each reference from its DOI record and refuses invented, mismatched and retracted ones.
 2. For physics topics, science-suite agents review the aims and then the methods; ``--science off|advice|checks|pilot`` sets the depth.
-3. For a rough idea that has no plan yet, start with ``research-spark``.
+3. ``brief.md`` must say ``Drafting: full`` or ``Drafting: assist``; ``check`` and ``render`` stop without it. Use ``assist`` when the funder refuses AI-written text: the skill then prepares the outline, references and review, not the text.
+4. For a rough idea that has no plan yet, start with ``research-spark``. Its results are reused after a check for unfinished or outdated stages.
 
 Related
 -------

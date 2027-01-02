@@ -88,7 +88,7 @@ An agent cannot start another one: it names the next agent in its reply and the 
 | `neural-network-master` | `julia-ml-hpc` | DL theory <-> Julia implementation |
 | `nonlinear-dynamics-expert` | `jax-pro` / `julia-pro` | Theory <-> Implementation |
 | `statistical-physicist` | `jax-pro` | Theory <-> JAX implementation |
-| `code-reviewer` / `pr-test-analyzer` / `silent-failure-hunter` / `type-design-analyzer` / `code-simplifier` / `comment-analyzer` | `quality-specialist` | `/review-pr` narrow fan-out pass <-> general-purpose review/audit |
+| `code-reviewer` / `pr-test-analyzer` / `silent-failure-hunter` / `type-design-analyzer` / `code-simplifier` / `comment-analyzer` | `code-review` skill (`code-reviewer` also names `quality-specialist`) | `/review-pr` narrow fan-out pass <-> general-purpose review/audit |
 
 See the [Integration Map](../integration-map.rst) for the other hand-offs and the MCP servers two skills use.
 

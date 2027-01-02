@@ -19,6 +19,7 @@ Routing fixes for the two skills added in 4.3.0.
 
 ### Tools
 - `routing_checker.py` requires `statistical-analysis` and `research-proposal` and the skills closest to them to name each other.
+- The documentation lists every route between the science-suite hubs and the hand-offs between suites as the skills define them.
 
 ## v4.3.1 (2027-01-01)
 Documentation cleanup. No skill, agent or command behaves differently.

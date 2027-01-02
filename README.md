@@ -87,7 +87,7 @@ See [complete agent list](docs/reference/agents.md) for all 27 agents.
 ```
 Ask Claude: "@python-pro help me optimize this async function"
 Ask Claude: "@jax-pro implement this differentiable physics model"
-Ask Claude: "@research-expert design a power analysis for this experiment"
+Ask Claude: "@research-expert design this experiment with controls and replicates"
 ```
 
 **Running Commands**
